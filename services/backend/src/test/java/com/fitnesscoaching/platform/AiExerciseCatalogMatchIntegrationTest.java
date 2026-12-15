@@ -63,6 +63,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @TestPropertySource(properties = {
         "ai.service.mode=http",
         "ai.exercise-image.enabled=true",
+        "ai.workflow.dated-planner-enabled=true",
         "account.erasure.worker-enabled=false",
         "account.erasure.request-enabled=true",
         "app.scheduling.enabled=false"

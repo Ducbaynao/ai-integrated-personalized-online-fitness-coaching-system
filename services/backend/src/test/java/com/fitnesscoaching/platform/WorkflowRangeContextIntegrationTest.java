@@ -48,9 +48,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "ai.agent.enabled=true",
         "ai.service.mode=simulated",
         "account.erasure.worker-enabled=false",
+        "ai.workflow.plan-range-generate-enabled=true",
         "app.scheduling.enabled=false"
 })
 class WorkflowRangeContextIntegrationTest {
+    // WF-20 exercises preparation only, without a provider.
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private com.fitnesscoaching.platform.modules.ai.application.service.PlanRangeGenerationService generator;
+    private static final LocalDate AS_OF = LocalDate.of(2026, 12, 8);
 
     @SuppressWarnings("resource")
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(
@@ -150,8 +155,8 @@ class WorkflowRangeContextIntegrationTest {
         jdbcTemplate.update("""
                 INSERT INTO fitness.nutrition_goal_versions
                   (id, nutrition_goal_id, version_number, nutrition_goal_type_id, effective_from, calendar_timezone, created_by)
-                VALUES (?, ?, 1, ?, DATE '2026-12-08' - 5, 'Asia/Ho_Chi_Minh', ?)
-                """, versionId, goalId, goalTypeId, studentId);
+                VALUES (?, ?, 1, ?, ?, 'Asia/Ho_Chi_Minh', ?)
+                """, versionId, goalId, goalTypeId, AS_OF.minusDays(5), studentId);
         jdbcTemplate.update("""
                 INSERT INTO fitness.daily_nutrition_targets (nutrition_goal_version_id, nutrient_id, unit_id, day_type, target_amount)
                 VALUES (?, ?, ?, 'DEFAULT', ?)
@@ -193,7 +198,7 @@ class WorkflowRangeContextIntegrationTest {
                 "Unconfirmed", List.of(), null, List.of(), Map.of(), null));
 
         Instant now = Instant.parse("2026-12-08T10:00:00Z");
-        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", LocalDate.of(2026, 12, 8), "MONDAY", now);
+        AgentTimeContext tc = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", AS_OF, "MONDAY", now);
         AgentResolvedPeriod period = AgentResolvedPeriod.resolved(
                 LocalDate.of(2026, 12, 9), LocalDate.of(2026, 12, 16), tc, "7 ngày từ ngày mai", "EXPLICIT_DAYS");
 
@@ -217,6 +222,15 @@ class WorkflowRangeContextIntegrationTest {
         assertThat(selfEnv.nutrition().targets()).anySatisfy(t ->
                 assertThat(t.targetAmount()).isEqualByComparingTo("2150.00"));
         assertThat(selfEnv.sourceVersions()).containsKeys("goalId", "goalVersion", "inbodyReportId", "nutritionGoalId");
+
+        Instant earlier = now.minusSeconds(10L * 86400);
+        var beforeEffective = new AgentTimeContext(earlier,"Asia/Ho_Chi_Minh",AS_OF.minusDays(10),"MONDAY",earlier);
+        var earlierPeriod = AgentResolvedPeriod.resolved(AS_OF.minusDays(10), AS_OF.minusDays(6), beforeEffective,
+                "4 ngày", "EXPLICIT_DAYS");
+        var prior = rangeContextBuilder.build(new BuildRangeContextRequest(
+                student,"STUDENT",student,"PLAN_RANGE_CREATE",beforeEffective,earlierPeriod,
+                Map.of("equipment",List.of("DUMBBELL")),true));
+        assertThat(prior.nutrition().targets()).isEmpty();
 
         // 2. Cross-student -> RESTRICTED
         WorkflowRangeContextEnvelope crossEnv = rangeContextBuilder.build(new BuildRangeContextRequest(
@@ -258,7 +272,7 @@ class WorkflowRangeContextIntegrationTest {
         // 4. Real caller: AiAgentConversationService.sendTurn for PLAN_RANGE_CREATE -> creates persistent NEEDS_INPUT draft + 0 LLM calls
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF20 Prep");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo giáo án 7 ngày từ ngày mai", null, "wf20-prep-1");
+                "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "wf20-prep-1");
         assertThat(turn.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         assertThat(turn.reasonCode()).isEqualTo("WF_CONTEXT_NEEDS_INPUT");
         assertThat(turn.clarificationQuestion()).contains("thiết bị");

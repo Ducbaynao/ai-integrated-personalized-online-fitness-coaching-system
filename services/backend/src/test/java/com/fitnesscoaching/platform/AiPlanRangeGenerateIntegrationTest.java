@@ -44,6 +44,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
         "ai.service.mode=simulated",
         "ai.workflow.plan-range-generate-enabled=true",
         "account.erasure.worker-enabled=false",
+        "ai.workflow.nutrition-meal-plan-enabled=true",
         "app.scheduling.enabled=false"
 })
 class AiPlanRangeGenerateIntegrationTest {
@@ -206,7 +207,7 @@ class AiPlanRangeGenerateIntegrationTest {
         // 1. sendTurn missing equipment -> NEEDS_INPUT draft, 0 generator calls
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF21 Range");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo giáo án 7 ngày từ ngày mai", null, "combined-turn");
+                "Tạo giáo án tập và ăn 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "combined-turn");
         assertThat(turn.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         assertThat(turn.workflowDraftSummary()).isNotNull();
         assertThat(turn.workflowDraftSummary().status()).isEqualTo("NEEDS_INPUT");
@@ -235,7 +236,7 @@ class AiPlanRangeGenerateIntegrationTest {
         // 1. sendTurn missing equipment -> NEEDS_INPUT draft, 0 generator calls
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF21 Range");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo lịch tập 7 ngày từ ngày mai", null, "wf21-turn-1");
+                "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "wf21-turn-1");
         assertThat(turn.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         assertThat(turn.workflowDraftSummary()).isNotNull();
         assertThat(turn.workflowDraftSummary().status()).isEqualTo("NEEDS_INPUT");
@@ -313,7 +314,7 @@ class AiPlanRangeGenerateIntegrationTest {
 
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF22 NeedsInput");
         var turn = conversationService.sendTurn(student, conv.conversationId(),
-                "Tạo lịch tập 7 ngày từ ngày mai", null, "wf22-turn-missing-dur");
+                "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "wf22-turn-missing-dur");
         UUID draftId = turn.workflowDraftSummary().draftId();
 
         var resp = workflowCommandService.clarifyDraft(student, draftId,

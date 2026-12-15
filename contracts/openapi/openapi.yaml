@@ -1055,6 +1055,66 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/AIForbidden' }
         '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /ai/workflows/capabilities:
+    get:
+      tags: [AI Agent]
+      operationId: getWorkflowCapabilities
+      summary: Read workflow flags for this session
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Read workflow flags for this session
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiWorkflowCapabilities' }
+        '401': { description: Authentication required }
+        '403': { description: Access denied }
+  /ai/workflows/conversations/{conversationId}/drafts:
+    parameters:
+      - { name: conversationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [AI Agent]
+      operationId: listConversationDrafts
+      summary: Read authorized drafts in a conversation
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Read authorized drafts in a conversation
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AiWorkflowSnapshot' } }
+        '401': { description: Authentication required }
+        '403': { description: Access denied }
+  /ai/workflows/conversations/{conversationId}/contexts:
+    parameters:
+      - { name: conversationId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [AI Agent]
+      operationId: listConversationContexts
+      summary: Read authorized contexts in a conversation
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Read authorized contexts in a conversation
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/AiConversationContext' } }
+        '401': { description: Authentication required }
+        '403': { description: Access denied }
+  /planner/active-selection:
+    get:
+      tags: [Monthly Planner]
+      operationId: getActivePlannerSelection
+      summary: Read the current personal calendar selection
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Read the current personal calendar selection
+          content:
+            application/json:
+              schema: { $ref: './monthly-planner.yaml#/components/schemas/ActiveSelection' }
+        '401': { description: Authentication required }
+        '403': { description: Access denied }
   /ai/workflows/drafts/{draftId}:
     parameters:
       - { name: draftId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1091,7 +1151,7 @@ paths:
               required: [expectedRevision, commandKey, patchType, changes]
               properties:
                 expectedRevision: { type: integer, minimum: 1 }
-                commandKey: { type: string, minLength: 1, description: Stable across retries of the same command. }
+                commandKey: { type: string, minLength: 1, maxLength: 120, pattern: '^[A-Za-z0-9:_-]+$', description: Stable across retries of the same command. }
                 patchType: { type: string }
                 changes: { type: object }
       responses:
@@ -1124,7 +1184,7 @@ paths:
               required: [expectedRevision, commandKey, clarificationType, selection]
               properties:
                 expectedRevision: { type: integer, minimum: 1 }
-                commandKey: { type: string, minLength: 1, description: Stable across retries of the same command. }
+                commandKey: { type: string, minLength: 1, maxLength: 120, pattern: '^[A-Za-z0-9:_-]+$', description: Stable across retries of the same command. }
                 clarificationType: { type: string }
                 selection: { type: object }
       responses:
@@ -1157,7 +1217,7 @@ paths:
               required: [expectedRevision, commandKey, action]
               properties:
                 expectedRevision: { type: integer, minimum: 1 }
-                commandKey: { type: string, minLength: 1, description: Stable across retries of the same command. }
+                commandKey: { type: string, minLength: 1, maxLength: 120, pattern: '^[A-Za-z0-9:_-]+$', description: Stable across retries of the same command. }
                 action: { type: string, enum: [ACCEPT, REJECT, CANCEL] }
                 templateName: { type: [string, 'null'] }
                 saveMode: { type: [string, 'null'] }
@@ -1266,7 +1326,7 @@ paths:
               type: object
               required: [message]
               properties:
-                message: { type: string, minLength: 1, maxLength: 2000 }
+                message: { type: string, minLength: 5, maxLength: 1000 }
                 turnId: { type: [string, 'null'], format: uuid }
                 operationKey: { type: [string, 'null'], maxLength: 120 }
                 mediaId: { type: [string, 'null'], format: uuid, description: Optional Student-owned AI_EXERCISE_IMAGE mediaId bound to this turn. }
@@ -9277,6 +9337,46 @@ components:
         title: { type: string }
         status: { type: string, enum: [ACTIVE, ARCHIVED] }
         updatedAt: { type: string, format: date-time }
+    AiWorkflowCapabilities:
+      type: object
+      required: [datedPlannerEnabled, planDayPatchSaveEnabled, planRangeCreateEnabled, planRangeSaveEnabled, inbodyExtractEnabled, inbodyConfirmSaveEnabled, nutritionMealPlanEnabled, nutritionMealPlanSaveEnabled, datedPlannerApplyEnabled, datedPlannerMaxDays]
+      properties:
+        datedPlannerEnabled: { type: boolean }
+        planDayPatchSaveEnabled: { type: boolean }
+        planRangeCreateEnabled: { type: boolean }
+        planRangeSaveEnabled: { type: boolean }
+        inbodyExtractEnabled: { type: boolean }
+        inbodyConfirmSaveEnabled: { type: boolean }
+        nutritionMealPlanEnabled: { type: boolean }
+        nutritionMealPlanSaveEnabled: { type: boolean }
+        datedPlannerApplyEnabled: { type: boolean }
+        datedPlannerMaxDays: { type: integer }
+    AiConversationContext:
+      type: object
+      required: [contextId, conversationId, actorId, subjectId, contextType, context, createdAt]
+      properties:
+        contextId: { type: string, format: uuid }
+        conversationId: { type: string, format: uuid }
+        actorId: { type: string, format: uuid }
+        subjectId: { type: string, format: uuid }
+        turnId: { type: [string, 'null'], format: uuid }
+        coachingPeriodId: { type: [string, 'null'], format: uuid }
+        mediaId: { type: [string, 'null'], format: uuid }
+        contextType: { type: string }
+        mediaSha256: { type: [string, 'null'] }
+        sourceModelVersion: { type: [string, 'null'] }
+        sourcePromptVersion: { type: [string, 'null'] }
+        sourceSchemaVersion: { type: [string, 'null'] }
+        context: { type: object }
+        createdAt: { type: string, format: date-time }
+    AiAgentTimeContext:
+      type: [object, 'null']
+      properties:
+        serverNow: { type: string, format: date-time }
+        timezone: { type: string }
+        localToday: { type: string, format: date }
+        weekStartsOn: { type: string }
+        frozenAt: { type: string, format: date-time }
     AiWorkflowSnapshot:
       type: object
       required: [draftId, workflowType, revision, status]
@@ -9292,12 +9392,47 @@ components:
           description: Workflow-specific data. Preserve day keys, itemId, optional exercise sessionId, mealId, time, suggestedTime and verification status across edits.
         clarification: { type: [object, 'null'] }
         domainResult: { type: [object, 'null'] }
+        timeContext: { $ref: '#/components/schemas/AiAgentTimeContext' }
+        actorRole: { type: string }
+        coachingMode: { type: [string, 'null'] }
+        operationType: { type: string }
+        message: { type: [string, 'null'] }
+        explanation: { type: [string, 'null'] }
+        warnings: { type: array, items: { type: string } }
+        missingData: { type: array, items: { type: string } }
+        resolvedPeriod: { type: [object, 'null'] }
+        sourceVersions: { type: object }
+        references: { type: object }
+        aiRunId: { type: [string, 'null'], format: uuid }
+        sourceAiRunId: { type: [string, 'null'], format: uuid }
+        sourceTurnId: { type: [string, 'null'], format: uuid }
+        coachingPeriodId: { type: [string, 'null'], format: uuid }
+        actorId: { type: [string, 'null'], format: uuid }
+        subjectId: { type: [string, 'null'], format: uuid }
+        conversationId: { type: [string, 'null'], format: uuid }
+        expiresAt: { type: [string, 'null'], format: date-time }
+        updatedAt: { type: [string, 'null'], format: date-time }
+        createdAt: { type: [string, 'null'], format: date-time }
+        usage:
+          type: [object, 'null']
+          properties:
+            modelCalls: { type: integer }
+            visionCalls: { type: integer }
+            cacheHits: { type: integer }
+            inputTokens: { type: [integer, 'null'] }
+            outputTokens: { type: [integer, 'null'] }
+            totalTokens: { type: [integer, 'null'] }
+            latencyMs: { type: integer }
+            estimatedCostUsd: { type: [number, 'null'] }
     AiAgentConversationTurn:
       type: object
       required: [turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion, resultType, reasonCode, citations, proposalDraft, status, createdAt]
       properties:
         turnId: { type: string, format: uuid }
         turnIndex: { type: integer, minimum: 1 }
+        timeContext: { $ref: '#/components/schemas/AiAgentTimeContext' }
+        recognition: { type: [object, 'null'] }
+        provenance: { type: [string, 'null'], enum: [SIMULATED, null], description: Null means source unknown. }
         aiRunId: { type: [string, 'null'], format: uuid }
         userMessage: { type: string }
         assistantMessage: { type: [string, 'null'] }

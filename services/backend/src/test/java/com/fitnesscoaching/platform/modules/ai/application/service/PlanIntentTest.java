@@ -13,6 +13,55 @@ class PlanIntentTest {
     }
     private final AgentTimeContext tc=clock("2026-12-12T05:00:00Z","Asia/Ho_Chi_Minh");
 
+    @Test void equipmentNegationStaysWithItsSubject() {
+        for (String text : java.util.List.of(
+                "Tôi có tạ đơn. Tôi không có hạn chế vận động.",
+                "Không có hạn chế vận động! Có tạ đơn",
+                "Có tạ đơn\nkhông có hạn chế vận động",
+                "Không có hạn chế vận động tôi có tạ đơn",
+                "Có tạ đơn nhưng không có tạ đòn")) {
+            var values=PlanReply.parse(text,tc,resolver).values();
+            assertThat(values.get("equipment")).isEqualTo(java.util.List.of("DUMBBELL"));
+            assertThat(values.getOrDefault("excludedEquipment",java.util.List.of()).toString()).doesNotContain("DUMBBELL");
+        }
+        var negative=PlanReply.parse("Không có tạ đơn. Có ghế tập.",tc,resolver).values();
+        assertThat(negative).containsEntry("excludedEquipment",java.util.List.of("DUMBBELL"))
+                .containsEntry("equipment",java.util.List.of("BENCH")).doesNotContainKey("noLimitations");
+        var corrected=PlanReply.merge(negative,PlanReply.parse("Có tạ đơn",tc,resolver).values());
+        assertThat(corrected.get("excludedEquipment")).isEqualTo(java.util.List.of());
+        assertThat(PlanReply.parse("Có tạ đơn. Không có tạ đơn.",tc,resolver).question()).isNotNull();
+    }
+
+    @Test void weeklyPreferencesAreNotAnExerciseTarget() {
+        for (String text : java.util.List.of("bận thứ 5, muốn tập 3 buổi mỗi tuần",
+                "muốn tập 4 buổi/tuần tại nhà, trừ thứ hai", "muốn tập tại nhà, bận thứ tư"))
+            assertThat(AgentWorkflowRouter.explicitDayPatch(text)).as(text).isFalse();
+        assertThat(AgentWorkflowRouter.explicitDayPatch("thêm bài squat vào ngày mai")).isTrue();
+        assertThat(AgentWorkflowRouter.explicitDayPatch("tôi muốn tập lat pulldown vào thứ sáu")).isTrue();
+    }
+
+    @Test void preserveExclusionsAndCountWithoutGuessingLoad() {
+        var time=PlanTime.parse("3 buổi/tuần, trừ T3, T5 và CN",tc,resolver);
+        assertThat(time.slots()).containsEntry("unavailableWeekdays", java.util.List.of("TUESDAY","THURSDAY","SUNDAY"))
+                .doesNotContainKey("preferredWeekdays");
+        for (String weight:java.util.List.of("2 quả tạ 5 kg","1 cặp tạ đơn, tổng 5 kg"))
+            assertThat(PlanReply.parse(weight,tc,resolver).values()).containsEntry("dumbbellQuantity",2)
+                    .doesNotContainKey("weightPerDumbbellKg");
+        assertThat(PlanReply.parse("2 quả tạ đơn, mỗi quả 5 kg",tc,resolver).values())
+                .containsEntry("weightPerDumbbellKg",java.math.BigDecimal.valueOf(5));
+    }
+
+    @Test void rejectWrongDaysOrFrequencyEvenIfProviderReportsSuccess() {
+        var start=tc.localToday();
+        var week=new java.util.LinkedHashMap<String,Object>();
+        for (int i=0;i<7;i++) week.put(start.plusDays(i).toString(),
+                java.util.Map.of("exercises",i%2==1 ? java.util.List.of("workout") : java.util.List.of()));
+        assertThat(PlanSchedule.valid(week,java.util.Map.of("preferredDaysPerWeek",3))).isTrue();
+        assertThat(PlanSchedule.valid(week,java.util.Map.of("preferredDaysPerWeek",4))).isFalse();
+        assertThat(PlanSchedule.valid(week,java.util.Map.of("unavailableWeekdays",
+                java.util.List.of(start.plusDays(1).getDayOfWeek().name())))).isFalse();
+    }
+
     @Test void explicitCancellationOfPreviewDoesNotRestartPlanning() {
         String prompt = "Hủy yêu cầu lập giáo án, không lưu hay áp dụng.";
         var intent = PlanIntent.parse(prompt, tc, resolver);
@@ -72,5 +121,29 @@ class PlanIntentTest {
         }
         mapper.writeValue(new java.io.File(System.getProperty("m2-holdout.output","target/m2-holdout.json")),results);
         assertThat(results.stream().filter(x->Boolean.FALSE.equals(x.get("pass"))).toList()).isEmpty();
+    }
+
+    @Test void scopeRepliesStayBoundToAnExplicitChoice() {
+        for (String reply : List.of("Chỉ tập thôi", "Mình chọn chỉ tập nhé!", "Tôi muốn chỉ tập thôi ạ",
+                "chỉ tập, không cần thực đơn", "Chi tap")) {
+            var choice = AgentWorkflowRouter.scopeChoice(PlanIntent.normalize(reply));
+            assertThat(choice).contains(AgentWorkflowRouter.PlanContent.WORKOUT);
+        }
+        assertThat(AgentWorkflowRouter.scopeChoice("Tập kèm thực đơn nhé")).contains(AgentWorkflowRouter.PlanContent.BOTH);
+        for (String reply : List.of("Chỉ tập tại nhà", "Chỉ tập được ba buổi", "Không chỉ tập",
+                "Đừng chỉ tập", "Chỉ tập thôi?", "Hủy", "Chỉ tập rồi lưu", "Kỹ thuật squat là gì?")) {
+            assertThat(AgentWorkflowRouter.scopeChoice(reply)).isEmpty();
+        }
+    }
+
+    @Test void nestedGenerationCannotExtendTheTurn() {
+        long start = System.nanoTime();
+        var turn = new WorkflowRouterModels.WorkflowOperationBudget(5,1,8,1,40_000L,start);
+        turn.limitDeadline(start,25_000L);
+        assertThat(turn.totalDeadlineMs()).isEqualTo(25_000L);
+        turn.limitDeadline(start,50_000L);
+        assertThat(turn.totalDeadlineMs()).isEqualTo(25_000L);
+        turn.limitDeadline(start,0L);
+        assertThat(turn.hasBudgetForModelCall(false)).isFalse();
     }
 }

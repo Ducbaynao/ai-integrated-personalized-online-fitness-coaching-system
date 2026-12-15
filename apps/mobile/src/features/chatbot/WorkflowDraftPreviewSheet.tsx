@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { queryClient } from '@/services/queryClient';
 import { useAuth } from '@/features/auth/AuthContext';
 import { aiAgentApi } from '@/services/aiAgentApi';
+import { rangeCommandError } from './rangeClarification';
 import { ApiError, getAuthSessionBinding } from '@/services/apiClient';
 import { createCommandKey } from '@/services/coachingApi';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -169,7 +170,10 @@ function mapWorkflowApiError(err: unknown): {
 } {
   if (err instanceof ApiError) {
     const code = err.errorResponse?.errorCode;
-    if (err.status === 409 || code === 'WF_REVISION_CONFLICT' || code === 'WF_SOURCE_VERSION_CONFLICT' || code === 'WF_COMMAND_CONFLICT') {
+    if (code === 'WF_SOURCE_VERSION_DRIFT' || code === 'WF_SOURCE_VERSION_CONFLICT') {
+      return { message: rangeCommandError(code)!, isConflict: true, code };
+    }
+    if (err.status === 409 || code === 'WF_REVISION_CONFLICT' || code === 'WF_COMMAND_CONFLICT') {
       return {
         message: err.message || 'Bản nháp hoặc dữ liệu nguồn đã thay đổi. Vui lòng tải lại bản mới nhất.',
         isConflict: true,
@@ -1299,7 +1303,7 @@ export function WorkflowDraftPreviewSheet({
             >
               <View style={styles.popupHeader}>
                 <Text accessibilityRole="header" style={styles.popupTitle}>
-                  {mealPopup ? 'Lịch thực đơn' : 'Lịch giáo án'}
+                  {mealPopup ? 'Lịch thực đơn' : 'Lịch giáo án'}{payload.generationProvider === 'SIMULATED' ? ' · Mô phỏng' : ''}
                 </Text>
                 <Pressable
                   testID="wf-close-preview"

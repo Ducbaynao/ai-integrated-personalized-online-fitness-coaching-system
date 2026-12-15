@@ -365,3 +365,22 @@ def test_openai_refusal_empty_partial_usage_and_extra_authority_keys_fail_closed
     assert res_pu.usage.inputTokens is None
     assert res_pu.usage.outputTokens is None
     assert res_pu.usage.totalTokens is None
+
+
+def test_recurring_exclusions_keep_confirmed_frequency_or_request_another_schedule():
+    from datetime import date
+
+    for blocked in (["TUESDAY", "THURSDAY"], ["SATURDAY", "SUNDAY"], ["MONDAY"]):
+        req = PlanRangeGenerateRequest(
+            requestedPeriod=RequestedPeriodInput(
+                startDate="2027-01-01", endExclusive="2027-01-08", inclusiveEndDate="2027-01-07", totalDays=7
+            ),
+            modelContext={"preferences": {"preferredDaysPerWeek": 3}, "unavailableWeekdays": blocked},
+            candidates=_sample_candidates(),
+        )
+        res = SimulatedPlanRangeGenerator().generate(req)
+        dates = [date.fromisoformat(d.date) for d in res.days if d.exercises]
+        assert len(dates) == 3
+        assert all(d.strftime("%A").upper() not in blocked for d in dates)
+        req.modelContext["preferences"]["preferredDaysPerWeek"] = 7
+        assert SimulatedPlanRangeGenerator().generate(req).status == "INSUFFICIENT_DATA"

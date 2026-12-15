@@ -149,6 +149,10 @@ public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
             throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                     "Draft days snapshot is missing.");
         }
+        if (!PlanSchedule.valid(rawDays,payload.get("preferences"))) {
+            throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
+                    "Lịch không khớp ngày nghỉ hoặc số buổi đã chọn.");
+        }
         Map<String, PlannerDaySnapshot> domainDays = convertAndVerifyDays(rawDays, startDate, endExclusive);
         verifyValidationDigests(payload.get("validationReport"), startDate, endExclusive, rawDays);
 

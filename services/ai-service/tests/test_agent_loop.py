@@ -2340,7 +2340,7 @@ def test_ungrounded_quantitative_claim_bounded_repair_and_fail_closed_limits(mon
 
     res_timeout = asyncio.run(
         BoundedAgentRunner(model_adapter=DeadlineOnRepairModel(), tool_gateway=SearchOnceGateway()).run(
-            AgentTurnRequest(binding=_binding(), message="WHO?", deadlineSeconds=1.0),
+            AgentTurnRequest(binding=_binding(), message="Về WHO?", deadlineSeconds=1.0),
         )
     )
     assert res_timeout.runStatus == "FAILED"
@@ -2371,7 +2371,7 @@ def test_ungrounded_quantitative_claim_bounded_repair_and_fail_closed_limits(mon
         BoundedAgentRunner(
             model_adapter=OpenAiAgentModelAdapter(transport=httpx.MockTransport(valid_first_try_handler)),
             tool_gateway=SearchOnceGateway(),
-        ).run(AgentTurnRequest(binding=_binding(), message="WHO?"))
+        ).run(AgentTurnRequest(binding=_binding(), message="Về WHO?"))
     )
     assert calls_valid["n"] == 2
     assert res_valid.runStatus == "SUCCEEDED"
@@ -3036,3 +3036,36 @@ def test_wf10_structured_recognition_output_and_recent_recognitions(monkeypatch)
 
 
 
+
+
+@pytest.mark.parametrize("size", [1, 4, 5, 1000, 1001, 2000, 2001])
+def test_turn_message_boundaries(size):
+    if 5 <= size <= 1000:
+        assert AgentTurnRequest(binding=_binding(), message="ế" * size).message == "ế" * size
+    else:
+        with pytest.raises(ValueError):
+            AgentTurnRequest(binding=_binding(), message="ế" * size)
+
+
+@pytest.mark.parametrize("question,content,expected", [
+    ("Kỹ thuật squat đúng?", ["Nội dung khác", "Kỹ thuật squat"], "INFORMATION"),
+    ("Tôi nên nghỉ bao lâu giữa các hiệp?", ["Kỹ thuật squat"], "INSUFFICIENT_DATA"),
+    ("Protein có vai trò gì trong tập luyện?", ["Hướng dẫn squat trong phòng tập"], "INSUFFICIENT_DATA"),
+    ("Kỹ thuật squat đúng?", [], "INSUFFICIENT_DATA"),
+])
+def test_simulated_snippets_require_topic_overlap(question, content, expected):
+    observation = ToolObservation(
+        toolName="search_knowledge", status="OK", summary="Fixture",
+        data={"chunks": [
+            {"documentCode": "TEST", "version": 1, "sectionIndex": i, "rawContent": snippet}
+            for i, snippet in enumerate(content)
+        ]},
+    )
+    decision = asyncio.run(SimulatedAgentModelAdapter().decide_next(
+        AgentTurnRequest(binding=_binding(["search_knowledge"]), message=question), [observation], 2,
+    ))
+    assert decision.result_type == expected
+    if expected == "INFORMATION":
+        assert decision.cited_chunk_keys == ["TEST@1#1"]
+    else:
+        assert not decision.cited_chunk_keys

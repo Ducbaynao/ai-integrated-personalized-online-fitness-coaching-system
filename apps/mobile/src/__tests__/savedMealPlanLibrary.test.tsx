@@ -20,10 +20,21 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), canGoBack
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: mockActor }, activeCapability: 'STUDENT' }) }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
 jest.mock('@/features/daily-diary/PlannerSession', () => ({ usePlannerSession: () => null }));
-jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(), getNutritionMealPlanReference: jest.fn(), editNutritionMealTimes: jest.fn(), decideWorkflowDraft: jest.fn() } }));
+jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { getWorkflowCapabilities: jest.fn(), listNutritionMealPlanReferences: jest.fn(), getNutritionMealPlanReference: jest.fn(), editNutritionMealTimes: jest.fn(), decideWorkflowDraft: jest.fn() } }));
 jest.mock('@/services/monthlyPlannerApi', () => ({ monthlyPlannerApi: { templates: jest.fn(), activeSelection: jest.fn(), apply: jest.fn(), applyNutrition: jest.fn(), month: jest.fn(), saveTemplate: jest.fn() } }));
 const api = aiAgentApi as jest.Mocked<typeof aiAgentApi>;
 const planner = monthlyPlannerApi as jest.Mocked<typeof monthlyPlannerApi>;
+const mealCapabilities: WorkflowCapabilitiesView = {
+  datedPlannerEnabled: true,
+  datedPlannerApplyEnabled: true,
+  datedPlannerMaxDays: 90,
+  planDayPatchSaveEnabled: false,
+  planRangeCreateEnabled: false,
+  inbodyExtractEnabled: false,
+  inbodyConfirmSaveEnabled: false,
+  nutritionMealPlanEnabled: true,
+  nutritionMealPlanSaveEnabled: true,
+};
 const summary = { id: 'saved-1', title: 'Accepted meals', version: 1, sourceDraftId: 'draft-1', startDate: '2026-12-31', endExclusive: '2027-01-02', timezone: 'Asia/Ho_Chi_Minh', validationStatus: 'UNVERIFIED' };
 const detail = { ...summary, unverifiedChecks: [{ message: 'Check allergies' }], findings: [], days: {
   '2026-12-31': { meals: [{ mealSlot: 'LUNCH', suggestedTime: '12:45', title: 'Saved lunch', totalsComplete: false, totals: null, items: [{ foodNameQuery: 'Steamed fish', quantity: 150, basis: 'GRAM' }] }] },
@@ -42,6 +53,7 @@ async function mount() {
 }
 beforeEach(() => {
   jest.resetAllMocks(); mockActor = 'student-a';
+  api.getWorkflowCapabilities.mockResolvedValue(mealCapabilities);
   api.listNutritionMealPlanReferences.mockResolvedValue([summary] as never);
   api.getNutritionMealPlanReference.mockResolvedValue(detail as never);
   planner.templates.mockResolvedValue([workout, mixed] as never);
@@ -50,6 +62,22 @@ beforeEach(() => {
   planner.applyNutrition.mockResolvedValue({ month: '2027-01', version: 8, days: {}, replacesMonth: false } as never);
 });
 afterEach(async () => { if (tree) await act(async () => { tree.unmount(); }); client?.clear(); });
+
+it.each(['disabled', 'unavailable'])('keeps saved meals readable and blocks apply when capabilities are %s', async state => {
+  if (state === 'disabled') {
+    api.getWorkflowCapabilities.mockResolvedValue({ ...mealCapabilities, datedPlannerApplyEnabled: false });
+  } else {
+    api.getWorkflowCapabilities.mockRejectedValue(new Error('Capabilities unavailable'));
+  }
+  await mount();
+  expect(api.getWorkflowCapabilities).toHaveBeenCalled();
+  expect(tree.root.findByProps({ testID: 'template-apply-saved-1' }).props.disabled).toBe(true);
+  await act(async () => { await tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); });
+  expect(tree.root.findByProps({ testID: 'planner-dated-calendar' })).toBeTruthy();
+  expect(tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.disabled).toBe(true);
+  expect(planner.applyNutrition).not.toHaveBeenCalled();
+  expect(planner.apply).not.toHaveBeenCalled();
+});
 
 it('explicitly chooses and saves a meal time with version/command then reloads authoritative detail', async () => {
   const saved = { ...detail, version: 2, days: { ...detail.days, '2026-12-31': { meals: detail.days['2026-12-31'].meals.map(m => ({ ...m, mealId: 'meal-0', time: '08:15' })) } } };

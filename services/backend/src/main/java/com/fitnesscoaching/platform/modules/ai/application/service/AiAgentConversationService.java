@@ -62,6 +62,14 @@ import java.util.UUID;
  */
 @Service
 public class AiAgentConversationService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private InternalPilotAccess internalPilot = new InternalPilotAccess(false, "", null);
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlannerWritePolicy plannerWrites;
+    @org.springframework.beans.factory.annotation.Value("${ai.workflow.nutrition-meal-plan-enabled:false}")
+    private boolean mealPlansEnabled;
+
 
     private static final int MAX_HISTORY_MESSAGES = 12;
     private static final int MAX_CONTEXT_TURNS = MAX_HISTORY_MESSAGES / 2;
@@ -418,7 +426,8 @@ public class AiAgentConversationService {
             UUID attachedMediaId,
             AgentTimeContext timeContext,
             WorkflowDraftSummary workflowDraftSummary,
-            ExerciseRecognitionContextService.RecognitionSummary recognition
+            ExerciseRecognitionContextService.RecognitionSummary recognition,
+            String provenance
     ) {
         public TurnView(
                 UUID turnId,
@@ -436,7 +445,7 @@ public class AiAgentConversationService {
                 UUID attachedMediaId
         ) {
             this(turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion,
-                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, null, null, null);
+                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, null, null, null, null);
         }
 
         public TurnView(
@@ -456,7 +465,7 @@ public class AiAgentConversationService {
                 AgentTimeContext timeContext
         ) {
             this(turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion,
-                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, timeContext, null, null);
+                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, timeContext, null, null, null);
         }
 
         public TurnView(
@@ -477,7 +486,7 @@ public class AiAgentConversationService {
                 WorkflowDraftSummary workflowDraftSummary
         ) {
             this(turnId, turnIndex, aiRunId, userMessage, assistantMessage, clarificationQuestion,
-                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, timeContext, workflowDraftSummary, null);
+                    resultType, reasonCode, citations, proposalDraft, status, createdAt, attachedMediaId, timeContext, workflowDraftSummary, null, null);
         }
     }
 
@@ -513,6 +522,10 @@ public class AiAgentConversationService {
         ensureEnabled();
         aiRunUseCase.revalidateActorAuthorization(actorId);
 
+        if (internalPilot.enabled()) {
+            internalPilot.check(actorId, subjectId == null ? actorId : subjectId, "STUDENT",
+                    resolveAuthoritativeCoachingMode(actorId));
+        }
         UUID effectiveSubject;
         String effectiveRole;
         if (subjectId != null && !subjectId.equals(actorId)) {
@@ -674,6 +687,12 @@ public class AiAgentConversationService {
                 : null;
 
         ConversationSummary conv = loadAndVerifyAccess(actorId, conversationId);
+        if (internalPilot.enabled()) {
+            internalPilot.check(actorId, conv.subjectId(), conv.actorRole(), resolveAuthoritativeCoachingMode(actorId));
+            if (mediaId != null) {
+                throw new AiRunAccessDeniedException("The internal Pilot accepts text only.");
+            }
+        }
 
         boolean isInbodyMedia = mediaId != null && AgentWorkflowRouter.isInbodyIntent(trimmed, true);
         String expectedMediaPurpose = isInbodyMedia
@@ -899,6 +918,20 @@ public class AiAgentConversationService {
             boolean ambiguous=intent!=null && intent.action()==PlanIntent.Action.UNKNOWN && intent.clarification()!=null;
             boolean cancelPlan=wording.toLowerCase(java.util.Locale.ROOT).matches("huỷ|hủy(?: yêu cầu| giáo án này)?[.!]?");
             if(hybridQuestion!=null) ambiguous=true;
+            // An unbound reply cannot select a draft or start an unrelated knowledge lookup.
+            if (input!=null && workflowDraftService!=null && !ambiguous && intent.action()==PlanIntent.Action.UNKNOWN
+                    && !wording.endsWith("?") && (loadOpenDraftIds(conversationId,actorId).size()>1
+                        || PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),
+                            resolveAuthoritativeCoachingPeriodId(conv.subjectId()),prepared.createdAt())!=null)
+                    && Boolean.TRUE.equals(jdbcTemplate.queryForObject("""
+                        SELECT EXISTS (SELECT 1 FROM fitness.ai_conversation_turns prior
+                            JOIN fitness.ai_conversation_turns curr ON curr.conversation_id=prior.conversation_id
+                                AND curr.turn_index=prior.turn_index+1
+                            WHERE curr.id=? AND curr.conversation_id=? AND prior.status='SUCCEEDED'
+                                AND prior.reason_code='WF_AMBIGUOUS_DRAFT_TARGET')
+                        """, Boolean.class,prepared.turnId(),conversationId))) {
+                ambiguous=true;
+            }
             PendingPlan continuation=hybridCreate ? PendingPlan.update(null,wording,input) : null;
             if (previewText==null && workflowDraftService!=null && input!=null && !ambiguous && intent.action()!=PlanIntent.Action.CREATE
                     && !trimmed.endsWith("?") && (input.relevant() || cancelPlan)
@@ -910,6 +943,33 @@ public class AiAgentConversationService {
                     else ambiguous=true;
                 }
             }
+            // A description of weekly availability is evidence, not a command to add an exercise.
+            if (workflowDraftService!=null && input!=null && previewText==null && !ambiguous
+                    && continuation==null && intent.action()==PlanIntent.Action.CREATE
+                    && intent.domain()!=AgentWorkflowRouter.PlanContent.MEALS
+                    && loadOpenDraftIds(conversationId,actorId).isEmpty()) {
+                var prior=PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),
+                        resolveAuthoritativeCoachingPeriodId(conv.subjectId()),prepared.createdAt());
+                if (prior!=null && prior.awaitingIntent()) {
+                    continuation=PendingPlan.update(prior.withContent(intent.domain().name()),wording,input);
+                }
+            }
+            var choice = AgentWorkflowRouter.scopeChoice(wording);
+            boolean workoutChoice = choice.orElse(null) == AgentWorkflowRouter.PlanContent.WORKOUT;
+            boolean bothChoice = mealPlansEnabled && choice.orElse(null) == AgentWorkflowRouter.PlanContent.BOTH;
+            if ((workoutChoice || bothChoice) && input!=null && !readOnly && !ambiguous && continuation==null
+                    && loadOpenDraftIds(conversationId,actorId).isEmpty()) {
+                var prior=PendingPlan.load(jdbcTemplate,objectMapper,actorId,conversationId,conv.subjectId(),
+                        resolveAuthoritativeCoachingPeriodId(conv.subjectId()),prepared.createdAt());
+                if (prior!=null && "SCOPE".equals(prior.content())) continuation=PendingPlan.update(prior,wording,input);
+            }
+            if (continuation!=null && mealPlansEnabled && "SCOPE".equals(continuation.content())
+                    && bothChoice)
+                continuation=new PendingPlan("BOTH",continuation.duration(),continuation.start(),continuation.slots(),
+                        continuation.waitingFor(),false);
+            if (continuation!=null && workoutChoice && "SCOPE".equals(continuation.content()))
+                continuation=new PendingPlan("WORKOUT",continuation.duration(),continuation.start(),continuation.slots(),
+                        continuation.waitingFor(),false);
             if (continuation!=null && continuation.cancelled()) pendingWrite=continuation;
             TurnOutcome continuedDraftOutcome = previewText!=null
                     ? new TurnOutcome(previewText,null,"INFORMATION","NONE",List.of(),null,buildRouterSteps(budget),"SUCCEEDED")
@@ -922,6 +982,31 @@ public class AiAgentConversationService {
                             actorId, conv, prepared.turnId(), prepared.timeContext(),
                             intent, normalizedOpKey, budget, workflowDraftService, prepared.run().id())
                     : null;
+            if (continuedDraftOutcome==null && input!=null && workflowDraftService!=null
+                    && (continuation!=null && continuation.awaitingIntent()
+                        || continuation==null && intent.action()==PlanIntent.Action.UPDATE
+                        && input.values().containsKey("preferredDaysPerWeek")
+                        && !intent.localEdit() && !wording.endsWith("?")
+                        && loadOpenDraftIds(conversationId,actorId).isEmpty())) {
+                String question="Bạn muốn tạo giáo án mới hay chỉnh lịch đang có?";
+                var plan=continuation!=null ? continuation : PendingPlan.update(null,wording,input);
+                pendingWrite=new PendingPlan(PendingPlan.INTENT,plan.duration(),plan.start(),plan.slots(),question,false);
+                continuedDraftOutcome=new TurnOutcome(null,question,"CLARIFICATION_REQUIRED","WF_CONTEXT_NEEDS_INPUT",
+                        List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
+            }
+            boolean scopePending=continuation!=null && "SCOPE".equals(continuation.content());
+            if (continuedDraftOutcome==null && workflowDraftService!=null && input!=null && (scopePending ||
+                    intent.action()==PlanIntent.Action.CREATE && intent.domain()==AgentWorkflowRouter.PlanContent.BOTH)) {
+                boolean foodEnabled=mealPlansEnabled;
+                if (scopePending || !foodEnabled || !wording.matches(".*(?:tập và ăn|ăn uống|bữa ăn|thực đơn|dinh dưỡng).*")) {
+                    String question=foodEnabled ? "Bạn muốn chỉ tập hay tập kèm thực đơn?"
+                            : "Thực đơn đang tắt. Bạn muốn chỉ tập không? Chọn “Chỉ tập” để tiếp tục.";
+                    var plan=continuation!=null ? continuation : PendingPlan.update(null,wording,input);
+                    pendingWrite=new PendingPlan("SCOPE",plan.duration(),plan.start(),plan.slots(),question,false);
+                    continuedDraftOutcome=new TurnOutcome(null,question,"CLARIFICATION_REQUIRED","WF_PLAN_SCOPE",
+                            List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
+                }
+            }
             if (continuedDraftOutcome != null) {
                 executionOutcome = continuedDraftOutcome;
                 routingDecision = new WorkflowRouterModels.WorkflowRoutingDecision(
@@ -1022,7 +1107,7 @@ public class AiAgentConversationService {
                         List.of(), null, buildRouterSteps(budget), "SUCCEEDED", resolvedRec);
             } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.NEEDS_CLARIFICATION
                     || routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NEEDS_USER_DATA) {
-                if (input!=null && routingDecision.secondaryRoute()==WorkflowRouterModels.WorkflowRoute.PLAN_RANGE_CREATE) {
+                if (workflowDraftService!=null && input!=null && routingDecision.secondaryRoute()==WorkflowRouterModels.WorkflowRoute.PLAN_RANGE_CREATE) {
                     pendingWrite=continuation!=null ? continuation : PendingPlan.update(null,wording,input);
                 }
                 executionOutcome = new TurnOutcome(
@@ -1038,6 +1123,7 @@ public class AiAgentConversationService {
                 executionOutcome = executeCodeOnlyDraftCommand(
                         actorId, prepared.turnId(), normalizedOpKey, routingDecision, budget);
             } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.PLAN_RANGE_CREATE
+                    && workflowDraftService != null
                     && routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NOT_IMPLEMENTED) {
                 executionOutcome = executePlanRangeContextPreparation(
                         actorId, conv, prepared.turnId(), prepared.run().id(),
@@ -1093,6 +1179,7 @@ public class AiAgentConversationService {
                     executionOutcome = executeViaFastApi(conv, prepared.run(), prepared.turnId(), trimmed, prepared.history(), mediaId,
                             prepared.timeContext(), prepared.coachingMode(), resolvedPeriod, recentRecs, budget, recognitionService);
                 } else {
+                    budget.markSimulated();
                     executionOutcome = executeSimulated(trimmed);
                 }
             }
@@ -1222,6 +1309,7 @@ public class AiAgentConversationService {
                 );
             } else {
                 Map<String, Object> runPayload = new LinkedHashMap<>();
+                if (budget.provenance()!=null) runPayload.put("provenance",budget.provenance());
                 runPayload.put("resultType", outcome.resultType());
                 runPayload.put("reasonCode", outcome.reasonCode());
                 runPayload.put("route", turnMetrics.route().name());
@@ -1276,7 +1364,7 @@ public class AiAgentConversationService {
                     mediaId,
                     prepared.timeContext(),
                     createdDraftSummary,
-                    persistedRec
+                    persistedRec, budget.provenance()
             );
         });
         } finally {
@@ -1791,6 +1879,9 @@ public class AiAgentConversationService {
     private TurnOutcome editProposedPlan(UUID actor, ConversationSummary conv, UUID runId, String operationKey,
             WorkflowRouterModels.WorkflowOperationBudget budget, AiWorkflowDraftService service,
             AiWorkflowDraftModels.WorkflowDraftView active, String message) {
+        if (!plannerWrites.permits(active.workflowType())) return new TurnOutcome(
+                "Tính năng chỉnh sửa giáo án đang tắt. Bạn vẫn có thể xem lại.",null,
+                "INSUFFICIENT_DATA","WF_FEATURE_DISABLED",List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
         var period = active.resolvedPeriod();
         var invalid = new TurnOutcome(null, active.payload().get("days") instanceof Map<?,?> existing && !existing.isEmpty()
                 ? "Bạn muốn chỉnh món hoặc buổi tập nào, vào ngày nào? Hãy kiểm tra giờ trùng."
@@ -1828,7 +1919,9 @@ public class AiAgentConversationService {
             (undoFood?menu:payload).put("days",objectMapper.readValue(objectMapper.writeValueAsString(old.get("days")),Map.class));
         }
         var food = java.util.regex.Pattern.compile("(?:đổi|thay) (?!buổi |giờ |bữa )(?:món )?(.+?) ngày (?:thứ )?([0-9]{1,2}|hai|ba|tư|năm|sáu|bảy) (?:thành|sang|bằng) (.{1,100}?)").matcher(message.replaceFirst(",? giữ nguyên lịch tập$", ""));
-        String newTime=(String)PlanTime.parse(message,active.timeContext(),dateResolver).slots().get("preferredTime");
+        var reschedule = SessionReschedule.parse(message);
+        String newTime=(String)PlanTime.parse(reschedule == null ? message : reschedule.clock(),
+                active.timeContext(),dateResolver).slots().get("preferredTime");
         boolean changeMeal=message.matches(".*bữa (sáng|trưa|tối|phụ).*") || ScopedMealEdit.isItemEdit(message);
         if ((changeMeal || food.matches()) && menu==null) return invalid;
         var snack = java.util.regex.Pattern.compile("thêm (?:một )?bữa phụ sau khi tập(?: ngày (?:thứ )?([1-9][0-9]?))?(?: gồm ([1-9][0-9]{0,3}) ?g (.{1,100}))?").matcher(message);
@@ -1943,6 +2036,7 @@ public class AiAgentConversationService {
             if (!undo && !message.equals("bỏ bài tập ngày chủ nhật") && !ScopedPlanEdit.workout(message,
                     period.startDate(),days,menu,newTime,name->planRangeGenerationServiceProvider.getObject()
                             .editCandidate(context,name),reference,previous)) return invalid;
+            if (!PlanSchedule.valid(days,payload.get("preferences"))) return invalid;
             var report = planEditValidator.validate(context,days,List.of(),payload,active.sourceVersions());
             if (!report.passed()) return invalid;
             payload.put("validationReport",report);
@@ -2101,6 +2195,9 @@ public class AiAgentConversationService {
         boolean addTraining = lower.matches("(?s).*(thêm|bổ sung).*(lịch tập|chương trình tập).*");
         boolean retryFood = lower.contains("thử lại") || MealPlanChatPreferences.isShortAllergyAnswer(trimmedMessage)
                 || MealPlanChatPreferences.isReply(trimmedMessage);
+        if (addFood && !mealPlansEnabled) return new TurnOutcome(
+                "Thực đơn đang tắt. Lịch tập của bạn được giữ nguyên.",null,
+                "INSUFFICIENT_DATA","WF_FEATURE_DISABLED",List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
         if ((addTraining || addFood) && openDraftIds.size() > 1) {
             return new TurnOutcome(null, "Bạn muốn bổ sung vào giáo án nào?", "CLARIFICATION_REQUIRED",
                     "WF_AMBIGUOUS_DRAFT_TARGET", List.of(), null, buildRouterSteps(budget), "SUCCEEDED");
@@ -2435,7 +2532,7 @@ public class AiAgentConversationService {
                                     activeDraft.revision(), cmdKey, "PROVIDE_RANGE_PREFERENCES", parsedPrefs),
                             reply.retry() ? activeDraft.timeContext() : timeContext,
                             reply.time().start()==null && reply.time().days()==null ? null :
-                                    reply.time().resolve(timeContext,activeDraft.resolvedPeriod()));
+                                    reply.time().resolve(timeContext,activeDraft.resolvedPeriod()), budget);
                 }
             }
 
@@ -2657,6 +2754,8 @@ public class AiAgentConversationService {
     private TurnOutcome executePlanRangeContextPreparation(UUID actorId, ConversationSummary conv, UUID turnId,
             UUID runId, AgentTimeContext clock, WorkflowRouterModels.WorkflowRoutingDecision routing,
             String key, WorkflowRouterModels.WorkflowOperationBudget budget, Map<String,Object> slots) {
+        if (!plannerWrites.range()) return new TurnOutcome("Tính năng tạo giáo án đang tắt.",null,
+                "INSUFFICIENT_DATA","WF_FEATURE_DISABLED",List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
         var result=prepareRange(actorId,conv,turnId,runId,clock,routing,key,budget,slots);
         var base=result.pendingDraftCommand();
         if (base==null || slots.isEmpty()) return result;
@@ -2702,7 +2801,7 @@ public class AiAgentConversationService {
                         "PLAN_RANGE_CREATE",
                         timeContext,
                         routing.resolvedPeriod(),
-                        slots,
+                        PlanSchedule.forChat(slots),
                         false
                 )
         );
@@ -3103,13 +3202,13 @@ public class AiAgentConversationService {
                 aiRunId,
                 timeContext,
                 envelope.requestedPeriod(),
-                Map.of(),
+                envelope.sourceVersions(),
                 payload,
                 outcome.summary(),
                 draftMissing,
                 clarification,
                 envelope.warnings(),
-                envelope.sourceVersions(),
+                Map.of(),
                 null
         );
     }
@@ -3204,13 +3303,13 @@ public class AiAgentConversationService {
                 aiRunId,
                 timeContext,
                 envelope.requestedPeriod(),
-                Map.of(),
+                envelope.sourceVersions(),
                 payload,
                 summary,
                 requiredMissing,
                 clarification,
                 envelope.warnings(),
-                envelope.sourceVersions(),
+                Map.of(),
                 null
         );
     }
@@ -3738,6 +3837,7 @@ public class AiAgentConversationService {
             return new TurnOutcome(null, null, "INSUFFICIENT_DATA", "PROVIDER_ERROR", List.of(), null, List.of(), "FAILED");
         }
 
+        if (budget!=null && "simulated".equalsIgnoreCase(String.valueOf(resp.get("provider")))) budget.markSimulated();
         if (budget != null && resp.get("usage") instanceof Map<?, ?> usageMap) {
             int mc = usageMap.get("modelCalls") instanceof Number n ? n.intValue() : 0;
             int vc = usageMap.get("visionCalls") instanceof Number n ? n.intValue() : 0;
@@ -4018,7 +4118,9 @@ public class AiAgentConversationService {
     private List<TurnView> loadTurnsPageDesc(UUID conversationId, Integer beforeTurnIndex, int fetchLimit) {
         if (beforeTurnIndex == null) {
             return jdbcTemplate.query("""
-                    SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                    SELECT t.id, t.turn_index, t.ai_run_id,
+                       (SELECT r.output_payload->>'provenance' FROM fitness.ai_runs r WHERE r.id=t.ai_run_id) AS provenance,
+                       t.user_message, t.assistant_message, t.clarification_question,
                            t.result_type, t.reason_code, t.citations_json::text AS citations_text,
                            t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
                            t.time_context_json::text AS time_context_text,
@@ -4047,7 +4149,9 @@ public class AiAgentConversationService {
                     """, (rs, rowNum) -> mapTurnRow(rs, conversationId), conversationId, fetchLimit);
         }
         return jdbcTemplate.query("""
-                SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                SELECT t.id, t.turn_index, t.ai_run_id,
+                       (SELECT r.output_payload->>'provenance' FROM fitness.ai_runs r WHERE r.id=t.ai_run_id) AS provenance,
+                       t.user_message, t.assistant_message, t.clarification_question,
                        t.result_type, t.reason_code, t.citations_json::text AS citations_text,
                        t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
                        t.time_context_json::text AS time_context_text,
@@ -4116,7 +4220,9 @@ public class AiAgentConversationService {
 
     private Optional<TurnView> findTurnById(UUID conversationId, UUID turnId) {
         List<TurnView> rows = jdbcTemplate.query("""
-                SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                SELECT t.id, t.turn_index, t.ai_run_id,
+                       (SELECT r.output_payload->>'provenance' FROM fitness.ai_runs r WHERE r.id=t.ai_run_id) AS provenance,
+                       t.user_message, t.assistant_message, t.clarification_question,
                        t.result_type, t.reason_code, t.citations_json::text AS citations_text,
                        t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
                        t.time_context_json::text AS time_context_text,
@@ -4146,7 +4252,9 @@ public class AiAgentConversationService {
 
     private Optional<TurnView> findTurnByOperationKey(UUID conversationId, String operationKey) {
         List<TurnView> rows = jdbcTemplate.query("""
-                SELECT t.id, t.turn_index, t.ai_run_id, t.user_message, t.assistant_message, t.clarification_question,
+                SELECT t.id, t.turn_index, t.ai_run_id,
+                       (SELECT r.output_payload->>'provenance' FROM fitness.ai_runs r WHERE r.id=t.ai_run_id) AS provenance,
+                       t.user_message, t.assistant_message, t.clarification_question,
                        t.result_type, t.reason_code, t.citations_json::text AS citations_text,
                        t.proposal_draft_json::text AS draft_text, t.status, t.created_at, t.attached_media_id,
                        t.time_context_json::text AS time_context_text,
@@ -4201,7 +4309,7 @@ public class AiAgentConversationService {
                 (UUID) rs.getObject("attached_media_id"),
                 parseTimeContext(rs.getString("time_context_text")),
                 draftSummary,
-                recognition
+                recognition, rs.getString("provenance")
         );
     }
 

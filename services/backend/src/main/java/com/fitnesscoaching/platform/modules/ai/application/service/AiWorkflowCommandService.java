@@ -72,6 +72,12 @@ import java.util.regex.Pattern;
  */
 @Service
 public class AiWorkflowCommandService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private InternalPilotAccess internalPilot = new InternalPilotAccess(false, "", null);
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlannerWritePolicy plannerWrites;
+
 
     private static final Pattern COMMAND_KEY_PATTERN = Pattern.compile("^[A-Za-z0-9:_-]{1,120}$");
     private static final Set<String> FORBIDDEN_PATCH_KEYS = Set.of(
@@ -318,6 +324,7 @@ public class AiWorkflowCommandService {
 
             Instant now = Instant.now(clock);
             validateMutableStateAndRevision(draft, expectedRevision, now, false);
+            plannerWrites.require(draft.workflowType());
             boolean allowNeedsInputRangePatch = draft.workflowType() == WorkflowType.PLAN_RANGE_CREATE
                     && draft.status() == WorkflowDraftStatus.NEEDS_INPUT
                     && hasGeneratedPlanDays(currentView.payload());
@@ -452,6 +459,12 @@ public class AiWorkflowCommandService {
     // Only server-parsed chat slots can enter this overload. Public form keys stay allowlisted.
     WorkflowCommandResponse clarifyDraft(UUID actorId, UUID draftId, ClarifyWorkflowDraftRequest request,
                                          AgentTimeContext turnClock, AgentResolvedPeriod period) {
+        return clarifyDraft(actorId, draftId, request, turnClock, period, null);
+    }
+
+    WorkflowCommandResponse clarifyDraft(UUID actorId, UUID draftId, ClarifyWorkflowDraftRequest request,
+                                         AgentTimeContext turnClock, AgentResolvedPeriod period,
+                                         WorkflowRouterModels.WorkflowOperationBudget turnBudget) {
         long startNanos = System.nanoTime();
         if (actorId == null || draftId == null || request == null) {
             throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
@@ -489,18 +502,17 @@ public class AiWorkflowCommandService {
         if (period != null) fpInput.put("proposalPeriod",period.toBindingMap());
         String fingerprint = draftService.computeFingerprint(fpInput);
 
-        if ("PROVIDE_RANGE_PREFERENCES".equals(clarificationType)
-                && Boolean.TRUE.equals(safeSelection.get("requireGeneration"))) {
-            PlanRangeGenerationService genCheck = planRangeGenerationServiceProvider != null
-                    ? planRangeGenerationServiceProvider.getIfAvailable()
-                    : null;
-            if (genCheck == null || !genCheck.isEnabled()) {
-                throw new AiWorkflowException(HttpStatus.SERVICE_UNAVAILABLE, "WF_FEATURE_DISABLED",
-                        "Tính năng tạo giáo án nhiều ngày hiện đang tắt trên máy chủ.");
-            }
-        }
+        // Resolve replay before a disabled flag or any new validation/generation work.
+        var prior = txTemplate.execute(status -> {
+            var header = authorizeAndAcquireLocks(actorId, draftId, commandKey, false);
+            var view = loadViewStrict(header, header.currentRevision());
+            verifyDraftAuthority(actorId, header, view.payload(), view.sourceVersions(), view.references());
+            var receipt = checkExistingReceipt(actorId, commandKey, fingerprint, startNanos);
+            if (receipt.isEmpty()) plannerWrites.require(header.workflowType());
+            return receipt;
+        });
+        if (prior != null && prior.isPresent()) return prior.get();
 
-        // Pre-validate & rebuild range context OUTSIDE DB transaction (avoids holding locks across WF-19 REQUIRES_NEW)
         final RangeAttempt attempt = "PROVIDE_RANGE_PREFERENCES".equals(clarificationType)
                 ? validatedSelection(actorId,draftId,expectedRevision,safeSelection,turnClock,period)
                 : new RangeAttempt(Map.of(),null,null);
@@ -519,7 +531,7 @@ public class AiWorkflowCommandService {
             if (genService != null && genService.isEnabled()) {
                 return executePlanRangeClarifyAndGenerate(
                         actorId, draftId, commandKey, expectedRevision, fingerprint,
-                        validatedRangePrefs, prebuiltRangeEnvelope, genService, startNanos);
+                        validatedRangePrefs, prebuiltRangeEnvelope, genService, startNanos, turnBudget);
             }
         }
         if ("REVALIDATE_PLAN_RANGE".equals(clarificationType)) {
@@ -1197,6 +1209,7 @@ public class AiWorkflowCommandService {
 
             Instant now = Instant.now(clock);
             validateMutableStateAndRevision(draft, expectedRevision, now, false);
+            plannerWrites.require(draft.workflowType());
             if (aiRunId != null) {
                 translateDraftExceptions(() -> {
                     draftService.verifyAiRunValidForMutation(aiRunId, actorId, draft.subjectId());
@@ -1382,6 +1395,7 @@ public class AiWorkflowCommandService {
                 );
             }
 
+            plannerWrites.require(draft.workflowType());
             // 5. Reject fake DRAFT_READY when required data/period/plan days are missing
             List<String> safeMissing = missingData != null ? missingData : currentView.missingData();
             AgentResolvedPeriod nextPeriod = resolvedPeriod != null ? resolvedPeriod : currentView.resolvedPeriod();
@@ -1389,7 +1403,8 @@ public class AiWorkflowCommandService {
                 if (!safeMissing.isEmpty()
                         || safePayload.isEmpty()
                         || (nextPeriod != null && nextPeriod.status() != AgentResolvedPeriod.Status.RESOLVED)
-                        || (draft.workflowType() == WorkflowType.PLAN_RANGE_CREATE && !hasGeneratedPlanDays(safePayload))) {
+                        || (draft.workflowType() == WorkflowType.PLAN_RANGE_CREATE && (!hasGeneratedPlanDays(safePayload)
+                            || !PlanSchedule.valid((Map<?,?>)safePayload.get("days"),safePayload.get("preferences"))))) {
                     throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                             "Cannot set DRAFT_READY when required data, resolvedPeriod, or plan days are missing.");
                 }
@@ -1542,6 +1557,7 @@ public class AiWorkflowCommandService {
             throw new AiWorkflowException(HttpStatus.NOT_FOUND, "WF_DRAFT_NOT_FOUND", "Workflow draft not found.");
         }
         DraftHeader initial = draftOpt.get();
+        internalPilot.check(actorId, initial.subjectId(), initial.actorRole(), initial.coachingMode());
         if (!initial.actorId().equals(actorId)) {
             throw new AiWorkflowException(HttpStatus.FORBIDDEN, "WF_ACCESS_DENIED", "Access denied to workflow draft.");
         }
@@ -2477,6 +2493,10 @@ public class AiWorkflowCommandService {
             if ("requireGeneration".equals(key)) {
                 continue;
             }
+            if ("scheduleResolution".equals(key) && ("ADD".equals(entry.getValue()) || "REPLACE".equals(entry.getValue()))) {
+                validated.put(key,entry.getValue());
+                continue;
+            }
             if (!ALLOWED_RANGE_PREFERENCE_KEYS.contains(key)) {
                 throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                         "Unsupported preference field in selection: " + key);
@@ -2487,14 +2507,14 @@ public class AiWorkflowCommandService {
             }
             switch (key) {
                 case "preferredDaysPerWeek" -> {
-                    if (!(val instanceof Number n) || n.intValue() < 1 || n.intValue() > 7) {
+                    if (!(val instanceof Number n) || n.doubleValue()!=n.intValue() || n.intValue() < 1 || n.intValue() > 7) {
                         throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                                 "preferredDaysPerWeek must be an integer between 1 and 7.");
                     }
                     validated.put(key, n.intValue());
                 }
                 case "preferredSessionMinutes" -> {
-                    if (!(val instanceof Number n) || n.intValue() < 15 || n.intValue() > 180) {
+                    if (!(val instanceof Number n) || n.doubleValue()!=n.intValue() || n.intValue() < 15 || n.intValue() > 180) {
                         throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                                 "preferredSessionMinutes must be an integer between 15 and 180.");
                     }
@@ -2592,7 +2612,7 @@ public class AiWorkflowCommandService {
                 "PLAN_RANGE_CREATE",
                 refreshToNow ? refreshTimeContextToNow(view.timeContext()) : turnClock != null ? turnClock : view.timeContext(),
                 period != null ? period : view.resolvedPeriod(),
-                mergedPrefs,
+                view.sourceTurnId()!=null ? PlanSchedule.forChat(mergedPrefs) : mergedPrefs,
                 includeNutrition
         ));
     }
@@ -2607,6 +2627,9 @@ public class AiWorkflowCommandService {
                 }
             });
         }
+        if (newPrefs.containsKey("scheduleResolution") && !merged.containsKey("pendingExclusions"))
+            throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
+                    "Không có lựa chọn ngày nghỉ đang chờ xác nhận.");
         return PlanReply.merge(merged,newPrefs);
     }
 
@@ -2969,6 +2992,11 @@ public class AiWorkflowCommandService {
                 throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                         "REVALIDATE_PLAN_RANGE is only supported for PLAN_RANGE_CREATE drafts.");
             }
+            if (currentView.payload().get("days") instanceof Map<?,?> days &&
+                    !PlanSchedule.valid(days,currentView.payload().get("preferences"))) {
+                throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY,"WF_VALIDATION_FAILED",
+                        "Kiểm tra lại ngày nghỉ và số buổi trước khi xác nhận.");
+            }
             if (!reviewedCodes.isEmpty() && (!(currentView.payload().get("validationReport") instanceof Map<?, ?> prior)
                     || !PlanRangeReferenceReview.matchesPreviousReport(prior, reviewSelection, reviewedCodes))) {
                 throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_REVISION_CONFLICT", "Các lưu ý đã thay đổi. Vui lòng xem lại giáo án mới nhất.");
@@ -3043,7 +3071,7 @@ public class AiWorkflowCommandService {
                         "Không thể kiểm chứng giáo án do lỗi nguồn dữ liệu.");
             }
 
-            boolean passed = report.status() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationOutcomeStatus.PASSED;
+            boolean passed = PlanSchedule.valid(daysMap,basePayload.get("preferences")) && report.status() == com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.ValidationOutcomeStatus.PASSED;
             boolean waitingForFood = Boolean.TRUE.equals(currentView.payload().get("combinedRequested"))
                     && (!(currentView.payload().get("nutritionPlan") instanceof Map<?,?> menu)
                     || !Set.of("VALIDATED","UNVERIFIED").contains(String.valueOf(menu.get("validationStatus"))));
@@ -3503,7 +3531,8 @@ public class AiWorkflowCommandService {
             Map<String, Object> validatedRangePrefs,
             WorkflowRangeContextModels.WorkflowRangeContextEnvelope envelope,
             PlanRangeGenerationService genService,
-            long startNanos
+            long startNanos,
+            WorkflowRouterModels.WorkflowOperationBudget turnBudget
     ) {
         // Phase 1 (TX): authorize, replay/in-flight check, source drift check, insert IN_FLIGHT receipt
         record Phase1Result(WorkflowCommandResponse replayed, WorkflowDraftView currentView) {}
@@ -3545,8 +3574,10 @@ public class AiWorkflowCommandService {
         }
 
         // Phase 2 (OUTSIDE TX): run generator + minimum WF-21 validator
-        WorkflowRouterModels.WorkflowOperationBudget budget = new WorkflowRouterModels.WorkflowOperationBudget(
+        // A chat continuation belongs to its original turn, including token, retry and time limits.
+        var budget = turnBudget != null ? turnBudget : new WorkflowRouterModels.WorkflowOperationBudget(
                 5, 1, 8, 1, 25_000L, startNanos);
+        budget.limitDeadline(startNanos, 25_000L);
         PlanRangeGenerationService.GenerationOutcome outcome = genService.generateAndValidate(
                 envelope,
                 extractImageConstraintsFromDraft(p1 != null ? p1.currentView() : null),

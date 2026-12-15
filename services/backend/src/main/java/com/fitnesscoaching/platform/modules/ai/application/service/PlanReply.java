@@ -5,7 +5,8 @@ import java.util.regex.Pattern;
 
 /** Only deterministic proposal slots. Never accepts authority or catalog identifiers. */
 record PlanReply(PlanTime time, Map<String,Object> values, String question, boolean retry, boolean resume) {
-    private static final Pattern WEIGHTS=Pattern.compile(PlanTime.NUMBER+" (?:quả |chiếc )?tạ(?: đơn)? *(\\d{1,3}(?:[.,]\\d{1,2})?) *kg\\b");
+    private static final Pattern WEIGHTS=Pattern.compile("(?U)"+PlanTime.NUMBER+" (?:quả |chiếc |cặp |đôi )?tạ(?: đơn)?\\b(?! đòn)");
+    private static final Pattern EACH=Pattern.compile("(?U)\\bmỗi (?:quả|chiếc|tạ)(?: nặng)? *(\\d{1,3}(?:[.,]\\d{1,2})?) *kg\\b");
     private static final Map<String,String> EQUIPMENT=Map.of(
             "tạ đơn","DUMBBELL","dumbbell","DUMBBELL","tạ đòn","BARBELL","barbell","BARBELL",
             "dây kháng lực","RESISTANCE_BAND","resistance band","RESISTANCE_BAND",
@@ -24,23 +25,34 @@ record PlanReply(PlanTime time, Map<String,Object> values, String question, bool
         else if (s.contains("phòng gym")) values.put("trainingLocation","GYM");
         List<String> positive=new ArrayList<>(), negative=new ArrayList<>();
         var weight=WEIGHTS.matcher(s);
-        if (weight.find() && PlanTime.number(weight.group(1))>0 && PlanTime.number(weight.group(1))<=100
-                && Double.parseDouble(weight.group(2).replace(',','.'))>0 && !s.substring(0,weight.start()).matches(".*không (?:có|dùng) $")) {
-            positive.add("DUMBBELL");
-            values.put("dumbbellQuantity",PlanTime.number(weight.group(1)));
-            values.put("weightPerDumbbellKg",new java.math.BigDecimal(weight.group(2).replace(',','.')));
+        if (weight.find() && !s.substring(0,weight.start()).matches(".*không (?:có|dùng) $")) {
+            int count=PlanTime.number(weight.group(1)) * (weight.group().matches(".* (cặp|đôi) .*") ? 2 : 1);
+            if (count>0 && count<=100) {
+                positive.add("DUMBBELL");
+                values.put("dumbbellQuantity",count);
+                var each=EACH.matcher(s);
+                if (!s.contains("tổng") && each.find()) {
+                    var kg=new java.math.BigDecimal(each.group(1).replace(',','.'));
+                    if (kg.signum()>0 && !each.find()) values.put("weightPerDumbbellKg",kg);
+                }
+            }
         }
-        for (String clause : s.split("nhưng|[,;]|\\bvà\\b")) {
+        // Bind negation to the equipment it precedes, never to a different fact in the turn.
+        for (String clause : raw.toLowerCase(Locale.ROOT).split("(?U)\\b(?:nhưng|và)\\b|[.!?,;\\r\\n]+")) {
+            String segment=clause.replaceAll("\\s+"," ").strip();
             EQUIPMENT.forEach((word,code)->{
-                if (clause.contains(word)) {
-                    var list=clause.matches(".*(?:không có|không dùng|thiếu) .*")?negative:positive;
+                int at=segment.indexOf(word);
+                if (at>=0) {
+                    String before=segment.substring(0,at);
+                    var list=before.matches(".*(?:không có|không dùng|thiếu) (?:[0-9]+ (?:quả |chiếc |cặp |đôi )?)?$")
+                            ? negative : positive;
                     if (!list.contains(code)) list.add(code);
                 }
             });
-        }
-        if (s.matches(".*(?:không dùng|không có|có) tạ(?! đơn| đòn)(?:[ ,;].*|$)")) {
-            var list=s.matches(".*không (?:dùng|có) tạ.*")?negative:positive;
-            if (!list.contains("DUMBBELL")) list.add("DUMBBELL");
+            if (segment.matches(".*(?:không dùng|không có|có) tạ(?! đơn| đòn)(?: .*|$)")) {
+                var list=segment.matches(".*không (?:dùng|có) tạ.*")?negative:positive;
+                if (!list.contains("DUMBBELL")) list.add("DUMBBELL");
+            }
         }
         if (!Collections.disjoint(negative,positive)) ask="Bạn có thể xác nhận lại dụng cụ đang có không?";
         if (!negative.isEmpty()) values.put("excludedEquipment",negative);
@@ -71,7 +83,9 @@ record PlanReply(PlanTime time, Map<String,Object> values, String question, bool
 
     static Map<String,Object> merge(Map<String,Object> previous, Map<String,Object> patch) {
         var merged=new LinkedHashMap<>(previous);
+        if (patch.containsKey("dumbbellQuantity")) merged.remove("weightPerDumbbellKg");
         merged.putAll(patch);
+        PlanSchedule.merge(previous,patch,merged);
         for (String key:List.of("equipment","excludedEquipment","limitations","allergies","foodRestrictions")) {
             if (patch.get(key) instanceof List<?> incoming) {
                 var union=new LinkedHashSet<Object>();

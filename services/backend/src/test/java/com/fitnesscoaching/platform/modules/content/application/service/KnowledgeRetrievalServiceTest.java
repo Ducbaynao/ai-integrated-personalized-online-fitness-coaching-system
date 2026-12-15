@@ -353,4 +353,16 @@ class KnowledgeRetrievalServiceTest {
             }
         }
     }
+    @Test
+    void pilotUsesFoldedTermsAndNoExternalEmbedding() {
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "internalPilot", true);
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "lexicalOnly", true);
+        assertThat(KnowledgeRetrievalService.pilotQuery("Giấc ngủ và cân nặng?"))
+                .isEqualTo("giac & ngu & can & nang");
+        assertThat(service.retrieveActiveKnowledge("Tôi có", List.of("WHO-PA-SB-2020"), 2)).isEmpty();
+        assertThat(service.retrieveActiveKnowledge("giấc ngủ", List.of("OTHER"), 2)).isEmpty();
+        org.mockito.Mockito.verifyNoInteractions(jdbcTemplate);
+        service.retrieveActiveKnowledge("Giấc ngủ và cân nặng", List.of("NIDDK-WEIGHT-FACTORS-2023"), 2);
+        org.mockito.Mockito.verifyNoInteractions(embeddingModelPort);
+    }
 }

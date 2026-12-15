@@ -1,10 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   authApi,
+  blockPrivateRequests,
   invalidateAuthSession,
   invalidateCapabilitySession,
   registerSessionExpiredHandler,
 } from '@/services/apiClient';
+import { AppState } from 'react-native';
 import { capabilityStorage, tokenStorage } from '@/services/storage';
 import { clearQueryCache, queryClient } from '@/services/queryClient';
 import { pushApi } from '@/services/pushApi';
@@ -26,6 +28,7 @@ export type AuthStatus =
   | 'AUTHENTICATED';
 
 export interface AuthContextType {
+  privateGate?: 'checking' | 'offline' | 'denied' | null;
   status: AuthStatus;
   user: CurrentUserResponse | null;
   activeCapability: ActiveCapability | null;
@@ -85,6 +88,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     activeCapabilityRef.current = activeCapability;
   }, [activeCapability]);
+
+  const [privateGate, setGate] = useState<AuthContextType['privateGate']>(null);
+  const foreground = useRef(!AppState.currentState || AppState.currentState === 'active');
+  const check = useRef(0);
+  const gate = useCallback((next: AuthContextType['privateGate']) => {
+    const value = foreground.current ? next : 'checking';
+    blockPrivateRequests?.(!!value);
+    setGate(value);
+  }, []);
 
   const handleSessionExpired = useCallback(() => {
     sessionEpochRef.current += 1;
@@ -188,8 +200,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(currentUser);
     setActiveCapabilityState(resolved);
     setRestoreError(null);
+    gate(null);
     setStatus('AUTHENTICATED');
-  }, []);
+  }, [gate]);
 
   useEffect(() => {
     const initialRestore = Promise.resolve().then(restoreSession);
@@ -201,6 +214,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [restoreSession]);
 
   const login = useCallback(async (data: LoginRequest): Promise<TokenPairResponse> => {
+    gate('checking');
+    statusRef.current = 'UNAUTHENTICATED';
     invalidateAuthSession?.();
     sessionEpochRef.current += 1;
     capabilityEpochRef.current += 1;
@@ -245,11 +260,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     statusRef.current = 'AUTHENTICATED';
     setSessionNotice(null);
     setRestoreError(null);
+    gate(null);
     setUser(tokenPair.user);
     setActiveCapabilityState(resolved);
     setStatus('AUTHENTICATED');
     return tokenPair;
-  }, []);
+  }, [gate]);
 
   const register = useCallback(async (data: RegisterRequest): Promise<RegistrationResponse> => {
     return authApi.register(data);
@@ -260,6 +276,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async (): Promise<void> => {
+    gate('checking');
+    statusRef.current = 'UNAUTHENTICATED';
     invalidateAuthSession?.();
     sessionEpochRef.current += 1;
     capabilityEpochRef.current += 1;
@@ -286,14 +304,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
     }
-  }, []);
+  }, [gate]);
 
   const refreshUser = useCallback(
     async (_preferredCapability?: ActiveCapability | null, checkingPermissions = false): Promise<CurrentUserResponse> => {
       const startedSessionEpoch = sessionEpochRef.current;
       const startedCapabilityEpoch = capabilityEpochRef.current;
+      const attempt = ++check.current;
       const startedUserId = userRef.current?.id ?? null;
       const isStaleRefresh = () =>
+        attempt !== check.current || !foreground.current ||
         sessionEpochRef.current !== startedSessionEpoch ||
         capabilityEpochRef.current !== startedCapabilityEpoch ||
         statusRef.current !== 'AUTHENTICATED';
@@ -302,13 +322,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new ApiError(401, 'Phiên đăng nhập chưa được xác thực.');
       }
 
-      const currentUser = await authApi.getCurrentUser();
+      let currentUser: CurrentUserResponse;
+      try {
+        currentUser = await authApi.getCurrentUser();
+      } catch (error) {
+        if (!isStaleRefresh()) {
+          const denied = error instanceof ApiError && [401, 403].includes(error.status);
+          gate(denied ? 'denied' : 'offline');
+        }
+        throw error;
+      }
       if (isStaleRefresh()) {
         throw new ApiError(401, 'Phiên đăng nhập hoặc vai trò đã thay đổi.');
       }
 
-      const resolved = resolveInitialCapability(currentUser);
-      if (checkingPermissions && startedUserId === currentUser.id && activeCapabilityRef.current === resolved &&
+      // Only a current refresh may invalidate private data. A different actor must sign in.
+      if (startedUserId !== currentUser.id) {
+        gate('denied');
+        clearQueryCache();
+        throw new ApiError(403, 'Tài khoản đã thay đổi.');
+      }
+
+      // Only preserve a workspace preference while Trainer eligibility stays valid.
+      const eligible = resolveInitialCapability(currentUser);
+      const resolved = eligible === 'TRAINER' && resolveInitialCapability(userRef.current) === 'TRAINER'
+        ? resolveActiveCapability(currentUser, _preferredCapability ?? activeCapabilityRef.current)
+        : eligible;
+      if (checkingPermissions && activeCapabilityRef.current === resolved &&
           userRef.current?.capabilities?.hasStudentProfile === currentUser.capabilities?.hasStudentProfile &&
           userRef.current?.capabilities?.hasTrainerProfile === currentUser.capabilities?.hasTrainerProfile &&
           userRef.current?.capabilities?.canCoach === currentUser.capabilities?.canCoach) return currentUser;
@@ -324,13 +364,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if ((startedUserId && startedUserId !== currentUser.id) || activeCapabilityRef.current !== resolved ||
+      if (activeCapabilityRef.current !== resolved ||
           userRef.current?.capabilities?.hasStudentProfile !== currentUser.capabilities?.hasStudentProfile ||
+          userRef.current?.capabilities?.hasTrainerProfile !== currentUser.capabilities?.hasTrainerProfile ||
           userRef.current?.capabilities?.canCoach !== currentUser.capabilities?.canCoach) {
         capabilityEpochRef.current += 1;
         invalidateCapabilitySession?.();
         clearQueryCache();
       }
+      gate(null);
       userRef.current = currentUser;
       activeCapabilityRef.current = resolved;
       setUser(currentUser);
@@ -338,11 +380,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setActiveCapabilityState(resolved);
       return currentUser;
     },
-    []
+    [gate]
   );
 
   useEffect(() => {
-    if (status !== 'AUTHENTICATED' || !user?.capabilities?.hasTrainerProfile) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      const active = state === 'active';
+      if (active === foreground.current) return;
+      foreground.current = active;
+      check.current++;
+      gate('checking');
+      if (active && statusRef.current === 'AUTHENTICATED') {
+        void refreshUser().catch(() => undefined);
+      }
+    });
+    return () => subscription?.remove();
+  }, [gate, refreshUser]);
+
+  useEffect(() => {
+    if (privateGate || status !== 'AUTHENTICATED' || !user?.capabilities?.hasTrainerProfile) return;
     let busy = false;
     const timer = setInterval(() => {
       if (busy) return;
@@ -350,7 +406,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       void refreshUser(undefined, true).catch(() => undefined).finally(() => { busy = false; });
     }, 60000);
     return () => clearInterval(timer);
-  }, [status, user?.id, user?.capabilities?.hasTrainerProfile, refreshUser]);
+  }, [privateGate, status, user?.id, user?.capabilities?.hasTrainerProfile, refreshUser]);
 
   const setActiveCapability = useCallback(
     async (capability: ActiveCapability): Promise<void> => {
@@ -394,6 +450,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         status,
+        privateGate,
         user,
         activeCapability,
         isLoading: status === 'INITIALIZING',

@@ -65,6 +65,9 @@ import java.util.regex.Pattern;
  */
 @Service
 public class AiWorkflowDraftService {
+    @org.springframework.beans.factory.annotation.Autowired
+    private PlannerWritePolicy plannerWrites;
+
 
     private static final int MAX_EMBEDDED_IMAGE_HINT_CHARS = 32_768;
     private static final Pattern SHA256_HEX_PATTERN = Pattern.compile("^[0-9a-fA-F]{64}$");
@@ -347,6 +350,12 @@ public class AiWorkflowDraftService {
                 }
             }
 
+            plannerWrites.require(draft.workflowType());
+            if (draft.workflowType()==WorkflowType.PLAN_RANGE_CREATE && cmd.nextStatus()==WorkflowDraftStatus.DRAFT_READY
+                    && safePayload.get("days") instanceof Map<?,?> days &&
+                    !PlanSchedule.valid(days,safePayload.get("preferences")))
+                throw new AiRunLifecycleConflictException("Schedule violates confirmed day constraints.");
+            if (combined) plannerWrites.require(WorkflowType.PLAN_RANGE_CREATE);
             if (draft.status().isTerminal()) {
                 throw new AiRunLifecycleConflictException("Cannot mutate draft in terminal state: " + draft.status());
             }

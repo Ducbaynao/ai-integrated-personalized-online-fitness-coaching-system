@@ -179,6 +179,14 @@ async function performTokenRefresh(expectedEpoch: number): Promise<TokenPairResp
 /**
  * Core HTTP request runner with automatic Bearer token injection and single-flight 401 refresh.
  */
+// Close the dispatch window synchronously, including requests awaiting token storage.
+let privateAccessBlocked = false;
+let visibilityEpoch = 0;
+export function blockPrivateRequests(blocked: boolean) {
+  if (blocked) visibilityEpoch++;
+  privateAccessBlocked = blocked;
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (agentQa) return qaRequest<T>(path, options);
   const {
@@ -192,7 +200,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     headers = {},
     ...rest
   } = options;
+  const privatePath = /^[/]?(ai|planner)[/]/.test(path);
+  const visibility = visibilityEpoch;
   const isSessionBindingValid = () =>
+    (!privatePath || (!privateAccessBlocked && visibility === visibilityEpoch)) &&
     (expectedAuthEpoch === undefined || expectedAuthEpoch === tokenEpoch) &&
     (expectedCapabilityEpoch === undefined || expectedCapabilityEpoch === capabilityEpoch);
   if (!isSessionBindingValid()) {
@@ -286,7 +297,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     }
   }
 
-  return parseResponse<T>(response);
+  const result = await parseResponse<T>(response);
+  if (privatePath && !isSessionBindingValid()) throw staleAuthSessionError();
+  return result;
 }
 
 /** Authenticated binary read. Never expose a public storage URL or cache the response. */
