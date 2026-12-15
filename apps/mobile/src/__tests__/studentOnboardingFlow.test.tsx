@@ -68,7 +68,6 @@ jest.mock('@/services/studentProfileApi', () => ({
   studentProfileApi: {
     createStudentProfile: jest.fn(),
     getMyStudentProfile: jest.fn(),
-    updateMyStudentProfile: jest.fn(),
   },
 }));
 

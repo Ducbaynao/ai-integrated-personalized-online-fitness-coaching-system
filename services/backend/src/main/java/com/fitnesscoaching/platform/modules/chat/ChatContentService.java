@@ -122,9 +122,25 @@ class ChatContentService {
         db.update("DELETE FROM fitness.chat_upload_cleanup WHERE object_key=?",object);
         return new Sent(id);
     }
+    // Direct history survives a block between friends. For groups retain the
+    // per-sender block filter and frozen audience. Coaching has its own policy.
+    private boolean readWithoutGroupFilter(UUID actor,Channel channel,UUID thread) {
+        if(channel==Channel.COACHING) {
+            coaching.detail(actor,thread);
+            return true;
+        }
+        try {
+            var current=social.thread(actor,thread);
+            if ("DIRECT".equals(current.kind())) {
+                if (!current.sendAllowed() && !current.members().stream().allMatch(m->social.active(m.id()))) throw denied();
+                return true;
+            }
+            if (!current.sendAllowed()) throw denied();
+            return false;
+        } catch(SocialChatService.Failure f) { throw new ChatFailure(f.code,f.status); }
+    }
     private Map<String,Object> row(UUID actor,Channel channel,UUID thread,UUID id) {
-        if(channel==Channel.COACHING) coaching.detail(actor,thread);
-        else access(actor,channel,thread);
+        boolean direct=readWithoutGroupFilter(actor,channel,thread);
         var rows=db.queryForList("""
               SELECT m.content_kind,m.sent_at,m.sender_id,m.content_revoked_at,p.snapshot::text,p.duration_ms,
                      mf.content_type,mf.object_key,mf.size_bytes
@@ -135,7 +151,7 @@ class ChatContentService {
               AND (m.sender_id=? OR EXISTS(SELECT 1 FROM fitness.chat_content_audience r WHERE r.message_id=m.id AND r.user_id=?))
               AND (? OR NOT EXISTS(SELECT 1 FROM fitness.social_connections sc WHERE sc.status='BLOCKED'
                   AND sc.user_low=least(m.sender_id,?::uuid) AND sc.user_high=greatest(m.sender_id,?::uuid)))
-              """,id,thread,actor,actor,channel==Channel.COACHING,actor,actor);
+              """,id,thread,actor,actor,direct,actor,actor);
         if(rows.isEmpty()) throw denied();
         return rows.getFirst();
     }
@@ -144,8 +160,8 @@ class ChatContentService {
     @Transactional(readOnly=true)
     public ContentPage items(UUID actor,Channel channel,UUID thread,String kind,String cursor) {
         if(kind==null||!Set.of("PHOTO","VOICE","PLAN","METRICS").contains(kind)||cursor!=null&&cursor.length()>256) throw new ChatFailure("VALIDATION_FAILED",400);
-        if(channel==Channel.COACHING) coaching.detail(actor,thread); else access(actor,channel,thread);
-        var args=new ArrayList<Object>(List.of(thread,kind,actor,actor,channel==Channel.COACHING,actor,actor));
+        boolean direct=readWithoutGroupFilter(actor,channel,thread);
+        var args=new ArrayList<Object>(List.of(thread,kind,actor,actor,direct,actor,actor));
         String before="";
         if(cursor!=null) {
             try {
@@ -198,6 +214,10 @@ class ChatContentService {
     }
     @Transactional
     public void revoke(UUID actor,Channel channel,UUID thread,UUID id) {
+        if (channel==Channel.SOCIAL) {
+            try { social.checkDirectRevocation(actor,thread); }
+            catch (SocialChatService.Failure f) { throw denied(); }
+        }
         int count=db.update("""
                 UPDATE fitness.messages m SET content_revoked_at=coalesce(content_revoked_at,clock_timestamp()),body='Nội dung đã được thu hồi'
                 FROM fitness.conversations c WHERE c.id=m.conversation_id AND m.id=? AND m.sender_id=? AND c.id=?

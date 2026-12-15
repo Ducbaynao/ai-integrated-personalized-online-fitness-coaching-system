@@ -62,7 +62,7 @@ public class ChatAccountErasureService implements ChatAccountErasure {
     public void redactSentMessages(UUID userId) {
         jdbc.update("DELETE FROM fitness.social_chat_commands WHERE actor_id=?", userId);
         jdbc.update("DELETE FROM fitness.social_qr_codes WHERE user_id=?", userId);
-        jdbc.update("UPDATE fitness.social_connections SET status='CANCELLED',blocked_by=NULL,version=version+1 WHERE user_low=? OR user_high=?", userId, userId);
+        jdbc.update("UPDATE fitness.social_connections SET status='CANCELLED',blocked_by=NULL,blocked_as_friends=false,version=version+1 WHERE user_low=? OR user_high=?", userId, userId);
         // Keep the other participant's messages and the conversation identity/history.
         jdbc.update("""
                 UPDATE fitness.media_files mf SET original_filename=NULL,checksum_sha256=NULL

@@ -121,7 +121,7 @@ export function createChatDraftStore(owner: string): ChatDraftStore & { owner: s
 }
 export type ChatDraft = { text: string; pending: SendChatBody | null };
 export type ChatDraftStore = { read: () => ChatDraft; write: (value: ChatDraft) => void };
-type ConversationProps = { backLabel?: string; conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onBack?: () => void };
+type ConversationProps = { backLabel?: string; conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onPhotoDraftChange?: (active: boolean) => void; onBack?: () => void };
 // Keep the draft local to this route even when the first share creates a thread.
 export function PeriodConversation({ studentId, periodId, backLabel }: {
   studentId: string; periodId?: string; backLabel?: string;
@@ -183,7 +183,7 @@ function ConversationAccess(props: ConversationProps) {
     <ConversationStatus title="Không thể mở hội thoại" message="Không còn quyền xem nội dung này." onRetry={() => setDenied(false)} />
   </SafeAreaView>;
 }
-function ConversationContent({ backLabel, conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
+function ConversationContent({ backLabel, conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onPhotoDraftChange, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
   const { actor, role } = useActor();
   const online = useChatUpdates(actor, role, conversationId) ?? [];
   const router = useRouter();
@@ -372,9 +372,13 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
       throw new Error('Chưa xác định được kỳ huấn luyện hiện hành.');
     }
     const opened = await chatApi.openCurrent(targetStudent, period, scope);
+    if (!isLive() || !opened.id || !opened.sendAllowed || opened.studentId !== targetStudent ||
+        opened.coachingPeriodId !== period || (role === 'TRAINER' ? opened.trainerId : opened.studentId) !== actor) {
+      throw new Error('Phiên hội thoại đã thay đổi.');
+    }
     resolvedThreadRef.current = opened.id;
     return opened.id;
-  }, [targetStudent, period, scope]);
+  }, [targetStudent, period, scope, isLive, role, actor]);
   const entry = <ChatTextEntry inputTestID="chat-draft" value={draft} onChange={setDraft} locked={!!pending} busy={send.isPending}
     retry={!!pending && send.isError} onEmoji={() => undefined} onSend={() => submit(draft.trim() || '👍')} />;
   const canSendNow = conversationId ? !!detail.data?.sendAllowed : !!targetStudent;
@@ -417,6 +421,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
         refresh={refreshContent}
         onInsertEmoji={(value) => setDraft(old => old + value)}
         ensureThread={conversationId ? undefined : ensureCoachingThread}
+        onPhotoDraftChange={conversationId ? undefined : onPhotoDraftChange}
         onThreadResolved={(resolvedId) => {
           if (!conversationId && resolvedId) {
             if (onConversationCreated) onConversationCreated(resolvedId);

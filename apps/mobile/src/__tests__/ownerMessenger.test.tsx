@@ -5,7 +5,7 @@ import { ApiError } from '@/types/auth';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { StyleSheet, View } from 'react-native';
-import { MessengerScreen, SocialConversationScreen } from '@/features/chat/MessengerScreen';
+import { MessengerScreen, RestrictedConversationScreen, SocialConversationScreen } from '@/features/chat/MessengerScreen';
 import { socialChatApi } from '@/services/socialChatApi';
 import { Camera } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
@@ -16,9 +16,10 @@ let mockQrUri: string | undefined;
 jest.mock('@/features/coaching/useCoachingQrImageExport', () => ({
  useCoachingQrImageExport: () => ({saveImage: mockSaveImage}),
 }));
-const mockCache={ invalidateQueries:jest.fn(async()=>{}), removeQueries:jest.fn() };
+const mockCache={ resetQueries:jest.fn(), setQueryData:jest.fn(), invalidateQueries:jest.fn(async()=>{}), removeQueries:jest.fn() };
 const mockFriends=[{id:'ab',person:{id:'b',displayName:'Friend B'},status:'ACCEPTED',incoming:false,blockedByMe:false,version:1},{id:'ac',person:{id:'c',displayName:'Friend C'},status:'ACCEPTED',incoming:false,blockedByMe:false,version:1}];
 let mockOnline: string[] = [];
+let mockMoreThreads = false;
 let mockCanCoach = false;
 let mockPersonalScope = false;
 jest.mock('@/services/coachingApi',()=>({
@@ -41,11 +42,11 @@ jest.mock('expo-image-picker',()=>({launchImageLibraryAsync:jest.fn()}));
 jest.mock('@tanstack/react-query',()=>({
  useQueryClient:()=>mockCache,
  useQuery:({queryKey}:{queryKey:string[]})=>mockConnectionsPending && queryKey.at(-1)==='connections'?{isPending:true}:queryKey.includes('inbox-periods')?{data:mockPeriods,isError:false}:queryKey.at(-1)==='my-qr'?{data:mockQrUri?{qrUri:mockQrUri}:undefined,isError:false}:queryKey.includes('details')||queryKey.at(-1)==='connections'?{data:mockFriends,refetch:jest.fn()}:queryKey.at(-1)==='detail'?mockThread:{data:undefined,refetch:jest.fn()},
- useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:queryKey[0]==='chat' && mockCoachingPages ? mockCoachingPages.map(items=>({items})) : [{items:queryKey[0]==='social'?mockRows:mockCanCoach?[{id:'coaching-b',trainerId:'a',studentId:'b',counterpartyName:'Friend B',sendAllowed:false}]:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:false,refetch:jest.fn()})
+ useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:queryKey[0]==='chat' && mockCoachingPages ? mockCoachingPages.map(items=>({items})) : [{items:queryKey[0]==='social'?mockRows:mockCanCoach?[{id:'coaching-b',trainerId:'a',studentId:'b',counterpartyName:'Friend B',sendAllowed:false}]:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:queryKey[0]==='social' && mockMoreThreads,refetch:jest.fn()})
 }));
 jest.mock('@/services/socialChatApi',()=>({socialChatApi:{open:jest.fn(),group:jest.fn(),send:jest.fn(),identify:jest.fn(),request:jest.fn(),decide:jest.fn(),markRead:jest.fn(async()=>{}),leave:jest.fn()}}));
 let tree:renderer.ReactTestRenderer;
-beforeEach(()=>{jest.clearAllMocks(); mockRoute={};
+beforeEach(()=>{jest.clearAllMocks(); mockRoute={}; mockMoreThreads=false;
  (socialChatApi.identify as jest.Mock).mockReset();
  (ImagePicker.launchImageLibraryAsync as jest.Mock).mockReset();
  (Camera.scanFromURLAsync as jest.Mock).mockReset();
@@ -313,6 +314,8 @@ it('retains SOCIAL draft, sheet and selected time across eight polls and transie
  }
  mockThread={...mockThread,isError:true,error:new ApiError(403,'denied')};
  renderer.act(()=>tree.update(<SocialConversationScreen id="thread"/>));
+ expect(mockReplace).toHaveBeenCalledWith('/messages');
+ expect(mockCache.resetQueries).toHaveBeenCalled();
  expect(tree.root.findAllByProps({accessibilityLabel:'Nội dung tin nhắn'})).toHaveLength(0);
  expect(tree.root.findAllByProps({title:'Chia sẻ giáo án'})).toHaveLength(0);
 });
@@ -647,13 +650,13 @@ describe('inbox history for the same friend and coaching partner', () => {
 });
 
 describe('DIRECT history labels use only an accepted peer', () => {
-  it.each(['REMOVED','BLOCKED_BY_ME','BLOCKED_BY_PEER','LOADING','ACCEPTED'])('%s with and without a last message', state => {
+  it.each(['BLOCKED_BY_ME','BLOCKED_BY_PEER','LOADING','ACCEPTED'])('%s with and without a last message', state => {
     const prior = mockFriends[0];
     mockConnectionsPending = state === 'LOADING';
     mockFriends[0] = {...prior, status:state.startsWith('BLOCKED')?'BLOCKED':state, blockedByMe:state==='BLOCKED_BY_ME'};
     try {
       const accepted = state==='ACCEPTED';
-      const allowed = state==='LOADING' || state==='REMOVED';
+      const allowed = state==='LOADING';
       const label = (accepted?'Mở trò chuyện bạn bè với ':'Mở trò chuyện trực tiếp với ') + 'Friend B' + (allowed?'':' · Chỉ đọc');
       for (const lastMessage of ['', 'Tin trước đây']) {
         mockRows=[{id:'direct',kind:'DIRECT',members:[{id:'a',displayName:'Me'},prior.person],title:'Friend B',sendAllowed:allowed,lastMessage}];
@@ -671,4 +674,117 @@ describe('DIRECT history labels use only an accepted peer', () => {
       }
     } finally { mockConnectionsPending=false;mockFriends[0]=prior; }
   });
+});
+
+it.each([true, false])('removes coaching management and keeps QR for coach=%s', coach => {
+  mockCanCoach = coach;
+  try {
+    renderer.act(() => { tree = renderer.create(<MessengerScreen />); });
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Quản lý huấn luyện');
+    expect(tree.root.findByProps({testID:'messenger-qr'})).toBeTruthy();
+  } finally { mockCanCoach = false; }
+});
+
+it.each([['Xóa bạn', 'REMOVE'], ['Chặn', 'BLOCK']])('confirms %s only after explicit choice', async (label, action) => {
+  mockThread.data = {id:'thread', title:'Friend B', kind:'DIRECT', members:[mockFriends[0].person], sendAllowed:true};
+  renderer.act(() => { tree = renderer.create(<SocialConversationScreen id="thread" />); });
+  renderer.act(() => tree.root.findByProps({accessibilityLabel:'Chi tiết cuộc trò chuyện'}).props.onPress());
+  const press = (name:string) => tree.root.findByProps({label:name}).props.onPress();
+  renderer.act(() => press(label));
+  renderer.act(() => press('Hủy'));
+  expect(socialChatApi.decide).not.toHaveBeenCalled();
+  renderer.act(() => press(label));
+  (socialChatApi.decide as jest.Mock).mockResolvedValueOnce({});
+  await renderer.act(async () => press(label));
+  expect(socialChatApi.decide).toHaveBeenCalledWith('ab', expect.objectContaining({action, expectedVersion:1}), expect.any(Function));
+  if (action === 'REMOVE') expect(mockReplace).toHaveBeenCalledWith('/messages');
+  else expect(mockCache.setQueryData).toHaveBeenCalled();
+});
+
+it('drops all send and retry controls when the peer blocks, restores them after sync', () => {
+  renderer.act(() => { tree = renderer.create(<SocialConversationScreen id="thread" />); });
+  for (const sendAllowed of [false, true]) {
+    mockThread.data = {...mockThread.data, sendAllowed};
+    renderer.act(() => tree.update(<SocialConversationScreen id="thread" />));
+    expect(tree.root.findAllByProps({testID:'chat-composer-row'}).length > 0).toBe(sendAllowed);
+    expect(tree.root.findAllByProps({label:'Bỏ chặn'})).toHaveLength(0);
+  }
+});
+
+it.each(['mine','peer','accepted','group','other'])('scopes unblock to the correct direct conversation: %s', async state => {
+  const prior = mockFriends[0];
+  mockFriends[0] = {...prior, status:state === 'accepted' ? 'ACCEPTED' : 'BLOCKED', blockedByMe:state !== 'peer' && state !== 'accepted'};
+  try {
+    renderer.act(() => { tree = renderer.create(<MessengerScreen />); });
+    renderer.act(() => tree.root.findByProps({testID:'messenger-friends'}).props.onPress());
+    expect(tree.root.findAllByProps({label:'Đã chặn'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({label:'Bỏ chặn'})).toHaveLength(0);
+    renderer.act(() => tree.unmount());
+    mockThread.data = {id:'thread', title:'Friend', kind:state === 'group' ? 'GROUP' : 'DIRECT',
+      members:[state === 'other' ? mockFriends[1].person : prior.person], sendAllowed:state === 'accepted'};
+    renderer.act(() => { tree = renderer.create(<SocialConversationScreen id="thread" />); });
+    expect(tree.root.findAllByProps({label:'Bỏ chặn'})).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({accessibilityLabel:'Chi tiết cuộc trò chuyện'}).props.onPress());
+    if (state === 'mine') {
+      expect(tree.root.findAllByProps({label:'Chặn'})).toHaveLength(0);
+      expect(tree.root.findAllByProps({label:'Xóa bạn'})).toHaveLength(0);
+      (socialChatApi.decide as jest.Mock).mockResolvedValueOnce({...prior,version:2});
+      await renderer.act(async () => tree.root.findByProps({label:'Bỏ chặn'}).props.onPress());
+      expect(socialChatApi.decide).toHaveBeenCalledWith('ab',expect.objectContaining({action:'UNBLOCK',expectedVersion:1}),expect.any(Function));
+      expect(mockCache.invalidateQueries).toHaveBeenCalledWith({queryKey:['social','a']});
+      expect(mockReplace).not.toHaveBeenCalled();
+    }
+    expect(tree.root.findAllByProps({label:'Bỏ chặn'})).toHaveLength(0);
+  } finally { mockFriends[0] = prior; }
+});
+
+it('offers a blocked contact before the last page and replaces the fallback with the real thread', () => {
+  const prior = mockFriends[0];
+  mockFriends[0] = {...prior, status:'BLOCKED', blockedByMe:true};
+  mockMoreThreads = true;
+  const fallback = 'Mở trò chuyện với Friend B · Bạn đã chặn';
+  try {
+    renderer.act(() => { tree = renderer.create(<MessengerScreen />); });
+    expect(tree.root.findByProps({accessibilityLabel:fallback})).toBeTruthy();
+    expect(tree.root.findAllByProps({label:'Bỏ chặn'})).toHaveLength(0);
+    mockRows = [{id:'direct',kind:'DIRECT',title:'Friend B',members:[prior.person],sendAllowed:false}];
+    renderer.act(() => tree.update(<MessengerScreen />));
+    expect(tree.root.findAllByProps({accessibilityLabel:fallback})).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({accessibilityLabel:'Mở trò chuyện trực tiếp với Friend B · Chỉ đọc'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/social-chat/direct');
+  } finally { mockFriends[0] = prior; }
+});
+
+it('opens legacy block details without reading hidden messages and retries the same command', async () => {
+  const prior = mockFriends[0];
+  mockFriends[0] = {...prior, status:'BLOCKED', blockedByMe:true};
+  try {
+    mockRows = [];
+    renderer.act(() => { tree = renderer.create(<MessengerScreen />); });
+    renderer.act(() => tree.root.findByProps({accessibilityLabel:'Mở trò chuyện với Friend B · Bạn đã chặn'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/social-chat/blocked/ab');
+    renderer.act(() => tree.update(<RestrictedConversationScreen id="ab" />));
+    expect(tree.root.findAllByProps({label:'Bỏ chặn'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({testID:'chat-composer-row'})).toHaveLength(0);
+    renderer.act(() => tree.root.findByProps({accessibilityLabel:'Chi tiết cuộc trò chuyện'}).props.onPress());
+    const decide = socialChatApi.decide as jest.Mock;
+    decide.mockRejectedValueOnce(new ApiError(503,'offline')).mockResolvedValueOnce({...prior,status:'CANCELLED'});
+    await renderer.act(async () => tree.root.findByProps({label:'Bỏ chặn'}).props.onPress());
+    await renderer.act(async () => tree.root.findByProps({label:'Thử lại'}).props.onPress());
+    expect(decide.mock.calls[0][1]).toEqual(decide.mock.calls[1][1]);
+    expect(mockReplace).toHaveBeenCalledWith('/messages');
+  } finally { mockFriends[0] = prior; }
+});
+
+it('keeps the conversation when remove fails', async () => {
+  mockThread.data = {id:'thread', title:'Friend B', kind:'DIRECT', members:[mockFriends[0].person], sendAllowed:true};
+  renderer.act(() => { tree = renderer.create(<SocialConversationScreen id="thread" />); });
+  renderer.act(() => tree.root.findByProps({accessibilityLabel:'Chi tiết cuộc trò chuyện'}).props.onPress());
+  const remove = () => tree.root.findByProps({label:'Xóa bạn'}).props.onPress();
+  renderer.act(remove);
+  (socialChatApi.decide as jest.Mock).mockRejectedValueOnce(new ApiError(409,'conflict'));
+  await renderer.act(async () => remove());
+  expect(mockReplace).not.toHaveBeenCalled();
+  expect(mockCache.setQueryData).not.toHaveBeenCalled();
+  expect(tree.root.findAllByProps({accessibilityRole:'alert'}).length).toBeGreaterThan(0);
 });

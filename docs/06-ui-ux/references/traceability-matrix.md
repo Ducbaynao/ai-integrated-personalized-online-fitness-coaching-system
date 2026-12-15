@@ -35,7 +35,7 @@ Khi thêm chức năng mới, cập nhật ma trận này trước hoặc cùng 
 
 ## Daily Diary Wave 4 — local QA candidate
 
-Library and Personal profile map to canonical Exercise Catalog, User identity, Student Profile and FitnessGoal. Routes: /exercises, /exercises/[exerciseId], /profile and preserved /profile/details. Authority, lifecycle and legacy routes: [Wave 4 mapping](../../07-development/daily-diary-wave4-backend-mapping.md). No new AI authority or media publication.
+Library and Personal profile map to canonical Exercise Catalog, User identity, Student Profile and FitnessGoal. Routes: /exercises, /exercises/[exerciseId], /profile. The separate /profile/details editor is retired. Authority, lifecycle and legacy routes: [Wave 4 mapping](../../07-development/daily-diary-wave4-backend-mapping.md). No new AI authority or media publication.
 
 ### Daily Diary Wave 5 local QA trace
 
@@ -99,3 +99,10 @@ Chỉ mở yêu cầu AI tạo hoặc đổi lịch trong ChatGiHiHi. Giữ quy�
 ### GymStar · Lịch học viên và phản hồi trên Web · 15/12/2026
 
 Từ Học viên của tôi, TrainerWorkoutScheduleScreen hiển thị lịch tập cá nhân chỉ đọc cùng buổi huấn luyện theo quyền. Ngày được chọn đi qua TrainerScheduleProposalsScreen đến LibraryProposal khi tạo mới. Bộ chọn đổi hoặc hủy chỉ dùng nguồn huấn luyện. Preview dùng dòng thời gian chung, bộ chọn giờ giữ nút xác nhận bên ngoài nội dung cuộn. Chat đếm số đo thực sự ẩn và InBody hiển thị phản hồi tại trường hoặc nút kiểm tra. Xem [phạm vi và bằng chứng](../../07-development/gymstar-v517.md).
+
+### Tin nhắn và Cá nhân · 16/12/2026
+
+- ST-19, SOCIAL và coaching dùng chung composer. Trên Expo Go, ảnh từ bộ chọn hệ thống vào hàng xem trước. Khi trở lại từ thư viện ảnh, ứng dụng kiểm tra phiên trong nền, giữ bố cục chat với các khối chờ, che nội dung riêng tư và khóa tương tác. Bản nháp được giữ nếu phiên còn hợp lệ. Mỗi ảnh có khóa gửi riêng. Chỉ thử lại những ảnh chưa được xác nhận. Khi chat từ tab HLV, lớp che nằm trong cửa sổ chat. Nếu hội thoại mới xuất hiện giữa lúc gửi, giữ hàng ảnh đến khi hoàn thành hoặc người dùng bỏ bản nháp.
+- Tin nhắn giữ QR, tạo nhóm và lời mời kết bạn. Chỉ người chủ động chặn mới thấy Bỏ chặn trong Chi tiết cuộc trò chuyện riêng. Mục Tất cả cho mở chi tiết của người mình đã chặn ngay cả khi còn trang chưa tải. Khi tải được cuộc trò chuyện thật, chỉ hiển thị một dòng. Lượt chặn cũ không tự cấp quyền đọc lịch sử. Học viên và HLV xử lý lời mời huấn luyện từ Trang chủ → Thông báo → Xem yêu cầu huấn luyện. Không có hàng Quản lý huấn luyện trong hộp thư.
+- Xóa bạn ẩn hội thoại riêng ở cả hai phía cho tới khi kết bạn lại. Chặn giữ lịch sử giữa bạn bè và khóa gửi. Quyền đọc tệp và khôi phục tình bạn theo [hợp đồng SOCIAL](../../05-api/coaching-qr-contract.md#social-direct-chat).
+- Kiểm tra bằng Jest và PostgreSQL tách biệt với nghiệm thu trên Web và Expo Go. Chưa xác nhận trực quan hoặc gửi nhận trên máy thật.

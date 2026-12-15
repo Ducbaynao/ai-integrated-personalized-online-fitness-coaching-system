@@ -2,7 +2,7 @@ import { spacing } from '@/design-system/tokens/spacing';
 import { ConversationHeader, ConversationStatus, ChatAvatar as Avatar, conversationUi as threadUi } from './ConversationUi';
 import { OlderMessagesStatus } from './OlderMessagesStatus';
 import { chatReadIsUsable } from './chatReadState';
-import { ConversationDetails } from "./ConversationDetails";
+import { ConversationDetails, UnblockButton } from "./ConversationDetails";
 import { ChatTextEntry } from './ChatTextEntry';
 import { useChatScroll } from './useChatScroll';
 import { ApiError } from '@/types/auth';
@@ -47,7 +47,9 @@ function useSession(subject: string) {
   const actor = user?.id ?? ''; const role = activeCapability ?? 'STUDENT';
   const identity = `${actor}:${role}:${b.authEpoch}:${b.capabilityEpoch}`;
   const live = useDiaryScope(`social:${identity}:${subject}`);
-  return { actor, role, identity, live, binding: b, key: ['social', actor, b.authEpoch, b.capabilityEpoch, subject] as const };
+  const key = useMemo(() => ['social', actor, b.authEpoch, b.capabilityEpoch, subject] as const,
+    [actor, b.authEpoch, b.capabilityEpoch, subject]);
+  return { actor, role, identity, live, binding: b, key };
 }
 export function MessengerScreen() {
   const { user, activeCapability } = useAuth(); const b = getAuthSessionBinding();
@@ -91,7 +93,7 @@ function MessengerSession() {
   const [selection, select] = useState('Tất cả');
   const category = selection === 'Học viên' && !canCoach ? 'Tất cả' : selection;
   const { qr, code } = useLocalSearchParams<{ qr?: string; code?: string }>();
-  const [panel, setPanel] = useState<'group' | 'qr' | 'friends' | 'blocked' | null>(null);
+  const [panel, setPanel] = useState<'group' | 'qr' | 'friends' | null>(null);
   const [external, setExternal] = useState<string>();
   const [scannerId, setScannerId] = useState(0);
   const consumed = useRef<string | null>(null);
@@ -107,18 +109,6 @@ function MessengerSession() {
     // Consume once so opening the same link again starts a fresh preview.
     router.setParams({qr: undefined, code: undefined});
   }, [qr, code, router]);
-  const waiting = useQuery({
-    queryKey: [...session.key, 'pending-coaching'], gcTime: 0, refetchInterval: 12000,
-    queryFn: async ({ signal }) => {
-      const scope = queryReadScope(session.binding, signal);
-      const result = [];
-      for (let page = 0; ; page++) {
-        const data = await coachingApi.getPending('INCOMING', page, 20, scope);
-        result.push(...data.items.filter(r => r.requestedBy !== actor && (canCoach ? r.trainerId : r.studentId) === actor));
-        if (data.items.length < 20) return result.length;
-      }
-    },
-  });
   const [memberSearch, setMemberSearch] = useState('');
   const [groupTitle, setGroupTitle] = useState(''); const [selected, setSelected] = useState<string[]>([]);
 
@@ -151,8 +141,7 @@ function MessengerSession() {
   });
   const pending = connections.filter(row => row.status === 'PENDING' && !canCoach && !row.person.canCoach);
   const incoming = pending.filter(row => row.incoming);
-  const blocked = connections.filter(row => row.status === 'BLOCKED' && row.blockedByMe);
-  const orderedFriends = panel === 'blocked' ? blocked : [...incoming, ...pending.filter(row => !row.incoming)];
+  const orderedFriends = [...incoming, ...pending.filter(row => !row.incoming)];
   const rows = chatReadIsUsable(threads) ? [...new Map((threads.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()] : [];
   const refresh = async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); };
   const open = (person: SocialPerson) => { const body = { userId: person.id, commandKey: createCommandKey() }; action.run(() => api.open(body, live), async result => { await refresh(); if (live()) { setPanel(null); router.push(`/social-chat/${result.id}` as never); } }); };
@@ -208,6 +197,12 @@ function MessengerSession() {
     && coach.data.currentPeriod.trainerId === coach.data.relationship.trainerId ? coach.data.relationship.counterparty : null;
   const contacts = friends.isError ? [] : accepted.map(row => row.person);
   const directContacts = new Set(rows.filter(row => row.kind === 'DIRECT').flatMap(row => row.members.filter(person => person.id !== actor).map(person => person.id)));
+  // Connections are independent of inbox pagination. A real thread takes
+  // precedence as soon as its page arrives, without revealing hidden history.
+  const restricted = category === 'Tất cả'
+    ? connections.filter(row => row.status === 'BLOCKED' && row.blockedByMe
+      && !directContacts.has(row.person.id) && normalizeSearch(row.person.displayName).includes(filter))
+    : [];
   const contactMatches = category === 'Học viên' ? [] : contacts.filter(person => !directContacts.has(person.id) && normalizeSearch(person.displayName).includes(filter));
   const showCoachCard = category === 'Tất cả' && !!currentCoach && !coachingRows.some(row => row.coachingPeriodId === coach.data?.currentPeriod?.id)
     && normalizeSearch(currentCoach.displayName).includes(filter);
@@ -237,11 +232,6 @@ function MessengerSession() {
         <Text style={{ color: category === name ? 'white' : c.textPrimary }}>{name}</Text>
       </Pressable>)}
     </ScrollView>
-    <Pressable accessibilityRole="button" style={[s.row,{paddingHorizontal:20,minHeight:48}]} onPress={() => router.push('/coaching' as never)}>
-      <AppIcon name="coaching" color={c.primary} /><Text style={[s.name,s.grow]}>Quản lý huấn luyện</Text>
-      {waiting.data && !waiting.isError ? <Text style={s.unread}>{waiting.data} lời mời</Text> : null}
-      <AppIcon name="chevron" color={c.primary} />
-    </Pressable>
     {category !== 'Học viên' && allContacts.length ? <ScrollView testID="messenger-avatar-strip" horizontal contentContainerStyle={s.people} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       {coachPerson && normalizeSearch(coachPerson.displayName).includes(filter) ? <Pressable testID="messenger-coach-avatar" accessibilityRole="button" accessibilityLabel={`Huấn luyện viên ${pickerLabel(coachPerson)}`} disabled={action.locked} style={s.person} onPress={() => router.push(`/chat/new?studentId=${actor}&periodId=${coach.data!.currentPeriod!.id}` as never)}><Avatar size={70} name={coachPerson.displayName} canCoach={currentCoach?.canCoach === true} online={online.includes(coachPerson.id)} /><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>{coachPerson.displayName.trim().split(/\s+/).at(-1)}</Text><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>HLV</Text></Pressable> : null}
       {contacts.filter(p => !coachPerson || p.id !== coachPerson.id).map(person => normalizeSearch(person.displayName).includes(filter) ? <Pressable testID={`messenger-avatar-${person.id}`} accessibilityRole="button" accessibilityLabel={`Mở trò chuyện với ${pickerLabel(person)}`} key={person.id} onPress={() => open(person)} disabled={action.locked} style={s.person}><Avatar size={70} name={person.displayName} canCoach={person.canCoach === true} online={online.includes(person.id)} /><Text numberOfLines={1} ellipsizeMode="tail" style={s.personName}>{person.displayName.trim().split(/\s+/).at(-1)}</Text></Pressable> : null)}
@@ -293,9 +283,18 @@ function MessengerSession() {
           {row.unread ? <Text style={s.unread}>{row.unread}</Text> : null}
         </Pressable>;
       })}
-      {category === 'Tất cả' && !filter && complete && !rows.length && !coachingRows.length && !contacts.length && !showCoachCard ? <View style={s.empty}><Text style={s.name}>Chưa có cuộc trò chuyện</Text><Text style={s.preview}>Quét QR trên thanh tiêu đề để kết nối.</Text></View> : null}
+      {restricted.map(row => <Pressable key={row.id} accessibilityRole="button"
+        accessibilityLabel={`Mở trò chuyện với ${row.person.displayName} · Bạn đã chặn`}
+        onPress={() => router.push(`/social-chat/blocked/${row.id}` as never)} style={[s.row, s.inboxCard]}>
+        <Avatar name={row.person.displayName} />
+        <View style={s.grow}>
+          <Text style={s.name}>{row.person.displayName}</Text>
+          <Text style={s.preview}>Bạn đã chặn người này</Text>
+        </View>
+      </Pressable>)}
+      {category === 'Tất cả' && !filter && complete && !restricted.length && !rows.length && !coachingRows.length && !contacts.length && !showCoachCard ? <View style={s.empty}><Text style={s.name}>Chưa có cuộc trò chuyện</Text><Text style={s.preview}>Quét QR trên thanh tiêu đề để kết nối.</Text></View> : null}
       {coachingThreads.isPending ? <ActivityIndicator color={c.primary} /> : coachingThreads.isError ? <Retry label="Chưa tải được hội thoại huấn luyện" onPress={() => void coachingThreads.refetch()} /> : null}
-      {(!!filter || category !== 'Tất cả') && complete && !socialMatches.length && !coachingMatches.length && !contactMatches.length && !showCoachCard ? <Text accessibilityLiveRegion="polite" style={s.preview}>{filter ? 'Không tìm thấy người phù hợp.' : category === 'Học viên' ? 'Chưa có hội thoại với học viên.' : 'Chưa có cuộc trò chuyện với bạn bè.'}</Text> : null}
+      {(!!filter || category !== 'Tất cả') && complete && !restricted.length && !socialMatches.length && !coachingMatches.length && !contactMatches.length && !showCoachCard ? <Text accessibilityLiveRegion="polite" style={s.preview}>{filter ? 'Không tìm thấy người phù hợp.' : category === 'Học viên' ? 'Chưa có hội thoại với học viên.' : 'Chưa có cuộc trò chuyện với bạn bè.'}</Text> : null}
       {threads.hasNextPage || coachingThreads.hasNextPage ? <AppButton label={filter ? "Tìm trong trang tiếp theo" : "Tải thêm"} variant="ghost" loading={threads.isFetchingNextPage || coachingThreads.isFetchingNextPage} onPress={() => {
         if (threads.hasNextPage && !threads.isFetching) void threads.fetchNextPage();
         if (coachingThreads.hasNextPage && !coachingThreads.isFetching) void coachingThreads.fetchNextPage();
@@ -305,7 +304,7 @@ function MessengerSession() {
     {!panel && action.error ? <ActionNotice action={action} /> : null}
   </ScrollView>
     {panel ? <GymStarSheet
-      footer={panel === 'group' ? <View style={{padding:12, gap:6}}><Text aria-live="polite" accessibilityLiveRegion="polite" style={s.preview}>Đã chọn {selected.length} người</Text><AppButton label="Tạo nhóm" disabled={action.locked || !groupTitle.trim() || selected.length < 2 || selected.some(id => !accepted.some(row => row.person.id === id))} loading={action.busy} onPress={createGroup} /></View> : null} title={panel === 'group' ? 'Tạo nhóm chat' : panel === 'qr' ? 'Quét mã QR' : panel === 'friends' ? 'Lời mời kết bạn' : 'Đã chặn'} onClose={() => { if (!action.locked) setPanel(null); }}>
+      footer={panel === 'group' ? <View style={{padding:12, gap:6}}><Text aria-live="polite" accessibilityLiveRegion="polite" style={s.preview}>Đã chọn {selected.length} người</Text><AppButton label="Tạo nhóm" disabled={action.locked || !groupTitle.trim() || selected.length < 2 || selected.some(id => !accepted.some(row => row.person.id === id))} loading={action.busy} onPress={createGroup} /></View> : null} title={panel === 'group' ? 'Tạo nhóm chat' : panel === 'qr' ? 'Quét mã QR' : 'Lời mời kết bạn'} onClose={() => { if (!action.locked) setPanel(null); }}>
 
       {panel === 'qr' ? <SocialQr key={scannerId} external={external} trainer={canCoach} show={(id) => { setPanel(null); router.push(`/coaching/${id}` as never); }} actor={actor} live={live} onPerson={person => request(person)} disabled={action.locked} /> : null}
       {panel === 'group' ? <><TextInput accessibilityLabel="Tên nhóm chat" placeholder="Tên nhóm" value={groupTitle} onChangeText={setGroupTitle} maxLength={100} editable={!action.locked} style={s.input} />
@@ -338,18 +337,16 @@ function MessengerSession() {
         </label> : <Pressable key={person.id} accessibilityRole="checkbox" accessibilityLabel={display} aria-checked={checked} accessibilityState={{checked,disabled}} disabled={disabled} onPress={() => toggleMember(person.id)} style={s.row}><Avatar name={person.displayName} canCoach={person.canCoach === true} /><Text style={[s.name,s.grow]}>{display}</Text><Text>{checked ? '✓' : '○'}</Text></Pressable>;
       })}</ScrollView></> : null}
 
-      {panel === 'friends' || panel === 'blocked' ? <>
-        {!friends.isError && !orderedFriends.length ? <Text style={s.preview}>{friends.isFetching ? 'Đang tải…' : panel === 'friends' ? 'Chưa có lời mời kết bạn.' : 'Chưa chặn ai.'}</Text> : null}
+      {panel === 'friends' ? <>
+        {!friends.isError && !orderedFriends.length ? <Text style={s.preview}>{friends.isFetching ? 'Đang tải…' : 'Chưa có lời mời kết bạn.'}</Text> : null}
         {friends.isError ? <Retry label="Chưa tải được lời mời" onPress={() => void friends.refetch()} /> : null}
         {orderedFriends.map(row => <View key={row.id} style={s.friendCard}>
           <Text style={s.name}>{row.person.displayName}</Text>
-          <Text style={s.preview}>{row.blockedByMe ? 'Đã chặn' : row.incoming ? 'Lời mời đến' : 'Đã gửi lời mời'}</Text>
-          {row.blockedByMe ? <AppButton label="Bỏ chặn" disabled={action.locked} onPress={() => decide(row,'UNBLOCK')} /> :
-            row.incoming ? <><AppButton label="Đồng ý" disabled={action.locked} onPress={() => decide(row,'ACCEPT')} />
+          <Text style={s.preview}>{row.incoming ? 'Lời mời đến' : 'Đã gửi lời mời'}</Text>
+          {row.incoming ? <><AppButton label="Đồng ý" disabled={action.locked} onPress={() => decide(row,'ACCEPT')} />
               <AppButton label="Từ chối" variant="secondary" disabled={action.locked} onPress={() => decide(row,'REJECT')} /></>
             : <AppButton label="Hủy lời mời" variant="secondary" disabled={action.locked} onPress={() => decide(row,'CANCEL')} />}
         </View>)}
-        {panel === 'friends' && blocked.length ? <AppButton variant="ghost" label="Đã chặn" onPress={() => setPanel('blocked')} /> : null}
       </> : null}
 
       <ActionNotice action={action} />
@@ -577,26 +574,57 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
   </>;
 }
 
+// An older block may predate friendship tracking. Do not request hidden history or create a thread.
+export function RestrictedConversationScreen({ id }: { id: string }) {
+  const { actor, key, live } = useSession('restricted:' + id);
+  const router = useRouter();
+  const [info, setInfo] = useState(false);
+  const connections = useQuery({
+    queryKey: [...key, 'connections'], queryFn: () => api.connections(live), gcTime: 0, refetchInterval: 15000,
+  });
+  const blocked = !connections.isError && connections.data?.find(row =>
+    row.id === id && row.status === 'BLOCKED' && row.blockedByMe);
+  const back = () => router.canGoBack() ? router.back() : router.replace('/messages' as never);
+  return <SafeAreaView style={s.screen}><View style={threadUi.threadScreen}>
+    <ConversationHeader title={blocked ? blocked.person.displayName : 'Tin nhắn'} subtitle="Trò chuyện trực tiếp"
+      back={back} detailsDisabled={!blocked} details={() => setInfo(true)} />
+    {connections.isError ? <Retry label="Chưa tải được cuộc trò chuyện" onPress={() => void connections.refetch()} />
+      : connections.isPending ? <ActivityIndicator /> : <Text style={threadUi.emptyText}>{blocked
+        ? 'Bạn đã chặn người này. Mở chi tiết cuộc trò chuyện để bỏ chặn.' : 'Cuộc trò chuyện không còn khả dụng.'}</Text>}
+    {blocked && info && <GymStarSheet title="Chi tiết cuộc trò chuyện" onClose={() => setInfo(false)}>
+      <Text style={s.name}>{blocked.person.displayName}</Text>
+      <UnblockButton connection={blocked} actor={actor} live={live} onSuccess={back} />
+    </GymStarSheet>}
+  </View></SafeAreaView>;
+}
+
 export function SocialConversationScreen({ id }: { id: string }) {
   const { user, activeCapability } = useAuth(); const binding = getAuthSessionBinding();
   return <SocialConversationAccess key={`${user?.id}:${activeCapability}:${binding.authEpoch}:${binding.capabilityEpoch}:${id}`} id={id} />;
 }
 function SocialConversationAccess({ id }: { id: string }) {
   const router = useRouter();
+  const cache = useQueryClient();
+  const { actor, key } = useSession('thread:' + id);
   const [denied, setDenied] = useState(false);
-  if (!denied) return <SocialConversationSession id={id} onDenied={setDenied} />;
-  return <SafeAreaView style={s.screen}>
-    <ConversationHeader title="Trò chuyện" subtitle="" canCoach={false} online={false}
-      back={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}
-      details={() => undefined} detailsDisabled />
-    <Retry label="Không mở được cuộc trò chuyện" onPress={() => setDenied(false)} />
-  </SafeAreaView>;
+  useEffect(() => {
+    if (!denied) return;
+    // Unmount first so stale replies cannot repopulate the thread or its viewer.
+    cache.removeQueries({ queryKey: key });
+    cache.removeQueries({ queryKey: ['social', actor], predicate: q =>
+      q.queryKey.includes('details') || (q.queryKey.includes('shared') && q.queryKey.includes(id)) });
+    void cache.resetQueries({ queryKey: [...key.slice(0, 4), 'inbox'], predicate: q =>
+      q.queryKey.includes('threads') || q.queryKey.includes('connections') });
+    router.replace('/messages' as never);
+  }, [denied, cache, actor, id, key, router]);
+  return denied ? null : <SocialConversationSession id={id} onDenied={setDenied} />;
 }
 function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (denied: boolean) => void }) {
   const { actor, role, live, key } = useSession('thread:' + id); const router = useRouter(); const cache = useQueryClient();
-  const online = useChatUpdates(actor, role) ?? []; const action = useFrozenAction(live); const [text, setText] = useState(''); const [info, setInfo] = useState(false);
-  const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), gcTime: 0, refetchInterval: 15000 });
-  const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), getNextPageParam: page => page.nextCursor ?? undefined, enabled: chatReadIsUsable(thread) && !!thread.data, gcTime: 0, refetchInterval: 15000 });
+  const { privateGate } = useAuth();
+  const online = useChatUpdates(actor, role) ?? []; const [text, setText] = useState(''); const [info, setInfo] = useState(false);
+  const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), retry: false, gcTime: 0, refetchInterval: 15000 });
+  const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), retry: false, getNextPageParam: page => page.nextCursor ?? undefined, enabled: chatReadIsUsable(thread) && !!thread.data, gcTime: 0, refetchInterval: 15000 });
   const messagesReadable = chatReadIsUsable(messages);
   const threadReadable = !!thread.data && chatReadIsUsable(thread);
   const directConnections = useQuery({
@@ -622,6 +650,10 @@ function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (de
     },
   });
   useChatDiagnosticTrace('SOCIAL', { rows: rows.length, pages: messages.data?.pages.length, fetching: thread.isFetching || messages.isFetching, pending: thread.isPending || messages.isPending, error: thread.isError || messages.isError, readable: threadReadable && messagesReadable });
+  const writable = threadReadable && messagesReadable && !!thread.data?.sendAllowed;
+  const canSend = useDiaryScope('send:' + actor + ':' + id, writable);
+  const action = useFrozenAction(thread.data?.kind === 'GROUP' ? live : canSend);
+  if (text && thread.data?.sendAllowed === false) setText('');
   const target = {channel:'SOCIAL' as const,thread:id,live};
   const refreshContent = useCallback(() => {
     void cache.invalidateQueries({queryKey:['social',actor]});
@@ -630,11 +662,13 @@ function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (de
   const lastIncoming = rows.filter(message => message.senderId !== actor).at(-1)?.id;
   const lastMarked = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (!thread.isSuccess || !threadReadable || !lastIncoming || !live() || lastMarked.current === lastIncoming) return;
+    if (privateGate || !thread.isSuccess || !threadReadable || !lastIncoming || !live() || lastMarked.current === lastIncoming) return;
     lastMarked.current = lastIncoming;
-    void api.markRead(id, live).catch(() => {});
-  }, [lastIncoming, id, live, thread.isSuccess, threadReadable]);
-  const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scrollToBottom(true); } }); };
+    void api.markRead(id, live).catch(() => {
+      if (lastMarked.current === lastIncoming) lastMarked.current = undefined;
+    });
+  }, [privateGate, lastIncoming, id, live, thread.isSuccess, threadReadable]);
+  const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, canSend), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scrollToBottom(true); } }); };
 
   const leave = () => { const commandKey = createCommandKey(); action.run(() => api.leave(id, commandKey, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) router.replace('/messages' as never); }); };
   return <SafeAreaView style={s.screen}><KeyboardAvoidingView style={threadUi.threadScreen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -676,13 +710,15 @@ function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (de
         </Pressable>
       ) : null}
     </View> : <View style={s.grow} />}
-    <ActionNotice action={action} />
-    {messagesReadable && thread.data?.sendAllowed && threadReadable ? <ChatContentComposer disabled={action.locked} target={target} group={thread.data.kind === 'GROUP'} recipient={thread.data.title} refresh={refreshContent}
+    {(writable || thread.data?.kind === 'GROUP') && <ActionNotice action={action} />}
+    {writable && thread.data ? <ChatContentComposer disabled={action.locked} target={{...target, live: canSend}} group={thread.data.kind === 'GROUP'} recipient={thread.data.title} refresh={refreshContent}
       onInsertEmoji={(value) => setText(old => old + value)}
       entry={<ChatTextEntry value={text} onChange={setText} locked={action.locked} busy={action.busy} retry={action.uncertain}
         onEmoji={() => undefined} onSend={action.uncertain ? action.retry : () => send(text.trim() || '👍')} />} />
       : thread.data ? <Text style={threadUi.emptyText}>Hiện chưa thể gửi tin. Kiểm tra kết nối bạn bè.</Text> : null}
     {messagesReadable && info && thread.data && threadReadable ? <ConversationDetails
+      onRemoved={() => onDenied(true)}
+      onBlocked={() => cache.setQueryData([...key, 'detail'], (old?: SocialThread) => old && {...old, sendAllowed: false})}
       friend={thread.data.kind === 'DIRECT' ? thread.data.members.find(member => member.id !== actor) : undefined} canCoach={thread.data.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && person.canCoach === true)} target={target} actor={actor} role={role} title={thread.data.title} relationship={thread.data.kind === 'GROUP' ? 'Nhóm trò chuyện' : directLabel} members={thread.data.members} group={thread.data.kind === 'GROUP'} footer={<>{thread.data.kind === 'GROUP' ? <AppButton label="Rời nhóm" tone="danger" variant="secondary" disabled={action.locked} onPress={leave} /> : null}<ActionNotice action={action} /></>} onClose={() => setInfo(false)} /> : null}
   </KeyboardAvoidingView></SafeAreaView>;
 }

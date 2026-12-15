@@ -158,6 +158,10 @@ describe('AuthProvider & apiClient session-epoch race protection (P1 regression)
       await renderer.act(async () => change('active'));
       expect(state()).toBe('checking');
       const total = fetchMock.mock.calls.length;
+      for (const path of ['/chat-content/SOCIAL/thread/media', '/chat-content/COACHING/thread/shares',
+        '/social-chat/threads/thread/messages', '/chat/students/student/messages']) {
+        await expect(request(path, { method: 'POST' })).rejects.toThrow();
+      }
       for (const path of ['/ai/conversations', '/ai/workflows/drafts', '/planner/templates']) {
         await expect(request(path)).rejects.toThrow();
       }

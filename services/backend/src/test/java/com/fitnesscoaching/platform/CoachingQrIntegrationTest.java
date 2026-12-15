@@ -136,7 +136,7 @@ class CoachingQrIntegrationTest {
         mvc.perform(post(path+"/"+live.get("id").asText()+"/decision").with(jwtFor(a)).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(java.util.Map.of("action","UNBLOCK","expectedVersion",version,"commandKey",UUID.randomUUID()))))
                 .andExpect(status().isOk());
-        mvc.perform(get(profile).with(jwtFor(a))).andExpect(status().isNotFound());
+        mvc.perform(get(profile).with(jwtFor(a))).andExpect(status().isOk());
     }
 
     @Test

@@ -2,7 +2,6 @@ import { request } from '@/services/apiClient';
 import {
   CreateStudentProfileRequest,
   StudentProfileResponse,
-  UpdateStudentProfileRequest,
 } from '@/types/student';
 
 export const studentProfileApi = {
@@ -26,18 +25,6 @@ export const studentProfileApi = {
     return request<StudentProfileResponse>('/student-profiles/me', {
       method: 'GET',
       requiresAuth: true,
-    });
-  },
-
-  /**
-   * Partially update current user's Student Profile.
-   * Path: /student-profiles/me.
-   */
-  async updateMyStudentProfile(data: UpdateStudentProfileRequest): Promise<StudentProfileResponse> {
-    return request<StudentProfileResponse>('/student-profiles/me', {
-      method: 'PATCH',
-      requiresAuth: true,
-      body: data,
     });
   },
 };

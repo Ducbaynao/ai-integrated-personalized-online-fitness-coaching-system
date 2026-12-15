@@ -2,6 +2,7 @@ import { CHAT_MEDIA_LIMITS } from "@/config/chatMedia";
 import { File } from "expo-file-system";
 import { Platform } from "react-native";
 import {
+  capturePrivateAccess,
   downloadAuthenticated,
   getAuthSessionBinding,
   request,
@@ -143,7 +144,9 @@ function scope(t: Target) {
   };
 }
 export const contentApi = {
-  async media(t: Target, draft: MediaDraft) {
+  async media(target: Target, draft: MediaDraft) {
+    const verified = capturePrivateAccess();
+    const t = { ...target, live: () => verified() && target.live() };
     const options = scope(t);
     const body = new FormData();
     body.append("commandKey", draft.key);

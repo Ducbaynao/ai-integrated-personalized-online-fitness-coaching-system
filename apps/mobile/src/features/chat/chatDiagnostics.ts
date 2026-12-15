@@ -2,14 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, TextInput } from 'react-native';
 import { getAuthSessionBinding } from '@/services/apiClient';
 
-type Event = 'MOUNT' | 'UNMOUNT' | 'READ' | 'FOCUS_START' | 'FOCUS_CLEANUP' | 'COMPOSER_CLEAR'
+type Event = 'APP_STATE' | 'PHOTO_OPEN' | 'PHOTO_PICK_FAILED' | 'PHOTO_RESULT' | 'PHOTO_SEND' | 'PHOTO_SENT' | 'PHOTO_FAILED'
+  | 'MOUNT' | 'UNMOUNT' | 'READ' | 'FOCUS_START' | 'FOCUS_CLEANUP' | 'COMPOSER_CLEAR'
   | 'SOCKET_OPEN' | 'SOCKET_CLOSE' | 'SCROLL_END' | 'SCROLL_ANCHOR' | 'SCROLL_REQUEST' | 'SCROLL_INITIAL' | 'SCROLL_INCOMING';
-type Kind = 'COACHING' | 'COACH_MODAL' | 'SOCIAL' | 'COMPOSER';
+type Kind = 'GROUP' | 'COACHING' | 'COACH_MODAL' | 'SOCIAL' | 'COMPOSER';
 export type ChatDiagnosticSnapshot = {
+  foreground?: boolean; systemPicker?: boolean; httpStatus?: number;
   rows?: number; pages?: number; fetching?: boolean; pending?: boolean; error?: boolean;
   readable?: boolean; instance?: number; scrollY?: number; focusedInput?: boolean; closeCode?: number;
 };
-const fields = ['rows', 'pages', 'fetching', 'pending', 'error', 'readable', 'instance', 'scrollY', 'focusedInput', 'closeCode'] as const;
+const fields = ['foreground', 'systemPicker', 'httpStatus', 'rows', 'pages', 'fetching', 'pending', 'error', 'readable', 'instance', 'scrollY', 'focusedInput', 'closeCode'] as const;
 let nextInstance = 0;
 /** Explicit whitelist: never serialize IDs, messages, URIs, tokens, errors or query payloads. */
 export function sanitizeChatDiagnostic(input: ChatDiagnosticSnapshot) {
@@ -26,7 +28,7 @@ export function emitChatDiagnostic(event: Event, snapshot: ChatDiagnosticSnapsho
   const focusedInput = Platform.OS === 'web' && typeof document !== 'undefined'
     ? ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName ?? '')
     : !!TextInput.State.currentlyFocusedInput();
-  console.info('[GymStarChatTrace]', JSON.stringify({ build: 'gymstar-v57-ui-qa-v5.7', event, kind,
+  console.info('[GymStarChatTrace]', JSON.stringify({ platform: Platform.OS, event, kind,
     authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch,
     documentStart: Platform.OS === 'web' && typeof performance !== 'undefined' ? performance.timeOrigin : undefined,
     ...sanitizeChatDiagnostic({ ...snapshot, focusedInput }),

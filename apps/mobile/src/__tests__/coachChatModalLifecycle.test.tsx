@@ -3,6 +3,7 @@ import renderer, { act } from 'react-test-renderer';
 import { CoachChatModal } from '@/features/daily-diary/coach/CoachChatModal';
 import { ApiError } from '@/types/auth';
 
+jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({privateGate: null}) }));
 let mockQuery: any;
 const mockMount = jest.fn(), mockUnmount = jest.fn();
 jest.mock('@tanstack/react-query', () => ({ useQuery: () => mockQuery }));

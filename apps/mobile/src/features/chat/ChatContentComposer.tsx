@@ -23,6 +23,7 @@ import {
   type MediaDraft,
   type Target,
 } from "@/services/chatContentApi";
+import { useChatPhotoPickerActivity } from './ChatPhotoReturn';
 import { useAuth } from "@/features/auth/AuthContext";
 import { ApiError } from "@/types/auth";
 import { apiErrorMessage } from "@/localization/displayLabels";
@@ -53,10 +54,11 @@ export function ChatContentComposer({
   onInsertEmoji,
   ensureThread,
   onThreadResolved,
+  onPhotoDraftChange,
   onPickDocument,
   onOpenResources,
   legacyTools,
-  disabled = false,
+  disabled: parentDisabled = false,
   plusAccessibilityLabel = "Đính kèm và chia sẻ",
 }: {
   target: Target;
@@ -67,13 +69,17 @@ export function ChatContentComposer({
   onInsertEmoji?: (emoji: string) => void;
   ensureThread?: () => Promise<string>;
   onThreadResolved?: (threadId: string) => void;
+  onPhotoDraftChange?: (active: boolean) => void;
   onPickDocument?: () => void;
   onOpenResources?: () => void;
   legacyTools?: () => void;
   disabled?: boolean;
   plusAccessibilityLabel?: string;
 }) {
-  const { user } = useAuth();
+  const { user, privateGate } = useAuth();
+  const gated = useRef(!!privateGate);
+  React.useLayoutEffect(() => { gated.current = !!privateGate; }, [privateGate]);
+  const disabled = parentDisabled || !!privateGate;
   const [panel, setPanel] = useState<InlinePanel>(null);
   const [sheet, setSheet] = useState<ModalSheet>(null);
   const [captureOpen, setCaptureOpen] = useState(false);
@@ -86,7 +92,19 @@ export function ChatContentComposer({
   useChatDiagnosticTrace('COMPOSER', {});
   const owned = useRef<MediaDraft[]>([]);
   const lock = useRef(false);
+  const picking = useRef(false);
+  const setPhotoPickerActive = useChatPhotoPickerActivity();
+  const traceKind = target.channel === 'COACHING' ? 'COACHING' : group ? 'GROUP' : 'SOCIAL';
   const generation = useRef(0);
+
+  // A newly opened coaching thread can appear in the inbox during a batch.
+  // Keep ownership of the remaining files and command keys through retries.
+  const hasPhotoDraft = drafts.length > 0 || captureOpen || panel === "photo";
+  React.useLayoutEffect(() => {
+    if (!hasPhotoDraft || !onPhotoDraftChange) return;
+    onPhotoDraftChange(true);
+    return () => onPhotoDraftChange(false);
+  }, [hasPhotoDraft, onPhotoDraftChange]);
 
   const replaceDrafts = (rows: MediaDraft[]) => {
     owned.current = rows;
@@ -96,6 +114,8 @@ export function ChatContentComposer({
   const clear = useCallback(() => {
     emitChatDiagnostic('COMPOSER_CLEAR', {}, 'COMPOSER');
     generation.current++;
+    if (picking.current) setPhotoPickerActive(false);
+    picking.current = false;
     stopPlayback();
     owned.current.forEach((d) => d.cleanup?.());
     owned.current = [];
@@ -108,12 +128,13 @@ export function ChatContentComposer({
     setBusy(false);
     setUncertain(false);
     lock.current = false;
-  }, []);
+  }, [setPhotoPickerActive]);
 
   useFocusEffect(
     useCallback(() => {
       emitChatDiagnostic('FOCUS_START', {}, 'COMPOSER');
       const sub = AppState.addEventListener("change", (state) => {
+        emitChatDiagnostic('APP_STATE', { foreground: state === 'active' }, 'COMPOSER');
         if (state === "background") stopPlayback();
       });
       return () => {
@@ -149,7 +170,7 @@ export function ChatContentComposer({
   };
 
   const sendPhotoBatch = async () => {
-    if (lock.current || !owned.current.length || !target.live()) return;
+    if (disabled || gated.current || lock.current || picking.current || !owned.current.length || !target.live()) return;
     const epoch = generation.current;
     const live = () => epoch === generation.current && target.live();
     lock.current = true;
@@ -163,7 +184,10 @@ export function ChatContentComposer({
       const threadId = await resolveThreadId(live);
       const scopedTarget: Target = { ...target, thread: threadId, live };
       for (const draft of queue) {
+        if (!live() || gated.current) return;
+        emitChatDiagnostic('PHOTO_SEND', {}, traceKind);
         await contentApi.media(scopedTarget, draft);
+        emitChatDiagnostic('PHOTO_SENT', {}, traceKind);
         if (!live()) return;
         draft.cleanup?.();
         replaceDrafts(owned.current.filter((d) => d !== draft));
@@ -174,6 +198,7 @@ export function ChatContentComposer({
       onThreadResolved?.(threadId);
     } catch (e) {
       if (live()) {
+        emitChatDiagnostic('PHOTO_FAILED', { httpStatus: e instanceof ApiError ? e.status : undefined }, traceKind);
         setError(describeUploadError(e));
       }
     } finally {
@@ -185,7 +210,7 @@ export function ChatContentComposer({
   };
 
   const sendCapturedPhoto = async (draft: MediaDraft): Promise<boolean> => {
-    if (lock.current || !target.live()) return false;
+    if (disabled || gated.current || lock.current || !target.live()) return false;
     const epoch = generation.current;
     const live = () => epoch === generation.current && target.live();
     lock.current = true;
@@ -194,6 +219,7 @@ export function ChatContentComposer({
     stopPlayback();
     try {
       const threadId = await resolveThreadId(live);
+      if (!live() || gated.current) return false;
       await contentApi.media({ ...target, thread: threadId, live }, draft);
       if (!live()) return false;
       draft.cleanup?.();
@@ -222,8 +248,53 @@ export function ChatContentComposer({
     setPanel((prev) => (prev === "plus" ? null : "plus"));
   };
 
+  // The first selection and the add-more tile have one owner and one lock.
+  // A gate pauses sending, but a picker result can arrive before verification.
+  const pickPhotos = async () => {
+    if (picking.current || lock.current || disabled || gated.current || !target.live()) return;
+    const remaining = MAX_PHOTOS - owned.current.length;
+    if (remaining <= 0) return;
+    const epoch = generation.current;
+    const live = () => epoch === generation.current && target.live();
+    picking.current = true;
+    setPhotoPickerActive(true);
+    setError("");
+    emitChatDiagnostic('PHOTO_OPEN', { systemPicker: true }, traceKind);
+    let assets: Picker.ImagePickerAsset[] = [];
+    try {
+      const picked = await Picker.launchImageLibraryAsync({
+        mediaTypes: ["images"], allowsMultipleSelection: true,
+        selectionLimit: remaining, orderedSelection: true, quality: 0.9,
+      });
+      emitChatDiagnostic('PHOTO_RESULT', { rows: picked.assets?.length ?? 0 }, traceKind);
+      if (picked.canceled) {
+        // Release the empty composer so a newly discovered thread can open.
+        if (live() && !owned.current.length) setPanel(null);
+        return;
+      }
+      const retained = new Set(owned.current.map(d => d.uri));
+      assets = picked.assets.filter(asset => !retained.has(asset.uri));
+      if (!live() || !assets.length) return;
+      const prepared = await prepareMediaPickerAssets(assets.slice(0, remaining));
+      if (!live()) return;
+      handleAddDrafts(prepared);
+    } catch (e) {
+      emitChatDiagnostic('PHOTO_PICK_FAILED', { error: true }, traceKind);
+      if (live()) setError(assets.length && e instanceof Error ? e.message
+        : "Không mở được bộ chọn ảnh. Hãy kiểm tra quyền truy cập ảnh và thử lại.");
+    } finally {
+      for (const asset of assets) {
+        if (!owned.current.some(d => d.uri === asset.uri)) releaseLocal(asset.uri);
+      }
+      if (epoch === generation.current) {
+        picking.current = false;
+        setPhotoPickerActive(false);
+      }
+    }
+  };
+
   const togglePhotoPanel = () => {
-    if (busy || disabled) return;
+    if (busy || disabled || picking.current || !target.live()) return;
     Keyboard.dismiss();
     setError("");
     if (panel === "photo") {
@@ -231,35 +302,10 @@ export function ChatContentComposer({
       return;
     }
     setPanel("photo");
-    if (usesChatSystemPhotoPicker() && owned.current.length === 0) {
-      void (async () => {
-        const epoch = generation.current;
-        const live = () => epoch === generation.current && target.live();
-        try {
-          const picked = await Picker.launchImageLibraryAsync({
-            mediaTypes: ["images"],
-            allowsMultipleSelection: true,
-            selectionLimit: MAX_PHOTOS,
-            orderedSelection: true,
-            quality: 0.9,
-          });
-          if (!live()) {
-            if (!picked.canceled) picked.assets.forEach(asset => releaseLocal(asset.uri));
-            return;
-          }
-          if (picked.canceled || !picked.assets.length) return;
-          const prepared = await prepareMediaPickerAssets(picked.assets.slice(0, MAX_PHOTOS));
-          if (!live()) {
-            prepared.forEach((d) => d.cleanup?.());
-            return;
-          }
-          handleAddDrafts(prepared);
-        } catch (e) {
-          if (live()) {
-            setError(e instanceof Error ? e.message : "Không mở được bộ chọn ảnh.");
-          }
-        }
-      })();
+    if (usesChatSystemPhotoPicker()) {
+      if (!owned.current.length) void pickPhotos();
+    } else {
+      emitChatDiagnostic('PHOTO_OPEN', { systemPicker: false }, traceKind);
     }
   };
 
@@ -280,7 +326,7 @@ export function ChatContentComposer({
       if (merged.length >= MAX_PHOTOS) {
         item.cleanup?.();
         setError(`Chọn tối đa ${MAX_PHOTOS} ảnh mỗi lần.`);
-        break;
+        continue;
       }
       const isDuplicate = merged.some(
         (m) =>
@@ -290,7 +336,7 @@ export function ChatContentComposer({
       );
       if (!isDuplicate) {
         merged.push(item);
-      } else {
+      } else if (!merged.some(m => m.uri === item.uri)) {
         item.cleanup?.();
       }
     }
@@ -432,11 +478,12 @@ export function ChatContentComposer({
       {panel === "photo" ? (
         <InlinePhotoPicker
           drafts={drafts}
-          busy={busy}
+          busy={busy || disabled}
           uncertain={uncertain}
           error={error}
           live={target.live}
           onAddDrafts={handleAddDrafts}
+          onPickMore={() => void pickPhotos()}
           onRemoveDraft={handleRemoveDraft}
           onClearError={() => setError("")}
           onSetError={setError}

@@ -11,7 +11,12 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import static org.assertj.core.api.Assertions.*;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 @SpringBootTest
+@org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 @ActiveProfiles("test")
 class ChatContentIntegrationTest {
     static final PostgreSQLContainer<?> pg=new PostgreSQLContainer<>(DockerImageName.parse("pgvector/pgvector:pg18").asCompatibleSubstituteFor("postgres"));
@@ -44,6 +49,167 @@ class ChatContentIntegrationTest {
         var c=social.request(a,new SocialChatService.Contact(b,key()));
         return social.decide(b,c.id(),new SocialChatService.Decision("ACCEPT",c.version(),key()));
     }
+    @Autowired org.springframework.test.web.servlet.MockMvc mvc;
+
+    private SocialChatService.Connection decide(UUID actor, SocialChatService.Connection pair, String action) {
+        return social.decide(actor,pair.id(),new SocialChatService.Decision(action,pair.version(),key()));
+    }
+
+    private byte[] photoFixture() throws Exception {
+        var img=new java.awt.image.BufferedImage(8,8,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var out=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(img,"png",out);
+        byte[] png=out.toByteArray();
+        var objects=new java.util.HashMap<String,byte[]>();
+        org.mockito.Mockito.doNothing().when(scanner).requireClean(org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.doReturn("fixture-private").when(storage).bucket();
+        org.mockito.Mockito.doAnswer(call->{
+            objects.put(call.getArgument(0,String.class),call.getArgument(1,byte[].class));
+            return null;
+        }).when(storage).put(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
+        org.mockito.Mockito.doAnswer(call->objects.get(call.getArgument(0,String.class)))
+            .when(storage).get(org.mockito.ArgumentMatchers.anyString());
+
+        return png;
+    }
+
+    @Test void directAccessTracksBothEndsAndReusesHistory() throws Exception {
+        UUID a=user(), b=user(), outsider=user();
+        var friends=connect(a,b);
+        var open=new SocialChatService.Open(b,key());
+        UUID id=social.open(a,open).id();
+        var text=new SocialChatService.Send("saved",key());
+        social.send(a,id,text);
+        UUID upload=UUID.randomUUID();
+        byte[] bytes=photoFixture();
+        UUID photo=content.media(a,channel,id,upload,bytes,"image/png").messageId();
+        String file="/api/v1/chat-content/SOCIAL/"+id+"/"+photo+"/content";
+        var selection=new ChatSnapshotSource.Selection("PLAN",LocalDate.of(2026,12,3),LocalDate.of(2026,12,3),"Asia/Ho_Chi_Minh",false,true,null);
+        var share=new ChatContentService.Share(selection,content.preview(a,channel,id,selection).version(),UUID.randomUUID());
+        UUID shared=content.share(a,channel,id,share).messageId();
+        content.revoke(a,channel,id,shared);
+        assertThat(content.bytes(b,channel,id,photo).bytes()).isEqualTo(bytes);
+        assertThat(social.thread(b,id).unread()).isEqualTo(3);
+        var blocked=decide(a,friends,"BLOCK");
+        assertThat(social.connections(a)).containsExactly(blocked);
+        assertThat(social.connections(b)).isEmpty();
+        for(String action:List.of("UNBLOCK","BLOCK"))
+            assertThatThrownBy(()->decide(b,blocked,action)).isInstanceOfSatisfying(SocialChatService.Failure.class,e->assertThat(e.status).isEqualTo(403));
+        for(UUID actor:List.of(a,b)) {
+            assertThat(social.thread(actor,id).sendAllowed()).isFalse();
+            assertThat(content.bytes(actor,channel,id,photo).bytes()).isEqualTo(bytes);
+            assertThat(social.messages(actor,id,0,null).items()).hasSize(3);
+            assertThatThrownBy(()->social.send(actor,id,text)).isInstanceOf(SocialChatService.Failure.class);
+            assertThatThrownBy(()->content.media(actor,channel,id,upload,bytes,"image/png")).isInstanceOf(ChatFailure.class);
+            assertThatThrownBy(()->content.media(actor,channel,id,UUID.randomUUID(),bytes,"audio/mp4")).isInstanceOf(ChatFailure.class);
+            assertThatThrownBy(()->content.share(actor,channel,id,share)).isInstanceOf(ChatFailure.class);
+        }
+        var restored=decide(a,blocked,"UNBLOCK");
+        for(UUID actor:List.of(a,b)) social.send(actor,id,new SocialChatService.Send("ok",key()));
+        decide(b,restored,"REMOVE");
+        assertThatThrownBy(()->social.open(a,open)).isInstanceOf(SocialChatService.Failure.class);
+        UUID attachment=db.queryForObject("SELECT id FROM fitness.message_attachments WHERE message_id=?",UUID.class,photo);
+        String path="/api/v1/social-chat/threads/"+id;
+        for(UUID actor:List.of(a,b,outsider)) {
+            var principal=jwt().jwt(token->token.subject(actor.toString()));
+            assertThat(social.connections(actor)).isEmpty();
+            assertThat(social.threads(actor,0).items()).isEmpty();
+            for(String url:List.of(path,path+"/messages",file,file.replace("/content",""),"/api/v1/chat-content/SOCIAL/"+id+"/items?kind=PHOTO"))
+                mvc.perform(get(url).with(principal)).andExpect(status().isNotFound());
+            mvc.perform(get("/api/v1/chat/attachments/"+attachment+"/content").with(principal)).andExpect(status().isNotFound());
+            mvc.perform(get("/api/v1/chat/conversations/"+id+"/messages").with(principal)).andExpect(status().isNotFound());
+            mvc.perform(post(path+"/read").with(principal)).andExpect(status().isNotFound());
+            assertThatThrownBy(()->social.send(actor,id,text)).isInstanceOf(SocialChatService.Failure.class);
+            assertThatThrownBy(()->content.media(actor,channel,id,upload,bytes,"image/png")).isInstanceOf(ChatFailure.class);
+        }
+        for(String action:List.of("REJECT","CANCEL","ACCEPT")) {
+            var pending=social.request(b,new SocialChatService.Contact(a,key()));
+            assertThat(pending.id()).isEqualTo(friends.id());
+            assertThatThrownBy(()->social.messages(a,id,0,null)).isInstanceOf(SocialChatService.Failure.class);
+            decide(action.equals("CANCEL")?b:a,pending,action);
+            if (!action.equals("ACCEPT")) assertThat(social.threads(b,0).items()).isEmpty();
+        }
+        assertThat(social.open(a,open).id()).isEqualTo(id);
+        assertThat(social.send(a,id,text).id()).isNotNull();
+        social.read(b,id);
+        assertThat(social.thread(b,id).unread()).isZero();
+        assertThat(social.open(b,new SocialChatService.Open(a,key())).id()).isEqualTo(id);
+        assertThat(content.media(a,channel,id,upload,bytes,"image/png").messageId()).isEqualTo(photo);
+        assertThat(social.messages(b,id,0,null).items()).hasSize(5).anyMatch(m->m.id().equals(shared)&&m.revoked());
+        mvc.perform(get(file).with(jwt().jwt(token->token.subject(b.toString())))).andExpect(status().isOk()).andExpect(content().bytes(bytes));
+        assertThatThrownBy(()->content.detail(b,channel,id,shared)).isInstanceOf(ChatFailure.class);
+    }
+
+    @Test void unknownAndPendingBlocksDoNotGrantFriendship() {
+        UUID a=user(),b=user();
+        var pending=social.request(a,new SocialChatService.Contact(b,key()));
+        var block=decide(a,pending,"BLOCK");
+        assertThat(decide(a,block,"UNBLOCK").status()).isEqualTo("CANCELLED");
+        var friends=connect(a,b);
+        UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
+        db.update("UPDATE fitness.social_connections SET status='BLOCKED',blocked_by=? WHERE id=?",b,friends.id());
+        assertThat(decide(b,friends,"UNBLOCK").status()).isEqualTo("CANCELLED");
+        assertThatThrownBy(()->social.thread(a,thread)).isInstanceOf(SocialChatService.Failure.class);
+    }
+
+    @Test void removedDirectDoesNotConsumePageOrChangeGroup() {
+        UUID a=user(),b=user(),c=user();
+        var pair=connect(a,b); connect(a,c);
+        for(int i=0;i<21;i++) social.group(a,new SocialChatService.Group("group",List.of(b,c),key()));
+        UUID id=social.open(a,new SocialChatService.Open(b,key())).id();
+        decide(a,pair,"REMOVE");
+        var page=social.threads(b,0);
+        assertThat(page.items()).hasSize(20).allMatch(r->!r.id().equals(id)&&r.sendAllowed());
+        assertThat(social.threads(b,1,page.nextCursor()).items()).hasSize(1);
+        social.send(b,page.items().getFirst().id(),new SocialChatService.Send("group",key()));
+    }
+
+    @Test void concurrentReacceptsAndOpensKeepOneDirectThread() throws Exception {
+        UUID a=user(),b=user();
+        var friends=connect(a,b);
+        var old=social.open(a,new SocialChatService.Open(b,key()));
+        decide(a,friends,"REMOVE");
+        var pending=social.request(a,new SocialChatService.Contact(b,key()));
+        var accept=new SocialChatService.Decision("ACCEPT",pending.version(),key());
+        var start=new java.util.concurrent.CyclicBarrier(2);
+        try(var pool=java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<UUID> reopen=()->{
+                start.await();
+                social.decide(b,pending.id(),accept);
+                return social.open(b,new SocialChatService.Open(a,key())).id();
+            };
+            var one=pool.submit(reopen);
+            var two=pool.submit(reopen);
+            assertThat(one.get()).isEqualTo(old.id());
+            assertThat(two.get()).isEqualTo(old.id());
+        }
+        assertThat(social.threads(a,0).items()).hasSize(1);
+        assertThatThrownBy(()->decide(b,pending,"ACCEPT")).isInstanceOfSatisfying(SocialChatService.Failure.class,e->assertThat(e.status).isEqualTo(409));
+    }
+
+    @Test void decisionAndDuplicateSendsSerialize() throws Exception {
+        for(String action:List.of("BLOCK","REMOVE")) {
+            UUID a=user(),b=user();
+            var pair=connect(a,b);
+            UUID id=social.open(a,new SocialChatService.Open(b,key())).id();
+            var text=new SocialChatService.Send("race",key());
+            var start=new java.util.concurrent.CyclicBarrier(3);
+            try(var pool=java.util.concurrent.Executors.newFixedThreadPool(3)) {
+                java.util.concurrent.Callable<Boolean> send=()->{
+                    start.await();
+                    try { social.send(b,id,text); return true; }
+                    catch(SocialChatService.Failure denied) { assertThat(denied.status).isIn(403,404); return false; }
+                };
+                var one=pool.submit(send);
+                var two=pool.submit(send);
+                pool.submit(()->{start.await();return decide(a,pair,action);}).get();
+                boolean sent=one.get() | two.get();
+                assertThat(db.queryForObject("SELECT count(*) FROM fitness.messages WHERE conversation_id=?",Integer.class,id)).isEqualTo(sent?1:0);
+                assertThatThrownBy(()->social.send(b,id,text)).isInstanceOf(SocialChatService.Failure.class);
+            }
+        }
+    }
+
     @Test void libraryTemplateShareFreezesAllThirtyDaysAndRequiresOwnedCurrentSource() {
         UUID a=user(),b=user(),other=user(); connect(a,b);
         UUID thread=social.open(a,new SocialChatService.Open(b,key())).id();
@@ -285,20 +451,7 @@ class ChatContentIntegrationTest {
         connect(a,b); connect(a,c);
         UUID direct=social.open(a,new SocialChatService.Open(b,key())).id();
         UUID group=social.group(a,new SocialChatService.Group("Nhóm ảnh",List.of(b,c),key())).id();
-        var img=new java.awt.image.BufferedImage(8,8,java.awt.image.BufferedImage.TYPE_INT_RGB);
-        var out=new java.io.ByteArrayOutputStream();
-        javax.imageio.ImageIO.write(img,"png",out);
-        byte[] png=out.toByteArray();
-        var objects=new java.util.HashMap<String,byte[]>();
-        org.mockito.Mockito.doNothing().when(scanner).requireClean(org.mockito.ArgumentMatchers.any());
-        org.mockito.Mockito.doReturn("fixture-private").when(storage).bucket();
-        org.mockito.Mockito.doAnswer(call->{
-            objects.put(call.getArgument(0,String.class),call.getArgument(1,byte[].class));
-            return null;
-        }).when(storage).put(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.any(),org.mockito.ArgumentMatchers.anyString());
-        org.mockito.Mockito.doAnswer(call->objects.get(call.getArgument(0,String.class)))
-            .when(storage).get(org.mockito.ArgumentMatchers.anyString());
-
+        byte[] png=photoFixture();
         UUID directKey=UUID.randomUUID();
         UUID directMsg=content.media(a,channel,direct,directKey,png,"image/png","Bữa trưa hôm nay").messageId();
         assertThat(content.media(a,channel,direct,directKey,png,"image/png","Bữa trưa hôm nay").messageId()).isEqualTo(directMsg);
@@ -312,5 +465,20 @@ class ChatContentIntegrationTest {
         assertThat(social.messages(c,group,0,null).items()).singleElement()
             .satisfies(m->{assertThat(m.contentKind()).isEqualTo("PHOTO");assertThat(m.body()).isEqualTo("Ảnh");});
         assertThat(content.bytes(c,channel,group,groupMsg).bytes()).isEqualTo(png);
+        for (UUID thread : List.of(direct,group)) {
+            String path="/api/v1/chat-content/SOCIAL/"+thread;
+            var principal=jwt().jwt(token->token.subject(a.toString()));
+            String command=key();
+            for(int attempt=0;attempt<2;attempt++) {
+                mvc.perform(multipart(path+"/media")
+                        .file(new org.springframework.mock.web.MockMultipartFile("file","photo.png","image/png",png))
+                        .param("commandKey",command).with(principal)).andExpect(status().isCreated());
+                var messages=social.messages(b,thread,0,null).items();
+                assertThat(messages).hasSize(2);
+                mvc.perform(get(path+"/"+messages.getFirst().id()+"/content")
+                        .with(jwt().jwt(token->token.subject(b.toString()))))
+                        .andExpect(status().isOk()).andExpect(content().bytes(png));
+            }
+        }
     }
 }
