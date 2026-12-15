@@ -323,7 +323,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       let currentUser: CurrentUserResponse;
       try {
         currentUser = await authApi.getCurrentUser();
-        if (startedUserId !== currentUser.id) throw new ApiError(403, 'Tài khoản đã thay đổi.');
       } catch (error) {
         if (!isStaleRefresh()) {
           const denied = error instanceof ApiError && [401, 403].includes(error.status);
@@ -335,8 +334,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new ApiError(401, 'Phiên đăng nhập hoặc vai trò đã thay đổi.');
       }
 
-      const resolved = resolveActiveCapability(currentUser, _preferredCapability ?? activeCapabilityRef.current);
-      if (checkingPermissions && startedUserId === currentUser.id && activeCapabilityRef.current === resolved &&
+      // Only a current refresh may invalidate private data. A different actor must sign in.
+      if (startedUserId !== currentUser.id) {
+        gate('denied');
+        clearQueryCache();
+        throw new ApiError(403, 'Tài khoản đã thay đổi.');
+      }
+
+      // Only preserve a workspace preference while Trainer eligibility stays valid.
+      const eligible = resolveInitialCapability(currentUser);
+      const resolved = eligible === 'TRAINER' && resolveInitialCapability(userRef.current) === 'TRAINER'
+        ? resolveActiveCapability(currentUser, _preferredCapability ?? activeCapabilityRef.current)
+        : eligible;
+      if (checkingPermissions && activeCapabilityRef.current === resolved &&
           userRef.current?.capabilities?.hasStudentProfile === currentUser.capabilities?.hasStudentProfile &&
           userRef.current?.capabilities?.hasTrainerProfile === currentUser.capabilities?.hasTrainerProfile &&
           userRef.current?.capabilities?.canCoach === currentUser.capabilities?.canCoach) return currentUser;
@@ -352,8 +362,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      if ((startedUserId && startedUserId !== currentUser.id) || activeCapabilityRef.current !== resolved ||
+      if (activeCapabilityRef.current !== resolved ||
           userRef.current?.capabilities?.hasStudentProfile !== currentUser.capabilities?.hasStudentProfile ||
+          userRef.current?.capabilities?.hasTrainerProfile !== currentUser.capabilities?.hasTrainerProfile ||
           userRef.current?.capabilities?.canCoach !== currentUser.capabilities?.canCoach) {
         capabilityEpochRef.current += 1;
         invalidateCapabilitySession?.();

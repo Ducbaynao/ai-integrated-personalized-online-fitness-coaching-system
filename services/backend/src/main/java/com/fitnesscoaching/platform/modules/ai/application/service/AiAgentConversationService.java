@@ -995,7 +995,7 @@ public class AiAgentConversationService {
                         List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
             }
             boolean scopePending=continuation!=null && "SCOPE".equals(continuation.content());
-            if (continuedDraftOutcome==null && input!=null && (scopePending ||
+            if (continuedDraftOutcome==null && workflowDraftService!=null && input!=null && (scopePending ||
                     intent.action()==PlanIntent.Action.CREATE && intent.domain()==AgentWorkflowRouter.PlanContent.BOTH)) {
                 boolean foodEnabled=mealPlansEnabled;
                 if (scopePending || !foodEnabled || !wording.matches(".*(?:tập và ăn|ăn uống|bữa ăn|thực đơn|dinh dưỡng).*")) {
@@ -1107,7 +1107,7 @@ public class AiAgentConversationService {
                         List.of(), null, buildRouterSteps(budget), "SUCCEEDED", resolvedRec);
             } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.NEEDS_CLARIFICATION
                     || routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NEEDS_USER_DATA) {
-                if (input!=null && routingDecision.secondaryRoute()==WorkflowRouterModels.WorkflowRoute.PLAN_RANGE_CREATE) {
+                if (workflowDraftService!=null && input!=null && routingDecision.secondaryRoute()==WorkflowRouterModels.WorkflowRoute.PLAN_RANGE_CREATE) {
                     pendingWrite=continuation!=null ? continuation : PendingPlan.update(null,wording,input);
                 }
                 executionOutcome = new TurnOutcome(
@@ -1123,6 +1123,7 @@ public class AiAgentConversationService {
                 executionOutcome = executeCodeOnlyDraftCommand(
                         actorId, prepared.turnId(), normalizedOpKey, routingDecision, budget);
             } else if (routingDecision.route() == WorkflowRouterModels.WorkflowRoute.PLAN_RANGE_CREATE
+                    && workflowDraftService != null
                     && routingDecision.capabilityStatus() == WorkflowRouterModels.WorkflowCapabilityStatus.NOT_IMPLEMENTED) {
                 executionOutcome = executePlanRangeContextPreparation(
                         actorId, conv, prepared.turnId(), prepared.run().id(),

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { AppState, Pressable, Text, View } from 'react-native';
 import renderer from 'react-test-renderer';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { authApi } from '@/services/apiClient';
@@ -88,9 +88,15 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
   afterEach(async () => {
     // Release the permission refresh interval and session subscriptions for every case.
     await renderer.act(async () => tree?.unmount());
+    jest.restoreAllMocks();
+    (authApi.getCurrentUser as jest.Mock).mockReset();
   });
 
+  const initialAppState = AppState.currentState;
+  afterAll(() => { AppState.currentState = initialAppState; });
+
   beforeEach(async () => {
+    AppState.currentState = 'active';
     jest.clearAllMocks();
     (SecureStore as unknown as { __resetStore: () => void }).__resetStore();
     await tokenStorage.saveTokens('valid-access-token', 'valid-refresh-token');
@@ -171,7 +177,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
 
     // Call refreshUser('TRAINER')
     await renderer.act(async () => {
-      root.findByProps({ testID: 'refresh-as-trainer' }).props.onPress();
+      await root.findByProps({ testID: 'refresh-as-trainer' }).props.onPress();
     });
 
     expect(root.findByProps({ testID: 'has-trainer' }).props.children).toBe('true');
@@ -201,7 +207,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
 
     // Call refreshUser('STUDENT')
     await renderer.act(async () => {
-      root.findByProps({ testID: 'refresh-as-student' }).props.onPress();
+      await root.findByProps({ testID: 'refresh-as-student' }).props.onPress();
     });
 
     expect(root.findByProps({ testID: 'has-student' }).props.children).toBe('true');
@@ -228,7 +234,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
 
     // Switch to TRAINER
     await renderer.act(async () => {
-      root.findByProps({ testID: 'switch-to-trainer' }).props.onPress();
+      await root.findByProps({ testID: 'switch-to-trainer' }).props.onPress();
     });
     expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
@@ -241,7 +247,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
 
     // Switch to STUDENT
     await renderer.act(async () => {
-      root.findByProps({ testID: 'switch-to-student' }).props.onPress();
+      await root.findByProps({ testID: 'switch-to-student' }).props.onPress();
     });
     expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
 
@@ -312,7 +318,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     expect(root.findByProps({ testID: 'auth-status' }).props.children).toBe('UNAUTHENTICATED');
 
     await renderer.act(async () => {
-      root.findByProps({ testID: 'login-dual-role' }).props.onPress();
+      await root.findByProps({ testID: 'login-dual-role' }).props.onPress();
     });
 
     // Verification: failure in capability persistence must NOT call clearTokens
@@ -352,7 +358,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
       .mockRejectedValueOnce(new Error('SecureStore disk full'));
 
     await renderer.act(async () => {
-      root.findByProps({ testID: 'refresh-as-trainer' }).props.onPress();
+      await root.findByProps({ testID: 'refresh-as-trainer' }).props.onPress();
     });
 
     expect(root.findByProps({ testID: 'has-trainer' }).props.children).toBe('true');
@@ -386,7 +392,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
       .mockRejectedValueOnce(new Error('SecureStore hardware error'));
 
     await renderer.act(async () => {
-      root.findByProps({ testID: 'switch-to-trainer' }).props.onPress();
+      await root.findByProps({ testID: 'switch-to-trainer' }).props.onPress();
     });
 
     // UI state must STILL update to TRAINER
@@ -446,6 +452,18 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     expect(root.findByProps({ testID: 'auth-status' }).props.children).toBe('UNAUTHENTICATED');
     expect(root.findByProps({ testID: 'session-notice' }).props.children).not.toBe('NONE');
     expect(await tokenStorage.getTokens()).toBeNull();
+  });
+
+  it('preserves an eligible dual-role user’s Student selection across refresh', async () => {
+    (authApi.getCurrentUser as jest.Mock).mockResolvedValue(createMockUser(true, true));
+    await renderer.act(async () => {
+      tree = renderer.create(<AuthProvider><TestConsumer /></AuthProvider>);
+    });
+    await renderer.act(async () => {
+      await tree.root.findByProps({ testID: 'refresh-as-student' }).props.onPress();
+    });
+    expect(tree.root.findByProps({ testID: 'active-capability' }).props.children).toBe('STUDENT');
+    expect(await capabilityStorage.getActiveCapability()).toBe('STUDENT');
   });
 
   it('keeps an unapproved trainer in Student UI despite a saved Trainer choice, then updates after approval', async () => {
