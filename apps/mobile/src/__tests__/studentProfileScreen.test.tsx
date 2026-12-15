@@ -69,6 +69,10 @@ describe('StudentProfileScreen', () => {
     expect(root.findByProps({ testID: 'view-dob' })).toBeDefined();
     renderer.act(() => { root.findByProps({ testID: 'edit-button' }).props.onPress(); });
     expect(root.findByProps({ testID: 'edit-dob-input' })).toBeDefined();
+    const choices = root.findAll(node => node.props.testID?.startsWith('edit-gender-chip-'));
+    expect([...new Set(choices.map(choice => choice.props.accessibilityLabel))]).toEqual([
+      'Nam', 'Nữ', 'Không muốn tiết lộ',
+    ]);
     renderer.act(() => { root.findByProps({ testID: 'back-button' }).props.onPress(); });
     expect(mockReplace).toHaveBeenCalledTimes(2);
     expect(mockReplace).toHaveBeenLastCalledWith('/profile');

@@ -2,7 +2,7 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { CoachRing } from '@/features/chat/CoachRing';
 import { trainerApplicationApi } from '@/services/trainerApplicationApi';
 import type { TrainerProfileResponse } from '@/types/trainer';
-import { genderLabels } from '@/localization/displayLabels';
+import { genderLabels, genderOptions } from '@/localization/displayLabels';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -405,19 +405,11 @@ function PersonalEditor({
             {profile ? <>
             <Text style={styles.fieldLabel}>Giới tính</Text>
             <View style={styles.genderChoices}>
-              {(
-                [
-                  { value: null, label: 'Chưa cập nhật' },
-                  { value: 'MALE', label: 'Nam' },
-                  { value: 'FEMALE', label: 'Nữ' },
-                  { value: 'NON_BINARY', label: 'Phi nhị nguyên' },
-                  { value: 'OTHER', label: 'Khác' },
-                  { value: 'PREFER_NOT_TO_SAY', label: 'Không muốn nêu' },
-                ] as const
-              ).map(option => (
+              {genderOptions.map(option => (
                 <Pressable
-                  key={option.value ?? 'unknown'}
+                  key={option.value}
                   accessibilityRole="radio"
+                  aria-checked={draft.gender === option.value}
                   accessibilityLabel={`Giới tính: ${option.label}`}
                   accessibilityState={{ selected: draft.gender === option.value, disabled }}
                   disabled={disabled}

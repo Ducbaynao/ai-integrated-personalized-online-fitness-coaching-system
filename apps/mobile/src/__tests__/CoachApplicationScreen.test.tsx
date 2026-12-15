@@ -322,6 +322,12 @@ describe('CoachApplicationPreview (Guided Step 3 eKYC Flow)', () => {
     const root = tree.root;
 
     // Step 1 -> Step 2 -> Next opens Guided Identity Verification at GUIDE stage
+    act(() => root.findByProps({ testID: 'coach-app-gender' }).props.onPress());
+    const choices = root.findAll(node => node.props.testID?.startsWith('coach-app-gender-option-'));
+    expect([...new Set(choices.map(choice => choice.props.testID))]).toEqual([
+      'coach-app-gender-option-MALE', 'coach-app-gender-option-FEMALE', 'coach-app-gender-option-PREFER_NOT_TO_SAY',
+    ]);
+    act(() => root.findByProps({ testID: 'coach-app-gender-option-PREFER_NOT_TO_SAY' }).props.onPress());
     act(() => root.findByProps({ testID: 'coach-app-phone' }).props.onChangeText('0901234567'));
     act(() => root.findByProps({ testID: 'coach-app-next' }).props.onPress());
     act(() => root.findByProps({ testID: 'coach-app-experience' }).props.onChangeText('2'));
@@ -402,6 +408,7 @@ describe('CoachApplicationPreview (Guided Step 3 eKYC Flow)', () => {
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith(
       expect.objectContaining({
+        gender: 'PREFER_NOT_TO_SAY',
         idCardFrontMediaId: 'front-id-1',
         idCardBackMediaId: 'back-id-1',
         faceCaptureMediaId: 'face-id-1',

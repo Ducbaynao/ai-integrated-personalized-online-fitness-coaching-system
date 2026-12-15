@@ -5,7 +5,7 @@ import {
   TrainerApplicationResponse,
   TrainerDocumentUploadResponse,
 } from '@/types/trainer';
-import { apiErrorMessage } from '@/localization/displayLabels';
+import { apiErrorMessage, selectableGenders } from '@/localization/displayLabels';
 import { personalAge } from '@/features/student/personalProfileData';
 import { parseDateOnly } from '@/features/shared/dateInputUtils';
 
@@ -13,11 +13,7 @@ export const COACH_APP_MAX_FILE_BYTES = 10 * 1024 * 1024;
 export const COACH_APP_MIN_IMAGE_DIM = 200;
 export const COACH_APP_IMAGE_MIMES = ['image/jpeg', 'image/png'] as const;
 
-export const COACH_APP_GENDERS: Gender[] = [
-  'MALE',
-  'FEMALE',
-  'OTHER',
-];
+export const COACH_APP_GENDERS = selectableGenders;
 
 export type IdentitySlotType = 'ID_CARD_FRONT' | 'ID_CARD_BACK' | 'FACE_CAPTURE';
 

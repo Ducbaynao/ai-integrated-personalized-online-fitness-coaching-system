@@ -85,7 +85,10 @@ describe('Student Onboarding Flow', () => {
     const root = tree!.root;
 
     expect(root.findByProps({ testID: 'dob-input' })).toBeDefined();
-    expect(root.findByProps({ testID: 'gender-chip-MALE' })).toBeDefined();
+    const genderChips = root.findAll(node => node.props.testID?.startsWith('gender-chip-'));
+    expect([...new Set(genderChips.map(chip => chip.props.testID))]).toEqual([
+      'gender-chip-MALE', 'gender-chip-FEMALE', 'gender-chip-PREFER_NOT_TO_SAY',
+    ]);
     expect(root.findByProps({ testID: 'experience-chip-BEGINNER' })).toBeDefined();
     expect(root.findByProps({ testID: 'months-input' })).toBeDefined();
     expect(root.findByProps({ testID: 'days-chip-4' })).toBeDefined();

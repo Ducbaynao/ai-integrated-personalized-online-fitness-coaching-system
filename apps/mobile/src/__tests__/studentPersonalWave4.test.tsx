@@ -62,13 +62,17 @@ describe('personal modal and retained hub', () => {
     expect((request as jest.Mock).mock.calls[0][1].body).toBe((request as jest.Mock).mock.calls[1][1].body);
     expect(root.findAllByProps({ testID: 'personal-editor' })).toHaveLength(0);
   });
-  it('updates gender through the existing Student profile PATCH without replacing other profile fields', async () => {
-    (request as jest.Mock).mockResolvedValueOnce({ ...profile, gender: 'FEMALE' });
+  it.each([['Nữ', 'FEMALE'], ['Không muốn tiết lộ', 'PREFER_NOT_TO_SAY']])('saves only the selected gender (%s)', async (label, gender) => {
+    (request as jest.Mock).mockResolvedValueOnce({ ...profile, gender });
     const root = mount();
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
-    act(() => root.findByProps({ accessibilityLabel: 'Giới tính: Nữ', accessibilityRole: 'radio' }).props.onPress());
+    const options = root.findAll(node => node.props.accessibilityLabel?.startsWith('Giới tính: '));
+    expect([...new Set(options.map(option => option.props.accessibilityLabel))]).toEqual([
+      'Giới tính: Nam', 'Giới tính: Nữ', 'Giới tính: Không muốn tiết lộ',
+    ]);
+    act(() => root.findByProps({ accessibilityLabel: 'Giới tính: ' + label, accessibilityRole: 'radio' }).props.onPress());
     await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
-    expect(request).toHaveBeenCalledWith('/student-profiles/me', expect.objectContaining({ method: 'PATCH', body: { gender: 'FEMALE' } }));
+    expect(request).toHaveBeenCalledWith('/student-profiles/me', expect.objectContaining({ method: 'PATCH', body: { gender } }));
     expect((request as jest.Mock).mock.calls).toHaveLength(1);
   });
   it('removes legacy functional hub from StudentPersonalScreen while keeping Goal lifecycle and contextual profile details reachable', () => {
