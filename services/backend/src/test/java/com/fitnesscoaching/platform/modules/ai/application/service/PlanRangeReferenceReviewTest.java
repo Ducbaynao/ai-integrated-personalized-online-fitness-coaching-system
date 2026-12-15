@@ -15,23 +15,30 @@ class PlanRangeReferenceReviewTest {
         return new PlanRangeValidationReport("v1", "v1", "STRUCTURAL", "Not medical clearance", ValidationOutcomeStatus.NEEDS_INPUT,
                 false, plan, catalog, List.of(), List.of("MEDICAL_CONTRAINDICATION_NOT_EVALUATED"), findings, sources, Instant.EPOCH);
     }
-    private static Map<String,Object> prior() { return Map.of("planDigest", "plan", "catalogMetadataDigest", "catalog", "sourceVersions", Map.of("goalVersion", 1)); }
+    private static Map<String,Object> prior() { return Map.of("planDigest", "plan", "catalogMetadataDigest", "catalog", "sourceVersions", Map.of("activePlanVersion", 1)); }
     @Test void explicitReviewOnlyResolvesAdvisoryFindingsAndPreservesUncertainty() {
-        var result = PlanRangeReferenceReview.apply(report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "plan", "catalog", Map.of("goalVersion", 1)), prior(), List.of(CODE));
+        var result = PlanRangeReferenceReview.apply(report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "plan", "catalog", Map.of("activePlanVersion", 1)), prior(), List.of(CODE));
         assertThat(result.status()).isEqualTo(ValidationOutcomeStatus.PASSED);
         assertThat(result.findings().getFirst().severity()).isEqualTo(FindingSeverity.INFO);
         assertThat(result.unverifiedChecks()).contains("MEDICAL_CONTRAINDICATION_NOT_EVALUATED");
     }
+    @Test void removingAPreviouslyReviewedActivePlanInvalidatesReview() {
+        var fresh = report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "plan", "catalog",
+                Map.of("activePlanVersion", "NONE"));
+        assertThat(PlanRangeReferenceReview.apply(fresh, prior(), List.of(CODE)).status())
+                .isEqualTo(ValidationOutcomeStatus.NEEDS_INPUT);
+    }
+
     @Test void planCatalogAndSourceChangesInvalidateReview() {
-        for (var fresh : List.of(report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "changed", "catalog", Map.of("goalVersion", 1)),
-                report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "plan", "changed", Map.of("goalVersion", 1)),
-                report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "plan", "catalog", Map.of("goalVersion", 2)))) {
+        for (var fresh : List.of(report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "changed", "catalog", Map.of("activePlanVersion", 1)),
+                report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "plan", "changed", Map.of("activePlanVersion", 1)),
+                report(List.of(finding(CODE, FindingSeverity.NEEDS_INPUT)), "plan", "catalog", Map.of("activePlanVersion", 2)))) {
             assertThat(PlanRangeReferenceReview.apply(fresh, prior(), List.of(CODE)).status()).isEqualTo(ValidationOutcomeStatus.NEEDS_INPUT);
         }
     }
     @Test void reviewNeverClearsBlockingErrorsOrOtherMissingInputs() {
         var result = PlanRangeReferenceReview.apply(report(List.of(finding(CODE, FindingSeverity.BLOCKING),
-                finding("WF22_EQUIPMENT_NOT_AVAILABLE", FindingSeverity.BLOCKING)), "plan", "catalog", Map.of("goalVersion", 1)), prior(), List.of(CODE));
+                finding("WF22_EQUIPMENT_NOT_AVAILABLE", FindingSeverity.BLOCKING)), "plan", "catalog", Map.of("activePlanVersion", 1)), prior(), List.of(CODE));
         assertThat(result.status()).isEqualTo(ValidationOutcomeStatus.BLOCKED);
         assertThat(result.findings()).allMatch(f -> f.severity() == FindingSeverity.BLOCKING);
         assertThatThrownBy(() -> PlanRangeReferenceReview.requestedCodes(Map.of("reviewForReferenceSave", true,

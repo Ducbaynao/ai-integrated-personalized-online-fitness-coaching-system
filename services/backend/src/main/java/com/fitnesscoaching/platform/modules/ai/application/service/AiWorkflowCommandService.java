@@ -3241,7 +3241,7 @@ public class AiWorkflowCommandService {
                 }
                 if (PlanRangeDomainValidator.hasSourceVersionDrift(baseView.sourceVersions(), freshEnvelope.sourceVersions())) {
                     throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_SOURCE_VERSION_DRIFT",
-                            "Dữ liệu nguồn (mục tiêu, kế hoạch, InBody, chỉ số đo, lịch hoặc coaching) đã thay đổi. Vui lòng kiểm chứng lại trước khi lưu.");
+                            "Dữ liệu tập luyện, số đo hoặc thông tin huấn luyện đã thay đổi. Vui lòng kiểm tra lại trước khi lưu.");
                 }
             }
             InbodyReportCommandPort inbodyPort = inbodyReportCommandPortProvider != null
