@@ -50,12 +50,8 @@ async function readContext(actor: string, binding: AuthSessionBinding, signal?: 
   assertQueryReadScope(scope);
   if (rel?.studentId !== actor || rel.status !== 'ACTIVE' || period?.mode !== 'HUMAN_COACH' ||
     period.endedAt || period.relationshipId !== rel.id || period.trainerId !== rel.trainerId) return null;
-  const sharing = await coachingApi.getSharingSummary(rel.id, scope);
-  assertQueryReadScope(scope);
-  const grant = sharing.items.find(item => item.dataScope === 'WORKOUT_PLAN');
-  if (sharing.relationshipId !== rel.id || sharing.relationshipStatus !== 'ACTIVE' ||
-    grant?.state !== 'ALLOWED' || !['CONTRIBUTE','MANAGE'].includes(grant.accessLevel ?? '')) return null;
-  return { rel, period, version: grant.version };
+  // This inbox belongs to the Student. Trainer grants only affect acceptance.
+  return { rel, period };
 }
 
 async function readSource(actor: string, binding: AuthSessionBinding, source: number,
@@ -112,7 +108,7 @@ export function PlannerProposals({ actor, enabled }: { actor: string; enabled: b
     enabled:enabled && !!actor,gcTime:0,refetchOnReconnect:'always'});
   const context = query.isError ? null : query.data;
   const options = (source:number) => ({
-    queryKey:[...key,context?.rel.id,context?.period.id,context?.version,source],
+    queryKey:[...key,context?.rel.id,context?.period.id,source],
     queryFn:({signal}:{signal:AbortSignal})=>readSource(actor,binding,source,context!,signal),
     enabled:enabled && !!context,gcTime:0,retry:false,refetchOnReconnect:'always' as const,
   });

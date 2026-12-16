@@ -1,10 +1,11 @@
+import { coachingApi } from '@/services/coachingApi';
 import { workoutRecurrenceApi } from '@/services/workoutRecurrenceApi';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { PlannerProposals, readPlannerProposals } from '@/features/daily-diary/components/PlannerProposals';
 import { workoutScheduleProposalApi } from '@/services/workoutScheduleProposalApi';
-jest.mock('@/services/coachingApi', () => ({ coachingApi: { getSharingSummary: async () => ({relationshipId:'r',relationshipStatus:'ACTIVE',items:[{dataScope:'WORKOUT_PLAN',state:'ALLOWED',accessLevel:'CONTRIBUTE'}]}), getCurrentContext: async () => ({
+jest.mock('@/services/coachingApi', () => ({ coachingApi: { getSharingSummary: jest.fn(async () => { throw new Error('Trainer access is not required to read'); }), getCurrentContext: async () => ({
  relationship:{studentId:'owner',trainerId:'coach',status:'ACTIVE',id:'r'},currentPeriod:{mode:'HUMAN_COACH',id:'p',relationshipId:'r',trainerId:'coach'}
 }) } }));
 jest.mock('@/services/workoutScheduleChangeProposalApi', () => ({ workoutScheduleChangeProposalApi: { listMine: async () => ({items:[],totalPages:0}) } }));
@@ -29,6 +30,7 @@ it('shows only the current Student proposals, filters history and opens the real
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } }); let tree!: renderer.ReactTestRenderer;
   await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><PlannerProposals actor="owner" enabled /></QueryClientProvider>); });
   await waitForProposal(tree, 'pending');
+  expect(coachingApi.getSharingSummary).not.toHaveBeenCalled();
   expect(tree.root.findAllByProps({label:'Lịch tập đã xác nhận'})).toHaveLength(0);
   expect(tree.root.findAllByProps({ testID: 'planner-proposal-foreign' })).toHaveLength(0);
   renderer.act(() => tree.root.findByProps({ testID: 'planner-proposal-pending' }).props.onPress());

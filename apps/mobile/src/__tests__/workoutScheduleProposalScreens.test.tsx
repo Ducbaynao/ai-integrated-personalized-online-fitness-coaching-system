@@ -1,3 +1,4 @@
+import { useProposalAcceptance } from '@/features/workout-schedule-proposals/useProposalAcceptance';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -13,6 +14,7 @@ import { StudentScheduleProposalDetailScreen } from '@/features/workout-schedule
 import type { WorkoutScheduleProposal } from '@/types/workoutScheduleProposal';
 
 const mockPush = jest.fn();
+jest.mock('@/features/workout-schedule-proposals/useProposalAcceptance', () => ({ useProposalAcceptance: jest.fn(() => null) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/services/coachingApi', () => ({ createCommandKey: jest.fn() }));
@@ -66,6 +68,40 @@ describe('Student schedule proposal screens', () => {
   });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
+
+  it('rechecks access while the acceptance sheet is open', () => {
+    const access = useProposalAcceptance as jest.Mock;
+    const { tree } = render(<StudentScheduleProposalDetailScreen proposalId="proposal-1" />);
+    renderer.act(() => tree.root.findByProps({testID:'proposal-accept'}).props.onPress());
+    try {
+      access.mockReturnValue('Quyền đã thay đổi');
+      renderer.act(() => tree.update(
+        <QueryClientProvider client={clients[0]}><StudentScheduleProposalDetailScreen proposalId="proposal-1" /></QueryClientProvider>
+      ));
+      const confirm = tree.root.findAllByProps({testID:'proposal-confirm-decision'})[0];
+      expect(confirm.props.disabled).toBe(true);
+      renderer.act(() => confirm.props.onPress());
+      expect(workoutScheduleProposalApi.decide).not.toHaveBeenCalled();
+    } finally {
+      access.mockReturnValue(null);
+      renderer.act(() => tree.unmount());
+    }
+  });
+
+  it('blocks acceptance but keeps rejection available when the Trainer loses write access', () => {
+    const access = useProposalAcceptance as jest.Mock;
+    access.mockReturnValue('HLV hiện không có quyền cập nhật lịch tập của bạn.');
+    try {
+      const { tree } = render(<StudentScheduleProposalDetailScreen proposalId="proposal-1" />);
+      const accept = tree.root.findAllByProps({testID:'proposal-accept'})[0];
+      expect(accept.props.disabled).toBe(true);
+      renderer.act(() => accept.props.onPress());
+      expect(tree.root.findAllByProps({testID:'proposal-confirmation'})).toHaveLength(0);
+      renderer.act(() => tree.root.findAllByProps({testID:'proposal-reject'})[0].props.onPress());
+      expect(tree.root.findAllByProps({testID:'proposal-confirmation'}).length).toBeGreaterThan(0);
+      renderer.act(() => tree.unmount());
+    } finally { access.mockReturnValue(null); }
+  });
   it('lists server proposal names without raw identifiers and opens detail; handles empty and paging', () => {
     let view = render(<StudentScheduleProposalsScreen />);
     expect(JSON.stringify(view.tree.toJSON())).toContain('Huấn luyện viên An');

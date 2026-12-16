@@ -1,3 +1,4 @@
+import { useProposalAcceptance } from '@/features/workout-schedule-proposals/useProposalAcceptance';
 import { useParticipants } from '../appointments/accountAgenda';
 import { useWorkoutPlan, useWorkoutPlanVersion } from '../workout-plan/workoutPlanQueries';
 import { SchedulePerson } from './SchedulePerson';
@@ -65,6 +66,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
   const query = useSeriesDetail(actorId, seriesId, allowed && !concealed);
   const periods = useSeriesPeriods(actorId, seriesId, allowed && !concealed && !!query.data);
   const value = query.data;
+  const blocked = useProposalAcceptance(allowed && !relationshipId && !concealed ? actorId : '', value);
   const denied = [query.error, periods.error].some(error => error instanceof ApiError && [403, 404].includes(error.status));
   useEffect(() => {
     if (!denied || !actorId) return;
@@ -109,7 +111,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
     onSettled: () => { submitting.current = false; },
   });
   const send = () => {
-    if (!value || reviewedVersion !== value.seriesVersion || !confirm || submitting.current || mutation.isPending || concealed) return;
+    if (!value || reviewedVersion !== value.seriesVersion || !confirm || (confirm === 'ACCEPT' && !!blocked) || submitting.current || mutation.isPending || concealed) return;
     const command = pending?.action === confirm ? pending : {
       seriesId, action: confirm,
       body: confirm === 'ACCEPT' || confirm === 'REJECT'
@@ -118,7 +120,7 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
     };
     setPending(command); setMessage(''); submitting.current = true; mutation.mutate(command);
   };
-  const open = (action: Action) => { setReviewedVersion(value?.seriesVersion); setPending(null); setConfirm(action); setMessage(''); };
+  const open = (action: Action) => { if (action === 'ACCEPT' && blocked) return; setReviewedVersion(value?.seriesVersion); setPending(null); setConfirm(action); setMessage(''); };
   const series = value as RecurrenceSeries | undefined;
   return <ScrollView testID="recurrence-detail-screen" style={[styles.screen, { backgroundColor: theme.canvas }]} contentContainerStyle={styles.content}>
     <CoachHeading title="Chi tiết lịch tập lặp" back="/personalize" />
@@ -132,8 +134,9 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
           <Text style={[styles.body, { color: theme.textSecondary }]}>{series.planWeeks === 1 ? 'Hằng tuần' : 'Lặp mỗi ' + series.planWeeks + ' tuần'}</Text>
           <SeriesSummary series={series} actor={actorId} trainer={!!relationshipId} />
         </WorkoutCard>
+        {!relationshipId && series.status === 'PENDING' && blocked ? <Text accessibilityRole="alert" style={{color:theme.textSecondary}}>{blocked}</Text> : null}
         {!relationshipId && series.status === 'PENDING' ? <View style={styles.row}>
-          <WorkoutButton testID="series-accept" label="Chấp nhận lịch lặp" onPress={() => open('ACCEPT')} />
+          <WorkoutButton testID="series-accept" disabled={!!blocked} label="Chấp nhận lịch lặp" onPress={() => open('ACCEPT')} />
           <WorkoutButton testID="series-reject" label="Từ chối" secondary onPress={() => open('REJECT')} />
         </View> : null}
         {!relationshipId && ['ACTIVE', 'PAUSED_SOURCE'].includes(series.status)
@@ -145,8 +148,9 @@ function RecurrenceDetail({ seriesId, actorId, allowed, canWithdraw, trainerStud
           ? <WorkoutButton testID="series-withdraw" label="Rút đề xuất" secondary onPress={() => open('WITHDRAW')} /> : null}
         {confirm && reviewedVersion === series.seriesVersion ? <WorkoutCard testID="series-command-confirmation">
           <Text accessibilityRole="alert" style={[styles.h2, { color: theme.textPrimary }]}>Xác nhận {confirm === 'ACCEPT' ? 'chấp nhận lịch lặp' : confirm === 'REJECT' ? 'từ chối' : confirm === 'STOP' ? 'dừng lịch lặp' : 'rút đề xuất'}?</Text>
+          {confirm === 'ACCEPT' && blocked ? <Text accessibilityRole="alert" style={{color:theme.textSecondary}}>{blocked}</Text> : null}
           <View style={styles.row}><WorkoutButton label="Xem lại" secondary onPress={() => { setConfirm(null); setPending(null); }} />
-            <WorkoutButton testID="series-confirm-command" label="Xác nhận" busy={mutation.isPending} disabled={mutation.isPending} onPress={send} /></View>
+            <WorkoutButton testID="series-confirm-command" label="Xác nhận" busy={mutation.isPending} disabled={(confirm === 'ACCEPT' && !!blocked) || mutation.isPending} onPress={send} /></View>
         </WorkoutCard> : null}
         {periods.data?.pages.some(page => page.items.length) ? <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>Các buổi theo lịch</Text> : null}
         {periods.isPending ? <WorkoutState busy title="Đang tải từng kỳ" message="Vui lòng chờ." /> : null}
