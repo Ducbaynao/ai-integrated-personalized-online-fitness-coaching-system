@@ -1,5 +1,7 @@
 import { AppIcon } from '@/design-system/components/AppIcon';
-import { formatInstantVietnam } from '@/localization/instantDisplay';
+import { measurementDay, measurementTime, resolveDiaryTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
+import { useAuth } from '@/features/auth/AuthContext';
+import { QueryClientContext } from '@tanstack/react-query';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -18,7 +20,7 @@ import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
-import { bodyMetrics } from '@/features/measurements/bodyMetricData';
+import { bodyMetrics, validMetricValue } from '@/features/measurements/bodyMetricData';
 import { AddMeasurementModal } from '@/features/measurements/components/AddMeasurementModal';
 import { CorrectMeasurementModal } from '@/features/measurements/components/CorrectMeasurementModal';
 import { measurementApi } from '@/services/measurementApi';
@@ -66,6 +68,16 @@ export function MeasurementsScreen(props: MeasurementsScreenProps) {
 }
 
 function MeasurementHistory({ studentId, studentName, relationshipId, readOnly = false, initialMetricCode, metricLocked = false }: MeasurementsScreenProps) {
+  const {user} = useAuth();
+  const timezone = resolveDiaryTimezone(user?.timezone);
+  const client = React.useContext(QueryClientContext);
+  const refreshMetrics = async () => {
+    const owner = studentId || user?.id;
+    if (owner && live()) await Promise.all([
+      client?.invalidateQueries({queryKey:['body-snapshot',owner]}),
+      client?.invalidateQueries({queryKey:['daily-diary','weight-7d',owner]}),
+    ]);
+  };
   const normalizedInitialCode = initialMetricCode?.trim() || null;
   const isLockedMetricMode = Boolean(metricLocked && normalizedInitialCode);
   const viewingStudent = Boolean(relationshipId || (studentId && readOnly));
@@ -108,7 +120,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
       let cursor = page;
       while (current()) {
         const history = await measurementApi.getMeasurements({
-          studentId, metricCode: selectedMetricCode || undefined, size: 50, page: cursor, sort: 'desc',
+          studentId, timezone, metricCode: selectedMetricCode || undefined, size: 50, page: cursor, sort: 'desc',
         }, scope);
         if (!current()) return;
         const visible = history.content.filter(row =>
@@ -149,7 +161,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
         setLoadingMore(false);
       });
 
-  }, [studentId, selectedMetricCode, showCorrected, live, binding.authEpoch, binding.capabilityEpoch]);
+  }, [timezone, studentId, selectedMetricCode, showCorrected, live, binding.authEpoch, binding.capabilityEpoch]);
 
   useEffect(() => {
     void loadData();
@@ -179,7 +191,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
         ...request,
         studentId: studentId || request.studentId,
       }, { authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: live });
-      await loadData();
+      await Promise.all([loadData(),refreshMetrics()]);
     } finally {
       writing.current = false;
       if (live()) setIsSubmittingAdd(false);
@@ -192,7 +204,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
     setIsSubmittingCorrect(true);
     try {
       await measurementApi.correctMeasurement(id, request, { authEpoch: binding.authEpoch, capabilityEpoch: binding.capabilityEpoch, shouldContinue: live });
-      await loadData();
+      await Promise.all([loadData(),refreshMetrics()]);
     } finally {
       writing.current = false;
       if (live()) setIsSubmittingCorrect(false);
@@ -223,13 +235,15 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
     );
   };
 
-  const day = (row: Measurement) => formatInstantVietnam(row.measuredAt)?.replace(/\d{2}:\d{2},?/, '').trim() || 'Chưa rõ ngày';
+  const dayKey = (row: Measurement) => measurementDay(row.measuredAt,timezone);
+    const day = (row: Measurement) => measurementTime(row.measuredAt,timezone)?.replace(/\d{2}:\d{2},?/, '').trim() || 'Chưa rõ ngày';
   const renderMeasurementItem = ({ item, index }: { item: Measurement; index: number }) => {
+    const kg = item.metricCode === 'WEIGHT' ? validMetricValue(item, 'KG') : null;
     const isSuperseded = isCorrected(item);
 
     return (
       <>
-      {(!index || day(measurements[index-1]) !== day(item)) ? <Text style={{paddingVertical:10,color:themeColors.textSecondary}}>{day(item)}</Text> : null}
+      {(!index || dayKey(measurements[index-1]) !== dayKey(item)) ? <Text style={{paddingVertical:10,color:themeColors.textSecondary}}>{day(item)}</Text> : null}
       <View
         testID={`measurement-item-${item.id}`}
         style={[
@@ -251,8 +265,9 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
 
         <View style={styles.metaRow}>
           <Text style={[styles.metaText, { color: themeColors.textSecondary }]}>
-            {formatInstantVietnam(item.measuredAt)?.match(/\d{2}:\d{2}/)?.[0] ?? 'Chưa rõ thời điểm'}
+            {measurementTime(item.measuredAt,timezone)?.match(/\d{2}:\d{2}/)?.[0] ?? 'Chưa rõ thời điểm'}
           </Text>
+          <Text style={styles.metaText}>{timezone}</Text>
           {item.notes?.trim() ? (
             <Pressable accessibilityRole="button" accessibilityState={{expanded:expanded===item.id}} onPress={() => setExpanded(expanded===item.id ? null : item.id)} style={{flex:1, minWidth:0}}>
             <Text style={[styles.notesText, { color: themeColors.textSecondary }]} numberOfLines={expanded===item.id ? undefined : 1}>
@@ -270,7 +285,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
                 textDecorationLine: isSuperseded ? 'line-through' : 'none',
               },
             ]}>
-            {item.numericValue !== null && item.numericValue !== undefined
+            {kg != null && item.unitCode !== 'KG' ? withUnit(String(Number(kg.toFixed(2))).replace('.',','), 'KG', {metricCode:'WEIGHT',symbol:'kg'}) : item.numericValue !== null && item.numericValue !== undefined
               ? withUnit(String(item.numericValue).replace('.', ','), item.unitCode, { metricCode: item.metricCode, symbol: item.unitSymbol })
               : item.textValue || '—'}
           </Text>
@@ -448,7 +463,7 @@ function MeasurementHistory({ studentId, studentName, relationshipId, readOnly =
         onSubmit={handleAddMeasurement}
       />
 
-      <CorrectMeasurementModal
+      <CorrectMeasurementModal timezone={timezone}
         key={editingMeasurement?.id ?? 'closed'}
         visible={editingMeasurement !== null}
         measurement={editingMeasurement}

@@ -6,6 +6,8 @@ import { MeasurementsScreen } from '@/features/measurements/MeasurementsScreen';
 import { measurementApi } from '@/services/measurementApi';
 import { Measurement, MetricDefinition } from '@/types/measurement';
 
+jest.mock('@/features/auth/AuthContext',()=>({useAuth:()=>({user:{id:'student-1',timezone:'Asia/Ho_Chi_Minh'}})}));
+
 jest.mock('@/services/measurementApi', () => ({
   measurementApi: {
     getMetricDefinitions: jest.fn(),

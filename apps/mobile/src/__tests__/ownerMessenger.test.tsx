@@ -3,6 +3,7 @@ import { PNG } from 'pngjs';
 import { coachingApi } from '@/services/coachingApi';
 import { ApiError } from '@/types/auth';
 import React from 'react';
+import { useFocusEffect } from 'expo-router';
 import renderer from 'react-test-renderer';
 import { StyleSheet, View } from 'react-native';
 import { MessengerScreen, RestrictedConversationScreen, SocialConversationScreen } from '@/features/chat/MessengerScreen';
@@ -44,7 +45,7 @@ jest.mock('@tanstack/react-query',()=>({
  useQuery:({queryKey}:{queryKey:string[]})=>mockConnectionsPending && queryKey.at(-1)==='connections'?{isPending:true}:queryKey.includes('inbox-periods')?{data:mockPeriods,isError:false}:queryKey.at(-1)==='my-qr'?{data:mockQrUri?{qrUri:mockQrUri}:undefined,isError:false}:queryKey.includes('details')||queryKey.at(-1)==='connections'?{data:mockFriends,refetch:jest.fn()}:queryKey.at(-1)==='detail'?mockThread:{data:undefined,refetch:jest.fn()},
  useInfiniteQuery:({queryKey}:{queryKey:string[]})=>({data:{pages:queryKey[0]==='chat' && mockCoachingPages ? mockCoachingPages.map(items=>({items})) : [{items:queryKey[0]==='social'?mockRows:mockCanCoach?[{id:'coaching-b',trainerId:'a',studentId:'b',counterpartyName:'Friend B',sendAllowed:false}]:[],hasMore:false,page:0}]},isSuccess:true,isPending:false,isError:false,hasNextPage:queryKey[0]==='social' && mockMoreThreads,refetch:jest.fn()})
 }));
-jest.mock('@/services/socialChatApi',()=>({socialChatApi:{open:jest.fn(),group:jest.fn(),send:jest.fn(),identify:jest.fn(),request:jest.fn(),decide:jest.fn(),markRead:jest.fn(async()=>{}),leave:jest.fn()}}));
+jest.mock('@/services/socialChatApi',()=>({socialChatApi:{open:jest.fn(),send:jest.fn(),identify:jest.fn(),request:jest.fn(),decide:jest.fn(),markRead:jest.fn(async()=>{}),leave:jest.fn()}}));
 let tree:renderer.ReactTestRenderer;
 beforeEach(()=>{jest.clearAllMocks(); mockRoute={}; mockMoreThreads=false;
  (socialChatApi.identify as jest.Mock).mockReset();
@@ -54,7 +55,7 @@ beforeEach(()=>{jest.clearAllMocks(); mockRoute={}; mockMoreThreads=false;
 afterEach(()=>renderer.act(()=>tree?.unmount()));
 it('keeps the horizontal avatar strip alongside unmessaged friend cards',()=>{
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
- for(const testID of ['messenger-qr','messenger-create-group'])expect(tree.root.findByProps({testID}).props.accessibilityRole).toBe('button');
+ for(const testID of ['messenger-qr','messenger-friends'])expect(tree.root.findByProps({testID}).props.accessibilityRole).toBe('button');
  expect(tree.root.findAllByProps({testID:'messenger-choose-contact'})).toHaveLength(0);
  for(const id of ['b','c']) expect(tree.root.findByProps({testID:`messenger-contact-${id}`}).props.accessibilityRole).toBe('button');
  expect(tree.root.findByProps({testID:'messenger-avatar-strip'}).props.horizontal).toBe(true);
@@ -245,21 +246,12 @@ it('returns to scanning after cancelling image selection',async()=>{
  expect(socialChatApi.identify).not.toHaveBeenCalled();
  expect(tree.root.findAllByProps({testID:'social-qr-camera'}).length).toBeGreaterThan(0);
 });
-it('creates a group only after choosing two accepted friends and a title',async()=>{
- (socialChatApi.group as jest.Mock).mockResolvedValue({id:'group'});
+it('removes creation and emphasizes unread previews',()=>{
+ mockRows=[{id:'existing',kind:'DIRECT',title:'Bạn tập',members:[{id:'a'},mockFriends[0].person],lastMessage:'Hello',unread:2,sendAllowed:true}];
  renderer.act(()=>{tree=renderer.create(<MessengerScreen/>)});
- renderer.act(()=>tree.root.findByProps({testID:'messenger-create-group'}).props.onPress());
- expect(tree.root.findAllByProps({label:'Quay lại kết nối'})).toHaveLength(0);
- expect(tree.root.findByProps({label:'Tạo nhóm'}).props.disabled).toBe(true);
- renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Tên nhóm chat'}).props.onChangeText('Bạn tập QA'));
- for(const name of ['Friend B','Friend C']){
-  expect(tree.root.findByProps({accessibilityRole:'checkbox',accessibilityLabel:name}).props['aria-checked']).toBe(false);
-  renderer.act(()=>tree.root.findByProps({accessibilityRole:'checkbox',accessibilityLabel:name}).props.onPress());
-  expect(tree.root.findByProps({accessibilityRole:'checkbox',accessibilityLabel:name}).props['aria-checked']).toBe(true);
- }
- await renderer.act(async()=>tree.root.findByProps({label:'Tạo nhóm'}).props.onPress());
- expect(socialChatApi.group).toHaveBeenCalledWith(expect.objectContaining({title:'Bạn tập QA',memberIds:['b','c'],commandKey:expect.any(String)}),expect.any(Function));
- expect(mockPush).toHaveBeenCalledWith('/social-chat/group');
+ expect(tree.root.findAllByProps({testID:'messenger-create-group'})).toHaveLength(0);
+ const row=tree.root.findByProps({accessibilityLabel:'Mở trò chuyện bạn bè với Bạn tập · 2 tin chưa đọc'});
+ for(const children of ['Bạn tập','Hello']) expect(JSON.stringify(row.findByProps({children}).props.style)).toContain('700');
 });
 it('retries an uncertain send with the identical command while locking the composer',async()=>{
  (socialChatApi.send as jest.Mock).mockRejectedValueOnce(new Error('response lost')).mockResolvedValueOnce({id:'saved'});
@@ -378,9 +370,13 @@ it.each(['REQUEST','INVITE'] as const)('routes %s once, reconciles timeout and r
   openScanner();
   const callback = cameraCallback();
   await renderer.act(async()=>{await Promise.all([callback({data:sample}),callback({data:sample})]);});
+  expect(command).not.toHaveBeenCalled();
+  const confirm = () => pressQr(action === 'REQUEST' ? 'Gửi yêu cầu huấn luyện' : 'Mời làm học viên');
+  await renderer.act(async()=>confirm());
   expect(command).toHaveBeenCalledTimes(1);
   renderer.act(()=>tree.root.findByProps({label:'Quét lại'}).props.onPress());
   await renderer.act(async()=>cameraCallback()({data:sample}));
+  await renderer.act(async()=>confirm());
   expect(command).toHaveBeenCalledTimes(2);
   expect(command.mock.calls[0][1]).toEqual(command.mock.calls[1][1]);
   expect(command.mock.calls[0][2].fromFriend).toBeUndefined();
@@ -396,13 +392,16 @@ it.each(['REQUEST','INVITE','UNSUPPORTED'] as const)('selecting a coaching PNG r
     (ImagePicker.launchImageLibraryAsync as jest.Mock).mockResolvedValue({canceled:false,assets:[{uri:'file:///qr.png'}]});
     (Camera.scanFromURLAsync as jest.Mock).mockResolvedValue([{data:raw}]);
     if (action === 'UNSUPPORTED') (socialChatApi.identify as jest.Mock).mockRejectedValueOnce(new Error('unsupported'));
-    else (socialChatApi.identify as jest.Mock).mockResolvedValueOnce({action,person:{id:'peer',displayName:'Peer'}});
+    else (socialChatApi.identify as jest.Mock).mockResolvedValue({action,person:{id:'peer',displayName:'Peer'}});
     for (const command of [coachingApi.requestTrainer,coachingApi.inviteStudent]) {
       (command as jest.Mock).mockReset().mockResolvedValue({relationship:{id:'rel',status:'PENDING',requestedBy:'a'}});
     }
     openScanner();
     await renderer.act(async()=>tree.root.findByProps({label:'Chọn ảnh QR'}).props.onPress());
     expect(socialChatApi.identify).toHaveBeenCalledWith(code,expect.any(Function));
+    expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
+    expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
+    if(action!=='UNSUPPORTED') await renderer.act(async()=>pressQr(action==='REQUEST'?'Gửi yêu cầu huấn luyện':'Mời làm học viên'));
     expect(coachingApi.requestTrainer).toHaveBeenCalledTimes(action === 'REQUEST' ? 1 : 0);
     expect(coachingApi.inviteStudent).toHaveBeenCalledTimes(action === 'INVITE' ? 1 : 0);
     expect(socialChatApi.request).not.toHaveBeenCalled();
@@ -465,7 +464,7 @@ it.each([false,true])('uses the current QR pair after self scan, ignoring stale 
       .mockResolvedValueOnce({canceled:false,assets:[{uri:'file:///peer.png'}]});
     (Camera.scanFromURLAsync as jest.Mock).mockResolvedValueOnce([{data:self}]).mockResolvedValueOnce([{data:other}]);
     (socialChatApi.identify as jest.Mock).mockRejectedValueOnce(new ApiError(400,'',{errorCode:'SOCIAL_INVALID_TARGET'} as never))
-      .mockResolvedValueOnce({action:coach?'INVITE':'REQUEST',relationshipId:'current',person:{id:'peer',displayName:'Peer'}});
+      .mockResolvedValue({action:coach?'INVITE':'REQUEST',relationshipId:'current',person:{id:'peer',displayName:'Peer'}});
     (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[
       {status:'ENDED',id:'old',counterparty:{userId:'peer'}},
       {status:'ACTIVE',id:'current',studentId:coach?'peer':'a',trainerId:coach?'a':'peer',counterparty:{userId:'peer'}},
@@ -482,6 +481,8 @@ it.each([false,true])('uses the current QR pair after self scan, ignoring stale 
     });
     expect(socialChatApi.identify).toHaveBeenCalledTimes(2);
     expect(socialChatApi.identify).toHaveBeenLastCalledWith(coach?sample:linkCode,expect.any(Function));
+    expect(mockPush).not.toHaveBeenCalled();
+    await renderer.act(async()=>pressQr('Xem quan hệ huấn luyện'));
     expect(mockPush).toHaveBeenCalledWith('/coaching/current');
     expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
     expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
@@ -492,10 +493,11 @@ it.each([false,true])('uses the current QR pair after self scan, ignoring stale 
 it.each([false,true])('never converts a stale existing relationship into a new QR command (coach=%s)',async coach=>{
   mockCanCoach=coach;
   try {
-    (socialChatApi.identify as jest.Mock).mockResolvedValueOnce({action:coach?'INVITE':'REQUEST',relationshipId:'gone',person:{id:'peer',displayName:'Peer'}});
+    (socialChatApi.identify as jest.Mock).mockResolvedValue({action:coach?'INVITE':'REQUEST',relationshipId:'gone',person:{id:'peer',displayName:'Peer'}});
     (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[]});
     openScanner();
     await renderer.act(async()=>cameraCallback()({data:coach?sample:coachingUri}));
+    await renderer.act(async()=>pressQr('Xem quan hệ huấn luyện'));
     expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
     expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
@@ -504,12 +506,13 @@ it.each([false,true])('never converts a stale existing relationship into a new Q
 });
 
 it.each(['a','peer'])('keeps pending QR direction when requested by %s', async requestedBy=>{
-  (socialChatApi.identify as jest.Mock).mockResolvedValueOnce({action:'REQUEST',relationshipId:'pending',person:{id:'peer',displayName:'Peer'}});
+  (socialChatApi.identify as jest.Mock).mockResolvedValue({action:'REQUEST',relationshipId:'pending',person:{id:'peer',displayName:'Peer'}});
   (coachingApi.getRelationships as jest.Mock).mockResolvedValueOnce({items:[
     {status:'PENDING',id:'pending',studentId:'a',trainerId:'peer',requestedBy,counterparty:{userId:'peer'}},
   ]});
   openScanner();
   await renderer.act(async()=>cameraCallback()({data:coachingUri}));
+  await renderer.act(async()=>pressQr('Xem quan hệ huấn luyện'));
   if (requestedBy==='a') {
     expect(mockPush).not.toHaveBeenCalled();
     renderer.act(()=>pressQr('Xem hoặc hủy yêu cầu'));
@@ -537,6 +540,7 @@ it.each(['PENDING','ACTIVE','PAUSED'])('opens existing %s without sending or acc
   ]});
   openScanner();
   await renderer.act(async () => cameraCallback()({data:coachingUri}));
+  await renderer.act(async()=>pressQr('Gửi yêu cầu huấn luyện'));
   expect(mockPush).toHaveBeenCalledWith('/coaching/existing');
   expect(coachingApi.requestTrainer).not.toHaveBeenCalled();
   expect(coachingApi.inviteStudent).not.toHaveBeenCalled();
@@ -787,4 +791,35 @@ it('keeps the conversation when remove fails', async () => {
   expect(mockReplace).not.toHaveBeenCalled();
   expect(mockCache.setQueryData).not.toHaveBeenCalled();
   expect(tree.root.findAllByProps({accessibilityRole:'alert'}).length).toBeGreaterThan(0);
+});
+
+it('previews a social QR link and rechecks the 48-character code before requesting', async () => {
+  mockRoute = {qr:'1', code:'b'.repeat(48)};
+  (socialChatApi.identify as jest.Mock).mockResolvedValue({action:'FRIEND', person:{id:'peer', displayName:'Peer'}});
+  await renderer.act(async () => { tree=renderer.create(<MessengerScreen/>); });
+  expect(socialChatApi.identify).toHaveBeenCalledWith(mockRoute.code,expect.any(Function));
+  expect(socialChatApi.request).not.toHaveBeenCalled();
+  await renderer.act(async () => { await pressQr('Gửi lời mời kết bạn'); });
+  expect(socialChatApi.identify).toHaveBeenCalledTimes(2);
+  expect(socialChatApi.request).toHaveBeenCalledTimes(1);
+});
+
+it('does not send read receipts for incoming rows while reading older messages',async()=>{
+ (useFocusEffect as jest.Mock).mockImplementation(function useMockFocus(fn){React.useEffect(fn,[fn])});
+ mockRows=[{id:'previous',body:'one',senderId:'b',sentAt:'2026-12-16T00:00:00Z'}];
+ await renderer.act(async()=>{tree=renderer.create(<SocialConversationScreen id="thread"/>)});
+ const layout=(id:string,y:number)=>tree.root.findAllByProps({testID:'message-row-'+id})[0].props.onLayout({nativeEvent:{layout:{y,height:60}}});
+ renderer.act(()=>{layout('previous',1900)});
+ expect(socialChatApi.markRead).not.toHaveBeenCalled();
+ (socialChatApi.markRead as jest.Mock).mockClear();
+ const scroll=tree.root.findAll(n=>!!n.props.onScrollBeginDrag && !!n.props.onScroll)[0];
+ renderer.act(()=>{scroll.props.onScrollBeginDrag();scroll.props.onScroll({nativeEvent:{contentOffset:{y:350},contentSize:{height:2000},layoutMeasurement:{height:500}}})});
+ mockRows=[{id:'unseen',body:'two',senderId:'b',sentAt:'2026-12-16T00:00:01Z'},...mockRows];
+ await renderer.act(async()=>{tree.update(<SocialConversationScreen id="thread"/>)});
+ renderer.act(()=>layout('unseen',2000));
+ expect(tree.root.findAllByProps({testID:'chat-scroll-to-bottom'}).length).toBeGreaterThan(0);
+ expect(socialChatApi.markRead).not.toHaveBeenCalled();
+ await renderer.act(async()=>{scroll.props.onScroll({nativeEvent:{contentOffset:{y:1560},contentSize:{height:2060},layoutMeasurement:{height:500}}})});
+ expect(socialChatApi.markRead).toHaveBeenCalledWith('thread',expect.any(Function),'unseen');
+ (useFocusEffect as jest.Mock).mockReset();
 });

@@ -108,8 +108,8 @@ export const coachingApi = {
   resumeAction(relationshipId: string, resumeRequestId: string, action: ResumeAction, expectedRelationshipVersion: number, expectedRequestVersion: number, commandKey = createCommandKey(), scope?: CoachingRequestScope) {
     return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}/resume-requests/${resumeRequestId}/${action}`, { method: 'POST', body: { expectedRelationshipVersion, expectedRequestVersion, commandKey }, ...requestScope(scope) });
   },
-  getSharingSummary(relationshipId: string) {
-    return request<PermissionSummary>(`/coaching/relationships/${relationshipId}/sharing-permissions/summary`, { method: 'GET' });
+  getSharingSummary(relationshipId: string, scope?: CoachingRequestScope) {
+    return request<PermissionSummary>(`/coaching/relationships/${relationshipId}/sharing-permissions/summary`, { method: 'GET', ...requestScope(scope) });
   },
   setSharing(relationshipId: string, input: SharingGrantInput, commandKey = createCommandKey()) {
     return request(`/coaching/relationships/${relationshipId}/sharing-permissions`, { method: 'POST', body: { ...input, commandKey } });

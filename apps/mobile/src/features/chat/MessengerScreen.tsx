@@ -92,15 +92,20 @@ function MessengerSession() {
   const canCoach = (sessionCapability ?? role) === 'TRAINER' && user?.capabilities?.canCoach === true;
   const [selection, select] = useState('Tất cả');
   const category = selection === 'Học viên' && !canCoach ? 'Tất cả' : selection;
-  const { qr, code } = useLocalSearchParams<{ qr?: string; code?: string }>();
-  const [panel, setPanel] = useState<'group' | 'qr' | 'friends' | null>(null);
+  const { qr, code, invitation } = useLocalSearchParams<{ qr?: string; code?: string; invitation?: string }>();
+  const [panel, setPanel] = useState<'qr' | 'friends' | null>(null);
+  const [lastInvite,setLastInvite] = useState<string>();
+  if (invitation !== lastInvite) {
+    setLastInvite(invitation);
+    if (invitation) setPanel('friends');
+  }
   const [external, setExternal] = useState<string>();
   const [scannerId, setScannerId] = useState(0);
   const consumed = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (qr !== '1') { consumed.current = null; return; }
     const incoming = code === undefined ? undefined
-      : typeof code === 'string' && /^[A-Za-z0-9_-]{32}$/.test(code) ? code : 'invalid';
+      : typeof code === 'string' && /^(?:[A-Za-z0-9_-]{32}|[0-9a-f]{48})$/.test(code) ? code : 'invalid';
     if (consumed.current === (incoming ?? 'camera')) return;
     consumed.current = incoming ?? 'camera';
     setExternal(incoming);
@@ -109,9 +114,6 @@ function MessengerSession() {
     // Consume once so opening the same link again starts a fresh preview.
     router.setParams({qr: undefined, code: undefined});
   }, [qr, code, router]);
-  const [memberSearch, setMemberSearch] = useState('');
-  const [groupTitle, setGroupTitle] = useState(''); const [selected, setSelected] = useState<string[]>([]);
-
   const action = useFrozenAction(live);
   const threads = useInfiniteQuery({
     queryKey: [...session.key, 'threads'],
@@ -141,9 +143,12 @@ function MessengerSession() {
   });
   const pending = connections.filter(row => row.status === 'PENDING' && !canCoach && !row.person.canCoach);
   const incoming = pending.filter(row => row.incoming);
-  const orderedFriends = [...incoming, ...pending.filter(row => !row.incoming)];
+  const orderedFriends = [...incoming.sort((a,b) => Number(b.id === invitation) - Number(a.id === invitation)), ...pending.filter(row => !row.incoming)];
   const rows = chatReadIsUsable(threads) ? [...new Map((threads.data?.pages.flatMap(page => page.items) ?? []).map(row => [row.id, row])).values()] : [];
-  const refresh = async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); };
+  const refresh = async () => { await Promise.all([
+    cache.invalidateQueries({ queryKey: ['social', actor] }),
+    cache.invalidateQueries({ queryKey: ['chat', actor, role, 'notifications'] }),
+  ]); };
   const open = (person: SocialPerson) => { const body = { userId: person.id, commandKey: createCommandKey() }; action.run(() => api.open(body, live), async result => { await refresh(); if (live()) { setPanel(null); router.push(`/social-chat/${result.id}` as never); } }); };
   const decide = (row: SocialConnection, decision: string) => {
     const body = { action: decision, expectedVersion: row.version, commandKey: createCommandKey() };
@@ -159,7 +164,6 @@ function MessengerSession() {
       if (live()) setPanel('friends');
     });
   };
-  const createGroup = () => { const body = { title: groupTitle.trim(), memberIds: [...selected], commandKey: createCommandKey() }; action.run(() => api.group(body, live), async result => { await refresh(); if (live()) { setPanel(null); setSelected([]); setGroupTitle(''); router.push(`/social-chat/${result.id}` as never); } }); };
   const filter = normalizeSearch(search);
   const friendIds = new Set(accepted.map(connection => connection.person.id));
   const socialMatches = category === 'Học viên' ? [] : rows
@@ -213,10 +217,6 @@ function MessengerSession() {
     const matches = allContacts.filter(other => normalizeSearch(other.displayName) === normalizeSearch(person.displayName));
     return matches.length > 1 ? `${person.displayName} · ${matches.map(other => other.id).sort().indexOf(person.id) + 1}` : person.displayName;
   };
-  const toggleMember = (id: string) => {
-    if (action.locked || !live()) return;
-    setSelected(old => old.includes(id) ? old.filter(item => item !== id) : old.length < 19 ? [...old, id] : old);
-  };
   const complete = threads.isSuccess && coachingThreads.isSuccess && !threads.hasNextPage && !coachingThreads.hasNextPage;
   return <SafeAreaView edges={['top']} style={s.screen}><ScrollView contentContainerStyle={s.inbox} keyboardShouldPersistTaps="handled">
     <View style={s.head}><View style={s.headRow}><Text accessibilityRole="header" style={s.title}>Tin nhắn</Text><View style={s.headActions}><Pressable testID="messenger-friends" accessibilityRole="button" style={s.icon}
@@ -224,7 +224,7 @@ function MessengerSession() {
       onPress={() => { setPanel('friends'); void friends.refetch(); }}>
       <AppIcon name="invitations" size={24} color={c.primary} />
       {incoming.length ? <Text style={[s.unread,{position:'absolute',top:0,right:0}]}>{incoming.length}</Text> : null}
-    </Pressable><Pressable testID="messenger-qr" accessibilityRole="button" accessibilityLabel="Quét QR" disabled={action.locked} onPress={() => { setExternal(undefined); setScannerId(id => id + 1); setPanel('qr'); }} style={s.icon}><AppIcon name="qr" size={23} color={c.primary} /></Pressable><Pressable testID="messenger-create-group" accessibilityRole="button" accessibilityLabel="Tạo nhóm chat" disabled={action.locked} onPress={() => { setMemberSearch(''); setPanel('group'); }} style={s.icon}><AppIcon name="plus" size={25} color={c.primary} /></Pressable></View></View><TextInput accessibilityLabel="Tìm người trò chuyện" placeholder="Tìm kiếm" placeholderTextColor="#B9A7D6" value={search} onChangeText={setSearch} style={s.search} /></View>
+    </Pressable><Pressable testID="messenger-qr" accessibilityRole="button" accessibilityLabel="Quét QR" disabled={action.locked} onPress={() => { setExternal(undefined); setScannerId(id => id + 1); setPanel('qr'); }} style={s.icon}><AppIcon name="qr" size={23} color={c.primary} /></Pressable></View></View><TextInput accessibilityLabel="Tìm người trò chuyện" placeholder="Tìm kiếm" placeholderTextColor="#B9A7D6" value={search} onChangeText={setSearch} style={s.search} /></View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingHorizontal: 16 }}>
       {(canCoach ? ['Tất cả', 'Học viên', 'Bạn bè'] : ['Tất cả', 'Bạn bè']).map(name => <Pressable key={name} accessibilityRole="button"
         accessibilityLabel={name} accessibilityState={{ selected: category === name }} onPress={() => select(name)}
@@ -245,23 +245,29 @@ function MessengerSession() {
       {showCoachCard && coachPerson ? <Pressable accessibilityRole="button" accessibilityLabel={`Nhắn tin với huấn luyện viên ${pickerLabel(coachPerson)}`} style={[s.row, s.inboxCard]} onPress={() => router.push(`/chat/new?studentId=${actor}&periodId=${coach.data!.currentPeriod!.id}` as never)}><Avatar name={coachPerson.displayName} canCoach={currentCoach?.canCoach === true} online={online.includes(coachPerson.id)} /><View style={s.grow}><Text style={s.name}>{pickerLabel(coachPerson)}</Text><Text style={s.preview}>Huấn luyện viên · Bắt đầu trò chuyện</Text></View></Pressable> : null}
       {contactMatches.map(person => <Pressable testID={`messenger-contact-${person.id}`} accessibilityRole="button" accessibilityLabel={`Mở trò chuyện bạn bè với ${pickerLabel(person)}`} key={person.id} onPress={() => open(person)} disabled={action.locked} style={[s.row, s.inboxCard]}><Avatar name={person.displayName} canCoach={person.canCoach === true} online={online.includes(person.id)} /><View style={s.grow}><Text style={s.name}>{pickerLabel(person)}</Text><Text style={s.preview}>Bạn bè · Bắt đầu trò chuyện</Text></View></Pressable>)}
       {threads.isPending ? <ActivityIndicator color={c.primary} /> : threads.isError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void threads.refetch()} /> : null}
-      {coachingMatches.map(row => {
+      {[...coachingMatches, ...socialMatches].sort((a,b) =>
+        Date.parse(b.lastMessageAt || b.updatedAt) - Date.parse(a.lastMessageAt || a.updatedAt) || a.id.localeCompare(b.id)
+      ).map(row => {
+        const emphasis = row.unread ? {fontWeight: '700' as const} : undefined;
+        const suffix = row.unread ? ` · ${row.unread} tin chưa đọc` : '';
+        if (!('kind' in row)) {
         const name = row.counterpartyName || 'Hội thoại huấn luyện';
         const marker = markers.get(row.id);
         const isCoach = currentCoach && coach.data?.currentPeriod?.id === row.coachingPeriodId;
         const label = row.sendAllowed ? `Mở trò chuyện huấn luyện hiện tại với ${name}`
           : `Xem lịch sử huấn luyện với ${name} · ${marker} · Chỉ đọc`;
-        return <Pressable key={`coaching-${row.id}`} accessibilityRole="button" accessibilityLabel={label}
+        return <Pressable key={`coaching-${row.id}`} accessibilityRole="button" accessibilityLabel={label + suffix}
           onPress={() => router.push(`/chat/${row.id}` as never)} style={[s.row, s.inboxCard]}>
           <Avatar name={name} canCoach={row.counterpartyCanCoach === true} online={online.includes(actor === row.studentId ? row.trainerId : row.studentId)} />
           <View style={s.grow}>
-            <Text style={s.name}>{name}</Text>
+            <Text style={[s.name,emphasis]}>{name}</Text>
+            {row.lastMessage && <Text style={[s.preview,emphasis]} numberOfLines={1}>{row.lastMessage}</Text>}
             <Text style={s.preview}>{!row.sendAllowed ? 'Lịch sử · Chỉ đọc' : isCoach ? 'Huấn luyện viên' : 'Trò chuyện huấn luyện'}</Text>
             {marker ? <Text style={s.preview}>{marker}</Text> : null}
           </View>
+          {row.unread ? <Text style={s.unread}>{row.unread}</Text> : null}
         </Pressable>;
-      })}
-      {socialMatches.map(row => {
+        }
         const direct = row.kind === 'DIRECT';
         const friend = acceptedDirect(row, actor, friendIds);
         const channel = friend ? 'Bạn bè' : 'Trò chuyện trực tiếp';
@@ -271,14 +277,14 @@ function MessengerSession() {
           : `Mở ${row.title}`;
         const fallback = !direct ? `${row.members.length} thành viên`
           : readOnly ? `${channel} · Chỉ đọc` : friend ? 'Bạn bè · Bắt đầu trò chuyện' : channel;
-        return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={label}
+        return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={label + suffix}
           onPress={() => router.push(`/social-chat/${row.id}` as never)} style={[s.row, s.inboxCard]}>
           <Avatar name={row.title} canCoach={direct && row.members.some(person => person.id !== actor && person.canCoach === true)}
             online={direct && threadOnline(row.members)} />
           <View style={s.grow}>
-            <Text style={s.name}>{row.title}</Text>
+            <Text style={[s.name,emphasis]}>{row.title}</Text>
             {readOnly && row.lastMessage ? <Text style={s.preview}>{`${channel} · Chỉ đọc`}</Text> : null}
-            <Text style={s.preview} numberOfLines={row.lastMessage ? 1 : undefined}>{row.lastMessage || fallback}</Text>
+            <Text style={[s.preview,emphasis]} numberOfLines={row.lastMessage ? 1 : undefined}>{row.lastMessage || fallback}</Text>
           </View>
           {row.unread ? <Text style={s.unread}>{row.unread}</Text> : null}
         </Pressable>;
@@ -304,43 +310,14 @@ function MessengerSession() {
     {!panel && action.error ? <ActionNotice action={action} /> : null}
   </ScrollView>
     {panel ? <GymStarSheet
-      footer={panel === 'group' ? <View style={{padding:12, gap:6}}><Text aria-live="polite" accessibilityLiveRegion="polite" style={s.preview}>Đã chọn {selected.length} người</Text><AppButton label="Tạo nhóm" disabled={action.locked || !groupTitle.trim() || selected.length < 2 || selected.some(id => !accepted.some(row => row.person.id === id))} loading={action.busy} onPress={createGroup} /></View> : null} title={panel === 'group' ? 'Tạo nhóm chat' : panel === 'qr' ? 'Quét mã QR' : 'Lời mời kết bạn'} onClose={() => { if (!action.locked) setPanel(null); }}>
+      title={panel === 'qr' ? 'Quét mã QR' : 'Lời mời kết bạn'} onClose={() => { if (!action.locked) setPanel(null); }}>
 
-      {panel === 'qr' ? <SocialQr key={scannerId} external={external} trainer={canCoach} show={(id) => { setPanel(null); router.push(`/coaching/${id}` as never); }} actor={actor} live={live} onPerson={person => request(person)} disabled={action.locked} /> : null}
-      {panel === 'group' ? <><TextInput accessibilityLabel="Tên nhóm chat" placeholder="Tên nhóm" value={groupTitle} onChangeText={setGroupTitle} maxLength={100} editable={!action.locked} style={s.input} />
-        <View style={{flexDirection:'row',alignItems:'center'}}>
-          <TextInput accessibilityLabel="Tìm thành viên" placeholder="Chọn 2–19 bạn" value={memberSearch} onChangeText={setMemberSearch} style={[s.input,{flex:1}]} />
-          {memberSearch ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm thành viên" style={{padding:14,minWidth:44,minHeight:44}} onPress={() => setMemberSearch('')}><Text style={s.name}>×</Text></Pressable> : null}
-        </View>
-        {selected.length ? <ScrollView horizontal keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:8}}>
-          {selected.map(id => {
-            const person = accepted.find(row => row.person.id === id)?.person;
-            const name = person ? pickerLabel(person) : 'Thành viên không còn khả dụng';
-            return <Pressable key={id} accessibilityRole="button" accessibilityLabel={'Bỏ chọn ' + name}
-              disabled={action.locked} onPress={() => toggleMember(id)}
-              style={{minHeight:44,paddingHorizontal:12,borderRadius:16,justifyContent:'center',backgroundColor:c.surface}}>
-              <Text style={{color:c.primary}}>{name} ×</Text>
-            </Pressable>;
-          })}
-        </ScrollView> : null}
-        <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={{maxHeight: 300}}>
-        {!accepted.some(({ person }) => normalizeSearch(pickerLabel(person)).includes(normalizeSearch(memberSearch))) && <Text style={s.preview}>Không tìm thấy bạn bè phù hợp.</Text>}
-        {accepted.filter(({ person }) => normalizeSearch(pickerLabel(person)).includes(normalizeSearch(memberSearch))).map(({person}) => {
-        const display = pickerLabel(person);
-        const checked = selected.includes(person.id);
-        const disabled = action.locked || (!checked && selected.length >= 19);
-        return Platform.OS === 'web' ? <label key={person.id} style={{display:'flex',gap:12,alignItems:'center',minHeight:52, cursor:disabled ? 'default' : 'pointer', padding:6, borderRadius:12, backgroundColor:checked ? '#F2EFFF' : undefined}}>
-          <Avatar name={person.displayName} canCoach={person.canCoach === true} />
-          <Text style={[s.name,s.grow]}>{display}</Text>
-          <input type="checkbox" style={{width:22,height:22,accentColor:'#7054DD'}} aria-label={display} checked={checked} disabled={disabled} onChange={() => toggleMember(person.id)}
-            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (!event.repeat && !disabled) toggleMember(person.id); } }} />
-        </label> : <Pressable key={person.id} accessibilityRole="checkbox" accessibilityLabel={display} aria-checked={checked} accessibilityState={{checked,disabled}} disabled={disabled} onPress={() => toggleMember(person.id)} style={s.row}><Avatar name={person.displayName} canCoach={person.canCoach === true} /><Text style={[s.name,s.grow]}>{display}</Text><Text>{checked ? '✓' : '○'}</Text></Pressable>;
-      })}</ScrollView></> : null}
-
+      {panel === 'qr' ? <SocialQr connections={connections} key={scannerId} external={external} trainer={canCoach} show={(id) => { setPanel(null); router.push(`/coaching/${id}` as never); }} actor={actor} live={live} onPerson={person => request(person)} disabled={action.locked} /> : null}
       {panel === 'friends' ? <>
         {!friends.isError && !orderedFriends.length ? <Text style={s.preview}>{friends.isFetching ? 'Đang tải…' : 'Chưa có lời mời kết bạn.'}</Text> : null}
         {friends.isError ? <Retry label="Chưa tải được lời mời" onPress={() => void friends.refetch()} /> : null}
-        {orderedFriends.map(row => <View key={row.id} style={s.friendCard}>
+        {orderedFriends.map((row,i) => <View key={row.id} style={s.friendCard}>
+          {(i === 0 || row.incoming !== orderedFriends[i-1].incoming) && <Text accessibilityRole="header" style={s.name}>{row.incoming ? 'Đã nhận' : 'Đã gửi'}</Text>}
           <Text style={s.name}>{row.person.displayName}</Text>
           <Text style={s.preview}>{row.incoming ? 'Lời mời đến' : 'Đã gửi lời mời'}</Text>
           {row.incoming ? <><AppButton label="Đồng ý" disabled={action.locked} onPress={() => decide(row,'ACCEPT')} />
@@ -365,7 +342,7 @@ function qrFailure(e: unknown) {
         : 'Chưa thể kết nối. Kiểm tra mã QR và mạng rồi quét lại.';
 }
 
-function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, disabled }: { external?: string; trainer: boolean; show: (id: string) => void; actor: string; live: () => boolean; onPerson: (person: SocialPerson) => void; disabled: boolean }) {
+function SocialQr({ connections, external, trainer, show, actor, live: parentLive, onPerson, disabled }: { connections: SocialConnection[]; external?: string; trainer: boolean; show: (id: string) => void; actor: string; live: () => boolean; onPerson: (person: SocialPerson) => void; disabled: boolean }) {
   const [person, setPerson] = useState<SocialPerson | null>(null);
   const [error, setError] = useState(external === 'invalid' ? 'Mã QR GymStar không hợp lệ.' : '');
   const [mode, setMode] = useState<'camera' | 'mine'>('camera');
@@ -431,12 +408,15 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
   const resetScanner = (next: 'mine' | 'camera') => {
     if (busy.current || locked || !live()) return;
     setCameraAttempt(++attempt.current);
-    setSaved(''); setRelation(null); setConfirm(false); setLink(undefined); setPerson(null); setError(''); setMode(next);
+    setSaved(''); setRelation(null); setAction(undefined); setLink(undefined); setPerson(null); setError(''); setMode(next);
   };
   const cache = useQueryClient();
   const [relation, setRelation] = useState<import('@/types/coaching').CoachingRelationship | null>(null);
   const retry = useRef(new Map<string, string>());
-  const [confirm, setConfirm] = useState(false);
+  const [previewAction, setAction] = useState<'INVITE'|'REQUEST'|'FRIEND'>();
+  const pair = connections.find(row => row.person.id === person?.id);
+  const friendState = pair?.status === 'ACCEPTED' ? 'Đã là bạn bè' : pair?.status === 'BLOCKED' ? 'Đã chặn'
+    : pair?.status === 'PENDING' ? pair.incoming ? 'Bạn có lời mời đến' : 'Đã gửi lời mời' : null;
 
   const [previewRelation, setPreviewRelation] = useState<string | null>(null);
   const resolve = async (value: string, expectedId?: string) => {
@@ -445,12 +425,19 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
     try {
       const {person: target, action, relationshipId} = await api.identify(value, live);
       if (!live()) return;
-      if (expectedId && (target.id !== expectedId || (relationshipId ?? null) !== previewRelation || action !== (trainer ? 'INVITE' : 'REQUEST'))) {
+      if (!expectedId) {
+        setLink(value);
+        setAction(action);
+        setPreviewRelation(relationshipId ?? null);
+        setPerson(target);
+        return;
+      }
+      if (target.id !== expectedId || (relationshipId ?? null) !== previewRelation || action !== previewAction) {
         setPerson(null);
         setError('Thông tin kết nối đã thay đổi. Vui lòng quét lại.');
         return;
       }
-      if (action === 'FRIEND') { setPerson(target); return; }
+      if (action === 'FRIEND') { if (!friendState && foreground.current) onPerson(target); return; }
       const existing = async () => {
         for (let page = 0; live(); page++) {
           const {items} = await coachingApi.getRelationships(page, 20, scope);
@@ -503,7 +490,7 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
       if (!valid()) return;
       setPerson(result.person);
       setPreviewRelation(result.relationshipId ?? null);
-      setConfirm(result.action !== 'FRIEND');
+      setAction(result.action);
     }).catch(e => { if (valid()) setError(qrFailure(e)); });
     return () => { cancelled = true; };
   }, [external, live]);
@@ -512,7 +499,7 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
     if (input !== 'image' && cameraAttempt !== attempt.current) return;
     setCameraAttempt(++attempt.current);
     busy.current = true;
-    setResolving(true); setMode('camera'); setSaved(''); setRelation(null); setConfirm(false); setLink(undefined); setPerson(null); setError('');
+    setResolving(true); setMode('camera'); setSaved(''); setRelation(null); setAction(undefined); setLink(undefined); setPerson(null); setError('');
     try {
       if (input !== 'image') {
         const value = parseScannedQr(input.data);
@@ -543,10 +530,10 @@ function SocialQr({ external, trainer, show, actor, live: parentLive, onPerson, 
         {relation ? <>
           <Text style={s.preview}>{trainer ? 'Đã mời làm học viên · Chờ học viên xác nhận' : 'Đã gửi yêu cầu huấn luyện · Chờ HLV xác nhận'}</Text>
           <AppButton label="Xem hoặc hủy yêu cầu" onPress={() => show(relation.id)} />
-        </> : confirm && link ? <AppButton label={previewRelation ? 'Xem quan hệ huấn luyện' : trainer ? 'Mời làm học viên' : 'Gửi yêu cầu huấn luyện'} disabled={locked}
-          onPress={() => { if (!live() || attempt.current !== 0 || busy.current) return; busy.current = true; setError(''); setResolving(true);
-            void resolve(link, person.id).finally(() => { busy.current = false; if (live()) setResolving(false); }); }} />
-          : <AppButton label="Gửi lời mời kết bạn" disabled={locked} onPress={() => { if (live() && !busy.current && cameraAttempt === attempt.current) onPerson(person); }} />}
+        </> : previewAction === 'FRIEND' && friendState ? <Text style={s.preview}>{friendState}</Text>
+          : link && <AppButton label={previewAction === 'FRIEND' ? 'Gửi lời mời kết bạn' : previewRelation ? 'Xem quan hệ huấn luyện' : previewAction === 'INVITE' ? 'Mời làm học viên' : 'Gửi yêu cầu huấn luyện'} disabled={locked}
+          onPress={() => { if (!live() || cameraAttempt !== attempt.current || busy.current) return; busy.current = true; setError(''); setResolving(true);
+            return resolve(link, person.id).finally(() => { busy.current = false; if (live()) setResolving(false); }); }} />}
       </View> : null}
       {link && !person && !error ? <ActivityIndicator accessibilityLabel="Đang kiểm tra mã QR" color={c.primary} /> : null}
       {error || person || link ? <AppButton label="Quét lại" disabled={locked} onPress={() => resetScanner('camera')} />
@@ -622,14 +609,19 @@ function SocialConversationAccess({ id }: { id: string }) {
 function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (denied: boolean) => void }) {
   const { actor, role, live, key } = useSession('thread:' + id); const router = useRouter(); const cache = useQueryClient();
   const { privateGate } = useAuth();
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(useCallback(() => {
+    setFocused(true);
+    return () => setFocused(false);
+  }, []));
   const online = useChatUpdates(actor, role) ?? []; const [text, setText] = useState(''); const [info, setInfo] = useState(false);
-  const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), retry: false, gcTime: 0, refetchInterval: 15000 });
-  const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), retry: false, getNextPageParam: page => page.nextCursor ?? undefined, enabled: chatReadIsUsable(thread) && !!thread.data, gcTime: 0, refetchInterval: 15000 });
+  const thread = useQuery({ queryKey: [...key, 'detail'], queryFn: () => api.thread(id, live), enabled: !privateGate, retry: false, gcTime: 0, refetchInterval: 15000 });
+  const messages = useInfiniteQuery({ queryKey: [...key, 'messages', 'cursor'], initialPageParam: null as string | null, queryFn: ({ pageParam }) => api.messages(id, pageParam, live), retry: false, getNextPageParam: page => page.nextCursor ?? undefined, enabled: !privateGate && chatReadIsUsable(thread) && !!thread.data, gcTime: 0, refetchInterval: 15000 });
   const messagesReadable = chatReadIsUsable(messages);
   const threadReadable = !!thread.data && chatReadIsUsable(thread);
   const directConnections = useQuery({
     queryKey: [...key, 'connections'], queryFn: () => api.connections(live),
-    enabled: threadReadable && thread.data?.kind === 'DIRECT', gcTime: 0, refetchInterval: 15000,
+    enabled: !privateGate && threadReadable && thread.data?.kind === 'DIRECT', gcTime: 0, refetchInterval: 15000,
   });
   const acceptedPeers = new Set((chatReadIsUsable(directConnections) ? directConnections.data ?? [] : [])
     .filter(connection => connection.status === 'ACCEPTED').map(connection => connection.person.id));
@@ -660,14 +652,24 @@ function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (de
     if (live()) scrollToBottom(true);
   }, [cache, actor, live, scrollToBottom]);
   const lastIncoming = rows.filter(message => message.senderId !== actor).at(-1)?.id;
+  const viewport = useRef({ y: 0, height: 0 });
+  const incomingLayout = useRef<{id:string; y:number; height:number} | null>(null);
+  const [visibleIncoming,setVisibleIncoming] = useState<string>();
+  const updateVisibility = () => {
+    const row = incomingLayout.current;
+    const { y, height } = viewport.current;
+    const visible = row && height > 0 && row.height > 0 &&
+      row.y + row.height > y && row.y + row.height <= y + height + 1;
+    setVisibleIncoming(visible ? row.id : undefined);
+  };
   const lastMarked = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (privateGate || !thread.isSuccess || !threadReadable || !lastIncoming || !live() || lastMarked.current === lastIncoming) return;
+    if (!focused || info || visibleIncoming !== lastIncoming || privateGate || !messages.isSuccess || !thread.isSuccess || !threadReadable || !lastIncoming || !live() || lastMarked.current === lastIncoming) return;
     lastMarked.current = lastIncoming;
-    void api.markRead(id, live).catch(() => {
+    void api.markRead(id, live, lastIncoming).then(() => { if (live()) void cache.invalidateQueries({queryKey:['social',actor]}); }).catch(() => {
       if (lastMarked.current === lastIncoming) lastMarked.current = undefined;
     });
-  }, [privateGate, lastIncoming, id, live, thread.isSuccess, threadReadable]);
+  }, [focused, info, visibleIncoming, privateGate, messages.isSuccess, messages.dataUpdatedAt, lastIncoming, id, live, thread.isSuccess, threadReadable, actor, cache]);
   const send = (content = text.trim()) => { const body = { body: content, commandKey: createCommandKey() }; if (!body.body || !thread.data?.sendAllowed) return; action.run(() => api.send(id, body, canSend), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) { setText(''); scrollToBottom(true); } }); };
 
   const leave = () => { const commandKey = createCommandKey(); action.run(() => api.leave(id, commandKey, live), async () => { await cache.invalidateQueries({ queryKey: ['social', actor] }); if (live()) router.replace('/messages' as never); }); };
@@ -678,14 +680,28 @@ function SocialConversationSession({ id, onDenied }: { id: string; onDenied: (de
       online={threadReadable && thread.data?.kind === 'DIRECT' && thread.data.members.some(person => person.id !== actor && online.includes(person.id))}
       back={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)} details={() => setInfo(true)} detailsDisabled={!thread.data || !threadReadable} />
     {thread.isPending ? <ConversationStatus busy title="Đang tải hội thoại" /> : thread.isError && !threadReadable ? <Retry label="Không mở được cuộc trò chuyện" onPress={() => void thread.refetch()} /> : null}
-    {threadReadable ? <View style={threadUi.messagesWrap}><ScrollView ref={scrollRef} onLayout={onLayout} onScrollBeginDrag={beginUserScroll} {...(Platform.OS === 'web' ? { tabIndex: 0, onKeyDown: onHistoryKeyDown, onWheel: beginUserScroll, onTouchStart: beginUserScroll, onPointerDown: beginUserScroll } : {})} style={historyScrollStyle} maintainVisibleContentPosition={maintainVisibleContentPosition} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={threadUi.messages} keyboardShouldPersistTaps="handled">
+    {threadReadable ? <View style={threadUi.messagesWrap}><ScrollView ref={scrollRef} onLayout={event => {
+        viewport.current.height = event.nativeEvent.layout.height;
+        updateVisibility();
+        onLayout();
+      }} onScrollBeginDrag={beginUserScroll} {...(Platform.OS === 'web' ? { tabIndex: 0, onKeyDown: onHistoryKeyDown, onWheel: beginUserScroll, onTouchStart: beginUserScroll, onPointerDown: beginUserScroll } : {})} style={historyScrollStyle} maintainVisibleContentPosition={maintainVisibleContentPosition} onScroll={event => {
+        const {contentOffset,layoutMeasurement} = event.nativeEvent;
+        viewport.current = {y:contentOffset.y,height:layoutMeasurement.height};
+        updateVisibility();
+        onScroll(event);
+      }} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} contentContainerStyle={threadUi.messages} keyboardShouldPersistTaps="handled">
       <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || thread.isError && threadReadable || messages.isError && messagesReadable}
         errorLabel={messages.isFetchNextPageError ? 'Chưa tải được tin nhắn trước' : 'Chưa cập nhật được hội thoại'}
         retryLabel={messages.isFetchNextPageError ? 'Thử tải lại tin nhắn trước' : 'Thử cập nhật hội thoại'}
         retry={messages.isFetchNextPageError ? retryOlder : () => { void thread.refetch({ cancelRefetch: false }); void messages.refetch({ cancelRefetch: false }); }} disabled={thread.isFetching || messages.isFetching} />
       {messages.isPending && !thread.isPending ? <ConversationStatus busy title="Đang tải tin nhắn" /> : null}
       {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <Retry label="Chưa tải được tin nhắn" onPress={() => void messages.refetch()} /> : null}
-      {rows.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={rows[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind)} style={[threadUi.bubble, message.senderId === actor ? threadUi.mine : threadUi.bubble, message.contentKind && threadUi.contentBubble]}
+      {rows.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage}
+        onRowLayout={message.id === lastIncoming ? event => {
+          const {y,height} = event.nativeEvent.layout;
+          incomingLayout.current = {id:message.id,y,height};
+          updateVisibility();
+        } : undefined} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={rows[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind)} style={[threadUi.bubble, message.senderId === actor ? threadUi.mine : threadUi.bubble, message.contentKind && threadUi.contentBubble]}
         details={message.senderId === actor ? <Text style={threadUi.messageTime}>{message.readCount ? `Đã đọc ${message.readCount}/${message.recipientCount}` : 'Đã gửi'}</Text> : null}>
         {thread.data?.kind === 'GROUP' && message.senderId !== actor ? <Text style={threadUi.sender}>{message.senderName}</Text> : null}
         {!message.contentKind ? <Text selectable style={[threadUi.messageBody, message.senderId === actor && { color: 'white' }]}>{message.body}</Text> : null}

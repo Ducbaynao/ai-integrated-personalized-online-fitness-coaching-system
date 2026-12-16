@@ -170,6 +170,30 @@ class ChatAndAiHistoryOptimizationIntegrationTest {
     @Autowired
     TransactionTemplate txTemplate;
 
+    @Autowired
+    com.fitnesscoaching.platform.modules.notification.InAppNotificationService notifications;
+
+    @Test
+    void notificationPageQueryCountDoesNotGrowWithUnreadHistory() throws Exception {
+        UUID sender = createUser("Sender", "STUDENT");
+        UUID recipient = createUser("Recipient", "STUDENT");
+        var request = socialChatService.request(sender, new SocialChatService.Contact(recipient, UUID.randomUUID().toString()));
+        socialChatService.decide(recipient, request.id(),
+                new SocialChatService.Decision("ACCEPT", request.version(), UUID.randomUUID().toString()));
+        UUID thread = socialChatService.open(sender, new SocialChatService.Open(recipient, UUID.randomUUID().toString())).id();
+        for (int i = 1; i <= 200; i++) {
+            socialChatService.send(sender, thread, new SocialChatService.Send("message " + i, UUID.randomUUID().toString()));
+            if (i != 20 && i != 200) continue;
+            int expected = i;
+            int statements = measureSql(() -> {
+                var page = notifications.list(recipient, 0, 20, true);
+                assertThat(page.unreadCount()).isEqualTo(expected);
+                assertThat(page.items()).hasSize(20);
+            });
+            assertThat(statements).isBetween(1, 10);
+        }
+    }
+
     private int measureSql(ThrowingRunnable action) throws Exception {
         SQL_COUNT.set(0);
         COUNTING.set(true);

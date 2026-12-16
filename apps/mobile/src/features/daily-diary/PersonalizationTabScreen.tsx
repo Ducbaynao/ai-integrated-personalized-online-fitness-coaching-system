@@ -55,7 +55,7 @@ export function PersonalizationTabScreen() {
   const [localDrafts, setLocalDrafts] = useState<Record<string, PlannerDayDraft>>({});
   const [viewingSession, setViewingSession] = useState(false);
   const [localSelectedDay, setLocalSelectedDay] = useState<string | null>(null);
-  const { user, activeCapability } = useAuth();
+  const { user, activeCapability, setActiveCapability } = useAuth();
   const [picking, pick] = useState(false);
   const [term, search] = useState('');
   const normalize = (text:string) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim();
@@ -68,13 +68,44 @@ export function PersonalizationTabScreen() {
   const setDrafts = session ? session.setDrafts : setLocalDrafts;
   const selectedDay = session ? session.selectedDay : localSelectedDay;
   const setSelectedDay = session ? session.setSelectedDay : setLocalSelectedDay;
-  const relationships = useQuery({ queryKey: ['planner-relationships', user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch], enabled: trainer, gcTime: 0, queryFn: async ({ signal }) => {
-    const scope = queryReadScope(binding, signal);
-    const rows: CoachingRelationship[] = [];
-    for (let page = 0; ; page++) { assertQueryReadScope(scope); const result = await coachingApi.getRelationships(page, 20, scope); assertQueryReadScope(scope); rows.push(...result.items); if (result.items.length < 20) break; }
-    return rows.filter(row => row.trainerId === user?.id && row.status === 'ACTIVE');
-  } });
-  const target = trainer ? relationshipId ?? params.relationshipId : null;
+  const [saving, setSaving] = useState(false);
+  const [pendingSave, setPendingSave] = useState(false);
+  const linked = trainer && !saving && !pendingSave && typeof params.relationshipId === 'string'
+    ? params.relationshipId : undefined;
+  const target = trainer ? linked ?? relationshipId : null;
+  React.useEffect(() => {
+    if (!linked) return;
+    setSelectedDay(null);
+    setEditing(false);
+    setRelationshipId(linked);
+    router.setParams({ relationshipId: undefined });
+  }, [linked, router, setSelectedDay, setEditing, setRelationshipId]);
+
+  const relationships = useQuery({
+    queryKey: ['planner-relationships', user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch],
+    enabled: trainer && (picking || !!target), gcTime: 0,
+    queryFn: async ({ signal }) => {
+      const scope = queryReadScope(binding, signal);
+      const rows: CoachingRelationship[] = [];
+      for (let page = 0; ; page++) {
+        assertQueryReadScope(scope);
+        const result = await coachingApi.getRelationships(page, 20, scope);
+        assertQueryReadScope(scope);
+        const active = result.items.filter(row => row.trainerId === user?.id && row.status === 'ACTIVE');
+        for (let i = 0; i < active.length; i += 4) {
+          const batch = active.slice(i, i + 4);
+          const grants = await Promise.all(batch.map(row => coachingApi.getSharingSummary(row.id, scope)));
+          assertQueryReadScope(scope);
+          rows.push(...batch.filter((row, index) => {
+            const summary = grants[index];
+            return summary.relationshipId === row.id && summary.relationshipStatus === 'ACTIVE' &&
+              summary.items.some(item => item.dataScope === 'WORKOUT_PLAN' && item.state === 'ALLOWED');
+          }));
+        }
+        if (result.items.length < 20) return rows;
+      }
+    },
+  });
   const self = !target && activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile);
   const recipient = trainer && !relationships.isError && target ? relationships.data?.find(row => row.id === target) : undefined;
   const person = recipient?.counterparty.displayName || (self ? 'Lịch của tôi' : 'Chọn người sử dụng lịch');
@@ -87,20 +118,22 @@ export function PersonalizationTabScreen() {
   React.useEffect(() => {
     if (!session) return;
     if (session.subject !== subject) session.setSubject(subject);
-    if (target && !session.relationshipId) session.setRelationshipId(target);
   }, [session, subject, target]);
   const owner = JSON.stringify([user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch, subject, target]);
   const live = useDiaryScope(owner);
-  const [saving, setSaving] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [flying, setFlying] = useState(false);
   const calendarRef = useRef<React.ComponentRef<typeof View>>(null);
   const libraryRef = useRef<React.ComponentRef<typeof View>>(null);
   const containerRef = useRef<React.ComponentRef<typeof View>>(null);
-  const [pendingSave, setPendingSave] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const saveLock = useRef(false);
   const saveIntent = useRef<Parameters<typeof monthlyPlannerApi.saveCalendars>[0] | null>(null);
+  React.useEffect(() => {
+    if (target && relationships.isSuccess && !recipient && !saving && !pendingSave) {
+      setSelectedDay(null); setEditing(false); setRelationshipId('');
+    }
+  }, [saving, pendingSave, target, relationships.isSuccess, recipient, setSelectedDay, setEditing, setRelationshipId]);
   const timezone = resolveDiaryTimezone(user?.timezone);
   const now = usePlannerClock();
   const today = getTodayInTimezone(timezone, now);
@@ -111,10 +144,19 @@ export function PersonalizationTabScreen() {
   const personalMonth = useMonthlyPlannerMonth(user?.id ?? '', monthKey, self);
   const studentMonth = useStudentWorkoutMonth(owner, subject, monthKey, timezone, !!recipient);
   const monthly = self ? personalMonth : studentMonth;
+  const lostAccess = studentMonth.error instanceof ApiError && [403, 404].includes(studentMonth.error.status);
+  React.useEffect(() => {
+    if (!recipient || !lostAccess || saving || pendingSave) return;
+    setSelectedDay(null);
+    setEditing(false);
+    setRelationshipId('');
+    void client.invalidateQueries({queryKey: ['planner-relationships', user?.id]});
+  }, [recipient, lostAccess, saving, pendingSave, setSelectedDay, setEditing, setRelationshipId, client, user?.id]);
   useFocusEffect(React.useCallback(() => {
     setViewingSession(false);
     if (!self && subject) void client.invalidateQueries({ queryKey: ['planner-student-workouts'] });
     if (self && user?.id) {
+      void client.invalidateQueries({ queryKey: ['planner-proposals',user?.id] });
       void client.invalidateQueries({ queryKey: ['monthly-planner-month'] });
       void client.invalidateQueries({ queryKey: ['monthly-planner-active-selection'] });
     }
@@ -177,6 +219,7 @@ export function PersonalizationTabScreen() {
     } catch (error) {
       if (!live()) return;
       if (error instanceof ApiError && error.status >= 400 && error.status < 500) { saveIntent.current = null; setPendingSave(false); }
+      if (error instanceof ApiError && error.status === 409) void client.invalidateQueries({queryKey:['monthly-planner-month']});
       setSaveError(error instanceof ApiError ? monthlyPlannerErrorMessage(error) : 'Chưa xác định đã lưu. Bấm Thử lại lưu lịch để kiểm tra cùng thao tác.');
     } finally { saveLock.current = false; if (live()) setSaving(false); }
   };
@@ -249,11 +292,6 @@ export function PersonalizationTabScreen() {
       setSelectedDay(day);
     } };
   return <SafeAreaView edges={['top']} style={styles.screen}>
-      {trainer ? <Pressable testID="planner-subject" accessibilityRole="button" accessibilityLabel={self || recipient ? 'Chọn người sử dụng lịch, ' + person : person} disabled={dragging || flying || saving || pendingSave}
-        onPress={() => { search(''); pick(true); }} style={[styles.person,{width:'94%',maxWidth:layout.prototypeContentMaxWidth,alignSelf:'center',marginVertical:6}]}>
-        <ChatAvatar name={self ? user?.displayName || person : person} size={38} canCoach={self && !!user?.capabilities?.canCoach} />
-        <Text numberOfLines={1} style={styles.personName}>{person}</Text><Text style={styles.tick}>⌄</Text>
-      </Pressable> : null}
     <ScrollView testID="personalization-tab"  scrollEnabled={!dragging && !flying} contentContainerStyle={styles.scroll}>
     <View ref={containerRef} collapsable={false} style={styles.phone}>
       <View pointerEvents={dragging ? 'none' : 'auto'} style={[styles.header, dragging && styles.dragDimmed]}>
@@ -266,12 +304,6 @@ export function PersonalizationTabScreen() {
         </Pressable>
       </View>
       {trainer && picking ? <GymStarSheet title="Chọn người sử dụng lịch" onClose={() => pick(false)}>
-        <Pressable style={styles.person} accessibilityRole="button" accessibilityState={{selected:self}} onPress={() => {
-          if (user?.capabilities?.hasStudentProfile) choose('');
-          else { pick(false); router.push('/(onboarding)/student'); }
-        }}><ChatAvatar name={user?.displayName || 'Tôi'} size={36} canCoach />
-          <Text style={styles.personName}>Lịch của tôi{!user?.capabilities?.hasStudentProfile ? ' · Hoàn thiện hồ sơ' : ''}</Text>{self ? <Text style={styles.tick}>✓</Text> : null}</Pressable>
-        <Text style={styles.note}>Học viên</Text>
         <TextInput accessibilityLabel="Tìm kiếm học viên" value={term} onChangeText={search} placeholder="Tìm kiếm học viên" style={[styles.person,{borderWidth:1,borderColor:colors.neutral[200]}]} />
         {relationships.isPending ? <Text style={styles.note}>Đang tải học viên…</Text> : relationships.isError ?
           <AppButton label="Thử lại học viên" variant="secondary" onPress={() => void relationships.refetch()} /> :
@@ -285,6 +317,25 @@ export function PersonalizationTabScreen() {
       <View pointerEvents={dragging ? 'none' : 'auto'} style={dragging ? styles.dragDimmed : undefined}>
         <NavigationAction icon="knowledge" title="Thư viện bài tập" accessibilityLabel="Danh mục bài tập" onPress={() => router.push('/exercises' as never)} />
       </View>
+      {self ? <View pointerEvents={dragging ? 'none' : 'auto'} style={dragging ? styles.dragDimmed : undefined}>
+        <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} />
+      </View> : null}
+      {trainer && <View style={{gap:6,backgroundColor:colors.brand[50],borderRadius:16,padding:8}}>
+        {user?.capabilities?.hasStudentProfile && <Pressable accessibilityRole="button" accessibilityState={{selected:self}}
+          disabled={dragging || flying || saving || pendingSave} style={styles.person} onPress={() => {
+            choose('');
+            if (activeCapability !== 'STUDENT') void setActiveCapability('STUDENT');
+          }}>
+          <ChatAvatar name={user.displayName || 'Tôi'} size={36} canCoach />
+          <Text style={styles.personName}>Lịch của tôi</Text>{self && <Text style={styles.tick}>✓</Text>}
+        </Pressable>}
+        <Pressable testID="planner-subject" accessibilityRole="button" disabled={dragging || flying || saving || pendingSave}
+          style={styles.person} onPress={() => {search('');pick(true);void relationships.refetch();}}>
+          {recipient && <ChatAvatar name={person} size={38} canCoach={false} />}
+          <Text style={[styles.personName,{flex:1}]}>{recipient ? 'Lịch của '+person : user?.capabilities?.hasStudentProfile ? 'Lịch học viên' : 'Chọn học viên'}</Text>
+          <Text style={styles.tick}>{recipient ? 'Đổi' : '⌄'}</Text>
+        </Pressable>
+      </View>}
       {self || recipient ? <>
         <View ref={calendarRef} collapsable={false} pointerEvents={flying ? 'none' : 'auto'} style={[styles.calendar, dragging && styles.dragForeground, flying && { opacity: 0 }]}>{self ? <PersonalPlannerCalendar key={owner} calendar={calendarProps}
           month={monthly.data ? { ...monthly.data, days: monthDays } : undefined}
@@ -300,9 +351,7 @@ export function PersonalizationTabScreen() {
         <Text style={styles.note}>Chọn học viên hoặc hoàn thiện hồ sơ để dùng lịch cá nhân.</Text>
 
       </>}
-      {self ? <View pointerEvents={dragging ? 'none' : 'auto'} style={dragging ? styles.dragDimmed : undefined}>
-        <PlannerProposals actor={user?.id ?? ''} enabled={!shell || shell.activeTab === 'personalize'} />
-      </View> : null}
+
     </View>
   </ScrollView>{session?.appliedAt ? <Text accessibilityRole="alert" pointerEvents="none" style={styles.applied}>Đã áp dụng giáo án</Text> : null}{!viewingSession && selectedDay && subject ? editing ? <PlannerDayEditor timeline confirmed={confirmed} key={draftKey} date={selectedDay} draft={draft} onChange={setDraft} onClose={() => { if (!saveIntent.current) setSelectedDay(null); }} onLibrary={openLibrary} onManage={manage} onSave={self ? () => void saveDay() : undefined} onDelete={self ? () => void saveDay(true) : undefined} saving={saving} saveError={saveError} /> : <GymStarSheet title={`Lịch ngày ${selectedDay.split('-').reverse().join('/')}`} onClose={() => setSelectedDay(null)}>{recipient && <View style={{flexDirection:'row', alignItems:'center', gap:10}}><ChatAvatar name={person} size={36} canCoach={false} /><Text numberOfLines={2} style={[styles.personName,{flex:1}]}>{person}</Text></View>}{selectedPreview}{recipient ? <StudentDayActions selectedDate={selectedDay} key={recipient.id} relationshipId={recipient.id} studentId={recipient.studentId} onClose={() => setSelectedDay(null)} /> : null}</GymStarSheet> : null}</SafeAreaView>;
 }

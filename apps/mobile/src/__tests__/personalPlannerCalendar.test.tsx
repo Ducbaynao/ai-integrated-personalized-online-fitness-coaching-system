@@ -1,3 +1,4 @@
+import { StyleSheet } from 'react-native';
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { PersonalPlannerCalendar } from '@/features/daily-diary/components/PersonalPlannerCalendar';
@@ -40,7 +41,7 @@ afterEach(() => { act(() => tree.unmount()); jest.useRealTimers(); });
 it('moves full activity data while preserving day 31 and clearing the source with an explicit empty day', () => {
   const held = gesture(8);
   act(() => held.onStart(point(8)));
-  act(() => held.onEnd(point(30)));
+  act(() => held.onEnd(point(30), true));
   const change = commit.mock.calls[0][0][0];
   expect(change.expectedVersion).toBe(2);
   expect(change.days['30']).toEqual(original.days['8']);
@@ -51,7 +52,7 @@ it('moves full activity data while preserving day 31 and clearing the source wit
 it('only exchanges occupied days after confirmation', () => {
   const held = gesture(8);
   act(() => held.onStart(point(8)));
-  act(() => held.onEnd(point(31)));
+  act(() => held.onEnd(point(31), true));
   expect(commit).not.toHaveBeenCalled();
   act(() => tree.root.findByProps({ label: 'Đổi lịch' }).props.onPress());
   const days = commit.mock.calls[0][0][0].days;
@@ -64,7 +65,7 @@ it.each([false, true])('uses the shared delete confirmation, confirming=%s', con
   tree.root.findByProps({ testID: 'personal-planner-trash' }).instance.measureInWindow =
     (callback: (x: number, y: number, w: number, h: number) => void) => callback(0, 400, 308, 72);
   act(() => tree.root.findByProps({ testID: 'personal-planner-trash' }).props.onLayout());
-  act(() => held.onEnd({ absoluteX: 100, absoluteY: 430 }));
+  act(() => held.onEnd({ absoluteX: 100, absoluteY: 430 }, true));
   expect(commit).not.toHaveBeenCalled();
   expect(tree.root.findByProps({ testID: 'template-clear-day-confirm' })).toBeTruthy();
   act(() => tree.root.findByProps({ testID: confirm ? 'confirm-clear-day' : 'cancel-clear-day' }).props.onPress());
@@ -89,7 +90,7 @@ it.each([1, 31])('keeps the lifted source across edge navigation and commits bot
   act(() => tree.update(render({ month: '2027-01', version: 4, replacesMonth: false, days: {} })));
   expect(gesture(31)).toBe(held);
   measureCells();
-  act(() => held.onEnd(point(target)));
+  act(() => held.onEnd(point(target), true));
   const changes = commit.mock.calls[0][0];
   expect(changes).toHaveLength(2);
   expect(changes[0]).toMatchObject({ month: '2026-12', expectedVersion: 2 });
@@ -100,7 +101,7 @@ it('rejects drops into past days and cancels finalized drags', () => {
   const held = gesture(8);
   act(() => held.onStart(point(8)));
   expect(tree.root.findByType(ReadOnlyScheduleCalendar).props.drag.appearance(1)).toBe('past-blocked');
-  act(() => held.onEnd(point(1)));
+  act(() => held.onEnd(point(1), true));
   expect(commit).not.toHaveBeenCalled();
   act(() => held.onStart(point(8)));
   act(() => held.onFinalize());
@@ -113,7 +114,7 @@ it('copies a past day to a future day without clearing history or offering trash
   const held = gesture(2);
   act(() => held.onStart(point(2)));
   expect(tree.root.findAllByProps({ testID: 'personal-planner-trash' })).toHaveLength(0);
-  act(() => held.onEnd(point(30)));
+  act(() => held.onEnd(point(30), true));
   const changes = commit.mock.calls[0][0];
   expect(changes).toHaveLength(1);
   expect(changes[0].days['2']).toEqual(month.days['2']);
@@ -128,7 +129,7 @@ it.each([false, true])('confirms replacing a future occupied day with a copy acr
   act(() => held.onStart(point(30)));
   act(() => tree.update(render(original)));
   measureCells();
-  act(() => held.onEnd(point(8)));
+  act(() => held.onEnd(point(8), true));
   expect(commit).not.toHaveBeenCalled();
   act(() => tree.root.findByProps({ label: accept ? 'Sao chép và thay thế' : 'Giữ lại' }).props.onPress());
   if (accept) {
@@ -151,4 +152,12 @@ it('distinguishes history independently of drag, selection and year', () => {
   expect(cells().every(cell => cell.props.isPast)).toBe(true);
   act(() => tree.update(render(original, { distinguishPast: true, today: '2025-12-31' })));
   expect(cells().some(cell => cell.props.isPast)).toBe(false);
+});
+
+it('keeps the trash above the grid when the calendar sits low on the screen', () => {
+  tree.root.findByProps({ testID: 'personal-planner-drag-root' }).instance.measureInWindow =
+    (callback: (x: number, y: number, w: number, h: number) => void) => callback(0, 470, 308, 320);
+  act(() => gesture(8).onStart(point(8)));
+  const trash = tree.root.findByProps({ testID: 'personal-planner-trash' });
+  expect(StyleSheet.flatten(trash.props.style).bottom).toBe('100%');
 });

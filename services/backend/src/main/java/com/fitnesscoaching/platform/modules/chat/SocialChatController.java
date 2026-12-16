@@ -33,11 +33,10 @@ public class SocialChatController {
  @PostMapping("/qr/resolve") public Object resolve(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Resolve body){return service.resolve(actor(jwt),body);}
  @GetMapping("/threads") public Object threads(@AuthenticationPrincipal Jwt jwt,@RequestParam(defaultValue="0") int page,@RequestParam(required=false) String cursor){return service.threads(actor(jwt),page,cursor);}
  @PostMapping("/threads/direct") public Object open(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Open body){return service.open(actor(jwt),body);}
- @PostMapping("/threads/group") public Object group(@AuthenticationPrincipal Jwt jwt,@RequestBody SocialChatService.Group body){return service.group(actor(jwt),body);}
  @GetMapping("/threads/{id}") public Object thread(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id){return service.thread(actor(jwt),id);}
  @GetMapping("/threads/{id}/messages") public Object messages(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@RequestParam(defaultValue="0") int page,@RequestParam(required=false) String cursor){return service.messages(actor(jwt),id,page,cursor);}
  @PostMapping("/threads/{id}/messages") public Object send(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@RequestBody SocialChatService.Send body){return service.send(actor(jwt),id,body);}
- @PostMapping("/threads/{id}/read") public Object read(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id){return service.read(actor(jwt),id);}
+ @PostMapping("/threads/{id}/read") public Object read(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@RequestParam(required=false) UUID through){return service.read(actor(jwt),id,through);}
  @PostMapping("/threads/{id}/leave") public Object leave(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,@RequestBody(required=false) SocialChatService.Leave body){return service.leave(actor(jwt),id,body);}
  @ExceptionHandler(SocialChatService.Failure.class) public ResponseEntity<ErrorResponse> failure(SocialChatService.Failure f){return ResponseEntity.status(f.status).body(ErrorResponse.of(f.code,f.code,Instant.now(),RequestIdHolder.get()));}
 }

@@ -357,12 +357,7 @@ export function InlinePhotoPicker({
         >
           {drafts.map((draft, index) => (
             <View key={draft.key} style={s.selectedThumbWrap}>
-              <Image
-                accessibilityLabel={`Ảnh đã chọn ${index + 1}`}
-                source={{ uri: draft.uri }}
-                resizeMode="cover"
-                style={s.selectedThumb}
-              />
+              <Thumbnail uri={draft.uri} index={index} />
               <View style={s.selectedOrderBadge}>
                 <Text style={s.badgeText}>{index + 1}</Text>
               </View>
@@ -721,3 +716,13 @@ const s = StyleSheet.create({
     fontWeight: "700",
   },
 });
+
+function Thumbnail({uri, index}: {uri: string; index: number}) {
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  return <View style={s.selectedThumb}>
+    <Image accessibilityLabel={`Ảnh đã chọn ${index + 1}`} source={{uri}} resizeMode="cover"
+      style={s.selectedThumb} onLoad={() => setState('ready')} onError={() => setState('error')} />
+    {state === 'loading' && <ActivityIndicator testID="thumbnail-loading" style={StyleSheet.absoluteFill} color={colors.brand[500]} />}
+    {state === 'error' && <Text style={StyleSheet.absoluteFill} accessibilityRole="alert">Lỗi ảnh</Text>}
+  </View>;
+}

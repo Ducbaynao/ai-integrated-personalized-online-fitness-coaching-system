@@ -3,6 +3,7 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 
 export function useCoachingQrImageExport() {
   const [permission, requestPermission] = MediaLibrary.usePermissions({
+    get: false,
     writeOnly: true,
     granularPermissions: ['photo'],
   });

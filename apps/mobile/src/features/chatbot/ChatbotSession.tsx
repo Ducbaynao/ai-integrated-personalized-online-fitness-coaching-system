@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Button, Modal, Text, View } from 'react-native';
-import { PickerContext, PhotoReturnCover } from '@/features/chat/ChatPhotoReturn';
+import { PickerContext, GalleryReturn, useGalleryReturn } from '@/features/chat/ChatPhotoReturn';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { AiConversationSummary, AiConversationTurn } from '@/types/aiAgent';
@@ -78,11 +78,8 @@ export function ChatbotSessionProvider({ children }: { children: React.ReactNode
   // effects mounted until authentication or the owning scope actually changes.
   const gate = auth?.privateGate;
   const pending = gate === 'checking';
-  const [picking, setPicking] = useState(false);
-  const [returning, setReturning] = useState(false);
-  // Picker completion and the foreground check can settle in either order.
-  const photoReturn = pending && (picking || returning);
-  if (returning !== photoReturn) setReturning(photoReturn);
+  const { begin, visible } = useGalleryReturn(scopeKey, gate);
+  const hidden = !!gate && !visible;
   const shield = gate ? (
     <View style={{ flex: 1, backgroundColor: 'white', justifyContent: 'center', alignItems: 'center' }}>
       <Text>{pending ? 'Đang xác minh phiên…' : gate === 'denied'
@@ -93,11 +90,11 @@ export function ChatbotSessionProvider({ children }: { children: React.ReactNode
   ) : null;
   if (gate === 'denied') return shield;
   return <Context.Provider key={scopeKey} value={{ state, setState }}>
-    <View style={{ flex: 1, opacity: gate ? 0 : 1 }} pointerEvents={gate ? 'none' : 'auto'}
-      accessibilityElementsHidden={!!gate} importantForAccessibility={gate ? 'no-hide-descendants' : 'auto'}>
-      <PickerContext.Provider value={setPicking}>{children}</PickerContext.Provider>
+    <View testID="session-content" style={{ flex: 1, opacity: hidden ? 0 : 1 }} pointerEvents={hidden ? 'none' : 'auto'}
+      accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}>
+      <PickerContext.Provider value={begin}><GalleryReturn.Provider value={visible}>{children}</GalleryReturn.Provider></PickerContext.Provider>
     </View>
-    {photoReturn ? <PhotoReturnCover /> : gate && <Modal visible animationType="none" onRequestClose={() => undefined}>{shield}</Modal>}
+    {hidden && <Modal visible animationType="none" onRequestClose={() => undefined}>{shield}</Modal>}
   </Context.Provider>;
 }
 

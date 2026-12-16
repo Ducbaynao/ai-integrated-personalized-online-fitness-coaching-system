@@ -38,7 +38,7 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
   const edgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rootBounds = useRef({ x: 0, width: 0 });
   const { height } = useWindowDimensions();
-  const [trashTop, setTrashTop] = useState(400);
+  const [trashAbove, setTrashAbove] = useState(true);
   const monthKey = `${calendar.year}-${String(calendar.monthIndex + 1).padStart(2, '0')}`;
   const isDragging = Boolean(drag);
   const { loading, error, onMonth } = calendar;
@@ -46,12 +46,16 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
   const hasLegacyWorkout = (day: number) => calendar.buckets[dateFor(day)]?.plannedOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED');
   const stopEdge = () => { if (edgeTimer.current) clearTimeout(edgeTimer.current); edgeTimer.current = null; setEdge(0); };
 
-  const canTarget = (day: number) => !disabled && Boolean(month) && !hasLegacyWorkout(day) && dateFor(day) >= calendar.today &&
+  const lockedDay = (day:number) => Boolean(calendar.buckets[dateFor(day)]?.actualExecutions?.length);
+  const canTarget = (day: number) => !disabled && !loading && !error && month?.month === monthKey && !lockedDay(day) && !hasLegacyWorkout(day) && dateFor(day) >= calendar.today &&
     (!calendar.buckets[dateFor(day)]?.hasPlanned || Boolean(month?.days[day] && hasPlannerContent(month.days[day])));
 
   const finish = (day: number, remove = false) => {
     const held = source.current;
     if (!held || !month || disabled || (!remove && !canTarget(day))) return false;
+    if (month.month !== monthKey || loading || error) return false;
+    if (held.month.month === month.month && (held.month.version !== month.version ||
+      !month.days[held.day] || hasLegacyWorkout(held.day) || lockedDay(held.day))) return false;
     if (!remove && held.month.month === month.month && held.day === day) return false;
     const sourcePlan = held.month.days[held.day];
     if (!sourcePlan || !hasPlannerContent(sourcePlan)) return false;
@@ -88,9 +92,10 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
       getGridNode: () => null,
       getCellNode: day => cells.current[day] as MeasurableNode | null,
       getTrashNode: () => trash.current as MeasurableNode | null,
-      onRootMeasured: y => {
-        setTrashTop(Math.max(0, height - y - 180));
-        root.current?.measureInWindow((x, _y, width) => { rootBounds.current = { x, width }; });
+      onRootMeasured: (y, x, width) => {
+        // Never cover a date. Use only the month header if there is no room above it.
+        setTrashAbove(y >= 144);
+        rootBounds.current = { x, width };
       },
       setGhostPosition: (x, y) => position.setValue({ x, y }),
       setDragState: next => {
@@ -104,7 +109,7 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
       onMoveDay: (_sourceDay, targetDay) => finish(targetDay),
       onDeleteDay: day => { finish(day, true); },
       allowSameDayDrop: () => source.current?.month.month !== month?.month,
-      canLiftDay: day => !disabled && !hasLegacyWorkout(day) && Boolean(month?.days[day] && hasPlannerContent(month.days[day])),
+      canLiftDay: day => !disabled && !loading && !error && month?.month === monthKey && !lockedDay(day) && !hasLegacyWorkout(day) && Boolean(month?.days[day] && hasPlannerContent(month.days[day])),
       onPointerMove: (x, y) => {
         const bounds = rootBounds.current;
         const direction = y < 0 || y > height || x < bounds.x - 24 || x > bounds.x + bounds.width + 24 ? 0
@@ -138,7 +143,14 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
 
   // One stable native handler survives replacing all date cells during month navigation.
   const gesture = useMemo(() => controller.buildGesture(0, true, true), [controller]);
-  const confirm = () => { if (!pending) return; const changes = pending.calendars; setPending(null); onCommit(changes); };
+  const confirm = () => {
+    if (!pending || disabled) return;
+    setPending(null);
+    if (!month || loading || error || month.month !== monthKey ||
+        pending.calendars.some(change => change.month === month.month && change.expectedVersion !== month.version) ||
+        (pending.kind !== 'delete' && (!pending.target || !canTarget(pending.target)))) return;
+    onCommit(pending.calendars);
+  };
   return <GestureDetector gesture={gesture}><View ref={root} collapsable={false} testID="personal-planner-drag-root">
     {drag ? <View pointerEvents="none" style={styles.shade} /> : null}
     <View style={drag ? styles.raised : undefined}>
@@ -157,7 +169,7 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
     </View>
     {drag ? <>
       {!copying ? <View ref={trash} collapsable={false} testID="personal-planner-trash" onLayout={controller.measureTrash}
-        accessibilityLabel="Thả vào đây để xác nhận xóa lịch" style={[styles.trash, { top: trashTop }, drag.overTrash && styles.trashActive]}>
+        accessibilityLabel="Thả vào đây để xác nhận xóa lịch" style={[styles.trash, trashAbove ? styles.trashAbove : styles.trashHeader, drag.overTrash && styles.trashActive]}>
         <AppIcon name="trash" size={24} color={drag.overTrash ? palette.surface : palette.dangerText} />
         <Text style={{ ...typography.label, color: drag.overTrash ? palette.surface : palette.dangerText }}>{drag.overTrash ? 'Thả tay để xác nhận xóa' : 'Kéo vào đây để xóa ngày'}</Text>
       </View> : null}
@@ -179,7 +191,9 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
 const styles = StyleSheet.create({
   shade: { position: 'absolute', top: -2000, bottom: -2000, left: -2000, right: -2000, backgroundColor: '#25203845', zIndex: 5 },
   raised: { zIndex: 10, elevation: 10, backgroundColor: palette.surface, borderRadius: radius.lg },
-  trash: { position: 'absolute', left: 0, right: 0, minHeight: 72, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.dangerText,
+  trashAbove: { bottom: '100%', marginBottom: spacing.sm, minHeight: 72 },
+  trashHeader: { top: 0, height: 52, flexDirection: 'row', overflow: 'hidden' },
+  trash: { position: 'absolute', left: 0, right: 0, borderWidth: 2, borderStyle: 'dashed', borderColor: palette.dangerText,
     backgroundColor: palette.surface, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', gap: spacing.xs, zIndex: 20, elevation: 20 },
   trashActive: { backgroundColor: palette.dangerText, borderStyle: 'solid' },
   ghost: { position: 'absolute', top: 0, left: 0, width: TEMPLATE_GHOST_SIZE, height: TEMPLATE_GHOST_SIZE,

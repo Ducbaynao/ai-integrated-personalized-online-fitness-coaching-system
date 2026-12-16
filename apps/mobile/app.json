@@ -5,7 +5,7 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/brand/icon.png",
-    "scheme": "ai-fitness-coaching",
+    "scheme": ["ai-fitness-coaching", "gymstar"],
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/brand/icon.png"

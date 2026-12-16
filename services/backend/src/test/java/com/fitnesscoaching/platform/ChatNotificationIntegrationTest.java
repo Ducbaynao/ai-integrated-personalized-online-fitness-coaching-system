@@ -733,9 +733,18 @@ class ChatNotificationIntegrationTest {
         activate(student,trainer);
         UUID direct=social.open(student,new SocialChatService.Open(trainer,"open")).id();
         social.send(student,direct,new SocialChatService.Send("social","text"));
-        assertThat(notifications.list(trainer,0,20).items()).noneMatch(n->n.eventType().equals("CHAT_MESSAGE"));
+        assertThat(notifications.list(trainer,0,20).items()).filteredOn(n->n.eventType().equals("CHAT_MESSAGE"))
+                .singleElement().satisfies(n -> {
+                    assertThat(n.chat().conversationId()).isEqualTo(direct);
+                    assertThat(n.chat().preview()).isEqualTo("social");
+                    assertThat(n.coachingPeriodId()).isNull();
+                });
         social.decide(student,pair,new SocialChatService.Decision("BLOCK",0,"block"));
         var first=chat.send(student,student,"coaching",UUID.randomUUID());
+        var summary=chat.conversations(trainer,0,20).items().getFirst();
+        assertThat(summary.lastMessage()).isEqualTo("coaching");
+        assertThat(summary.lastMessageAt()).isEqualTo(first.sentAt());
+        assertThat(summary.unread()).isEqualTo(1);
         social.decide(student,pair,new SocialChatService.Decision("UNBLOCK",1,"unblock"));
         social.decide(trainer,pair,new SocialChatService.Decision("REMOVE",2,"remove"));
         assertThat(social.threads(trainer,0).items()).isEmpty();

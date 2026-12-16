@@ -4,6 +4,7 @@ import com.fitnesscoaching.platform.modules.coaching.application.port.in.Coachin
 import com.fitnesscoaching.platform.modules.user.application.port.in.AccountErasureFence;
 import com.fitnesscoaching.platform.modules.user.application.port.in.SocialIdentityQuery;
 import com.fitnesscoaching.platform.modules.audit.*;
+import com.fitnesscoaching.platform.modules.notification.ChatNotificationWriter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.context.ApplicationEventPublisher;
@@ -94,14 +95,13 @@ public class SocialChatService implements FriendshipQuery {
  public record Contact(UUID userId,String commandKey) {}
  public record Decision(String action,long expectedVersion,String commandKey) {}
  public record Open(UUID userId,String commandKey) {}
- public record Group(String title,List<UUID> memberIds,String commandKey) {}
  public record Send(String body,String commandKey) {}
  public record Leave(String commandKey) {}
  public record LeaveResult(boolean left) {}
  public record MessagePage(List<Message> items, int page, boolean hasMore, String nextCursor) {}
  public record Message(UUID id,UUID senderId,String senderName,String body,String sentAt,int readCount,int recipientCount,String contentKind,boolean revoked) {}
  public record Member(UUID id,String displayName,boolean canCoach) {}
- public record Thread(UUID id,String kind,String title,List<Member> members,boolean sendAllowed,String updatedAt,String lastMessage,int unread) {}
+ public record Thread(UUID id,String kind,String title,List<Member> members,boolean sendAllowed,String updatedAt,String lastMessage,Instant lastMessageAt,int unread) {}
  public record Page<T>(List<T> items,int page,boolean hasMore,String nextCursor) {
   public Page(List<T> items,int page,boolean hasMore){this(items,page,hasMore,null);}
  }
@@ -111,7 +111,8 @@ public class SocialChatService implements FriendshipQuery {
  public static class Failure extends RuntimeException {public final String code;public final int status;public Failure(String c,int s){super(c);code=c;status=s;}}
  private final JdbcTemplate db;private final AccountErasureFence accounts;private final SocialIdentityQuery identities;private final ObjectMapper json;private final AuditService audit;private final ApplicationEventPublisher events;
  private final CoachingQrUseCase coachingQr;
- public SocialChatService(CoachingQrUseCase coachingQr,JdbcTemplate db,AccountErasureFence accounts,SocialIdentityQuery identities,ObjectMapper json,AuditService audit,ApplicationEventPublisher events){this.coachingQr=coachingQr;this.db=db;this.accounts=accounts;this.identities=identities;this.json=json;this.audit=audit;this.events=events;}
+ private final ChatNotificationWriter notifications;
+ public SocialChatService(ChatNotificationWriter notifications,CoachingQrUseCase coachingQr,JdbcTemplate db,AccountErasureFence accounts,SocialIdentityQuery identities,ObjectMapper json,AuditService audit,ApplicationEventPublisher events){this.notifications=notifications;this.coachingQr=coachingQr;this.db=db;this.accounts=accounts;this.identities=identities;this.json=json;this.audit=audit;this.events=events;}
  public boolean active(UUID actor){return accounts.isActiveWithoutErasure(actor);}
  private void requireActive(UUID id){if(id==null||!active(id))throw new Failure("SOCIAL_ACCOUNT_UNAVAILABLE",403);}
  private void lockUsers(Collection<UUID> ids){for(UUID id:ids.stream().distinct().sorted(Comparator.comparing(UUID::toString)).toList()){db.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))","social-user:"+id);if(!accounts.lockActiveWithoutErasure(id))throw new Failure("SOCIAL_ACCOUNT_UNAVAILABLE",403);}}
@@ -125,13 +126,9 @@ public class SocialChatService implements FriendshipQuery {
     SELECT c.* FROM fitness.social_connections c
     WHERE (c.user_low=? OR c.user_high=?)
       AND (c.status='ACCEPTED' OR (c.status='BLOCKED' AND c.blocked_by=?)
-           OR (c.status='PENDING' AND
-              (SELECT count(*) FROM fitness.users u JOIN fitness.student_profiles s ON s.user_id=u.id
-               WHERE u.id IN (c.user_low,c.user_high) AND u.status='ACTIVE'
-                AND EXISTS (SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON ur.role_id=r.id
-                            WHERE ur.user_id=u.id AND ur.revoked_at IS NULL AND r.code='STUDENT')
-                AND NOT EXISTS (SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON ur.role_id=r.id
-                            WHERE ur.user_id=u.id AND ur.revoked_at IS NULL AND r.code='TRAINER'))=2))
+           OR
+    """ + ChatPreviews.ELIGIBLE_PENDING + """
+    )
     ORDER BY c.updated_at DESC,c.id
     """,actor,actor,actor);
   var peerIds=rows.stream().map(r->(UUID)r.get(actor.equals(r.get("user_low"))?"user_high":"user_low")).toList();
@@ -141,6 +138,7 @@ public class SocialChatService implements FriendshipQuery {
  @Transactional(readOnly=true) public List<SocialIdentityQuery.Person> search(UUID actor,String query){requireActive(actor);if (!studentOnly(actor)) return List.of();return identities.search(query).stream().filter(p -> studentOnly(p.id())).filter(p->!p.id().equals(actor)).filter(p->{UUID id=connectionId(actor,p.id());return id==null||db.queryForObject("SELECT status<>'BLOCKED' FROM fitness.social_connections WHERE id=?",Boolean.class,id);}).toList();}
  @Transactional public Connection request(UUID actor,Contact c){if(c==null)throw new Failure("VALIDATION_FAILED",400);var p=pair(actor,c.userId());lockUsers(p);requireStudents(p);return command(actor,c.commandKey(),List.of("REQUEST",c.userId()),Connection.class,()->{
   UUID id=connectionId(actor,c.userId());if(id==null){id=UUID.randomUUID();db.update("INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status) VALUES (?,?,?,?,'PENDING')",id,p.get(0),p.get(1),actor);}else{var row=connectionRow(id);String status=(String)row.get("status");if(status.equals("BLOCKED"))throw new Failure("SOCIAL_CONNECTION_UNAVAILABLE",403);if(status.equals("ACCEPTED")||status.equals("PENDING"))return connection(actor,id);db.update("UPDATE fitness.social_connections SET status='PENDING',requested_by=?,version=version+1,updated_at=clock_timestamp() WHERE id=?",actor,id);}
+  notifications.invitation(c.userId(),id,connection(actor,id).version());
   changed(Set.copyOf(p),actor,"SOCIAL_REQUESTED",id);return connection(actor,id);
  });}
  @Transactional public Connection decide(UUID actor,UUID id,Decision c){requireActive(actor);if(c==null||c.action()==null)throw new Failure("VALIDATION_FAILED",400);var initial=connectionRow(id);var users=pair((UUID)initial.get("user_low"),(UUID)initial.get("user_high"));if(!users.contains(actor))throw new Failure("SOCIAL_CONNECTION_NOT_FOUND",404);lockUsers(users);
@@ -160,6 +158,7 @@ public class SocialChatService implements FriendshipQuery {
      UPDATE fitness.social_connections SET status=?,blocked_by=?,blocked_as_friends=?,
        version=version+1,updated_at=clock_timestamp() WHERE id=?
      """,next,next.equals("BLOCKED")?actor:null,next.equals("BLOCKED") && status.equals("ACCEPTED"),id);
+   if(status.equals("PENDING"))notifications.closeInvitation(id);
    changed(Set.copyOf(users),actor,"SOCIAL_"+c.action(),id);return connection(actor,id);
   });
  }
@@ -167,7 +166,6 @@ public class SocialChatService implements FriendshipQuery {
  @Transactional public Qr qr(UUID actor){requireActive(actor);lockUsers(List.of(actor));var rows=db.query("SELECT public_code FROM fitness.social_qr_codes WHERE user_id=?",(r,n)->r.getString(1),actor);String code;if(rows.isEmpty()){byte[] bytes=new byte[24];new SecureRandom().nextBytes(bytes);code=HexFormat.of().formatHex(bytes);db.update("INSERT INTO fitness.social_qr_codes(user_id,public_code) VALUES (?,?)",actor,code);}else code=rows.getFirst();return new Qr(code,"gymstar://social?v=1&code="+code);}
  @Transactional(readOnly=true) public SocialIdentityQuery.Person resolve(UUID actor,Resolve c){requireActive(actor);String raw=c==null?"":c.raw();String code=raw==null?"":raw.trim();if(code.startsWith("gymstar://social?v=1&code="))code=code.substring("gymstar://social?v=1&code=".length());if(!code.matches("[0-9a-f]{48}"))throw new Failure("SOCIAL_QR_INVALID",400);var ids=db.query("SELECT user_id FROM fitness.social_qr_codes WHERE public_code=?",(r,n)->r.getObject(1,UUID.class),code);if(ids.isEmpty())throw new Failure("SOCIAL_QR_NOT_FOUND",404);UUID target=ids.getFirst();requireActive(target);if(target.equals(actor))throw new Failure("SOCIAL_INVALID_TARGET",400);UUID relation=connectionId(actor,target);if(relation!=null&&Boolean.TRUE.equals(db.queryForObject("SELECT status='BLOCKED' FROM fitness.social_connections WHERE id=?",Boolean.class,relation)))throw new Failure("SOCIAL_QR_NOT_FOUND",404);return identities.person(target);}
  @Transactional public Thread open(UUID actor,Open c){if(c==null)throw new Failure("VALIDATION_FAILED",400);lockUsers(pair(actor,c.userId()));friends(actor,c.userId());return command(actor,c.commandKey(),List.of("OPEN",c.userId()),Thread.class,()->{UUID pairId=connectionId(actor,c.userId());var ids=db.query("SELECT conversation_id FROM fitness.social_chat_threads WHERE pair_id=?",(r,n)->r.getObject(1,UUID.class),pairId);UUID id;if(ids.isEmpty()){id=UUID.randomUUID();db.update("INSERT INTO fitness.conversations(id,conversation_type,created_by) VALUES (?,'DIRECT_SOCIAL',?)",id,actor);db.update("INSERT INTO fitness.social_chat_threads(conversation_id,kind,owner_id,pair_id) VALUES (?,'DIRECT',?,?)",id,actor,pairId);for(UUID member:List.of(actor,c.userId()))db.update("INSERT INTO fitness.conversation_members(conversation_id,user_id) VALUES (?,?)",id,member);changed(Set.of(actor,c.userId()),actor,"SOCIAL_THREAD_OPENED",id);}else id=ids.getFirst();return thread(actor,id);});}
- @Transactional public Thread group(UUID actor,Group c){if(c==null||c.title()==null||c.title().isBlank()||c.title().trim().length()>100||c.memberIds()==null||c.memberIds().size()<2||c.memberIds().size()>19||c.memberIds().contains(actor)||c.memberIds().stream().anyMatch(Objects::isNull)||c.memberIds().stream().distinct().count()!=c.memberIds().size())throw new Failure("SOCIAL_GROUP_INVALID",400);var all=new ArrayList<>(c.memberIds());all.add(actor);lockUsers(all);return command(actor,c.commandKey(),List.of("GROUP",c.title().trim(),c.memberIds().stream().map(UUID::toString).sorted().toList()),Thread.class,()->{for(UUID member:c.memberIds())friends(actor,member);UUID id=UUID.randomUUID();db.update("INSERT INTO fitness.conversations(id,conversation_type,title,created_by) VALUES (?,'GROUP',?,?)",id,c.title().trim(),actor);db.update("INSERT INTO fitness.social_chat_threads(conversation_id,kind,owner_id) VALUES (?,'GROUP',?)",id,actor);for(UUID member:all)db.update("INSERT INTO fitness.conversation_members(conversation_id,user_id) VALUES (?,?)",id,member);changed(Set.copyOf(all),actor,"SOCIAL_GROUP_CREATED",id);return thread(actor,id);});}
  private List<UUID> memberIds(UUID id){return db.query("SELECT m.user_id FROM fitness.conversation_members m JOIN fitness.social_chat_threads t ON t.conversation_id=m.conversation_id WHERE m.conversation_id=? AND m.left_at IS NULL ORDER BY m.user_id",(r,n)->r.getObject(1,UUID.class),id);}
  // Keep this predicate inside the page query, before LIMIT and unread/preview projection.
  private static final String VISIBLE = """
@@ -199,7 +197,7 @@ public class SocialChatService implements FriendshipQuery {
     WHERE t.conversation_id=? FOR UPDATE OF sc
     """, UUID.class,id).isEmpty();
  }
- @Transactional public Thread thread(UUID actor,UUID id){member(actor,id);var r=db.queryForMap("SELECT c.title,c.updated_at,t.kind,t.pair_id FROM fitness.conversations c JOIN fitness.social_chat_threads t ON t.conversation_id=c.id WHERE c.id=?",id);var ids=memberIds(id);var people=identities.persons(ids);boolean send=ids.stream().allMatch(this::active);if("DIRECT".equals(r.get("kind")))send=send&&"ACCEPTED".equals(connectionRow((UUID)r.get("pair_id")).get("status"));String title=(String)r.get("title");if("DIRECT".equals(r.get("kind")))title=people.get(ids.stream().filter(x->!x.equals(actor)).findFirst().orElse(actor)).displayName();var last=db.query("SELECT body FROM fitness.messages WHERE conversation_id=? AND deleted_at IS NULL ORDER BY sent_at DESC,id DESC LIMIT 1",(rs,n)->rs.getString(1),id);Integer unread=db.queryForObject("SELECT count(*) FROM fitness.message_read_receipts rr JOIN fitness.messages m ON m.id=rr.message_id WHERE m.conversation_id=? AND rr.user_id=? AND rr.read_at IS NULL AND m.deleted_at IS NULL",Integer.class,id,actor);return new Thread(id,(String)r.get("kind"),title,ids.stream().map(x->new Member(x,people.get(x).displayName(),people.get(x).canCoach())).toList(),send,((java.sql.Timestamp)r.get("updated_at")).toInstant().toString(),last.isEmpty()?null:last.getFirst(),unread==null?0:unread);}
+ @Transactional public Thread thread(UUID actor,UUID id){member(actor,id);var r=db.queryForMap("SELECT c.title,c.updated_at,t.kind,t.pair_id FROM fitness.conversations c JOIN fitness.social_chat_threads t ON t.conversation_id=c.id WHERE c.id=?",id);var ids=memberIds(id);var people=identities.persons(ids);boolean send=ids.stream().allMatch(this::active);if("DIRECT".equals(r.get("kind")))send=send&&"ACCEPTED".equals(connectionRow((UUID)r.get("pair_id")).get("status"));String title=(String)r.get("title");if("DIRECT".equals(r.get("kind")))title=people.get(ids.stream().filter(x->!x.equals(actor)).findFirst().orElse(actor)).displayName();var summary=ChatPreviews.summaries(db,actor,List.of(id)).getOrDefault(id,ChatPreviews.EMPTY);return new Thread(id,(String)r.get("kind"),title,ids.stream().map(x->new Member(x,people.get(x).displayName(),people.get(x).canCoach())).toList(),send,((java.sql.Timestamp)r.get("updated_at")).toInstant().toString(),summary.text(),summary.sentAt(),summary.unread());}
  @Transactional(readOnly=true) public Page<Thread> threads(UUID actor,int page){return threads(actor,page,null);}
 
  @Transactional(readOnly=true) public Page<Thread> threads(UUID actor,int page,String cursor){
@@ -216,7 +214,7 @@ public class SocialChatService implements FriendshipQuery {
   }
 
   record ThreadRow(UUID id,String title,Instant updatedAt,String kind,String connectionStatus,
-                   List<UUID> members,String lastBody,int unread) {}
+                   List<UUID> members,String lastBody,Instant lastAt,int unread) {}
   // Bound the page before collecting members or reading messages. Independent
   // projections keep the unread count independent of group size.
   String pageClause=cursorTime==null
@@ -235,16 +233,19 @@ public class SocialChatService implements FriendshipQuery {
     SELECT p.*,
       ARRAY(SELECT cm.user_id FROM fitness.conversation_members cm
             WHERE cm.conversation_id=p.id AND cm.left_at IS NULL ORDER BY cm.user_id) AS members,
-      (SELECT m.body FROM fitness.messages m
-       WHERE m.conversation_id=p.id AND m.deleted_at IS NULL ORDER BY m.sent_at DESC,m.id DESC LIMIT 1) AS last_body,
-      coalesce(u.unread,0) AS unread
+      latest.body AS last_body,latest.sent_at AS last_at,coalesce(u.unread,0) AS unread
     FROM page p
+    LEFT JOIN LATERAL (
+    """ + "SELECT " + ChatPreviews.LABEL + """
+       AS body,m.sent_at FROM fitness.messages m WHERE m.conversation_id=p.id
+       AND m.deleted_at IS NULL ORDER BY m.sent_at DESC,m.id DESC LIMIT 1
+    ) latest ON true
     LEFT JOIN (
       SELECT m.conversation_id,count(*)::int AS unread
       FROM fitness.message_read_receipts rr
       JOIN fitness.messages m ON m.id=rr.message_id
       JOIN page eligible ON eligible.id=m.conversation_id
-      WHERE rr.user_id=? AND rr.read_at IS NULL AND m.deleted_at IS NULL
+      WHERE rr.user_id=? AND rr.read_at IS NULL AND m.deleted_at IS NULL AND m.content_revoked_at IS NULL
       GROUP BY m.conversation_id
     ) u ON u.conversation_id=p.id
     ORDER BY p.updated_at DESC,p.id DESC
@@ -254,7 +255,7 @@ public class SocialChatService implements FriendshipQuery {
   List<ThreadRow> rows=db.query(sql,(r,n)->new ThreadRow(r.getObject("id",UUID.class),
     r.getString("title"),r.getTimestamp("updated_at").toInstant(),r.getString("kind"),
     r.getString("connection_status"),List.of((UUID[])r.getArray("members").getArray()),
-    r.getString("last_body"),r.getInt("unread")),args);
+    r.getString("last_body"),r.getTimestamp("last_at")==null?null:r.getTimestamp("last_at").toInstant(),r.getInt("unread")),args);
   boolean more=rows.size()>20;
   List<ThreadRow> taken=more?rows.subList(0,20):rows;
   if(taken.isEmpty())return new Page<>(List.of(),page,false,null);
@@ -277,7 +278,7 @@ public class SocialChatService implements FriendshipQuery {
     return new Member(uid,p!=null?p.displayName():"Người dùng",p!=null&&p.canCoach());
    }).toList();
    result.add(new Thread(r.id(),r.kind(),title,members,send,r.updatedAt().toString(),
-     r.lastBody(),r.unread()));
+     r.lastBody(),r.lastAt(),r.unread()));
   }
   String next=more&&!result.isEmpty()?result.getLast().updatedAt()+"|"+result.getLast().id():null;
   return new Page<>(List.copyOf(result),page,more,next);
@@ -339,8 +340,13 @@ public class SocialChatService implements FriendshipQuery {
  }
  @Transactional public Message send(UUID actor,UUID id,Send c){return sendContent(actor,id,c,null);}
 
- Message sendContent(UUID actor,UUID id,Send c,String fingerprint){if(c==null||c.body()==null||c.body().isBlank()||c.body().length()>4000)throw new Failure("VALIDATION_FAILED",400);member(actor,id);var recipients=memberIds(id);lockUsers(recipients);lockDirectPair(id);db.queryForList("SELECT id FROM fitness.conversations WHERE id=? FOR UPDATE",id);member(actor,id);if(!thread(actor,id).sendAllowed())throw new Failure("SOCIAL_SEND_DENIED",403);return command(actor,c.commandKey(),fingerprint==null?List.of("SEND",id,c.body().trim()):List.of("CONTENT",id,fingerprint),Message.class,()->{UUID msg=UUID.randomUUID();db.update("INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type,body,status) VALUES (?,?,?,'TEXT',?,'SENT')",msg,id,actor,c.body().trim());for(UUID user:recipients)if(!user.equals(actor))db.update("INSERT INTO fitness.message_read_receipts(message_id,user_id) VALUES (?,?)",msg,user);db.update("UPDATE fitness.conversations SET updated_at=clock_timestamp() WHERE id=?",id);changed(Set.copyOf(recipients),actor,"SOCIAL_MESSAGE_SENT",msg);return message(msg);});}
- @Transactional public Map<String,Boolean> read(UUID actor,UUID id){lockDirectPair(id);member(actor,id);db.update("UPDATE fitness.message_read_receipts rr SET delivered_at=coalesce(rr.delivered_at,clock_timestamp()),read_at=coalesce(rr.read_at,clock_timestamp()) FROM fitness.messages m WHERE m.id=rr.message_id AND m.conversation_id=? AND rr.user_id=?",id,actor);events.publishEvent(new Changed(Set.copyOf(memberIds(id))));return Map.of("read",true);}
+ Message sendContent(UUID actor,UUID id,Send c,String fingerprint){if(c==null||c.body()==null||c.body().isBlank()||c.body().length()>4000)throw new Failure("VALIDATION_FAILED",400);member(actor,id);var recipients=memberIds(id);lockUsers(recipients);lockDirectPair(id);db.queryForList("SELECT id FROM fitness.conversations WHERE id=? FOR UPDATE",id);member(actor,id);if(!thread(actor,id).sendAllowed())throw new Failure("SOCIAL_SEND_DENIED",403);return command(actor,c.commandKey(),fingerprint==null?List.of("SEND",id,c.body().trim()):List.of("CONTENT",id,fingerprint),Message.class,()->{UUID msg=UUID.randomUUID();db.update("INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type,body,status) VALUES (?,?,?,'TEXT',?,'SENT')",msg,id,actor,c.body().trim());for(UUID user:recipients)if(!user.equals(actor)){
+    db.update("INSERT INTO fitness.message_read_receipts(message_id,user_id) VALUES (?,?)",msg,user);
+    notifications.messageCommitted(user,msg,null,null,null);
+  }
+  db.update("UPDATE fitness.conversations SET updated_at=clock_timestamp() WHERE id=?",id);changed(Set.copyOf(recipients),actor,"SOCIAL_MESSAGE_SENT",msg);return message(msg);});}
+ @Transactional public Map<String,Boolean> read(UUID actor,UUID id){return read(actor,id,null);}
+ @Transactional public Map<String,Boolean> read(UUID actor,UUID id,UUID through){lockDirectPair(id);member(actor,id);db.update("UPDATE fitness.message_read_receipts rr SET delivered_at=coalesce(rr.delivered_at,clock_timestamp()),read_at=coalesce(rr.read_at,clock_timestamp()) FROM fitness.messages m WHERE m.id=rr.message_id AND m.conversation_id=? AND rr.user_id=? AND rr.read_at IS NULL AND (?::uuid IS NULL OR (m.sent_at,m.id)<=(SELECT sent_at,id FROM fitness.messages WHERE id=? AND conversation_id=?))",id,actor,through,through,id);events.publishEvent(new Changed(Set.copyOf(memberIds(id))));return Map.of("read",true);}
  @Transactional public LeaveResult leave(UUID actor, UUID id, Leave request) {
   lockUsers(List.of(actor));
   String key = request == null || request.commandKey() == null ? "leave:"+id : request.commandKey();

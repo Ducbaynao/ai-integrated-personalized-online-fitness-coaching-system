@@ -1,3 +1,4 @@
+import { parseExactInstant } from '@/localization/instantDisplay';
 import moment from 'moment-timezone';
 import { DEFAULT_APP_TIMEZONE, isSupportedTimezone } from '@/features/shared/timezoneUtils';
 import type { PlannedWorkoutOccurrence } from '@/types/workoutSchedule';
@@ -133,6 +134,21 @@ export type WeightSevenDaySummary = {
   points: { dateKey: string; value: number | null }[];
 };
 
+export function measurementDay(instant: string, timezone: string) {
+  return parseExactInstant(instant) === null ? null : toLocalDateKey(instant, null, timezone);
+}
+
+export function measurementTime(instant: string, timezone: string) {
+  const ms = parseExactInstant(instant);
+  return ms == null ? null : new Intl.DateTimeFormat('vi-VN', {dateStyle:'medium', timeStyle:'short', timeZone:timezone}).format(ms);
+}
+
+// PostgreSQL retains microseconds. JS Date alone would break ties by UUID too early.
+function compareInstant(left: string, right: string) {
+  const tail = (value: string) => (value?.match(/\.(\d+)/)?.[1] ?? '').padEnd(9,'0').slice(3,9);
+  return (Date.parse(left) || 0) - (Date.parse(right) || 0) || Number(tail(left)) - Number(tail(right));
+}
+
 export function buildWeightSevenDaySummary(
   sevenDays: readonly string[],
   observations: readonly Measurement[],
@@ -141,16 +157,17 @@ export function buildWeightSevenDaySummary(
   // Normalize only known mass units; an unknown unit cannot join this kg series.
   const factors: Record<string, number> = { KG: 1, G: 0.001, B07_GRAM: 0.001, LB: 0.45359237 };
   const validWeightObs = observations
-    .filter((m) => Number.isFinite(m.numericValue) && factors[m.unitCode?.toUpperCase() ?? ''] !== undefined)
+    .filter((m) => parseExactInstant(m.measuredAt) !== null && Number.isFinite(m.numericValue) && factors[m.unitCode?.toUpperCase() ?? ''] !== undefined)
     .map((m) => ({ ...m, numericValue: m.numericValue! * factors[m.unitCode!.toUpperCase()], unitSymbol: 'kg' }))
     .filter((m) => m.metricCode === 'WEIGHT' && m.validationStatus === 'VALID' && !m.supersededById && typeof m.numericValue === 'number')
     .slice()
-    .sort((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt)
-      || Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    .sort((a, b) => compareInstant(a.measuredAt,b.measuredAt)
+      || compareInstant(a.createdAt,b.createdAt)
+      || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
   const byDay = new Map<string, Measurement>();
   for (const obs of validWeightObs) {
-    const dayKey = toLocalDateKey(obs.measuredAt, null, timezone);
+    const dayKey = measurementDay(obs.measuredAt, timezone);
     if (dayKey && dayKey <= (sevenDays[sevenDays.length - 1] ?? '')) {
       byDay.set(dayKey, obs);
     }
@@ -162,7 +179,7 @@ export function buildWeightSevenDaySummary(
   }));
 
   const dated = validWeightObs.filter((m) => {
-    const day = toLocalDateKey(m.measuredAt, null, timezone);
+    const day = measurementDay(m.measuredAt, timezone);
     return day && day <= (sevenDays[sevenDays.length - 1] ?? '');
   });
   const latest = dated[dated.length - 1] ?? null;
@@ -172,7 +189,7 @@ export function buildWeightSevenDaySummary(
   return {
     latestValue: latest?.numericValue ?? null,
     latestUnitSymbol: latest?.unitSymbol || 'kg',
-    latestObservedDate: latest ? toLocalDateKey(latest.measuredAt, null, timezone) : null,
+    latestObservedDate: latest ? measurementDay(latest.measuredAt, timezone) : null,
     deltaValue,
     points,
   };

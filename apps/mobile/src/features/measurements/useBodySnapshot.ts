@@ -15,7 +15,7 @@ export async function latestValidMeasurement(code: string, binding = getAuthSess
     assertLive();
     const result = await measurementApi.getMeasurements({ metricCode: code, size: 20, sort: 'desc', page }, { ...binding, shouldContinue: live });
     assertLive();
-    const row = result.content.find(item => item.metricCode === code && item.validationStatus === 'VALID' && item.numericValue != null && Number.isFinite(item.numericValue));
+    const row = result.content.find(item => item.metricCode === code && !item.supersededById && item.validationStatus === 'VALID' && item.numericValue != null && Number.isFinite(item.numericValue));
     if (row) return row;
     if (!result.hasMore || !result.content.length) return null;
   }

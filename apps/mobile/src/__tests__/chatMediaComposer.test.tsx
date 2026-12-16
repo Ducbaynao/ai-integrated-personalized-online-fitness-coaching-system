@@ -518,9 +518,10 @@ it.each(["direct", "group", "coaching"])("keeps %s composer mounted across foreg
   await act(async () => finish({ canceled: false, assets: [{ uri: "file:///cache/picked.png", mimeType: "image/png" }] }));
   await flush();
   expect(releaseLocal).not.toHaveBeenCalled();
-  expect(byTestID("chat-photo-return")).toBeTruthy();
+  expect(byTestID("chat-photo-return")).toBeUndefined();
   expect(tree.root.findAllByProps({children:"Đang xác minh phiên…"})).toHaveLength(0);
-  expect(tree.root.findByProps({importantForAccessibility: "no-hide-descendants"}).props.pointerEvents).toBe("none");
+  expect(tree.root.findByProps({testID: "session-content"}).props.pointerEvents).toBe("auto");
+  expect(byTestID("thumbnail-loading")).toBeTruthy();
   expect(pressableByTestID("photo-send-button").props.disabled).toBe(true);
   await pressTestID("photo-send-button");
   expect(send).not.toHaveBeenCalled();
@@ -544,7 +545,7 @@ it("returns from cancellation without a modal and does not mask later session ch
   await pressTestID("chat-album-button");
   mockGate = "checking";
   act(() => tree.update(app()));
-  expect(byTestID("chat-photo-return")).toBeTruthy();
+  expect(byTestID("chat-photo-return")).toBeUndefined();
   mockGate = null;
   act(() => tree.update(app()));
   await act(async () => cancel({ canceled: true }));
@@ -703,7 +704,7 @@ describe("photo picker inside the student coach dialog", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("conceals the native dialog itself until verification finishes, then restores the draft", async () => {
+  it("keeps the native dialog visible during gallery verification and blocks sends", async () => {
     const app = await openDialog(true);
     let finish!: (result: unknown) => void;
     systemPicker.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
@@ -712,12 +713,11 @@ describe("photo picker inside the student coach dialog", () => {
     act(() => tree.update(app()));
     await act(async () => finish({ canceled: false, assets: [{ uri: "file:///cache/private.png", mimeType: "image/png" }] }));
     const modal = tree.root.findByType(Modal);
-    expect(modal.findByProps({ testID: "chat-photo-return" })).toBeTruthy();
     const body = modal.findByProps({ testID: "coach-chat-content" });
-    expect(body.props.pointerEvents).toBe("none");
-    expect(body.props.style.opacity).toBe(0);
-    expect(body.props.accessibilityElementsHidden).toBe(true);
-    expect(body.props.importantForAccessibility).toBe("no-hide-descendants");
+    expect(body.props.pointerEvents).toBe("auto");
+    expect(body.props.style.opacity).toBe(1);
+    expect(body.props.accessibilityElementsHidden).toBe(false);
+    expect(body.props.importantForAccessibility).toBe("auto");
     expect(pressableByTestID("photo-send-button").props.disabled).toBe(true);
     expect(send).not.toHaveBeenCalled();
     mockGate = null;

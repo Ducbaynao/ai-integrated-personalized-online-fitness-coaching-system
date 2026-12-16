@@ -1,4 +1,4 @@
-import { formatInstantVietnam } from '@/localization/instantDisplay';
+import { measurementTime, resolveDiaryTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -19,6 +19,7 @@ import { metricLabel, unitTypeLabel, valueFieldLabel, withUnit } from '@/localiz
 
 interface CorrectMeasurementModalProps {
   visible: boolean;
+  timezone?: string;
   measurement: Measurement | null;
   isSubmitting: boolean;
   isDark: boolean;
@@ -28,7 +29,7 @@ interface CorrectMeasurementModalProps {
 
 export function CorrectMeasurementModal({
   visible,
-  measurement,
+  measurement, timezone,
   isSubmitting,
   isDark,
   onClose,
@@ -106,7 +107,7 @@ export function CorrectMeasurementModal({
                 </Text>
               </Text>
               <Text style={[styles.infoLabel, { color: themeColors.textSecondary }]}>
-                Thời điểm đo: {(formatInstantVietnam(measurement.measuredAt) ?? 'Chưa rõ thời điểm')}
+                Thời điểm đo: {(measurementTime(measurement.measuredAt,resolveDiaryTimezone(timezone)) ?? 'Chưa rõ thời điểm')}
               </Text>
             </View>
 

@@ -138,7 +138,7 @@ export function StudentScheduleProposalDetailScreen({ proposalId }: { proposalId
         </View>
               </View>
       </GymStarSheet> : null}
-      {proposal.status === 'ACCEPTED' ? <WorkoutButton testID="proposal-open-calendar" label="Xem lịch tập đã xác nhận" onPress={() => router.push('/workouts/schedule' as never)} /> : null}
+      {proposal.status === 'ACCEPTED' ? <WorkoutButton testID="proposal-open-calendar" label="Về Cá nhân hóa" onPress={() => router.push('/personalize' as never)} /> : null}
     </> : null}
     {decisionError ? <WorkoutState testID="proposal-decision-error" title="Chưa thể xử lý đề xuất" message={decisionError}
       onRetry={retryCommand && confirmation ? sendDecision : undefined} /> : null}
