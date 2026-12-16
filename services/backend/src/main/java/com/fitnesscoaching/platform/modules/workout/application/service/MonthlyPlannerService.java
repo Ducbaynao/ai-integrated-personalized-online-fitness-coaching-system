@@ -941,7 +941,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
 
         List<String> replacedDayStrings = IntStream.rangeClosed(1, maxDay).mapToObj(String::valueOf).toList();
         Map<String, Day> replaced = replaceDays(current.days(), template.days(), target.lengthOfMonth());
-        if (template.days().values().stream().noneMatch(day -> !day.meals().isEmpty() || day.nutritionDay() != null)) {
+        if (template.days().values().stream().noneMatch(MonthlyPlannerService::hasMealContent)) {
             var merged = new TreeMap<>(replaced);
             current.days().forEach((key, previous) -> {
                 if (Integer.parseInt(key) <= maxDay && (!previous.meals().isEmpty() || previous.nutritionDay() != null)) {
@@ -1043,7 +1043,7 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
         }
 
         boolean scoped = input.startDate() != null;
-        boolean preserveMeals = template.days().values().stream().noneMatch(day -> !day.meals().isEmpty() || day.nutritionDay() != null);
+        boolean preserveMeals = template.days().values().stream().noneMatch(MonthlyPlannerService::hasMealContent);
         cancelReplacedWorkoutsInDatedRange(actor, effectiveStart, endExclusive, zone, template.days(), input.commandKey());
 
         Map<String, Day> snapshotDays = new TreeMap<>();
@@ -1291,6 +1291,11 @@ public class MonthlyPlannerService implements MonthlyPlannerReadPort, MonthlyPla
             }
         }
         return false;
+    }
+
+    private static boolean hasMealContent(Day day) {
+        return day.meals().stream().anyMatch(m -> !m.food().isBlank() || !m.time().isBlank() || !m.kcal().isBlank())
+                || (day.nutritionDay() != null && day.nutritionDay().get("meals") instanceof List<?> meals && !meals.isEmpty());
     }
 
     private static boolean hasDayContent(Day day) {

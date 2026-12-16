@@ -188,11 +188,11 @@ describe('templateCalendarDrag helper rules', () => {
     expect(ghost).toHaveBeenLastCalledWith(86, 97);
     gesture.onUpdate({ absoluteX: 170, absoluteY: 295 });
     expect(ghost).toHaveBeenLastCalledWith(136, 147);
-    gesture.onEnd({ absoluteX: 170, absoluteY: 295 });
+    gesture.onEnd({ absoluteX: 170, absoluteY: 295 }, true);
     expect(move).toHaveBeenCalledWith(5, 8);
     gesture.onStart({ x: 20, y: 21, absoluteX: 120, absoluteY: 245 });
     controller.measureTrash();
-    gesture.onEnd({ absoluteX: 100, absoluteY: 435 });
+    gesture.onEnd({ absoluteX: 100, absoluteY: 435 }, true);
     expect(remove).toHaveBeenCalledWith(5);
   });
 });
@@ -373,7 +373,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
 
     // Dropping on occupied day 8 keeps data intact & cleans up overlays
     await act(async () => {
-      g5.onEnd({ absoluteX: p8.x, absoluteY: p8.y });
+      g5.onEnd({ absoluteX: p8.x, absoluteY: p8.y }, true);
       g5.onFinalize();
     });
     expect(tree.root.findAllByProps({ testID: 'template-drag-ghost' })).toHaveLength(0);
@@ -391,7 +391,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
       g5.onBegin({ x: 10, y: 10 });
       g5.onStart({ absoluteX: p5.x, absoluteY: p5.y });
       g5.onUpdate({ absoluteX: 900, absoluteY: 900 });
-      g5.onEnd({ absoluteX: 900, absoluteY: 900 });
+      g5.onEnd({ absoluteX: 900, absoluteY: 900 }, true);
       g5.onFinalize();
     });
     expect(StyleSheet.flatten(getDayBox(tree, 5).props.style).backgroundColor).toBe(
@@ -403,7 +403,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
     await act(async () => {
       g5.onBegin({ x: 10, y: 10 });
       g5.onStart({ absoluteX: p5.x, absoluteY: p5.y });
-      g5.onEnd({ absoluteX: p5.x, absoluteY: p5.y });
+      g5.onEnd({ absoluteX: p5.x, absoluteY: p5.y }, true);
       g5.onFinalize();
     });
     expect(StyleSheet.flatten(getDayBox(tree, 5).props.style).backgroundColor).toBe(
@@ -423,7 +423,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
     expect(StyleSheet.flatten(validBox.props.style).borderColor).toBe('#9A7BCB');
 
     await act(async () => {
-      g5.onEnd({ absoluteX: p12.x, absoluteY: p12.y });
+      g5.onEnd({ absoluteX: p12.x, absoluteY: p12.y }, true);
       g5.onFinalize();
     });
 
@@ -495,7 +495,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
     const gesture = findDayGesture(tree, 5)!;
     act(() => {
       gesture.onBegin({ x: 10, y: 10 }); gesture.onStart({ absoluteX: cellCenter(5).x, absoluteY: cellCenter(5).y });
-      gesture.onEnd({ absoluteX: cellCenter(8).x, absoluteY: cellCenter(8).y }); gesture.onFinalize();
+      gesture.onEnd({ absoluteX: cellCenter(8).x, absoluteY: cellCenter(8).y }, true); gesture.onFinalize();
     });
     expect(mockedSaveTemplate).not.toHaveBeenCalled();
     act(() => tree.root.findByProps({ label: 'Đổi lịch' }).props.onPress());
@@ -516,7 +516,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
     act(() => tree.root.findByProps({ testID: 'template-drag-trash' }).props.onLayout());
     act(() => gesture.onUpdate({ absoluteX: 100, absoluteY: 330 }));
     expect(tree.root.findByProps({ testID: 'template-drag-trash' }).props.accessibilityState.selected).toBe(true);
-    act(() => { gesture.onEnd({ absoluteX: 100, absoluteY: 330 }); gesture.onFinalize(); });
+    act(() => { gesture.onEnd({ absoluteX: 100, absoluteY: 330 }, true); gesture.onFinalize(); });
     expect(tree.root.findAllByProps({ testID: 'template-drag-trash' })).toHaveLength(0);
     expect(StyleSheet.flatten(getDayBox(tree, 5).props.style).backgroundColor).toBe(colors.dashboard.plannedSoft);
     expect(mockedSaveTemplate).not.toHaveBeenCalled();
@@ -537,7 +537,7 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
     tree.root.findByProps({ testID: 'template-drag-trash' }).instance.measureInWindow =
       (callback: (x: number, y: number, width: number, height: number) => void) => callback(0, 300, 308, 72);
     act(() => tree.root.findByProps({ testID: 'template-drag-trash' }).props.onLayout());
-    act(() => gesture.onEnd({ absoluteX: 100, absoluteY: 330 }));
+    act(() => gesture.onEnd({ absoluteX: 100, absoluteY: 330 }, true));
     act(() => {
       if (dismissal === 'keep') tree.root.findByProps({ label: 'Giữ lại' }).props.onPress();
       else if (dismissal === 'native-back') tree.root.findByType(Modal).props.onRequestClose();
@@ -563,10 +563,31 @@ describe('PlannerLibraryScreen template calendar long-press drag to move', () =>
     act(() => {
       gesture.onBegin({ x: 10, y: 10 }); gesture.onStart({ absoluteX: cellCenter(5).x, absoluteY: cellCenter(5).y });
       gesture.onUpdate({ absoluteX: cellCenter(12).x, absoluteY: cellCenter(12).y });
-      gesture.onEnd({ absoluteX: 900, absoluteY: 900 }); gesture.onFinalize();
+      gesture.onEnd({ absoluteX: 900, absoluteY: 900 }, true); gesture.onFinalize();
     });
     expect(StyleSheet.flatten(getDayBox(tree, 5).props.style).backgroundColor).toBe(colors.dashboard.plannedSoft);
     expect(StyleSheet.flatten(getDayBox(tree, 12).props.style).backgroundColor).toBe(colors.neutral[0]);
     expect(mockedSaveTemplate).not.toHaveBeenCalled();
   });
+});
+
+it.each(['surface','key'])('cancels %s drops over a cell or trash, including stale finalize', mode => {
+  const c = new TemplateDragController(), move=jest.fn(), remove=jest.fn(), lock=jest.fn();
+  const node=(x:number)=>({measureInWindow:(cb:(x:number,y:number,w:number,h:number)=>void)=>cb(x,0,40,40)});
+  const keys=['2026-12-01','2026-12-02'];
+  c.bind({
+    getRootNode:()=>node(0),getGridNode:()=>node(0),getTrashNode:()=>node(100),
+    getCellNode:day=>day<=2?node((day-1)*50):null,getCellKeys:()=>keys,getCellNodeByKey:k=>node(keys.indexOf(k)*50),
+    onMoveDay:move,onMoveDayKey:move,onDeleteDay:remove,onDeleteDayKey:remove,canLiftDay:()=>true,
+    setGhostPosition:jest.fn(),setDragState:jest.fn(),onDraggingChange:lock,isFrozen:()=>false,
+  });
+  const g = (mode==='surface'?c.buildGesture(0,true,true):c.buildGestureByKey(keys[0],1,true)) as any;
+  for(const x of [60,110]){
+    const start={x:10,y:10,absoluteX:10,absoluteY:10};
+    g.__handlers.onBegin(start);g.__handlers.onStart(start);c.measureTrash();
+    g.__handlers.onEnd({absoluteX:x,absoluteY:10},false);
+    g.__handlers.onFinalize();
+    expect(move).not.toHaveBeenCalled();expect(remove).not.toHaveBeenCalled();
+    expect(lock).toHaveBeenLastCalledWith(false);
+  }
 });

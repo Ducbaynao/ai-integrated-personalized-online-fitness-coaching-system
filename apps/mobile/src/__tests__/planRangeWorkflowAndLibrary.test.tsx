@@ -1202,7 +1202,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     qc.clear();
   });
 
-  it('rebases saved DATED_RANGE templates onto the chosen start date, including expired templates', async () => {
+  it('applies only the remaining dated workouts on the first tap', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-10T03:00:00Z'), advanceTimers: true });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const tplMidMonth = {
@@ -1298,31 +1298,17 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => { tree.root.findByProps({ testID: 'template-open-tpl-mid-month' }).props.onPress(); });
     expect(tree.root.findByProps({ testID: 'template-detail-apply-tpl-mid-month' }).props.disabled).toBe(false);
 
-    // Preview keeps the original start until the user changes it.
-    await act(async () => {
-      tree.root.findByProps({ testID: 'template-detail-apply-tpl-mid-month' }).props.onPress();
-    });
+    const apply=tree.root.findByProps({testID:'template-detail-apply-tpl-mid-month'});
+    await act(async()=>{apply.props.onPress();apply.props.onPress();});
     await flush(20);
-    expect(tree.root.findByProps({ testID: 'planner-apply-confirm-scope' })).toBeTruthy();
-    expect(allText(tree)).toContain('Giữ bữa ăn và buổi đã xác nhận với HLV');
-    expect(allText(tree)).toContain('Giữ lịch còn lại');
-
-    expect(tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.disabled).toBe(true);
-    expect(mockedPlannerApi.apply).not.toHaveBeenCalled();
-    await act(async () => { tree.root.findByProps({testID: 'planner-apply-start-date'}).props.onPress(); });
-    await act(async () => { tree.root.findByProps({title: 'Ngày bắt đầu'}).props.onConfirm('2026-12-10'); });
-    await flush(20);
-    expect(tree.root.findByProps({testID: 'apply-preview-2026-12-20'})).toBeTruthy();
-    await act(async () => {
-      await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress();
-    });
-    await flush(15);
+    expect(tree.root.findAllByProps({testID:'planner-apply-confirm-sheet'})).toHaveLength(0);
+    expect(mockedPlannerApi.apply).toHaveBeenCalledTimes(1);
     expect(mockedPlannerApi.apply).toHaveBeenCalledWith(
       'tpl-mid-month',
       expect.objectContaining({
         templateVersion: 2,
-        scopeMode: 'REPLACE_ALL', startDate: getTodayInTimezone('Asia/Ho_Chi_Minh'), replaceConfirmed: true,
-        expectedMonthVersions: { '2026-12': 4, '2027-01': 0 },
+        scopeMode: 'FROM_TODAY', startDate: getTodayInTimezone('Asia/Ho_Chi_Minh'), replaceConfirmed: true,
+        expectedMonthVersions: { '2026-12': 4 },
       }),
     );
     expect(onApplied).toHaveBeenCalledWith('2026-12', ['2026-12'], '2026-12-10');

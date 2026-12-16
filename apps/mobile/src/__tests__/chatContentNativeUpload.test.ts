@@ -45,3 +45,15 @@ it('invalidates pending multipart reads on background even if verification then 
   expect(mockBytes).not.toHaveBeenCalled();
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it('pauses chat reads and downloads during gallery verification without denying the cached thread', async () => {
+  const client = jest.requireActual<typeof import('@/services/apiClient')>('@/services/apiClient');
+  blockPrivateRequests(true);
+  try {
+    await expect(client.request('/social-chat/threads/id')).rejects.toMatchObject({status: 0});
+    await expect(client.request('/chat/conversations/id', {method: 'GET'})).rejects.toMatchObject({status: 0});
+    await expect(client.downloadAuthenticated('/chat-content/media/id')).rejects.toMatchObject({status: 0});
+  } finally {
+    blockPrivateRequests(false);
+  }
+});

@@ -93,7 +93,8 @@ export function ChatContentComposer({
   const owned = useRef<MediaDraft[]>([]);
   const lock = useRef(false);
   const picking = useRef(false);
-  const setPhotoPickerActive = useChatPhotoPickerActivity();
+  const finishPicker = useRef<((cancel: boolean) => void) | undefined>(undefined);
+  const beginPicker = useChatPhotoPickerActivity();
   const traceKind = target.channel === 'COACHING' ? 'COACHING' : group ? 'GROUP' : 'SOCIAL';
   const generation = useRef(0);
 
@@ -114,7 +115,8 @@ export function ChatContentComposer({
   const clear = useCallback(() => {
     emitChatDiagnostic('COMPOSER_CLEAR', {}, 'COMPOSER');
     generation.current++;
-    if (picking.current) setPhotoPickerActive(false);
+    finishPicker.current?.(true);
+    finishPicker.current = undefined;
     picking.current = false;
     stopPlayback();
     owned.current.forEach((d) => d.cleanup?.());
@@ -128,7 +130,8 @@ export function ChatContentComposer({
     setBusy(false);
     setUncertain(false);
     lock.current = false;
-  }, [setPhotoPickerActive]);
+  }, []);
+  React.useLayoutEffect(() => clear, [clear, target.channel, target.thread, user?.id]);
 
   useFocusEffect(
     useCallback(() => {
@@ -257,7 +260,8 @@ export function ChatContentComposer({
     const epoch = generation.current;
     const live = () => epoch === generation.current && target.live();
     picking.current = true;
-    setPhotoPickerActive(true);
+    finishPicker.current = beginPicker(target.channel + ":" + target.thread, live);
+    let added = false;
     setError("");
     emitChatDiagnostic('PHOTO_OPEN', { systemPicker: true }, traceKind);
     let assets: Picker.ImagePickerAsset[] = [];
@@ -278,6 +282,7 @@ export function ChatContentComposer({
       const prepared = await prepareMediaPickerAssets(assets.slice(0, remaining));
       if (!live()) return;
       handleAddDrafts(prepared);
+      added = true;
     } catch (e) {
       emitChatDiagnostic('PHOTO_PICK_FAILED', { error: true }, traceKind);
       if (live()) setError(assets.length && e instanceof Error ? e.message
@@ -288,7 +293,7 @@ export function ChatContentComposer({
       }
       if (epoch === generation.current) {
         picking.current = false;
-        setPhotoPickerActive(false);
+        finishPicker.current?.(!added);
       }
     }
   };

@@ -2,6 +2,7 @@ package com.fitnesscoaching.platform.modules.notification;
 
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.chat.ChatFailure;
+import com.fitnesscoaching.platform.modules.chat.ChatPreviews;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CurrentCoachingContextQuery;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery;
 import com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingNotificationAccessQuery;
@@ -30,12 +31,14 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
     private final CoachingNotificationAccessQuery coachingNotifications;
     private final ApplicationEventPublisher events;
     private final PushQueueWriter push;
+    private final ChatPreviews previews;
 
     public InAppNotificationService(JdbcTemplate jdbc, CurrentCoachingContextQuery contexts,
                                     UserAccountStatusQuery accounts, TrainerCoachingEligibilityQuery trainers,
                                     CoachingAuthorityQuery authority,
                                     CoachingNotificationAccessQuery coachingNotifications,
-                                    ApplicationEventPublisher events, PushQueueWriter push) {
+                                    ApplicationEventPublisher events, PushQueueWriter push, ChatPreviews previews) {
+        this.previews = previews;
         this.jdbc = jdbc; this.contexts = contexts; this.accounts = accounts; this.trainers = trainers;
         this.authority = authority;
         this.coachingNotifications = coachingNotifications;
@@ -45,7 +48,7 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
 
     public record Item(UUID id, String eventType, String title, String body, UUID messageId,
                        String relatedEntityType, UUID relatedEntityId,
-                       UUID coachingPeriodId, Instant createdAt, Instant readAt) {}
+                       UUID coachingPeriodId, Instant createdAt, Instant readAt, ChatPreviews.Notice chat) {}
     public record Page(List<Item> items, int page, int size, boolean hasMore, long unreadCount) {}
 
     /** Reminder authority is checked before enqueue and again on each read/send. */
@@ -88,7 +91,8 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
     }
 
     private static final String SUPPORTED_NOTICE = """
-                  AND ((event_type='CHAT_MESSAGE' AND related_entity_type='MESSAGE') OR related_entity_type IN ('APPOINTMENT','APPOINTMENT_REQUEST',
+                  AND ((event_type='CHAT_MESSAGE' AND related_entity_type='MESSAGE') OR (event_type='FRIEND_REQUEST' AND related_entity_type='SOCIAL_CONNECTION' AND inbox_visible)
+                  OR related_entity_type IN ('APPOINTMENT','APPOINTMENT_REQUEST',
                       'WORKOUT_SCHEDULE_PROPOSAL','WORKOUT_CHANGE_PROPOSAL','NUTRITION_STRATEGY_PROPOSAL',
                        'COACHING_REQUEST','COACHING_RESUME_REQUEST',
                        'PLANNED_WORKOUT','WORKOUT_ATTENTION_SIGNAL','REVIEW_ATTENTION_SIGNAL',
@@ -126,6 +130,26 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
+    public void invitation(UUID recipient, UUID pair, long version) {
+        UUID id = UUID.nameUUIDFromBytes(("friend:" + pair + ":" + version).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        jdbc.update("""
+                INSERT INTO fitness.notifications(id,recipient_user_id,event_type,title,body,related_entity_type,related_entity_id)
+                VALUES (?,?,'FRIEND_REQUEST','Lời mời kết bạn','Bạn có lời mời kết bạn mới','SOCIAL_CONNECTION',?)
+                """,id,recipient,pair);
+        jdbc.update("INSERT INTO fitness.notification_deliveries(notification_id,channel,status) VALUES (?,'IN_APP','DELIVERED')",id);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeInvitation(UUID pair) {
+        jdbc.update("""
+            UPDATE fitness.notifications SET inbox_visible=false
+            WHERE related_entity_type='SOCIAL_CONNECTION' AND related_entity_id=? AND inbox_visible
+            """,pair);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public UUID messageCommitted(UUID recipient, UUID message, UUID period, UUID student, UUID trainer) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
@@ -151,30 +175,56 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
     public Page list(UUID actor, int page, int size, boolean unreadOnly) {
         validatePage(page, size);
         requireAccount(actor);
-        List<Item> candidates = jdbc.query("""
-                SELECT id,event_type,title,body,related_entity_type,related_entity_id,coaching_period_id,
-                       COALESCE(chat_student_id,source_student_id) AS source_student_id,
-                       COALESCE(chat_trainer_id,source_trainer_id) AS source_trainer_id,
-                       created_at,read_at
+        // Resolve each distinct live authorization once. Message membership and
+        // invitation eligibility are checked in SQL before counting or paging.
+        record Access(UUID student, UUID trainer, UUID period, String type, UUID entity) {}
+        var allowed = new java.util.HashMap<Access,Boolean>();
+        var authorized = new java.util.ArrayList<UUID>();
+        jdbc.query("""
+                SELECT id, COALESCE(chat_student_id,source_student_id),
+                       COALESCE(chat_trainer_id,source_trainer_id), coaching_period_id,
+                       related_entity_type, related_entity_id
                 FROM fitness.notifications WHERE recipient_user_id=? AND inbox_visible=true
                   AND (NOT ? OR read_at IS NULL)
-                """ + SUPPORTED_NOTICE + """
-                ORDER BY created_at DESC,id DESC
-                """, (rs, row) -> visible(actor, rs.getObject("source_student_id", UUID.class),
-                rs.getObject("source_trainer_id", UUID.class), rs.getObject("coaching_period_id", UUID.class),
-                rs.getString("related_entity_type"), rs.getObject("related_entity_id", UUID.class))
-                ? new Item(rs.getObject("id", UUID.class), rs.getString("event_type"), rs.getString("title"),
+                  AND related_entity_type <> 'SOCIAL_CONNECTION'
+                  AND (related_entity_type <> 'MESSAGE' OR coaching_period_id IS NOT NULL)
+                """ + SUPPORTED_NOTICE, rs -> {
+            String type = rs.getString(5);
+            var key = new Access(rs.getObject(2,UUID.class),rs.getObject(3,UUID.class),
+                    rs.getObject(4,UUID.class),type,"MESSAGE".equals(type) ? null : rs.getObject(6,UUID.class));
+            if (allowed.computeIfAbsent(key, a -> sourceVisible(actor,a.student(),a.trainer(),a.period(),a.type(),a.entity()))) {
+                authorized.add(rs.getObject(1,UUID.class));
+            }
+        },actor,unreadOnly);
+        String filter = """
+                FROM fitness.notifications WHERE recipient_user_id=? AND inbox_visible=true
+                  AND (NOT ? OR read_at IS NULL) AND (
+                      related_entity_type='SOCIAL_CONNECTION'
+                      OR (related_entity_type='MESSAGE' AND coaching_period_id IS NULL)
+                      OR id=ANY(?::uuid[]))
+                """ + SUPPORTED_NOTICE + ChatPreviews.INBOX_FILTER;
+        UUID[] authorizedIds = authorized.toArray(UUID[]::new);
+        long unreadCount = jdbc.queryForObject("SELECT count(*) " + filter + " AND read_at IS NULL",
+                Long.class, actor, unreadOnly, authorizedIds);
+        var candidates = jdbc.query("SELECT id,event_type,title,body,related_entity_type,related_entity_id,coaching_period_id,created_at,read_at "
+                + filter + " ORDER BY created_at DESC,id DESC LIMIT ? OFFSET ?", (rs, row) ->
+                new Item(rs.getObject("id", UUID.class), rs.getString("event_type"), rs.getString("title"),
                     rs.getString("body"), "MESSAGE".equals(rs.getString("related_entity_type"))
                             ? rs.getObject("related_entity_id", UUID.class) : null,
                     rs.getString("related_entity_type"), rs.getObject("related_entity_id", UUID.class),
                     rs.getObject("coaching_period_id", UUID.class), rs.getTimestamp("created_at").toInstant(),
-                    rs.getTimestamp("read_at") == null ? null : rs.getTimestamp("read_at").toInstant())
-                : null, actor, unreadOnly).stream().filter(item -> item != null).toList();
-        // Count only rows that passed the same live source checks as the inbox.
-        long unreadCount = candidates.stream().filter(item -> item.readAt() == null).count();
-        int from = (int) Math.min((long) page * size, candidates.size());
-        int until = Math.min(from + size, candidates.size());
-        return new Page(candidates.subList(from, until), page, size, until < candidates.size(), unreadCount);
+                    rs.getTimestamp("read_at") == null ? null : rs.getTimestamp("read_at").toInstant(),
+                    null), actor, unreadOnly, authorizedIds, size+1, (long) page*size);
+        var rows = candidates.subList(0,Math.min(size,candidates.size()));
+        var periods = new java.util.HashMap<UUID,UUID>();
+        for (Item item : rows) if (item.messageId()!=null) periods.put(item.messageId(),item.coachingPeriodId());
+        var chats = previews.notices(actor, periods.keySet(), periods);
+        var items = rows.stream().filter(item -> item.messageId()==null || chats.containsKey(item.messageId()))
+                .map(item -> item.messageId()==null ? item : new Item(item.id(),item.eventType(),item.title(),
+                        item.body(),item.messageId(),item.relatedEntityType(),item.relatedEntityId(),
+                        item.coachingPeriodId(),item.createdAt(),item.readAt(),chats.get(item.messageId())))
+                .toList();
+        return new Page(items,page,size,candidates.size()>size,unreadCount);
     }
 
     @Transactional
@@ -201,10 +251,20 @@ public class InAppNotificationService implements ChatNotificationWriter, Lifecyc
                 """, (rs, row) -> new Item(rs.getObject(1, UUID.class), rs.getString(2), rs.getString(3),
                 rs.getString(4), "MESSAGE".equals(rs.getString(5)) ? rs.getObject(6, UUID.class) : null,
                 rs.getString(5), rs.getObject(6, UUID.class), rs.getObject(7, UUID.class),
-                rs.getTimestamp(8).toInstant(), rs.getTimestamp(9).toInstant()), id);
+                rs.getTimestamp(8).toInstant(), rs.getTimestamp(9).toInstant(),
+                "MESSAGE".equals(rs.getString(5)) ? previews.notice(actor,rs.getObject(6,UUID.class),rs.getObject(7,UUID.class)) : null), id);
     }
 
     private boolean visible(UUID actor, UUID student, UUID trainer, UUID period, String entityType, UUID entityId) {
+        if ("SOCIAL_CONNECTION".equals(entityType)) return previews.pending(actor, entityId);
+        if ("MESSAGE".equals(entityType)) {
+            if (previews.notice(actor, entityId, period) == null) return false;
+            if (period == null) return true;
+        }
+        return sourceVisible(actor,student,trainer,period,entityType,entityId);
+    }
+
+    private boolean sourceVisible(UUID actor, UUID student, UUID trainer, UUID period, String entityType, UUID entityId) {
         if ("COACHING_REQUEST".equals(entityType) || "COACHING_RESUME_REQUEST".equals(entityType))
             return (actor.equals(student) || actor.equals(trainer))
                     && (actor.equals(student) || trainers.canCoach(actor))

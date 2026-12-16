@@ -22,9 +22,10 @@ export function MessageContentAction(props: React.ComponentProps<typeof Pressabl
 }
 
 /** Whole-width time/separator row; only the inner surface is aligned as a bubble. */
-export function MessageBubble({ id, style, children, details, messageRef, interactive = false, mine = false,
+export function MessageBubble({ id, style, children, details, messageRef, onRowLayout, interactive = false, mine = false,
   sentAt, previousSentAt, timezone = ORDINARY_INSTANT_TIMEZONE, onInspect }: {
   id: string; style: StyleProp<ViewStyle>; children: React.ReactNode; details: React.ReactNode;
+  onRowLayout?: React.ComponentProps<typeof View>['onLayout'];
   messageRef?: (id: string, node: Pick<React.ComponentRef<typeof View>, 'measureInWindow'> | null) => void;
   interactive?: boolean; mine?: boolean; sentAt?: unknown; previousSentAt?: unknown; timezone?: string;
   onInspect?: (id: string) => void;
@@ -65,7 +66,7 @@ export function MessageBubble({ id, style, children, details, messageRef, intera
   const surface = [style, { alignSelf: 'auto' as const, maxWidth: '85%' as const, flexShrink: 1 },
     expanded && { backgroundColor: mine ? colors.brand[700] : colors.brand[100] }];
 
-  return <View ref={register} collapsable={false} testID={`message-row-${id}`} style={s.row}>
+  return <View ref={register} onLayout={onRowLayout} collapsable={false} testID={`message-row-${id}`} style={s.row}>
     {presentation.separator ? <Text testID={`message-separator-${id}`} style={s.separator}>{presentation.separator.label}</Text> : null}
     <Animated.View pointerEvents="none" style={{ height: gap, overflow: 'hidden', opacity: clockOpacity }}>
       {expanded && !duplicateClock ? <Text testID={`message-time-${id}`} style={s.clock}>{presentation.time?.clock ?? 'Chưa rõ thời điểm'}</Text> : null}

@@ -1,3 +1,4 @@
+import { useProposalAcceptance } from '@/features/workout-schedule-proposals/useProposalAcceptance';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import { useSeriesDetail, useSeriesPeriods, useStudentSeries, useTrainerSeries }
 import type { RecurrenceSeries } from '@/types/workoutRecurrence';
 
 const mockPush = jest.fn();
+jest.mock('@/features/workout-schedule-proposals/useProposalAcceptance', () => ({ useProposalAcceptance: jest.fn(() => null) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/coaching/coachingQueries', () => ({ useRelationshipDetail: jest.fn(), useSharingSummary: jest.fn() }));
@@ -99,3 +101,18 @@ it('Student can resolve an ambiguous period through explicit direct scheduling, 
   expect(mockPush).toHaveBeenCalledWith('/workout-plans/plan-1/schedule');
   renderer.act(() => detail.unmount());
 });
+
+  it('blocks acceptance but keeps rejection available when the Trainer loses write access', () => {
+    const access = useProposalAcceptance as jest.Mock;
+    access.mockReturnValue('HLV hiện không có quyền cập nhật lịch tập của bạn.');
+    try {
+      const tree = render(<StudentRecurrenceDetailScreen seriesId="series-1" />);
+      const accept = tree.root.findAllByProps({testID:'series-accept'})[0];
+      expect(accept.props.disabled).toBe(true);
+      renderer.act(() => accept.props.onPress());
+      expect(tree.root.findAllByProps({testID:'series-command-confirmation'})).toHaveLength(0);
+      renderer.act(() => tree.root.findAllByProps({testID:'series-reject'})[0].props.onPress());
+      expect(tree.root.findAllByProps({testID:'series-command-confirmation'}).length).toBeGreaterThan(0);
+      renderer.act(() => tree.unmount());
+    } finally { access.mockReturnValue(null); }
+  });

@@ -56,7 +56,7 @@ export function computeBmi(weightKg: number | null, heightCm: number | null): nu
 }
 
 export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked: boolean) => void } = {}) {
-  const { user, activeCapability } = useAuth();
+  const { user, activeCapability, privateGate } = useAuth();
   const shell = useStudentTabShell();
   const router = useRouter();
   const client = useQueryClient();
@@ -91,7 +91,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
     setError('');
   };
   const removeMeasurement = async (id: string) => {
-    if (!isLive() || sending.current || uncertain) return;
+    if (privateGate || !isLive() || sending.current || uncertain) return;
     sending.current = true;
     setBusy(true);
     setError('');
@@ -115,14 +115,19 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
   };
   const [savingMetric, setSavingMetric] = React.useState<{ code: string; value: number } | null>(null);
   const save = async (code: string, value: number) => {
-    if (!isLive() || sending.current || uncertain) return;
+    if (privateGate || !isLive() || sending.current || uncertain) return;
     const field = bodyMetrics.find(item => item.code === code);
     const metric = snapshot.definitions.find(item => item.code === code);
     if (!field || !metric || metric.defaultUnitCode !== field.unit || parseBodyMetric(String(value), metric) === null) { setError('Chỉ số hoặc đơn vị chưa được hỗ trợ.'); return; }
+    if (code === 'WEIGHT') {
+      if (value < (metric.validMin ?? 20) || value > (metric.validMax ?? 500)) return;
+      value = Math.round(value * 10) / 10;
+    }
     sending.current = true; setSavingMetric({ code, value }); setBusy(true); setError('');
     const binding = getAuthSessionBinding();
+    const measuredAt = new Date().toISOString();
     try {
-      await measurementApi.recordMeasurement({ metricCode: code, numericValue: value, unitCode: field.unit, measuredAt: new Date().toISOString(), methodCode: code === 'WEIGHT' ? 'USER_SCALE' : 'TAPE_MEASURE' }, { ...binding, shouldContinue: isLive });
+      await measurementApi.recordMeasurement({ metricCode: code, numericValue: value, unitCode: field.unit, measuredAt, methodCode: code === 'WEIGHT' ? 'USER_SCALE' : 'TAPE_MEASURE' }, { ...binding, shouldContinue: isLive });
       if (!isOwner()) return;
       setSelected(null);
       await client.invalidateQueries({ queryKey: snapshot.prefix });
@@ -131,6 +136,19 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
     } catch (failure) {
       if (!isOwner()) return;
       const definitive = failure instanceof ApiError && failure.status >= 400 && failure.status < 500 && ![408, 429].includes(failure.status);
+      if (!definitive && code === 'WEIGHT') {
+        try {
+          const history = await measurementApi.getMeasurements({metricCode:code,sort:'desc',size:100,page:0}, {...binding,shouldContinue:isOwner});
+          if (!isOwner()) return;
+          if (history.content.some(row => row.validationStatus === 'VALID' && !row.supersededById &&
+            Date.parse(row.measuredAt) === Date.parse(measuredAt) && row.unitCode === field.unit && row.numericValue === value)) {
+            setSelected(null);
+            await Promise.all([client.invalidateQueries({queryKey:snapshot.prefix}),client.invalidateQueries({queryKey:['daily-diary','weight-7d',user?.id]})]);
+            return;
+          }
+        } catch { /* The first command may still commit. Never replay it automatically. */ }
+      }
+      if (!isOwner()) return;
       setUncertain(!definitive);
       setError(definitive ? 'Không lưu được số đo. Giá trị đã lưu được giữ nguyên.' : 'Chưa xác định được kết quả lưu. Kiểm tra lịch sử trước khi ghi thêm để tránh trùng số đo.');
     } finally { sending.current = false; if (isOwner()) { setBusy(false); setSavingMetric(null); } }
@@ -141,7 +159,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
   const selectedRow = selected ? snapshot.rows[selected] : undefined;
   const selectedRowValue = selected && selectedField ? snapshot.value(selected, selectedField.unit) : null;
   const savedAtLabel = formatInstantVietnam(selectedRow?.measuredAt);
-  const ready = active && !snapshot.catalog.isPending && !snapshot.catalog.isError && !busy && !uncertain;
+  const ready = active && !privateGate && !snapshot.catalog.isPending && !snapshot.catalog.isError && !busy && !uncertain;
   const ruler = (code: 'WEIGHT' | 'HEIGHT') => {
     const field = bodyMetrics.find(item => item.code === code)!;
     const metric = snapshot.definitions.find(item => item.code === code);
@@ -159,7 +177,13 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
         onPreviewLock={lock}
         onScrollLock={onGestureLockChange}
         onManual={() => open(code)}
-        onCommit={value => open(code, value)}
+        onCommit={value => {
+          if (!ready || selected || reading?.isError || reading?.isPending) return;
+          if (code === 'WEIGHT') {
+            if (value !== snapshot.value(code,'KG')) void save(code, value);
+          }
+          else open(code, value);
+        }}
       />
     );
   };
@@ -294,6 +318,13 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
                   value={input}
                   onChangeText={setInput}
                   keyboardType="decimal-pad"
+                  returnKeyType="done"
+                  onSubmitEditing={() => {
+                    if (selected !== 'WEIGHT' || confirmingDelete || busy || uncertain) return;
+                    const value = parseBodyMetric(input, selectedDefinition);
+                    if (value === null) setError('Nhập cân nặng trong khoảng hợp lệ.');
+                    else void save(selected, value);
+                  }}
                   editable={!busy && !uncertain}
                   placeholder="Nhập số đo"
                   placeholderTextColor={palette.textSecondary}

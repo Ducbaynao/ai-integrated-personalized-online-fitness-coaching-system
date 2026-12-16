@@ -95,3 +95,33 @@ it('orders same-day weights by instant and creation time, excluding future and r
   expect(result.latestValue).toBe(72);
   expect(result.points.map(p=>p.value)).toEqual([72,null]);
 });
+
+it('breaks ties by descending id regardless of page order and resolves midnight in account time',()=>{
+  const a={...obs('a','2026-12-14',70),measuredAt:'2026-12-14T17:01:00Z',createdAt:'2026-12-14T17:02:00Z'};
+  const b={...a,id:'b',unitCode:'G',numericValue:69400};
+  for(const rows of [[a,b],[b,a]]){
+    const days=['2026-12-14','2026-12-15'];
+    expect(buildWeightSevenDaySummary(days,rows,'UTC').points.map(p=>p.value)).toEqual([69.4,null]);
+    expect(buildWeightSevenDaySummary(days,rows,'Asia/Ho_Chi_Minh').points.map(p=>p.value)).toEqual([null,69.4]);
+  }
+});
+
+describe('precise daily measurement ordering',()=>{
+
+const day="2026-12-15", zone="Asia/Ho_Chi_Minh";
+const first={id:"z",metricCode:"WEIGHT",validationStatus:"VALID",unitCode:"KG",numericValue:70,measuredAt:"2026-12-15T01:00:00.000001Z",createdAt:"2026-12-15T01:01:00.000001Z"};
+const last={...first,id:"a",numericValue:71};
+it('matches the backend when there is a full millisecond of separation',()=>{
+ const rows=[{...last,measuredAt:"2026-12-15T01:00:00.001001Z"},first] as unknown as Parameters<typeof buildWeightSevenDaySummary>[1];
+ expect(buildWeightSevenDaySummary([day],rows,zone).points[0].value).toBe(71);
+});
+it('takes the latest of two measurements sharing one millisecond',()=>{
+ const rows=[{...last,measuredAt:"2026-12-15T01:00:00.000002Z"},first] as unknown as Parameters<typeof buildWeightSevenDaySummary>[1];
+ expect(buildWeightSevenDaySummary([day],rows,zone).points[0].value).toBe(71);
+});
+it('uses the precise createdAt order before id, even for equal measuredAt',()=>{
+ const rows=[{...last,createdAt:"2026-12-15T01:01:00.000002Z"},first] as unknown as Parameters<typeof buildWeightSevenDaySummary>[1];
+ expect(buildWeightSevenDaySummary([day],rows,zone).points[0].value).toBe(71);
+});
+
+});

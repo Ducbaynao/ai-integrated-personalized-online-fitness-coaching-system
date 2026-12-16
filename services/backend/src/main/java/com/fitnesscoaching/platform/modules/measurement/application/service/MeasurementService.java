@@ -559,7 +559,7 @@ public class MeasurementService {
                 WHERE m.student_id = :studentId AND m.erased_at IS NULL
                   AND m.measured_at >= :startTime AND m.measured_at < :endTime
                 """ + metricFilter
-                + "\nORDER BY m.measured_at " + sortOrder + ", m.created_at " + sortOrder
+                + "\nORDER BY m.measured_at " + sortOrder + ", m.created_at " + sortOrder + ", m.id " + sortOrder
                 + "\nOFFSET :offset LIMIT :limit\n";
 
         List<MeasurementResponse> content = jdbc.query(dataSql, params, (rs, rowNum) -> new MeasurementResponse(

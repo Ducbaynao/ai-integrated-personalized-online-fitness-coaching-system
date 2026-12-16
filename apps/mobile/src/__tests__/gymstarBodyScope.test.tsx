@@ -29,7 +29,9 @@ it('settles a single write after leaving the retained tab and does not leave the
   await renderer.act(async () => { tree = renderer.create(<Surface active="profile" />); });
   renderer.act(() => tree.root.findAllByType(MetricRuler).find(node => !node.props.vertical)!.props.onCommit(72));
   expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
-  renderer.act(() => tree.root.findByProps({ label: 'Lưu số đo' }).props.onPress());
+  renderer.act(() => tree.root.findAllByType(MetricRuler).find(node => !node.props.vertical)!.props.onCommit(72.1));
+  expect(tree.root.findAllByProps({label:'Lưu số đo'})).toHaveLength(0);
+  expect(measurementApi.recordMeasurement).toHaveBeenCalledWith(expect.objectContaining({numericValue:72.1,unitCode:'KG'}),expect.anything());
   renderer.act(() => tree.update(<Surface active="home" />));
   await renderer.act(async () => { resolve({}); await Promise.resolve(); });
   renderer.act(() => tree.update(<Surface active="profile" />));
@@ -73,7 +75,7 @@ it('does not request another history page or retry under a new session', async (
   expect(measurementApi.getMeasurements).toHaveBeenCalledTimes(1);
 });
 
-it('release previews only and a failed confirmation writes once, restores the server reading and never claims success', async () => {
+it('a failed release writes once, restores the server reading and never claims success', async () => {
   (measurementApi.recordMeasurement as jest.Mock).mockClear().mockRejectedValueOnce(new Error('synthetic timeout'));
   const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
   await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>); });
@@ -83,8 +85,7 @@ it('release previews only and a failed confirmation writes once, restores the se
   expect(ruler().props.accessibilityValue.now).toBe(73);
   expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
   await renderer.act(async () => { weightHandlers().onEnd({ translationX: -16, translationY: 0 }, true); weightHandlers().onEnd({ translationX: -16, translationY: 0 }, true); });
-  expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
-  await renderer.act(async () => tree.root.findByProps({ label: 'Lưu số đo' }).props.onPress());
+  expect(tree.root.findAllByProps({label:'Lưu số đo'})).toHaveLength(0);
   expect(measurementApi.recordMeasurement).toHaveBeenCalledTimes(1);
   expect(ruler().props.accessibilityValue.text).toBe('72 kg');
   expect(JSON.stringify(tree.toJSON())).toContain('Chưa xác định được kết quả lưu');
@@ -215,4 +216,19 @@ it('renders locked single-metric journal in strict read-only mode with scoped em
   expect(tree.root.findAllByProps({ testID: 'add-measurement-btn' })).toHaveLength(0);
   expect(tree.root.findAllByProps({ testID: 'filter-all' })).toHaveLength(0);
   renderer.act(() => tree.unmount());
+});
+
+
+it.each([73,72])('explicitly logging %s kg on a new date must append a measurement',async value=>{
+ const write=measurementApi.recordMeasurement as jest.Mock;
+ write.mockClear().mockResolvedValueOnce({});
+ const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
+ await renderer.act(async () => {tree=renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>);});
+ renderer.act(()=>tree.root.findAllByProps({accessibilityLabel:'Nhập chính xác Cân nặng'})[0].props.onPress());
+ const input=()=>tree.root.findAllByProps({placeholder:'Nhập số đo'})[0];
+ renderer.act(()=>input().props.onChangeText(String(value)));
+ await renderer.act(async()=>{input().props.onSubmitEditing()});
+ expect(tree.root.findAllByProps({label:'Lưu số đo'})).toHaveLength(0);
+ renderer.act(()=>tree.unmount());client.clear();
+ expect(write).toHaveBeenCalledTimes(1);
 });

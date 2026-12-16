@@ -55,6 +55,59 @@ class ChatContentIntegrationTest {
         return social.decide(actor,pair.id(),new SocialChatService.Decision(action,pair.version(),key()));
     }
 
+    private UUID legacyGroup(UUID a, UUID b, UUID c, String title) {
+        UUID id=UUID.randomUUID();
+        db.update("INSERT INTO fitness.conversations(id,conversation_type,title,created_by) VALUES (?,'GROUP',?,?)",id,title,a);
+        db.update("INSERT INTO fitness.social_chat_threads(conversation_id,kind,owner_id) VALUES (?,'GROUP',?)",id,a);
+        for(UUID member:List.of(a,b,c)) db.update("INSERT INTO fitness.conversation_members(conversation_id,user_id) VALUES (?,?)",id,member);
+        return id;
+    }
+
+    @Autowired com.fitnesscoaching.platform.modules.notification.InAppNotificationService inbox;
+    @Test void invitationsTrackEachPendingVersionAndLegacyCreationIsGone() throws Exception {
+        UUID a=user(),b=user(),c=user();
+        var request=new SocialChatService.Contact(b,key());
+        var pending=social.request(a,request);
+        social.request(a,request);
+        assertThat(inbox.list(b,0,20).items()).singleElement().satisfies(n->assertThat(n.relatedEntityId()).isEqualTo(pending.id()));
+        decide(a,pending,"CANCEL");
+        assertThat(inbox.list(b,0,20).items()).isEmpty();
+        var next=social.request(a,new SocialChatService.Contact(b,key()));
+        assertThat(inbox.list(b,0,20).items()).hasSize(1);
+        decide(b,next,"ACCEPT");
+        connect(a,c);
+        mvc.perform(post("/api/v1/social-chat/threads/group").with(jwt().jwt(token->token.subject(a.toString())))
+            .contentType("application/json").content(json.writeValueAsString(Map.of("title","old","memberIds",List.of(b,c),"commandKey",key()))))
+            .andExpect(status().is4xxClientError());
+        assertThat(social.threads(a,0).items()).isEmpty();
+    }
+
+    @Test void invitationDisappearsFromBothSurfacesWhenSenderBecomesTrainer() {
+        UUID a=user(), b=user();
+        social.request(a,new SocialChatService.Contact(b,key()));
+        assertThat(inbox.list(b,0,20,true).unreadCount()).isOne();
+        db.update("INSERT INTO fitness.user_roles(user_id,role_id) SELECT ?,id FROM fitness.roles WHERE code='TRAINER'",a);
+        assertThat(social.connections(b)).isEmpty();
+        var page=inbox.list(b,0,20,true);
+        assertThat(page.items()).isEmpty();
+        assertThat(page.unreadCount()).isZero();
+    }
+
+    @Test void inboxPagesHaveBatchPreviewsAndFullUnreadCount() {
+        UUID a=user(),b=user();
+        connect(a,b);
+        UUID id=social.open(a,new SocialChatService.Open(b,key())).id();
+        for(int i=0;i<21;i++) social.send(a,id,new SocialChatService.Send("example "+i,key()));
+        var first=inbox.list(b,0,20,true);
+        assertThat(first.unreadCount()).isEqualTo(21);
+        assertThat(first.hasMore()).isTrue();
+        assertThat(first.items()).hasSize(20).allSatisfy(row->assertThat(row.chat().senderId()).isEqualTo(a));
+        var last=inbox.list(b,1,20,true);
+        assertThat(last.items()).hasSize(1);
+        assertThat(last.hasMore()).isFalse();
+        assertThat(inbox.list(b,2,20,true).unreadCount()).isEqualTo(21);
+    }
+
     private byte[] photoFixture() throws Exception {
         var img=new java.awt.image.BufferedImage(8,8,java.awt.image.BufferedImage.TYPE_INT_RGB);
         var out=new java.io.ByteArrayOutputStream();
@@ -89,7 +142,11 @@ class ChatContentIntegrationTest {
         UUID shared=content.share(a,channel,id,share).messageId();
         content.revoke(a,channel,id,shared);
         assertThat(content.bytes(b,channel,id,photo).bytes()).isEqualTo(bytes);
-        assertThat(social.thread(b,id).unread()).isEqualTo(3);
+        assertThat(social.thread(b,id).unread()).isEqualTo(2);
+        assertThat(social.thread(b,id).lastMessage()).isEqualTo("Tin nhắn đã thu hồi");
+        assertThat(inbox.list(b,0,20).items()).noneMatch(row->shared.equals(row.messageId()));
+        social.read(b,id,social.send(a,id,text).id());
+        assertThat(social.thread(b,id).unread()).isEqualTo(1);
         var blocked=decide(a,friends,"BLOCK");
         assertThat(social.connections(a)).containsExactly(blocked);
         assertThat(social.connections(b)).isEmpty();
@@ -155,7 +212,7 @@ class ChatContentIntegrationTest {
     @Test void removedDirectDoesNotConsumePageOrChangeGroup() {
         UUID a=user(),b=user(),c=user();
         var pair=connect(a,b); connect(a,c);
-        for(int i=0;i<21;i++) social.group(a,new SocialChatService.Group("group",List.of(b,c),key()));
+        for(int i=0;i<21;i++) legacyGroup(a,b,c,"group");
         UUID id=social.open(a,new SocialChatService.Open(b,key())).id();
         decide(a,pair,"REMOVE");
         var page=social.threads(b,0);
@@ -335,7 +392,7 @@ class ChatContentIntegrationTest {
     }
     @Test void filteredMetadataPagesKeepAudienceCurrentRightsAndStableCursor() {
         UUID a=user(),b=user(),c=user(),late=user(); connect(a,b);connect(a,c);
-        UUID thread=social.group(a,new SocialChatService.Group("Content pages",List.of(b,c),key())).id();
+        UUID thread=legacyGroup(a,b,c,"Content pages");
         var selection=new ChatSnapshotSource.Selection("PLAN",LocalDate.of(2026,12,3),LocalDate.of(2026,12,3),"Asia/Ho_Chi_Minh",false,true,null);
         var preview=content.preview(a,channel,thread,selection);
         var sent=new ArrayList<UUID>();
@@ -361,7 +418,7 @@ class ChatContentIntegrationTest {
     @Test void audienceIsFrozenAtSendAndRecipientMustStillBelong(){
         UUID a=user(),b=user(),c=user(),late=user();
         connect(a,b);connect(a,c);
-        UUID thread=social.group(a,new SocialChatService.Group("Friends",List.of(b,c),key())).id();
+        UUID thread=legacyGroup(a,b,c,"Friends");
         LocalDate day=LocalDate.of(2026,12,2);
         var source=new ChatSnapshotSource.Selection("PLAN",day,day,"Asia/Ho_Chi_Minh",false,true,null);
         var preview=content.preview(a,channel,thread,source);
@@ -450,7 +507,7 @@ class ChatContentIntegrationTest {
         UUID a=user(),b=user(),c=user();
         connect(a,b); connect(a,c);
         UUID direct=social.open(a,new SocialChatService.Open(b,key())).id();
-        UUID group=social.group(a,new SocialChatService.Group("Nhóm ảnh",List.of(b,c),key())).id();
+        UUID group=legacyGroup(a,b,c,"Nhóm ảnh");
         byte[] png=photoFixture();
         UUID directKey=UUID.randomUUID();
         UUID directMsg=content.media(a,channel,direct,directKey,png,"image/png","Bữa trưa hôm nay").messageId();

@@ -44,17 +44,23 @@ async function collect<T>(read: (page: number) => Promise<{items:T[]; totalPages
   }
 }
 
-export async function readCoachInbox(actor: string, binding: AuthSessionBinding, signal?: AbortSignal) {
+async function readContext(actor: string, binding: AuthSessionBinding, signal?: AbortSignal) {
   const scope = queryReadScope(binding, signal);
   const {relationship: rel, currentPeriod: period} = await coachingApi.getCurrentContext(scope);
   assertQueryReadScope(scope);
   if (rel?.studentId !== actor || rel.status !== 'ACTIVE' || period?.mode !== 'HUMAN_COACH' ||
-    period.endedAt || period.relationshipId !== rel.id || period.trainerId !== rel.trainerId) return [];
-  const [plans, changes, series] = await Promise.all([
-    readPlannerProposals(actor, binding, signal),
-    collect(page => workoutScheduleChangeProposalApi.listMine(page), scope),
-    collect(page => workoutRecurrenceApi.listMine(page), scope),
-  ]);
+    period.endedAt || period.relationshipId !== rel.id || period.trainerId !== rel.trainerId) return null;
+  // This inbox belongs to the Student. Trainer grants only affect acceptance.
+  return { rel, period };
+}
+
+async function readSource(actor: string, binding: AuthSessionBinding, source: number,
+  context: NonNullable<Awaited<ReturnType<typeof readContext>>>, signal?: AbortSignal) {
+  const {rel, period} = context;
+  const scope = queryReadScope(binding, signal);
+  const plans = source === 0 ? await readPlannerProposals(actor,binding,signal) : [];
+  const changes = source === 1 ? await collect(page => workoutScheduleChangeProposalApi.listMine(page),scope) : [];
+  const series = source === 2 ? await collect(page => workoutRecurrenceApi.listMine(page),scope) : [];
   assertQueryReadScope(scope);
   const rows = new Map<string,Entry>();
   const coach = rel.counterparty?.displayName || 'Huấn luyện viên';
@@ -63,9 +69,9 @@ export async function readCoachInbox(actor: string, binding: AuthSessionBinding,
     if (p.coachingPeriodId !== period.id || p.trainerId !== rel.trainerId) continue;
     const first = p.items[0];
     add({key:p.proposalId, route:'/workout-schedule-proposals/'+p.proposalId, title:'Lịch tập mới',
-      name:first?.sourceSessionName || p.sourcePlanName || 'Buổi tập', coach,
-      time:first ? localRange(first.localStart,first.localEnd) + (p.items.length > 1 ? ' · '+p.items.length+' buổi' : '') : '',
-      pending:p.status === 'PENDING', status:p.supersededByProposalId ? 'Đã cập nhật' : proposalStatusLabels[p.status]});
+      name:p.sourcePlanName || first?.sourceSessionName || 'Buổi tập', coach,
+      time:first ? localRange(first.localStart,first.localEnd) + ' · '+p.items.length+' buổi' : '',
+      pending:p.status === 'PENDING' && !p.supersededByProposalId, status:p.supersededByProposalId ? 'Đã cập nhật' : proposalStatusLabels[p.status]});
   }
   for (const p of changes) {
     if (p.studentId !== actor || p.coachingPeriodId !== period.id || p.trainerId !== rel.trainerId) continue;
@@ -96,13 +102,28 @@ function SessionName({actor,source}: {actor:string;source:NonNullable<Entry['sou
 export function PlannerProposals({ actor, enabled }: { actor: string; enabled: boolean }) {
   const router = useRouter(), binding = getAuthSessionBinding();
   const [history, setHistory] = useState(false);
-  const query = useQuery({ queryKey: ['planner-proposals', actor, binding.authEpoch, binding.capabilityEpoch], queryFn: ({ signal }) => readCoachInbox(actor, binding, signal), enabled: enabled && !!actor, gcTime: 0 });
-  const rows = query.isError ? [] : query.data ?? [];
+  const [expanded,setExpanded] = useState(false);
+  const key = ['planner-proposals', actor, binding.authEpoch, binding.capabilityEpoch];
+  const query = useQuery({queryKey:[...key,'context'],queryFn:({signal})=>readContext(actor,binding,signal),
+    enabled:enabled && !!actor,gcTime:0,refetchOnReconnect:'always'});
+  const context = query.isError ? null : query.data;
+  const options = (source:number) => ({
+    queryKey:[...key,context?.rel.id,context?.period.id,source],
+    queryFn:({signal}:{signal:AbortSignal})=>readSource(actor,binding,source,context!,signal),
+    enabled:enabled && !!context,gcTime:0,retry:false,refetchOnReconnect:'always' as const,
+  });
+  const plans=useQuery(options(0)), changes=useQuery(options(1)), series=useQuery(options(2));
+  const sources=[plans,changes,series];
+  const incomplete=!!context && sources.some(result=>result.isPending || result.isError);
+  const rows = context ? sources.flatMap(result=>result.isError ? [] : result.data ?? []) : [];
   const pending = rows.filter(row => row.pending);
   const visible = rows.filter(row => history ? !row.pending : row.pending);
-  return <View style={styles.section} testID="planner-proposals"><View style={styles.heading}><Text style={styles.title}>Đề xuất từ HLV</Text><Text accessibilityLabel="Số đề xuất lịch tập chờ duyệt" style={styles.count}>{query.isPending || query.isError ? '—' : pending.length}</Text></View>
+  return <View style={styles.section} testID="planner-proposals"><View style={styles.heading}><Text style={styles.title}>Đề xuất từ HLV</Text><Text accessibilityLabel="Số đề xuất lịch tập chờ duyệt" style={styles.count}>{query.isPending || query.isError || incomplete && !pending.length ? '—' : pending.length}</Text></View>
     <View style={styles.filters}>{['Chờ duyệt', 'Đã xử lý'].map((label, index) => <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: history === Boolean(index) }} onPress={() => setHistory(Boolean(index))} style={[styles.filter, history === Boolean(index) && { backgroundColor: palette.brandSoft, borderColor: palette.primary }]}><Text style={styles.note}>{label}</Text></Pressable>)}</View>
-    {query.isPending ? <Text style={styles.note}>Đang tải đề xuất…</Text> : query.isError ? <><Text accessibilityRole="alert" style={styles.note}>Không tải được đề xuất.</Text><AppButton label="Thử lại đề xuất" variant="secondary" onPress={() => void query.refetch()} /></> : !visible.length ? <Text style={styles.empty}>{history ? 'Chưa có đề xuất đã xử lý.' : 'Chưa có đề xuất chờ duyệt.'}</Text> : visible.map(row =>
+    {!!context && sources.map((source,index)=>source.isError ?
+      <AppButton key={index} label={'Thử lại '+['đề xuất mới','thay đổi','lịch lặp'][index]} variant="secondary" onPress={() => void source.refetch()} /> :
+      source.isPending ? <Text key={index} style={styles.note}>Đang tải {['đề xuất mới','thay đổi','lịch lặp'][index]}…</Text> : null)}
+    {query.isPending ? <Text style={styles.note}>Đang tải đề xuất…</Text> : query.isError ? <><Text accessibilityRole="alert" style={styles.note}>Không tải được đề xuất.</Text><AppButton label="Thử lại đề xuất" variant="secondary" onPress={() => void query.refetch()} /></> : incomplete && !visible.length ? null : !visible.length ? <Text style={styles.empty}>{history ? 'Chưa có đề xuất đã xử lý.' : 'Chưa có đề xuất chờ duyệt.'}</Text> : (history || expanded ? visible : visible.slice(0,1)).map(row =>
       <Pressable key={row.route} testID={'planner-proposal-'+row.key} accessibilityRole="button"
         onPress={() => router.push(row.route as never)} style={styles.card}>
         <AppIcon name={row.source ? 'history' : row.title === 'Hủy lịch tập' ? 'close' : row.title === 'Đổi lịch tập' ? 'edit' : 'calendar'} color={palette.primary} />
@@ -113,7 +134,7 @@ export function PlannerProposals({ actor, enabled }: { actor: string; enabled: b
           <Text style={styles.note}>{row.coach}{history ? ' · '+row.status : ''}</Text>
         </View><Text style={styles.arrow}>›</Text>
       </Pressable>)}
-    <AppButton variant="ghost" icon="calendar" label="Lịch tập đã xác nhận" onPress={() => router.push('/workouts/schedule' as never)} />
+    {!history && pending.length > 1 && <AppButton label={expanded ? 'Thu gọn' : 'Xem tất cả đề xuất'} variant="ghost" onPress={()=>setExpanded(!expanded)} />}
   </View>;
 }
 const styles = StyleSheet.create({ section: { gap: 12, marginTop: 8 }, heading: { flexDirection: 'row', alignItems: 'center', gap: 8 }, title: { ...typography.h3, color: palette.textPrimary }, count: { ...typography.caption, minWidth: 24, padding: 5, borderRadius: 6, textAlign: 'center', color: palette.primary, backgroundColor: palette.brandSoft }, filters: { flexDirection: 'row', gap: 8 }, filter: { minHeight: 44, borderWidth: 1, borderColor: palette.border, borderRadius: 9, justifyContent: 'center', paddingHorizontal: 12 }, note: { ...typography.caption, color: palette.textSecondary }, name: { ...typography.label, color: palette.textPrimary }, card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.surface }, status: { ...typography.caption, color: palette.primary, marginTop: 8 }, arrow: { fontSize: 24, color: palette.primary }, empty: { ...typography.bodySmall, color: palette.textSecondary, textAlign: 'center', borderWidth: 1, borderStyle: 'dashed', borderColor: palette.border, padding: 22, borderRadius: 14 } });

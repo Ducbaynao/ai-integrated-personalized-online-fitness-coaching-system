@@ -12,10 +12,10 @@ export const bodyMetrics = [
   { code: 'WEIGHT', label: 'Cân nặng', unit: 'KG', symbol: 'kg', side: 'left', top: 0 },
 ] as const;
 export function validMetricValue(row: Measurement | undefined, unit: string): number | null {
-  if (!row || row.validationStatus !== 'VALID' || row.numericValue == null || !Number.isFinite(row.numericValue)) return null;
+  if (!row || row.supersededById || row.validationStatus !== 'VALID' || row.numericValue == null || !Number.isFinite(row.numericValue)) return null;
   const value = row.numericValue;
   if (row.unitCode === unit) return value;
-  if (unit === 'KG' && row.unitCode === 'G') return value / 1000;
+  if (unit === 'KG' && (row.unitCode === 'G' || row.unitCode === 'B07_GRAM')) return value / 1000;
   if (unit === 'KG' && row.unitCode === 'LB') return value * 0.45359237;
   if (unit === 'CM' && row.unitCode === 'M') return value * 100;
   return null;

@@ -1,3 +1,4 @@
+import { useProposalAcceptance } from '@/features/workout-schedule-proposals/useProposalAcceptance';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import { StudentChangeProposalsScreen } from '@/features/workout-schedule-change
 import { StudentChangeProposalDetailScreen } from '@/features/workout-schedule-change-proposals/StudentChangeProposalDetailScreen';
 
 const mockPush = jest.fn();
+jest.mock('@/features/workout-schedule-proposals/useProposalAcceptance', () => ({ useProposalAcceptance: jest.fn(() => null) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, back: jest.fn() }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/services/apiClient', () => ({ request: jest.fn() }));
@@ -90,6 +92,21 @@ describe('Student change proposal screens', () => {
     renderer.act(() => tree.unmount());
   });
 
+
+  it('blocks acceptance but keeps rejection available when the Trainer loses write access', () => {
+    const access = useProposalAcceptance as jest.Mock;
+    access.mockReturnValue('HLV hiện không có quyền cập nhật lịch tập của bạn.');
+    try {
+      const { tree } = render(<StudentChangeProposalDetailScreen proposalId="proposal-1" />);
+      const accept = tree.root.findAllByProps({testID:'student-change-accept'})[0];
+      expect(accept.props.disabled).toBe(true);
+      renderer.act(() => accept.props.onPress());
+      expect(tree.root.findAllByProps({testID:'student-change-confirmation'})).toHaveLength(0);
+      renderer.act(() => tree.root.findAllByProps({testID:'student-change-reject'})[0].props.onPress());
+      expect(tree.root.findAllByProps({testID:'student-change-confirmation'}).length).toBeGreaterThan(0);
+      renderer.act(() => tree.unmount());
+    } finally { access.mockReturnValue(null); }
+  });
   it('shows original and proposed times, accepts PENDING with real proposal version, then links the server replacement', async () => {
     const decide = jest.spyOn(workoutScheduleChangeProposalApi, 'decide').mockResolvedValue({
       proposal: { ...proposal, status: 'ACCEPTED', proposalVersion: 5 },

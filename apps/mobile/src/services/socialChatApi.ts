@@ -1,7 +1,7 @@
 import { getAuthSessionBinding, request } from './apiClient';
 export interface SocialPerson { id: string; displayName: string; canCoach?: boolean }
 export interface SocialConnection { id: string; person: SocialPerson; status: string; incoming: boolean; blockedByMe: boolean; version: number }
-export interface SocialThread { id: string; kind: 'DIRECT' | 'GROUP'; title: string; members: SocialPerson[]; sendAllowed: boolean; updatedAt: string; lastMessage: string | null; unread: number }
+export interface SocialThread { id: string; kind: 'DIRECT' | 'GROUP'; title: string; members: SocialPerson[]; sendAllowed: boolean; updatedAt: string; lastMessageAt?: string | null; lastMessage: string | null; unread: number }
 export interface SocialMessage { contentKind?: import('./chatContentApi').Kind | null; revoked?: boolean; id: string; senderId: string | null; senderName: string; body: string; sentAt: string; readCount: number; recipientCount: number }
 export interface SocialPage<T> { items: T[]; page: number; hasMore: boolean; nextCursor?: string | null }
 function options(live: () => boolean) { const b = getAuthSessionBinding(); return { expectedAuthEpoch: b.authEpoch, expectedCapabilityEpoch: b.capabilityEpoch, shouldContinue: live }; }
@@ -23,9 +23,8 @@ export const socialChatApi = {
   },
   thread: (id: string, live: () => boolean) => read<SocialThread>('/threads/' + id, live),
   open: (body: { userId: string; commandKey: string }, live: () => boolean) => write<SocialThread>('/threads/direct', body, live),
-  group: (body: { title: string; memberIds: string[]; commandKey: string }, live: () => boolean) => write<SocialThread>('/threads/group', body, live),
   messages: (id: string, cursor: string | null, live: () => boolean) => read<SocialPage<SocialMessage> & {nextCursor: string | null}>(`/threads/${id}/messages` + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''), live),
   send: (id: string, body: { body: string; commandKey: string }, live: () => boolean) => write<SocialMessage>(`/threads/${id}/messages`, body, live),
-  markRead: (id: string, live: () => boolean) => write<{ read: boolean }>(`/threads/${id}/read`, {}, live),
+  markRead: (id: string, live: () => boolean, through: string) => write<{ read: boolean }>(`/threads/${id}/read?through=${encodeURIComponent(through)}`, {}, live),
   leave: (id: string, commandKey: string, live: () => boolean) => write<{ left: boolean }>(`/threads/${id}/leave`, {commandKey}, live),
 };

@@ -56,9 +56,10 @@ public class ChatService implements ChatOwnedExportQuery {
     }
 
     public record Conversation(UUID id, UUID coachingPeriodId, UUID studentId, UUID trainerId,
-                               Instant createdAt, Instant updatedAt, boolean sendAllowed, String counterpartyName, boolean counterpartyCanCoach) {
+                               Instant createdAt, Instant updatedAt, boolean sendAllowed, String counterpartyName, boolean counterpartyCanCoach,
+                               String lastMessage, Instant lastMessageAt, int unread) {
         Conversation(UUID id, UUID period, UUID student, UUID trainer, Instant created, Instant updated, boolean allowed) {
-            this(id, period, student, trainer, created, updated, allowed, null, false);
+            this(id, period, student, trainer, created, updated, allowed, null, false, null, null, 0);
         }
     }
     public record Message(UUID id, UUID conversationId, UUID senderId, String body, String status,
@@ -538,8 +539,10 @@ public class ChatService implements ChatOwnedExportQuery {
                 && accounts.getAccountStatus(row.trainerId()).orElse(null) == AccountStatus.ACTIVE
                 && students.hasProfile(row.studentId()) && trainers.canCoach(row.trainerId());
         var peer = identities.person(actor.equals(row.studentId()) ? row.trainerId() : row.studentId());
+        var summary = ChatPreviews.summaries(jdbc, actor, List.of(row.id())).getOrDefault(row.id(), ChatPreviews.EMPTY);
         return new Conversation(row.id(), row.coachingPeriodId(), row.studentId(), row.trainerId(),
-                row.createdAt(), row.updatedAt(), allowed, peer.displayName(), peer.canCoach());
+                row.createdAt(), row.updatedAt(), allowed, peer.displayName(), peer.canCoach(),
+                summary.text(), summary.sentAt(), summary.unread());
     }
 
     private void requireParticipant(UUID actor, UUID student, UUID trainer) {
@@ -716,10 +719,24 @@ public class ChatService implements ChatOwnedExportQuery {
             }
         }
 
+        // Limit to the authorized page before reading message bodies or receipts.
+        sql = "WITH page AS MATERIALIZED (" + sql + ") SELECT p.*, last.preview, last.sent_at, unread.n "
+                + "FROM page p LEFT JOIN LATERAL (SELECT " + ChatPreviews.LABEL + """
+                     AS preview, m.sent_at FROM fitness.messages m
+                     WHERE m.conversation_id=p.id AND m.deleted_at IS NULL
+                     ORDER BY m.sent_at DESC,m.id DESC LIMIT 1) last ON true
+                   CROSS JOIN LATERAL (SELECT count(*)::int n FROM fitness.message_read_receipts r
+                     JOIN fitness.messages m ON m.id=r.message_id WHERE m.conversation_id=p.id
+                       AND r.user_id=? AND r.read_at IS NULL AND m.content_revoked_at IS NULL AND m.deleted_at IS NULL) unread
+                   ORDER BY p.updated_at DESC,p.id DESC
+                   """;
+        params.add(actor);
         return jdbc.query(sql, (rs, row) -> new Conversation(
                 rs.getObject(1, UUID.class), rs.getObject(2, UUID.class),
                 rs.getObject(3, UUID.class), rs.getObject(4, UUID.class),
-                rs.getTimestamp(5).toInstant(), rs.getTimestamp(6).toInstant(), false), params.toArray());
+                rs.getTimestamp(5).toInstant(), rs.getTimestamp(6).toInstant(), false, null, false,
+                rs.getString("preview"), rs.getTimestamp("sent_at")==null ? null : rs.getTimestamp("sent_at").toInstant(),
+                rs.getInt("n")), params.toArray());
     }
 
     private List<Conversation> enrichConversationsBatch(UUID actor, List<Conversation> rows) {
@@ -762,7 +779,8 @@ public class ChatService implements ChatOwnedExportQuery {
             String counterpartyName = peer != null ? peer.displayName() : "Người dùng";
             enriched.add(new Conversation(
                     row.id(), row.coachingPeriodId(), row.studentId(), row.trainerId(),
-                    row.createdAt(), row.updatedAt(), allowed, counterpartyName, peer != null && peer.canCoach()));
+                    row.createdAt(), row.updatedAt(), allowed, counterpartyName, peer != null && peer.canCoach(),
+                    row.lastMessage(), row.lastMessageAt(), row.unread()));
         }
         return List.copyOf(enriched);
     }

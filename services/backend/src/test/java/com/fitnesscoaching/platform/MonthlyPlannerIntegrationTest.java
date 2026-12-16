@@ -927,6 +927,18 @@ class MonthlyPlannerIntegrationTest {
         assertThat(service.activeSelection(actor).syncStatus()).isEqualTo("IN_SYNC");
     }
 
+    @Test void deletingLastTemplateMealPreservesScheduledBreakfast() {
+        var existingMeal=new Meal("Breakfast","Eggs","07:00","");
+        write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("10",new Day("","",List.of(),List.of(existingMeal))),"existing-meal")));
+        var workout=new Day("Training","18:00",List.of(new Exercise("","Squat","3","reps","10","","18:00","CUSTOM")),List.of(),Map.of("date","2026-12-05","meals",List.of(),"totalsComplete",false,"fullyValidated",false,"validationStatus","UNVERIFIED"));
+        var template=write(()->service.saveTemplate(actor,UUID.randomUUID(),new SaveTemplate("Workout",0,Map.of("2026-12-05",workout),"save-workout",2,"DATED_RANGE",LocalDate.parse("2026-12-05"),LocalDate.parse("2026-12-06"),"Asia/Ho_Chi_Minh",null)));
+        var command=new Apply(1,1,"2026-12","Asia/Ho_Chi_Minh","chosen-workout",0L,Map.of("2026-12",1L),"REPLACE_ALL",LocalDate.parse("2026-12-10"),true);
+        write(()->service.apply(actor,template.id(),command));
+        var result=service.month(actor,"2026-12").days().get("10");
+        assertThat(result.exercises()).isEqualTo(workout.exercises());
+        assertThat(result.meals()).isEqualTo(List.of(existingMeal));
+    }
+
     @Test void workoutOnlyPreservesMealsAndExplicitMealReplacementIncludesRestDays() {
         var existingMeal=new Meal("Breakfast","Eggs","07:00","");
         write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("10",new Day("","",List.of(),List.of(existingMeal))),"existing-meal")));

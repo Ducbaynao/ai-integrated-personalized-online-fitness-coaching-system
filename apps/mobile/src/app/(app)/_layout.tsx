@@ -1,3 +1,4 @@
+import { ChatBanner } from '@/features/chat/ChatBanner';
 import React from 'react';
 import { useCoachingRefresh } from '@/features/shared/useCoachingRefresh';
 import { getAuthSessionBinding } from '@/services/apiClient';
@@ -40,7 +41,7 @@ export default function AppLayout() {
   const sessionKey = [user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch].join(':');
   return (
     <ChatbotSessionProvider key={sessionKey}>
-    <PlannerSessionProvider key={sessionKey}>
+    <PlannerSessionProvider key={sessionKey}><ChatBanner>
     <Stack
       screenLayout={({ route, children }) => {
         const personal = ['(tabs)', 'planner-library', 'diary', 'workouts', 'nutrition', 'measurements', 'progress', 'inbody',
@@ -100,6 +101,6 @@ export default function AppLayout() {
       <Stack.Screen name="progress/index" />
       <Stack.Screen name="coaching/[relationshipId]/progress" />
       <Stack.Screen name="coaching/[relationshipId]/measurements" />
-    </Stack></PlannerSessionProvider></ChatbotSessionProvider>
+    </Stack></ChatBanner></PlannerSessionProvider></ChatbotSessionProvider>
   );
 }

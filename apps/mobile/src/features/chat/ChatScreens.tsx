@@ -16,7 +16,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, Text, TextInput, View, Platform, Pressable, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { PeriodBannerThread } from './ModalChat';
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ApiError } from '@/types/auth';
@@ -112,7 +113,7 @@ export function ChatInboxScreen({ tabPresentation = false }: { tabPresentation?:
     {!query.isPending && !query.isError && rows.length > 0 && !visibleRows.length ? <Text style={messenger.meta}>Không có hội thoại khớp tên trong danh sách đã tải.</Text> : null}
     {query.hasNextPage && !query.isError ? <AppButton label="Tải thêm" variant="secondary" loading={query.isFetchingNextPage}
       disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
-  </ScrollView>{connections ? <GymStarSheet title="Kết nối" onClose={() => setConnections(false)}><AppButton label="Quan hệ huấn luyện" variant="secondary" onPress={() => { setConnections(false); router.push('/coaching' as never); }} /><AppButton label="Tạo nhóm" disabled onPress={() => undefined} /><AppButton label="Thêm bạn bè" disabled onPress={() => undefined} /></GymStarSheet> : null}</SafeAreaView>;
+  </ScrollView>{connections ? <GymStarSheet title="Kết nối" onClose={() => setConnections(false)}><AppButton label="Quan hệ huấn luyện" variant="secondary" onPress={() => { setConnections(false); router.push('/coaching' as never); }} /><AppButton label="Quét QR" onPress={() => { setConnections(false); router.push('/messages?qr=1' as never); }} /></GymStarSheet> : null}</SafeAreaView>;
 }
 
 export function createChatDraftStore(owner: string): ChatDraftStore & { owner: string } {
@@ -156,6 +157,12 @@ function PeriodThread({ owner, actor, role, studentId, periodId, backLabel }: {
       }
     },
   });
+  const publishThread = React.useContext(PeriodBannerThread);
+  const resolvedThread = created ?? lookup.data ?? undefined;
+  useFocusEffect(useCallback(() => {
+    publishThread(resolvedThread);
+    return () => publishThread(undefined);
+  }, [publishThread, resolvedThread]));
   if (periodId && !created && (lookup.isPending || lookup.isError)) return <SafeAreaView style={styles.screen}>
     <ConversationHeader title="Hội thoại" subtitle="Huấn luyện" canCoach={false} back={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}
       detailsDisabled details={() => undefined} />
@@ -185,6 +192,7 @@ function ConversationAccess(props: ConversationProps) {
 }
 function ConversationContent({ backLabel, conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onPhotoDraftChange, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
   const { actor, role } = useActor();
+  const { privateGate } = useAuth();
   const online = useChatUpdates(actor, role, conversationId) ?? [];
   const router = useRouter();
   const cache = useQueryClient();
@@ -207,11 +215,11 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
   useEffect(() => { if (conversationId) resolvedThreadRef.current = conversationId; }, [conversationId]);
   const detail = useQuery({ queryKey: key(actor, role, 'detail', conversationId),
     gcTime: 0,
-    enabled: !!actor && !!conversationId, queryFn: () => chatApi.conversation(conversationId!), refetchInterval: 15000 });
+    enabled: !privateGate && !!actor && !!conversationId, queryFn: () => chatApi.conversation(conversationId!), refetchInterval: 15000 });
   const detailReadable = chatReadIsUsable(detail);
   const messages = useInfiniteQuery({ queryKey: key(actor, role, 'messages', conversationId),
     gcTime: 0,
-    enabled: !!actor && !!conversationId && detailReadable && !!detail.data,
+    enabled: !privateGate && !!actor && !!conversationId && detailReadable && !!detail.data,
     initialPageParam: { page: 0, cursor: null as string | null },
     queryFn: ({ pageParam }) => chatApi.messages(conversationId!, pageParam.page, pageParam.cursor),
     getNextPageParam: last => last.hasMore ? { page: last.page + 1, cursor: last.nextCursor ?? null } : undefined,
@@ -345,7 +353,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     }
   };
   const receipt = useCoachingReceipts(actor, visibleMessages, scope,
-    !!conversationId && detail.isSuccess && messages.isSuccess);
+    !privateGate && !!conversationId && detail.isSuccess && messages.isSuccess);
   const deniedRead = [detail.error, messages.error].find(error =>
     error instanceof ApiError && [403, 404].includes(error.status));
   const concealed = !!deniedRead;
@@ -574,6 +582,8 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
   const read = useMutation({
     mutationFn: chatApi.readNotification,
     onSuccess: item => {
+      cache.setQueryData<number>([...prefix, 'count'], old => old == null ? old : Math.max(0, old - 1));
+      void cache.invalidateQueries({queryKey: [...prefix, 'count']});
       // Keep the expanded row readable until collapse, even in the unread filter.
       cache.setQueriesData<InfiniteData<InboxPage>>({ queryKey: [...prefix, 'list'] }, data => {
         if (!data?.pages.some(page => page.items.some(row => row.id === item.id && !row.readAt))) return data;
@@ -661,7 +671,8 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
             </Pressable>
             {expanded && <View style={inbox.details}>
               {deliveryError ? <Text accessibilityRole="alert" style={inbox.error}>{deliveryError}</Text> : null}
-              {chat && <AppButton label="Mở tin nhắn" variant="secondary" onPress={() => router.push('/chat' as never)} />}
+              {chat && <AppButton label="Mở tin nhắn" variant="secondary" onPress={() => router.push((item.chat ? `/${item.chat.channel === 'SOCIAL' ? 'social-chat' : 'chat'}/${item.chat.conversationId}` : '/chat') as never)} />}
+              {item.eventType === 'FRIEND_REQUEST' && item.relatedEntityId && <AppButton label="Xem lời mời" onPress={() => router.push(`/messages?invitation=${item.relatedEntityId}` as never)} />}
               <AppButton icon="info" label="Xem trạng thái thông báo đẩy" variant="ghost" onPress={() => { void showDelivery(item.id); }} />
               {delivery?.id === item.id ? <Text style={[styles.body, { color: theme.textSecondary }]}>
                 {delivery.items.length ? delivery.items.map(state => ({

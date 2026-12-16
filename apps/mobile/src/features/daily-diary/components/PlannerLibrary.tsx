@@ -59,6 +59,61 @@ import {
 type Operation = { id: string; kind: 'save'; body: Parameters<typeof monthlyPlannerApi.saveTemplate>[1] }
   | { id: string; kind: 'apply'; source?: 'NUTRITION'; body: Parameters<typeof monthlyPlannerApi.apply>[1] };
 
+const workoutOnly = (template: PlannerTemplate) =>
+  template.librarySource !== 'NUTRITION' && applyContentScope(template) === 'lịch tập';
+
+function workoutRange(template: PlannerTemplate, timezone: string, chosen?: string) {
+  const dated = template.templateKind === 'DATED_RANGE';
+  const zone = resolveDiaryTimezone(dated ? template.timezone ?? timezone : timezone);
+  const today = getTodayInTimezone(zone);
+  const remaining = !chosen && dated && !!template.startDate && template.startDate < today &&
+    Object.entries(template.days).some(([date,day])=>date >= today && hasPlannerContent(day));
+  const start = chosen || (remaining || !dated ? today : template.startDate || '');
+  return { start, remaining, zone, today, valid:start >= today && !!applyRangeAt(template,start,remaining) };
+}
+
+async function checkApply(template:PlannerTemplate, start:string, remaining:boolean, zone:string,
+  currentMonth:string, live:()=>boolean) {
+  const range = applyRangeAt(template,start,remaining);
+  if (!range?.endExclusive || start < getTodayInTimezone(resolveDiaryTimezone(zone))) {
+    throw new Error('Chọn ngày bắt đầu hợp lệ.');
+  }
+  const binding = getAuthSessionBinding();
+  const scope = resolveDatedApplyScopePreview(range, currentMonth, start);
+  const [months,selection,source,schedule] = await Promise.all([
+    Promise.all(scope.affectedMonths.map(month=>monthlyPlannerApi.month(month,binding))),
+    monthlyPlannerApi.activeSelection(binding),
+    plannerLibraryApi.detail(template,binding),
+    previewSchedule(start,range.endExclusive,zone,{...binding,shouldContinue:live}),
+  ]);
+  if (!live()) throw new Error('Phiên đã thay đổi.');
+  if (schedule.blocked.length) throw new Error('Đã có buổi đang tập hoặc hoàn thành ngày '+
+    schedule.blocked.map(formatDisplayDateVi).join(', ')+'. Chọn khoảng khác.');
+  if (source.version !== template.version || source.id !== template.id) {
+    throw new Error('Giáo án đã thay đổi. Mở lại kho để cập nhật.');
+  }
+  const missing = workoutOnly(template) ? [] : Object.values(range.days).flatMap(day => day.meals
+    .filter(meal => !meal.time && (meal.food || meal.kcal || day.nutritionDay))
+    .map(meal => meal.suggestedTime || richPlannerMeal(day,meal.itemId)?.suggestedTime));
+  if (missing.some(time=>!time)) throw new Error('Chưa có giờ gợi ý. Hãy chỉnh giờ trong kho hoặc cập nhật máy chủ.');
+  const busyDays=source.sourceMetadata?.busyDays;
+  if (source.sourceMetadata?.qaPreview && Array.isArray(busyDays) && Object.entries(range.days).some(([date,day])=>
+    day.exercises.length && busyDays.includes(new Date(Date.parse(date)).getUTCDay() || 7))) {
+    throw new Error('Lịch tập trùng ngày bận. Hãy chọn ngày bắt đầu khác.');
+  }
+  return {
+    conflicts:template.librarySource === 'NUTRITION' ? months.flatMap(month=>Object.entries(month.days ?? {}).flatMap(([key,day])=>{
+      const date=month.month+'-'+key.padStart(2,'0');
+      return date>=start && date<range.endExclusive! && hasPlannerContent(day) ? [date] : [];
+    })).sort() : [],
+    needsTimes:missing.length > 0, versions:Object.fromEntries(months.map(m=>[m.month,m.version])),
+    selectionVersion:selection.active ? selection.selectionVersion : 0,
+  };
+}
+
+const previewFailure = (error:unknown) => error instanceof Error && !(error instanceof ApiError)
+  ? error.message : plannerOperationErrorMessage(error,'preview');
+
 export function usePlannerLibrary({
   onApplied, onRangeCommitted,
 }: {
@@ -70,7 +125,7 @@ export function usePlannerLibrary({
   const selectedStudent = !!session?.relationshipId || (!!session?.subject && session.subject !== user?.id);
   const client = useQueryClient();
   const binding = getAuthSessionBinding();
-  const live = useDiaryScope(`${user?.id}:${activeCapability}:library`);
+  const live = useDiaryScope(`${user?.id}:${activeCapability}:library:${session?.relationshipId}:${session?.subject}`);
   const key = ['monthly-planner-templates', user?.id, binding.authEpoch, binding.capabilityEpoch, 'unified'];
   const query = useQuery({ queryKey: key, queryFn: ({ signal }) => plannerLibraryApi.list(binding, activeCapability === 'STUDENT', signal), gcTime: 0 });
   const capabilities = useQuery({
@@ -112,51 +167,18 @@ export function usePlannerLibrary({
   const applyPreviewError = storedPreviewError?.signature === applySignature ? storedPreviewError.message : null;
   const applyZone = applyConfirm?.templateKind === 'DATED_RANGE' && applyConfirm.timezone ? applyConfirm.timezone : timezone;
   const startValid = Boolean(shiftedApply && applyStartDate >= getTodayInTimezone(resolveDiaryTimezone(applyZone)));
+  const [chosenStart,chooseStart] = useState<{key:string;date:string}>();
+  const workoutKey = JSON.stringify([owner,detail?.id,detail?.version]);
+  const range = detail && workoutOnly(detail) ? workoutRange(detail,timezone,
+    chosenStart?.key === workoutKey ? chosenStart.date : undefined) : null;
   useEffect(() => {
     let current = true;
-    if (!startValid || !applyConfirm || !shiftedApply?.endExclusive) return;
-    const requestBinding = getAuthSessionBinding();
-    const scope = resolveDatedApplyScopePreview(shiftedApply, currentMonth, applyStartDate);
-    void Promise.all([Promise.all(scope.affectedMonths.map(month => monthlyPlannerApi.month(month, requestBinding))), monthlyPlannerApi.activeSelection(requestBinding),
-      plannerLibraryApi.detail(applyConfirm, requestBinding),
-      previewSchedule(applyStartDate, shiftedApply.endExclusive, applyZone,
-        { ...requestBinding, shouldContinue: () => current && live() })])
-      .then(([months, selection, source, schedule]) => {
-        if (!current || !live()) return;
-        if (schedule.blocked.length) {
-          setApplyPreviewError({ signature: applySignature, message: 'Đã có buổi đang tập hoặc hoàn thành ngày ' + schedule.blocked.map(formatDisplayDateVi).join(', ') + '. Chọn khoảng khác.' });
-          return;
-        }
-        if (source.version !== shiftedApply.version) {
-          setApplyPreviewError({ signature: applySignature, message: 'Giáo án đã thay đổi. Mở lại kho để cập nhật.' });
-          return;
-        }
-        const missing = Object.values(shiftedApply.days).flatMap(day => day.meals
-          .filter(meal => !meal.time && (meal.food || meal.kcal || day.nutritionDay))
-          .map(meal => meal.suggestedTime || richPlannerMeal(day, meal.itemId)?.suggestedTime));
-        if (missing.some(time => !time)) {
-          setApplyPreviewError({ signature: applySignature, message: 'Chưa có giờ gợi ý. Hãy chỉnh giờ trong kho hoặc cập nhật máy chủ.' });
-          return;
-        }
-        const busyDays = source.sourceMetadata?.busyDays;
-        if (source.sourceMetadata?.qaPreview && Array.isArray(busyDays) && Object.entries(shiftedApply.days).some(([date, day]) =>
-          day.exercises.length && busyDays.includes(new Date(Date.parse(date)).getUTCDay() || 7))) {
-          setApplyPreviewError({ signature: applySignature, message: 'Lịch tập trùng ngày bận. Hãy chọn ngày bắt đầu khác.' });
-          return;
-        }
-        const conflicts = months.flatMap(month => Object.entries(month.days ?? {}).flatMap(([key, day]) => {
-          const date = month.month + '-' + key.padStart(2, '0');
-          return date >= applyStartDate && date < shiftedApply.endExclusive! && hasPlannerContent(day) ? [date] : [];
-        })).sort();
-        setApplyPreview({ signature: applySignature, conflicts: [...new Set([...conflicts, ...schedule.scheduled])].sort(),
-          needsTimes: missing.length > 0,
-          versions: Object.fromEntries(months.map(m => [m.month, m.version])),
-          selectionVersion: selection.active ? selection.selectionVersion : 0,
-        });
-      })
-      .catch(error => { if (current && live()) setApplyPreviewError({ signature: applySignature, message: plannerOperationErrorMessage(error, 'preview') }); });
+    if (!startValid || !applyConfirm) return;
+    void checkApply(applyConfirm,applyStartDate,keepRemaining,applyZone,currentMonth,()=>current && live())
+      .then(preview=>{if(current && live()) setApplyPreview({...preview,signature:applySignature});})
+      .catch(error=>{if(current && live()) setApplyPreviewError({signature:applySignature,message:previewFailure(error)});});
     return () => { current = false; };
-  }, [applySignature, startValid, shiftedApply, currentMonth, applyStartDate, applyConfirm, live, applyZone]);
+  },[applySignature,startValid,applyConfirm,applyStartDate,keepRemaining,applyZone,currentMonth,live]);
   const [swapRequest, setSwapRequest] = useState<{
     templateId: string;
     sourceKey: string;
@@ -204,7 +226,7 @@ export function usePlannerLibrary({
   }, [detail, savedSnapshot]);
 
   const getApplyBlockedReason = useCallback((template: PlannerTemplate, fromDetail = false): string | null => {
-    if (template.templateKind === 'DATED_RANGE' && !datedApply) return 'Chưa thể áp dụng giáo án theo khoảng ngày.';
+    if (!datedApply) return 'Chưa thể áp dụng giáo án theo khoảng ngày.';
     if (selectedStudent) return 'Chọn Lịch của tôi trong Cá nhân hóa để áp dụng giáo án cá nhân.';
     if (activeCapability !== 'STUDENT') {
       return 'Hoàn thiện hồ sơ cá nhân để áp dụng giáo án.';
@@ -224,12 +246,16 @@ export function usePlannerLibrary({
     return null;
   }, [datedApply, selectedStudent, activeCapability, activeSelectionQuery.isPending, activeSelectionQuery.isError, hasUnsavedChanges]);
 
-  const requestApply = useCallback((template: PlannerTemplate, fromDetail = false) => {
+  const requestApply = (template: PlannerTemplate, fromDetail = false) => {
     if (lock.current || pendingRef.current || !live()) return;
     const reason = getApplyBlockedReason(template, fromDetail);
     if (reason) {
       setMessage(reason);
       return;
+    }
+    if (workoutOnly(template)) {
+      if (!range?.valid || template.id !== detail?.id) { setMessage('Chọn ngày bắt đầu mới cho giáo án.'); return; }
+      return run('apply',template);
     }
     setMessage(null);
     setApplyAttempt(value => value + 1);
@@ -238,11 +264,11 @@ export function usePlannerLibrary({
     setApplyStartDate(template.templateKind === 'DATED_RANGE' && template.startDate ? template.startDate : today);
     setUseSuggestedTimes(false);
     setApplyConfirm(template);
-  }, [getApplyBlockedReason, live, timezone, setApplyConfirm]);
+  };
 
   const run = async (action: 'save' | 'apply', template: PlannerTemplate) => {
     if (lock.current || !live()) return;
-    if (action === 'apply' && template.templateKind === 'DATED_RANGE' && !datedApply) return;
+    if (action === 'apply' && !datedApply) return;
     if (!pendingRef.current && action === 'save') {
       const error = plannerTemplateDaysError(template.days, template.templateKind === 'DATED_RANGE');
       if (!template.name.trim() || error) { setMessage(error ?? 'Nhập tên giáo án.'); return; }
@@ -252,15 +278,33 @@ export function usePlannerLibrary({
       if (!pendingRef.current) {
         if (action === 'apply') {
           const effectiveTimezone = template.templateKind === 'DATED_RANGE' && template.timezone ? template.timezone : timezone;
-          if (!startValid || !shiftedApply || !applyPreview || applyPreview.signature !== applySignature) {
-            setMessage('Chọn ngày bắt đầu hợp lệ và đợi lịch tải xong.'); return;
+          const direct = workoutOnly(template);
+          const start = direct ? range?.start : applyStartDate;
+          const remaining = direct ? !!range?.remaining : keepRemaining;
+          const shifted = start && applyRangeAt(template,start,remaining);
+          if (!shifted || !start || start < getTodayInTimezone(effectiveTimezone)) {
+            setMessage('Chọn ngày bắt đầu hợp lệ.'); return;
           }
-          if (applyPreview.needsTimes && !useSuggestedTimes) return;
-          const scopePreview = resolveDatedApplyScopePreview(shiftedApply, currentMonth, applyStartDate);
-          const expectedMonthVersions = applyPreview.versions;
-          const primaryMonth = scopePreview.affectedMonths[0];
+          let preview = applyPreview;
+          if (direct) {
+            try {
+              const checked = await checkApply(template,start,remaining,effectiveTimezone,currentMonth,live);
+              if (!live()) return;
+              preview = {...checked,signature:applySignature};
+            } catch (error) {
+              if (live()) {
+                setMessage(previewFailure(error));
+                void client.invalidateQueries({queryKey:key});
+                void client.invalidateQueries({queryKey:['monthly-planner-month']});
+              }
+              return;
+            }
+          }
+          if (!preview || preview.signature !== applySignature || (preview.needsTimes && !useSuggestedTimes)) return;
+          const primaryMonth = resolveDatedApplyScopePreview(shifted,currentMonth,start).affectedMonths[0];
+          const expectedMonthVersions = preview.versions;
           const primaryExpectedVersion = expectedMonthVersions[primaryMonth] ?? 0;
-          const expectedSelectionVersion = applyPreview.selectionVersion;
+          const expectedSelectionVersion = preview.selectionVersion;
           setOperation({
             kind: 'apply',
             source: template.librarySource,
@@ -273,8 +317,8 @@ export function usePlannerLibrary({
               commandKey: createCommandKey(),
               expectedSelectionVersion,
               expectedMonthVersions,
-              scopeMode: keepRemaining ? 'FROM_TODAY' : 'REPLACE_ALL', startDate: applyStartDate, replaceConfirmed: true,
-              ...(applyPreview.needsTimes ? { useSuggestedTimes: true } : {}),
+              scopeMode: remaining ? 'FROM_TODAY' : 'REPLACE_ALL', startDate: start, replaceConfirmed: true,
+              ...(preview.needsTimes ? { useSuggestedTimes: true } : {}),
             },
           });
         } else {
@@ -327,6 +371,7 @@ export function usePlannerLibrary({
         await client.invalidateQueries({ queryKey: ['monthly-planner-month'] });
         await client.invalidateQueries({ queryKey: ['daily-diary'] });
         await client.invalidateQueries({ queryKey: ['workout-schedule'] });
+        await client.invalidateQueries({ queryKey: ['planner-proposals'] });
         if (live()) {
           const start = applied.activeSelection?.appliedStartDate;
           const range = operation.body.startDate && applyRangeAt(template, operation.body.startDate, operation.body.scopeMode === 'FROM_TODAY');
@@ -464,7 +509,7 @@ export function usePlannerLibrary({
     setDeleteRequest(null);
     setDayDraft(null);
     setMessage(null);
-  }, []);
+  }, [setLoadingOwner,setEditing,setDetail,setSavedSnapshot]);
 
   const closeDayEditor = useCallback(() => {
     setSelectedKey(null);
@@ -527,7 +572,7 @@ export function usePlannerLibrary({
       }
       return { ...previous, days: nextDays };
     });
-  }, [selectedKey]);
+  }, [selectedKey,setDetail]);
 
   const moveTemplateDay = useCallback((sourceDay: number, targetDay: number): boolean => {
     const current = detailRef.current;
@@ -552,7 +597,7 @@ export function usePlannerLibrary({
       return updated ? { ...previous, days: updated } : previous;
     });
     return true;
-  }, [live]);
+  }, [live,setDetail]);
 
   const moveTemplateDayByKey = useCallback((sourceKey: string, targetKey: string): boolean => {
     const current = detailRef.current;
@@ -580,7 +625,7 @@ export function usePlannerLibrary({
       return updated ? { ...previous, days: updated } : previous;
     });
     return true;
-  }, [live]);
+  }, [live,setDetail]);
 
   const confirmSwap = () => {
     if (!swapRequest || !live() || lock.current || pendingRef.current) return;
@@ -690,7 +735,7 @@ export function usePlannerLibrary({
     cancelSwap: () => setSwapRequest(null),
     applyConfirm,
     useSuggestedTimes, setUseSuggestedTimes, applyStartDate, setApplyStartDate, keepRemaining, setKeepRemaining, startPickerOpen, setStartPickerOpen, applyPreview, applyPreviewError, setApplyAttempt, startValid, shiftedApply, applySignature,
-    requestApply,
+    requestApply, range, workoutKey, chooseStart,
     confirmApply: () => {
       if (applyConfirm) void run('apply', applyConfirm);
     },
@@ -880,8 +925,11 @@ export function PlannerLibraryContent({
   );
 
   const handleVisibleDatesChange = useCallback((datesInMonth: string[]) => {
-    visibleDatedKeysRef.current = datesInMonth;
-  }, []);
+    if (datesInMonth.join() !== visibleDatedKeysRef.current.join()) {
+      visibleDatedKeysRef.current = datesInMonth;
+      dragController.refreshLayout();
+    }
+  }, [dragController]);
 
   const handleVisibleMonthStep = useCallback((stepFn: (delta: -1 | 1) => boolean) => {
     stepMonthFnRef.current = stepFn;
@@ -945,7 +993,7 @@ export function PlannerLibraryContent({
       {!detail ? toast : null}
       {message && !detail && !applyConfirm ? <Text accessibilityRole="alert" style={styles.note}>{message}</Text> : null}
       {loadingDetail ? <ActivityIndicator accessibilityLabel="Đang tải giáo án" /> : null}
-      {pending && !busy && !applyConfirm && !editing ? <AppButton label="Thử lại" onPress={retryPending} /> : null}
+      {pending && !busy && !applyConfirm && !editing && !detail ? <AppButton label="Thử lại" onPress={retryPending} /> : null}
       {detail ? <LibraryDetailShell footer={<LibraryFooter controller={controller} dragging={Boolean(dragState)} />} editing={editing || Boolean(applyConfirm) || embeddedInSheet} title="Chi tiết giáo án" action={<EditAction controller={controller} />} onClose={controller.back}>
         {toast}
         {message && !editing && !applyConfirm ? <Text testID="planner-detail-error" accessibilityRole="alert" style={styles.note}>{message}</Text> : null}
@@ -957,6 +1005,18 @@ export function PlannerLibraryContent({
             editable={!frozen}
             onChange={name => { if (!frozen) { controller.setMessage(null); setDetail({ ...detail, name }); } }}
           /> : <Text accessibilityRole="header" style={styles.detailHeading}>{plannerDisplayName(detail)}</Text>}
+          {!editing && controller.range && !controller.selectedStudent && controller.activeCapability === 'STUDENT' && <>
+            <Pressable testID="planner-apply-start-date" accessibilityRole="button" style={[styles.rangeButton,{minHeight:44}]}
+              disabled={frozen} onPress={() => setStartPickerOpen(true)}>
+              <AppIcon name="calendar" color={palette.primary} />
+              <Text style={styles.syncNote}>{controller.range.valid ?
+                (controller.range.remaining ? 'Giữ lịch còn lại từ ' : 'Bắt đầu ngày ') + formatDisplayDateVi(controller.range.start)
+                : 'Giáo án đã hết hạn. Chọn ngày bắt đầu mới'}</Text>
+            </Pressable>
+            {startPickerOpen && <DatePickerModal visible title="Ngày bắt đầu" value={controller.range.valid ? controller.range.start : controller.range.today}
+              minDate={controller.range.today} maxDate="2100-12-31" sessionKey={controller.workoutKey}
+              onConfirm={date=>{controller.chooseStart({key:controller.workoutKey,date});setStartPickerOpen(false);}} onCancel={()=>setStartPickerOpen(false)} />}
+          </>}
           {editing && (!detail.version || isDetailDatedRange) && <TemplatePeriod controller={controller} detail={detail} />}
           {detail.nutritionReference?.validationStatus === 'UNVERIFIED' || Object.values(detail.days).some(day => day.nutritionDay?.validationStatus === 'UNVERIFIED') ? <Text style={styles.note}>Dinh dưỡng chưa xác minh</Text> : null}
           {!editing && Boolean(detail.version) && isDetailDatedRange && detail.startDate && detail.endExclusive && templateSubtitle({ ...detail, name: plannerDisplayName(detail) }) ? (
@@ -1164,7 +1224,7 @@ export function PlannerLibraryContent({
                 <AppButton style={styles.halfButton} label="Hủy" variant="secondary" disabled={busy} onPress={cancelApply} />
                 <AppButton style={styles.halfButton}
                   testID="planner-confirm-apply-btn"
-                  label={busy ? 'Đang áp dụng…' : applyPreview?.conflicts.length ? 'Thay lịch' : 'Áp dụng'}
+                  label={busy ? 'Đang áp dụng…' : 'Áp dụng'}
                   loading={busy}
                   disabled={busy || !!getApplyBlockedReason(applyConfirm) || Boolean(pending) || Boolean(applyPreview?.needsTimes && !useSuggestedTimes) || !startValid || applyPreview?.signature !== applySignature}
                   onPress={confirmApply}
@@ -1196,12 +1256,10 @@ export function PlannerLibraryContent({
               {!startValid ? <Text accessibilityRole="alert" style={styles.disabledReason}>{shiftedApply ? 'Ngày bắt đầu đã qua. Hãy chọn cách áp dụng.' : 'Khoảng ngày không hợp lệ. Hãy chọn ngày bắt đầu khác.'}</Text> : null}
               {applyPreviewError ? <><Text accessibilityRole="alert" style={styles.disabledReason}>{applyPreviewError}</Text><AppButton label="Thử lại kiểm tra lịch" variant="secondary" onPress={() => setApplyAttempt(value => value + 1)} /></> : null}
               {startValid && !applyPreview && !applyPreviewError ? <ActivityIndicator accessibilityLabel="Đang kiểm tra lịch" /> : null}
-              <Text testID="planner-apply-confirm-replace" style={styles.syncNote}>
-                {applyContentScope(applyConfirm) === 'lịch tập'
-                  ? 'Thay lịch tập cá nhân trong khoảng này, kể cả ngày nghỉ. Giữ bữa ăn và buổi đã xác nhận với HLV.'
-                  : 'Thay toàn bộ lịch tập và ăn trong khoảng đã chọn, kể cả ngày nghỉ. Giữ buổi đã xác nhận với HLV.'}
-              </Text>
-              {applyPreview?.conflicts.length ? <Text style={styles.disabledReason}>{'Ngày có lịch sẽ bị thay thế · ' + applyPreview.conflicts.map(date => formatDisplayDateVi(date)).join(', ')}</Text> : null}
+              {applyConfirm.librarySource === 'NUTRITION' && <>
+                <Text style={styles.syncNote}>Thay toàn bộ lịch tập và ăn trong khoảng đã chọn, kể cả ngày nghỉ. Giữ buổi đã xác nhận với HLV.</Text>
+                {applyPreview?.conflicts.length ? <Text style={styles.disabledReason}>{'Ngày có lịch sẽ bị thay thế · ' + applyPreview.conflicts.map(formatDisplayDateVi).join(', ')}</Text> : null}
+              </>}
               {startValid && shiftedApply && <ApplyDays plan={shiftedApply} />}
               {applyPreview?.needsTimes ? <Pressable testID="planner-use-suggestions" style={styles.rangeButton}
                 accessibilityRole="checkbox" accessibilityState={{ checked: useSuggestedTimes }} disabled={busy || Boolean(pending)}
@@ -1363,14 +1421,15 @@ export function LibraryFooter({ controller, dragging }: { controller: PlannerLib
   const detailApplyReason = controller.getApplyBlockedReason(detail, true);
   return <View style={{paddingHorizontal: spacing.md, paddingVertical: spacing.sm}}>
         {editing && controller.message ? <Text testID="planner-save-error" accessibilityRole="alert" style={styles.saveError}>{controller.message}</Text> : null}
+        {!editing && pending?.kind === 'apply' && !busy && <AppButton label="Thử lại" onPress={controller.retryPending} />}
         {editing && pending?.kind === 'save' && !busy ? <AppButton label="Thử lại" onPress={controller.retryPending} /> : null}
         {editing ? <AppButton label={busy && pending?.kind !== 'apply' ? 'Đang lưu…' : 'Lưu giáo án'} loading={busy && pending?.kind !== 'apply'} disabled={frozen || dragging} onPress={() => void run('save', detail)} /> : null}
             {!editing && <AppButton
               testID={`template-detail-apply-${detail.id}`}
-              label={busy && pending?.kind === 'apply' && pending?.id === detail.id ? 'Đang áp dụng…' : 'Áp dụng'}
+              label={busy && !editing ? 'Đang áp dụng…' : 'Áp dụng'}
               variant="secondary"
-              disabled={frozen || dragging || Boolean(detailApplyReason)}
-              loading={busy && pending?.kind === 'apply' && pending?.id === detail.id}
+              disabled={frozen || dragging || Boolean(detailApplyReason) || controller.range?.valid === false}
+              loading={busy && !editing}
               onPress={() => requestApply(detail, true)}
             />}
   </View>;

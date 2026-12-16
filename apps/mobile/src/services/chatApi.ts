@@ -2,6 +2,7 @@ import { AuthSessionBinding, getAuthSessionBinding, downloadAuthenticated, reque
 
 export type ChatPage<T> = { items: T[]; page: number; size: number; hasMore: boolean; nextCursor?: string | null };
 export type ChatConversation = {
+  lastMessage?: string | null; lastMessageAt?: string | null; unread?: number;
   id: string; coachingPeriodId: string; studentId: string; trainerId: string;
   createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyCanCoach?: boolean; counterpartyName?: string | null;
 };
@@ -20,6 +21,7 @@ export type ChatLinkedResourceType = 'WORKOUT_PLAN_VERSION' | 'PLANNED_WORKOUT' 
 export type ChatLinkedResource = { type: ChatLinkedResourceType; resourceId: string; parentId: string | null };
 export type SendChatLinkedResource = ChatLinkedResource & { commandKey: string; expectedCoachingPeriodId?: string };
 export type ChatNotification = {
+  chat?: {conversationId: string; channel: 'COACHING' | 'SOCIAL'; senderId: string; senderName: string; preview: string; unread: boolean} | null;
   id: string; eventType: string; title: string; body: string;
   messageId: string | null; relatedEntityType: string | null; relatedEntityId: string | null;
   coachingPeriodId: string | null; createdAt: string; readAt: string | null;

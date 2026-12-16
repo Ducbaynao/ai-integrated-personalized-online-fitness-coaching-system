@@ -418,37 +418,7 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SocialContactCommand'
-  /social-chat/threads/group:
-    post:
-      tags:
-      - Chat
-      operationId: createSocialGroup
-      summary: Create group with 2 to 19 accepted friends
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: Authorized persisted result
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SocialThread'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          description: Current actor or membership is unavailable
-        '404':
-          description: Resource is unavailable to this actor
-        '409':
-          description: Version or command payload conflict; review again
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SocialGroupCommand'
+
   /social-chat/threads/{id}:
     get:
       tags:
@@ -993,6 +963,10 @@ paths:
         '409':
           description: Version or command payload conflict; review again
       parameters:
+      - in: query
+        name: through
+        description: Inclusive last displayed message ordered by sentAt and id.
+        schema: {type: string, format: uuid}
       - name: id
         in: path
         required: true
@@ -8392,6 +8366,7 @@ components:
       - sendAllowed
       - updatedAt
       - lastMessage
+      - lastMessageAt
       - unread
       properties:
         id:
@@ -8413,6 +8388,7 @@ components:
         updatedAt:
           type: string
           format: date-time
+        lastMessageAt: {type: [string, 'null'], format: date-time}
         lastMessage:
           type:
           - string
@@ -8420,29 +8396,7 @@ components:
         unread:
           type: integer
           minimum: 0
-    SocialGroupCommand:
-      type: object
-      additionalProperties: false
-      required:
-      - title
-      - memberIds
-      - commandKey
-      properties:
-        title:
-          type: string
-          minLength: 1
-          maxLength: 100
-        memberIds:
-          type: array
-          minItems: 2
-          maxItems: 19
-          uniqueItems: true
-          items:
-            type: string
-            format: uuid
-        commandKey:
-          type: string
-          pattern: ^[A-Za-z0-9:_-]{1,120}$
+
     ChatContentSent:
       type: object
       properties:
@@ -9135,6 +9089,9 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
         sendAllowed: { type: boolean, description: Backend-derived snapshot; false for historical or no-longer-sendable periods. Command rechecks authority. }
+        lastMessage: {type: [string, 'null']}
+        lastMessageAt: {type: [string, 'null'], format: date-time}
+        unread: {type: integer, minimum: 0}
         counterpartyName: { type: [string, 'null'] }
         counterpartyCanCoach: { type: boolean, description: Current backend eligibility of the counterparty, independent of channel and send permission. }
     ChatMessage:
@@ -9272,7 +9229,18 @@ components:
       required: [id, eventType, title, body, messageId, relatedEntityType, relatedEntityId, coachingPeriodId, createdAt, readAt]
       properties:
         id: { type: string, format: uuid }
-        eventType: { type: string, description: CHAT_MESSAGE or a committed lifecycle transition. Attention/Review notices are only ATTENTION_DETECTED, REVIEW_TASK_CREATED, or REVIEW_TASK_COMPLETED. Backfilled signals never generate notices. }
+        chat:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [conversationId, channel, senderId, senderName, preview, unread]
+          properties:
+            conversationId: {type: string, format: uuid}
+            channel: {type: string, enum: [COACHING, SOCIAL]}
+            senderId: {type: string, format: uuid}
+            senderName: {type: string}
+            preview: {type: string}
+            unread: {type: boolean}
+        eventType: { type: string, description: CHAT_MESSAGE or FRIEND_REQUEST or a committed lifecycle transition. Attention/Review notices are only ATTENTION_DETECTED, REVIEW_TASK_CREATED, or REVIEW_TASK_COMPLETED. Backfilled signals never generate notices. }
         title: { type: string }
         body: { type: string, description: Generic preview only, with no message, health or proposal details. }
         messageId: { type: [string, 'null'], format: uuid, description: Present only for CHAT_MESSAGE. }

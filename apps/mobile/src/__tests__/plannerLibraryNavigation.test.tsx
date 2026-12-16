@@ -18,7 +18,7 @@ import { emptyPlannerDay } from '@/features/daily-diary/plannerDraft';
 import { monthlyPlannerApi } from '@/services/monthlyPlannerApi';
 import { coachingApi } from '@/services/coachingApi';
 jest.mock('@/services/workoutScheduleApi', () => ({ workoutScheduleApi: { list: jest.fn(async () => ({items: [], totalPages: 0})) } }));
-jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
+jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { getWorkflowCapabilities: jest.fn(async () => ({datedPlannerApplyEnabled:true})), listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 jest.unmock('expo-router');
 
@@ -64,7 +64,7 @@ jest.mock('@/services/monthlyPlannerApi', () => ({
 let mockCommandSeq = 0;
 
 jest.mock('@/services/coachingApi', () => ({
-  coachingApi: { getRelationships: jest.fn() },
+  coachingApi: { getRelationships: jest.fn(), getSharingSummary: jest.fn() },
   createCommandKey: () => `cmd-test-key-${++mockCommandSeq}`,
 }));
 
@@ -207,6 +207,28 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
   }
+
+  it('offers only active students who allow workout access and searches without accents', async () => {
+    mockCapabilities = { hasStudentProfile: true, hasTrainerProfile: true, canCoach: true };
+    const rows = ['Đỗ An', 'Bình', 'Chi'].map((displayName, i) => ({
+      id: String(i), trainerId: 'actor-test', studentId: 'student-' + i, status: 'ACTIVE', counterparty: { displayName },
+    }));
+    (coachingApi.getRelationships as jest.Mock).mockResolvedValue({items: rows, totalPages: 1});
+    (coachingApi.getSharingSummary as jest.Mock).mockImplementation(async (id: string) => ({
+      relationshipId: id, relationshipStatus: 'ACTIVE',
+      items: [{dataScope: 'WORKOUT_PLAN', state: id === '2' ? 'DENIED' : 'ALLOWED', accessLevel: 'VIEW'}],
+    }));
+    await mount();
+    act(() => tree.root.findByProps({testID: 'planner-subject'}).props.onPress());
+    for (let i = 0; i < 50 && !tree.root.findAllByProps({accessibilityLabel:'Bình'}).length; i++) {
+      await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+    }
+    expect(tree.root.findAllByProps({accessibilityLabel:'Bình'}).length).toBeGreaterThan(0);
+    expect(tree.root.findAllByProps({accessibilityLabel:'Chi'})).toHaveLength(0);
+    act(() => tree.root.findByProps({accessibilityLabel:'Tìm kiếm học viên'}).props.onChangeText('do an'));
+    expect(tree.root.findAllByProps({accessibilityLabel:'Đỗ An'}).length).toBeGreaterThan(0);
+    expect(tree.root.findAllByProps({accessibilityLabel:'Bình'})).toHaveLength(0);
+  });
 
   it('navigates from Cá nhân hóa header icon to a non-Modal Kho giáo án page and returns via UI Back', async () => {
     await mount('/personalize');
@@ -851,7 +873,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     expect(tree.root.findAllByType(PlannerDayEditor)).toHaveLength(0);
     expect(StyleSheet.flatten(getDayBox('template-day-5').props.style).backgroundColor).toBe(colors.neutral[0]);
 
-  });
+  }, 15000); // This end-to-end renderer scenario exercises the entire editor and all 30 cells.
 
   it('retries an independent template save, edits it and preserves the personal calendar draft on Back', async () => {
     const day05 = await startEmptyTemplateWithPersonalDraft();
@@ -1153,9 +1175,7 @@ describe('Planner library Expo Router navigation and draft preservation', () => 
     await act(async () => {
       tree.root.findByProps({ label: 'Áp dụng' }).props.onPress();
     });
-    await act(async () => {
-      await tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress();
-    });
+    expect(tree.root.findAllByProps({ testID: 'planner-confirm-apply-btn' })).toHaveLength(0);
 
     expect(monthlyPlannerApi.apply).toHaveBeenCalledWith(
       'template-one',

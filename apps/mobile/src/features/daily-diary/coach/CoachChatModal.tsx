@@ -1,7 +1,8 @@
+import { ModalChat } from '@/features/chat/ModalChat';
 import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthContext';
-import { PhotoReturnCover } from '@/features/chat/ChatPhotoReturn';
+import { GalleryReturn } from '@/features/chat/ChatPhotoReturn';
 import { useQuery } from '@tanstack/react-query';
 import { CoachingRelationship } from '@/types/coaching';
 import { chatApi } from '@/services/chatApi';
@@ -17,7 +18,7 @@ export function CoachChatModal({ relationship, periodId, draftStore, onClose }: 
   const [created, setCreated] = useState<string>();
   const [holdingDraft, setHoldingDraft] = useState(false);
   const isLive = useDiaryScope(relationship.studentId + ':chat:' + periodId);
-  const conversation = useQuery({ queryKey: ['chat', relationship.studentId, 'STUDENT', 'coach-current', periodId], gcTime: 0, queryFn: async () => {
+  const conversation = useQuery({ queryKey: ['chat', relationship.studentId, 'STUDENT', 'coach-current', periodId], gcTime: 0, enabled: !privateGate, queryFn: async () => {
     let cursor: string | null = null;
     for (let page = 0; ; page++) {
       if (!isLive()) throw new Error('Phiên hội thoại đã thay đổi.');
@@ -33,8 +34,14 @@ export function CoachChatModal({ relationship, periodId, draftStore, onClose }: 
   // A refetch may discover the new ID after only the first upload. Switching
   // ConversationScreen keys at that point would dispose the rest of the batch.
   const threadId = holdingDraft ? undefined : created ?? conversation.data ?? undefined;
+  const {setPath, banner} = React.useContext(ModalChat);
+  React.useLayoutEffect(() => {
+    setPath('/chat/' + (threadId ?? created ?? conversation.data ?? 'new'));
+    return () => setPath('');
+  }, [setPath, threadId, created, conversation.data]);
   const waiting = conversation.isPending || (conversation.isError && !readable);
-  const hidden = !!privateGate;
+  const returning = React.useContext(GalleryReturn);
+  const hidden = !!privateGate && !returning;
   const close = () => { if (!hidden) onClose(); };
 
   // A native Modal is a separate window. The navigator's cover is behind it.
@@ -56,8 +63,9 @@ export function CoachChatModal({ relationship, periodId, draftStore, onClose }: 
               coachName={relationship.counterparty.displayName} draftStore={draftStore}
               onBack={close} onConversationCreated={setCreated} onPhotoDraftChange={setHoldingDraft} />}
         </View>
-        {hidden && <PhotoReturnCover />}
+        {hidden && <ConversationStatus title="Đang kiểm tra phiên" />}
       </View>
+      {!privateGate && banner(close)}
     </View>
   </Modal>;
 }

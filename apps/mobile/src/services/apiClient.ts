@@ -196,6 +196,9 @@ export function capturePrivateAccess() {
     auth === tokenEpoch && capability === capabilityEpoch;
 }
 
+const isChatPath = (path: string) => /^[/]?(chat|social-chat|chat-content)[/]/.test(path);
+const pausedChatRead = () => new ApiError(0, 'Đang kiểm tra lại phiên trò chuyện.');
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   if (agentQa) return qaRequest<T>(path, options);
   const {
@@ -211,13 +214,17 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   } = options;
   // Recheck at every async boundary, including token refresh and automatic retry.
   // Background query polling must not turn a temporary gate into a thread denial.
-  const chatWrite = rest.method && rest.method !== 'GET' && /^[/]?(chat|social-chat|chat-content)[/]/.test(path);
-  const privatePath = chatWrite || /^[/]?(ai|planner)[/]/.test(path);
+  const chat = isChatPath(path);
+  const chatRead = chat && (!rest.method || rest.method === 'GET');
+  const privatePath = chat || /^[/]?(ai|planner)[/]/.test(path);
   const privateAccess = capturePrivateAccess();
-  const isSessionBindingValid = () =>
-    (!privatePath || privateAccess()) &&
-    (expectedAuthEpoch === undefined || expectedAuthEpoch === tokenEpoch) &&
-    (expectedCapabilityEpoch === undefined || expectedCapabilityEpoch === capabilityEpoch);
+  const isSessionBindingValid = () => {
+    if ((expectedAuthEpoch !== undefined && expectedAuthEpoch !== tokenEpoch) ||
+        (expectedCapabilityEpoch !== undefined && expectedCapabilityEpoch !== capabilityEpoch)) return false;
+    if (!privatePath || privateAccess()) return true;
+    if (chatRead) throw pausedChatRead();
+    return false;
+  };
   if (!isSessionBindingValid()) {
     throw staleAuthSessionError();
   }
@@ -317,8 +324,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 /** Authenticated binary read. Never expose a public storage URL or cache the response. */
 export async function downloadAuthenticated(path: string, retried = false, live: () => boolean = () => true, signal?: AbortSignal): Promise<Uint8Array> {
   if (agentQa) throw new ApiError(403, 'QA');
+  const access = isChatPath(path) ? capturePrivateAccess() : null;
+  const checkAccess = () => { if (access && !access()) throw pausedChatRead(); };
+  checkAccess();
   const requestEpoch = tokenEpoch;
   const accessToken = await tokenStorage.getAccessToken();
+  checkAccess();
   if (!live() || requestEpoch !== tokenEpoch) {
     throw staleAuthSessionError();
   }
@@ -332,6 +343,7 @@ export async function downloadAuthenticated(path: string, retried = false, live:
   } catch {
     throw new ApiError(0, 'Không thể kết nối mạng.');
   }
+  checkAccess();
   if (response.status === 401 && !retried) {
     if (!live() || requestEpoch !== tokenEpoch) {
       throw staleAuthSessionError();
@@ -345,6 +357,7 @@ export async function downloadAuthenticated(path: string, retried = false, live:
       refreshPromise = activeRefresh;
     }
     await refreshPromise;
+    checkAccess();
     if (!live() || requestEpoch !== tokenEpoch) {
       throw staleAuthSessionError();
     }
@@ -355,6 +368,7 @@ export async function downloadAuthenticated(path: string, retried = false, live:
     throw new ApiError(response.status, 'Không thể tải tệp đính kèm.');
   }
   const bytes = new Uint8Array(await response.arrayBuffer());
+  checkAccess();
   if (!live() || requestEpoch !== tokenEpoch) throw staleAuthSessionError();
   return bytes;
 }
