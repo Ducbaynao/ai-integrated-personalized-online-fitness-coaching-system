@@ -21,6 +21,7 @@ type FilterArrayKey = 'muscleGroupCodes' | 'equipmentCodes';
 
 interface ExerciseFilterModalProps {
   visible: boolean;
+  section?: FilterArrayKey;
   search?: string;
   filters: ExerciseCatalogFilters;
   metadata?: ExerciseFilterMetadata;
@@ -42,7 +43,7 @@ function PreviewCount({draft, search}:{draft: ExerciseCatalogFilters; search:str
 
 export function ExerciseFilterModal({
   visible,
-  filters, search,
+  filters, search, section,
   metadata,
   isLoading,
   isError,
@@ -178,8 +179,8 @@ export function ExerciseFilterModal({
 
           {metadata && (
             <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.scrollContent}>
-              {renderSection('Nhóm cơ', 'muscleGroupCodes', metadata.muscleGroups)}
-              {renderSection('Thiết bị', 'equipmentCodes', metadata.equipment)}
+              {section!=='equipmentCodes' && renderSection('Nhóm cơ', 'muscleGroupCodes', metadata.muscleGroups)}
+              {section!=='muscleGroupCodes' && renderSection('Dụng cụ', 'equipmentCodes', metadata.equipment)}
             </ScrollView>
           )}
 

@@ -1,20 +1,23 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Svg, { Circle, Path, Polyline } from 'react-native-svg';
-import { useQueryClient } from '@tanstack/react-query';
+import { Reveal } from '@/features/chat/MotionSurface';
+import { CorrectMeasurementModal } from './components/CorrectMeasurementModal';
+import { Measurement } from '@/types/measurement';
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
+import { AppIcon } from '@/design-system/components/AppIcon';
 import { AppButton } from '@/design-system/components/AppButton';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { measurementApi } from '@/services/measurementApi';
 import { ApiError } from '@/types/auth';
-import { formatInstantVietnam } from '@/localization/instantDisplay';
-import { bodyMetrics, bodyValueLabel, parseBodyMetric } from './bodyMetricData';
+import { readingTime } from './readingTime';
+import { bodyMetrics, bodyValueLabel, parseBodyMetric, validMetricValue } from './bodyMetricData';
 import { BodyFigure } from './BodyFigure';
 import { MetricRuler } from './MetricRuler';
 import { useBodySnapshot } from './useBodySnapshot';
@@ -25,22 +28,27 @@ function InbodyHeader({ request, busy, disabled, enabled, onOpen }: SavedInbodyT
   const held = useRef(false);
   return (
     <View style={styles.heading}>
-      <Text style={styles.title}>Chỉ số cơ thể</Text>
+
       <Pressable
         testID="inbody-open-button"
         accessibilityRole="button"
         accessibilityLabel="InBody"
         accessibilityHint="Chạm để nhập chỉ số chuyên sâu. Giữ để mở xác nhận xuất PDF từ số đo đã lưu."
         disabled={!enabled || busy}
-        hitSlop={10}
+        hitSlop={3}
         onPressIn={() => { held.current = false; }}
         delayLongPress={400}
         onLongPress={() => { held.current = true; if (!disabled) request(); }}
         onPress={() => { if (!held.current) onOpen?.(); }}
-        style={({ pressed }) => [styles.inbody, pressed && { backgroundColor: '#E9E0F7' }]}
+        style={({ pressed }) => [styles.menu, pressed && { backgroundColor: '#E9E0F7' }]}
       >
-        <Text style={styles.inbodyLabel}>InBody</Text>
+
+        <Text style={styles.actionLabel}>InBody</Text>
+        <AppIcon name="chevron" color={palette.primary} size={15} />
       </Pressable>
+      {!disabled ? <Pressable accessibilityRole="button" disabled={busy} onPress={request} style={styles.action}>
+        <Text style={styles.actionLabel}>Xuất PDF</Text>
+      </Pressable> : null}
     </View>
   );
 }
@@ -66,6 +74,26 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
   const isLive = useDiaryScope(`body-map:${user?.id ?? ''}`, active);
   const isOwner = useDiaryScope(`body-map-owner:${user?.id ?? ''}`, activeCapability === 'STUDENT' && Boolean(user?.capabilities?.hasStudentProfile));
   const [selected, setSelected] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Measurement | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [showCorrected, setShowCorrected] = useState(false);
+  const [saved, setSaved] = useState('');
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(''), 1800);
+    return () => clearTimeout(timer);
+  }, [saved]);
+  const journal = useInfiniteQuery({
+    queryKey: [...snapshot.prefix, 'journal', selected],
+    enabled: active && !!selected,
+    gcTime: 0, retry: false, initialPageParam: 0,
+    queryFn: ({pageParam, signal}) => measurementApi.getMeasurements({
+      metricCode: selected!, size: 20, page: pageParam, sort: 'desc',
+    }, {...getAuthSessionBinding(), shouldContinue: () => isLive() && !signal.aborted}),
+    getNextPageParam: (last, pages) => last?.hasMore ? pages.length : undefined,
+  });
+  const entries = journal.data?.pages.flatMap(page => page?.content ?? []).filter(row =>
+    row.metricCode === selected && (showCorrected || (!row.supersededById && row.validationStatus !== 'SUPERSEDED'))) ?? [];
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -86,8 +114,10 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
     if (selected || !isLive() || sending.current) return;
     const field = bodyMetrics.find(item => item.code === code);
     setConfirmingDelete(false);
+    setShowAll(false);
+    setShowCorrected(false);
     setSelected(code);
-    setInput(field ? String(preview ?? snapshot.value(code, field.unit) ?? '') : '');
+    setInput(field ? String(preview ?? snapshot.value(code, field.unit) ?? '').replace('.', ',') : '');
     setError('');
   };
   const removeMeasurement = async (id: string) => {
@@ -129,6 +159,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
     try {
       await measurementApi.recordMeasurement({ metricCode: code, numericValue: value, unitCode: field.unit, measuredAt, methodCode: code === 'WEIGHT' ? 'USER_SCALE' : 'TAPE_MEASURE' }, { ...binding, shouldContinue: isLive });
       if (!isOwner()) return;
+      setSaved('Đã lưu ' + field.label.toLowerCase());
       setSelected(null);
       await client.invalidateQueries({ queryKey: snapshot.prefix });
       if (!isOwner()) return;
@@ -158,7 +189,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
   const selectedQuery = snapshot.queries[snapshot.definitions.findIndex(item => item.code === selected)];
   const selectedRow = selected ? snapshot.rows[selected] : undefined;
   const selectedRowValue = selected && selectedField ? snapshot.value(selected, selectedField.unit) : null;
-  const savedAtLabel = formatInstantVietnam(selectedRow?.measuredAt);
+  const savedAtLabel = selectedRow ? readingTime(selectedRow.measuredAt, user?.timezone) : null;
   const ready = active && !privateGate && !snapshot.catalog.isPending && !snapshot.catalog.isError && !busy && !uncertain;
   const ruler = (code: 'WEIGHT' | 'HEIGHT') => {
     const field = bodyMetrics.find(item => item.code === code)!;
@@ -211,6 +242,8 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
 
   return (
     <View testID="gymstar-body-map" style={styles.root}>
+      <View style={styles.header}>
+        <Text style={styles.title}>{user?.capabilities?.canCoach ? 'Số đo của tôi' : 'Số đo cơ thể'}</Text>
       <SavedInbodyExport
         data={savedInbodyData(user?.displayName ?? '', snapshot.rows, snapshot.report?.isError ? null : snapshot.report?.data)}
         enabled={active}
@@ -220,6 +253,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
         trigger={InbodyHeader}
         onOpen={() => { if (isLive()) router.push('/inbody' as never); }}
       />
+      </View>
       {ownStudent && snapshot.catalog.isPending ? (
         <ActivityIndicator accessibilityLabel="Đang tải chỉ số" color={palette.primary} />
       ) : ownStudent && snapshot.catalog.isError ? (
@@ -228,86 +262,75 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
           <AppButton isDark={false} label="Thử lại chỉ số" variant="secondary" onPress={() => void snapshot.catalog.refetch()} />
         </View>
       ) : null}
-      <View style={styles.figureRow}>
-        <View style={styles.figure}>
-          <BodyFigure onSelect={open} selectedCode={active ? selected : null} />
-          {bodyMetrics.slice(0, 7).map(field => {
-            const isSelected = active && selected === field.code;
-            return (
-              <Pressable
-                key={field.code}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !active, selected: isSelected }}
-                disabled={!active}
-                accessibilityLabel={`${field.label}: ${bodyValueLabel(snapshot.value(field.code, field.unit))} ${field.symbol}. Nhập số đo.`}
-                onPress={() => open(field.code)}
-                style={[
-                  styles.callout,
-                  {
-                    top: `${field.top}%`,
-                    ...(field.side === 'left' ? { left: 0 } : { right: 0, alignItems: 'flex-end' }),
-                  },
-                ]}
-              >
-                <Text style={[styles.calloutName, isSelected && { color: palette.primary, fontWeight: '600' }]}>{field.label}</Text>
-                <Text style={[styles.value, isSelected && { color: palette.primary }]}>
-                  {bodyValueLabel(snapshot.value(field.code, field.unit))}
-                  <Text style={styles.unit}> {field.symbol}</Text>
-                </Text>
-              </Pressable>
-            );
-          })}
+
+      <Reveal y={12} duration={300} style={styles.detail}>
+        <View style={styles.figureRow}>
+          <View style={styles.figure}>
+            <BodyFigure onSelect={open} selectedCode={active ? selected : null} />
+            {bodyMetrics.slice(0, 7).map(field => {
+              const isSelected = active && selected === field.code;
+              return (
+                <Pressable
+                  key={field.code}
+                  testID={`body-region-${field.code}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !active, selected: isSelected }}
+                  disabled={!active}
+                  accessibilityLabel={`${field.label}: ${bodyValueLabel(snapshot.value(field.code, field.unit))} ${field.symbol}. Nhập số đo.`}
+                  onPress={() => open(field.code)}
+                  style={({pressed}) => [
+                    styles.callout, pressed && styles.pressed,
+                    {
+                      top: `${field.top}%`,
+                      ...(field.side === 'left' ? { left: 0 } : { right: 0, alignItems: 'flex-end' }),
+                    },
+                  ]}
+                >
+                  <Text style={[styles.calloutName, isSelected && { color: palette.primary, fontWeight: '600' }]}>{field.label}</Text>
+                  {snapshot.value(field.code, field.unit) == null ? (
+                    <Text style={styles.addLabel}>{ready ? '＋ Thêm' : '—'}</Text>
+                  ) : <Text style={[styles.value, isSelected && { color: palette.primary }]}>
+                    {bodyValueLabel(snapshot.value(field.code, field.unit))}
+                    <Text style={styles.unit}> {field.symbol}</Text>
+                  </Text>}
+                </Pressable>
+              );
+            })}
+          </View>
+          {ruler('HEIGHT')}
         </View>
-        {ruler('HEIGHT')}
-      </View>
-      {ruler('WEIGHT')}
+        <Text style={styles.hint}>{snapshot.value('WEIGHT', 'KG') == null ? 'Chưa đo · ' : ''}Thả thước để lưu cân nặng</Text>
+        {ruler('WEIGHT')}
+      </Reveal>
+      {bmi != null ? <View style={styles.bmi}><Text style={styles.note}>BMI</Text><Text testID="body-bmi-value" style={styles.value}>{bmiDisplay}</Text></View> : null}
+      {saved ? <Reveal y={4}><Text accessibilityLiveRegion="polite" style={styles.success}>✓ {saved}</Text></Reveal> : null}
       {busy ? <Text accessibilityLiveRegion="polite" style={styles.hint}>Đang ghi số đo…</Text> : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       {snapshot.queries.some(query => query.isError) ? (
-        <Text accessibilityRole="alert" style={styles.hint}>Một số chỉ số chưa tải được. Mở lịch sử để kiểm tra.</Text>
+        <Text accessibilityRole="alert" style={styles.hint}>Một số chỉ số chưa tải được. Chạm vào từng vùng để kiểm tra.</Text>
       ) : null}
       {!ownStudent ? (
         <Text style={styles.hint}>Chuyển sang hồ sơ Học viên để xem hoặc ghi chỉ số của bạn.</Text>
       ) : null}
-      <Pressable
-        testID="body-bmi-row"
-        accessibilityRole="button"
-        accessibilityLabel={`BMI: ${bmiDisplay}. Chạm để mở lịch sử số đo cơ thể.`}
-        disabled={!ownStudent}
-        onPress={() => router.push('/measurements' as never)}
-        style={({ pressed }) => [styles.bmiRow, pressed && { opacity: 0.7 }]}
-      >
-        <Text style={styles.bmiLabel}>BMI</Text>
-        <Text testID="body-bmi-value" style={styles.bmiValue}>{bmiDisplay}</Text>
-      </Pressable>
-      {selected && active ? (
-        <GymStarSheet
-          title={selectedField?.label ?? 'Chỉ số cơ thể'}
-          onClose={closeSheet}
-          headerAction={
-            <Pressable
-              testID="body-sheet-history"
-              accessibilityRole="button"
-              accessibilityLabel="Lịch sử số đo"
-              disabled={busy}
-              onPress={() => {
-                if (sending.current) return;
-                const code = selected;
-                setConfirmingDelete(false);
-                setSelected(null);
-                router.push(`/measurements?metricCode=${encodeURIComponent(code)}&lockedMetric=1` as never);
-              }}
-              style={({ pressed }) => [styles.historyIconBtn, pressed && { backgroundColor: '#EFEAFF' }, busy && { opacity: 0.5 }]}
-            >
-              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" aria-hidden>
-                <Path d="M3 12a9 9 0 1 0 3-6.7L3 8" stroke={palette.primary} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
-                <Polyline points="3 3 3 8 8 8" stroke={palette.primary} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
-                <Circle cx={12} cy={12} r={0.5} fill={palette.primary} />
-                <Polyline points="12 7 12 12 15.5 14" stroke={palette.primary} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
-              </Svg>
-            </Pressable>
-          }
-        >
+
+      {editing && active ? <CorrectMeasurementModal key={editing.id} visible measurement={editing}
+        isDark={false} timezone={user?.timezone ?? undefined} isSubmitting={busy} onClose={() => setEditing(null)}
+        onSubmit={async (id, request) => {
+          if (!isLive() || privateGate || sending.current || uncertain) return;
+          sending.current = true;
+          setBusy(true);
+          try {
+            await measurementApi.correctMeasurement(id, request, { ...getAuthSessionBinding(), shouldContinue: isLive });
+            if (!isOwner()) return;
+            setEditing(null);
+            setSelected(null);
+            setSaved('Đã sửa số đo');
+            await Promise.all([client.invalidateQueries({queryKey: snapshot.prefix}),
+              client.invalidateQueries({queryKey: ['daily-diary', 'weight-7d', user?.id]})]);
+          } finally { sending.current = false; if (isOwner()) setBusy(false); }
+        }} /> : null}
+      {selected && active && !editing ? (
+        <GymStarSheet bottom title={selectedField?.label ?? 'Số đo'} onClose={closeSheet}>
           {!selectedDefinition || selectedDefinition.defaultUnitCode !== selectedField?.unit ? (
             <Text style={styles.note}>Chỉ số này chưa được hỗ trợ. Các số đo hiện có được giữ nguyên.</Text>
           ) : (
@@ -349,6 +372,32 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
               </Text>
             </>
           )}
+          {!confirmingDelete && selectedField ? <View testID="body-journal">
+            {journal.isPending ? <ActivityIndicator color={palette.primary} /> : null}
+            {entries.length || showAll ? <Text style={styles.journalTitle}>Lịch sử gần đây</Text> : null}
+            {showAll && <Pressable accessibilityRole="checkbox" accessibilityState={{checked: showCorrected}}
+              style={styles.menu} onPress={() => setShowCorrected(v => !v)}>
+              <Text style={styles.actionLabel}>{showCorrected ? '✓ ' : ''}Hiện số đo đã sửa</Text>
+            </Pressable>}
+            {(showAll ? entries : entries.slice(0, 3)).map(row => {
+              const valid = validMetricValue(row, selectedField.unit);
+              return <View key={row.id} style={styles.historyRow}>
+                <Text style={[styles.note, { flex: 1 }]}>{readingTime(row.measuredAt, user?.timezone)}</Text>
+                <Text style={styles.statLabel}>{valid != null ? bodyValueLabel(valid) + ' ' + selectedField.symbol
+                  : (row.numericValue ?? '—') + ' ' + (row.unitSymbol ?? row.unitCode)}</Text>
+                {valid != null ? <Pressable accessibilityRole="button" disabled={!ready}
+                  onPress={() => setEditing(row)} style={styles.action}>
+                  <Text style={styles.actionLabel}>Sửa</Text>
+                </Pressable> : <Text style={styles.note}>{row.supersededById || row.validationStatus === 'SUPERSEDED' ? 'Đã sửa' : 'Chưa xác nhận'}</Text>}
+              </View>;
+            })}
+            {journal.isError ? <Pressable onPress={() => void (journal.isFetchNextPageError ? journal.fetchNextPage() : journal.refetch())} style={styles.action}>
+              <Text style={styles.actionLabel}>Thử tải lại lịch sử</Text></Pressable>
+              : !showAll && (entries.length > 3 || journal.hasNextPage || journal.data?.pages.some(page => page?.content.some(row => row.supersededById || row.validationStatus === 'SUPERSEDED'))) ?
+              <Pressable onPress={() => setShowAll(true)} style={styles.action}><Text style={styles.actionLabel}>Xem thêm lịch sử</Text></Pressable>
+              : journal.hasNextPage ? <Pressable disabled={journal.isFetchingNextPage} onPress={() => void journal.fetchNextPage()} style={styles.action}>
+                <Text style={styles.actionLabel}>Xem số đo cũ hơn</Text></Pressable> : null}
+          </View> : null}
           {selectedRow ? (
             confirmingDelete ? (
               <View testID="body-delete-confirm" style={styles.deleteConfirmBox}>
@@ -356,7 +405,7 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
                   {`Xóa số đo ${selectedField?.label ?? ''} (${bodyValueLabel(selectedRowValue)} ${selectedField?.symbol ?? ''})?`}
                 </Text>
                 <Text style={styles.note}>
-                  Bản ghi hiện tại sẽ bị vô hiệu hóa; các bản ghi lịch sử khác và bộ phận khác vẫn được giữ nguyên.
+                  Các lần đo khác vẫn được giữ lại.
                 </Text>
                 <View style={styles.deleteConfirmActions}>
                   <Pressable
@@ -386,16 +435,11 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
                 </View>
               </View>
             ) : (
-              <AppButton
-                isDark={false}
-                label="Xóa"
-                variant="secondary"
-                disabled={busy || uncertain}
-                onPress={() => {
-                  setError('');
-                  setConfirmingDelete(true);
-                }}
-              />
+              <Pressable accessibilityRole="button" testID="body-delete" disabled={!ready}
+                style={styles.action} onPress={() => { setError(''); setConfirmingDelete(true); }}>
+                <AppIcon name="trash" size={16} color={palette.dangerText} />
+                <Text style={[styles.note, { color: palette.dangerText }]}>Xóa lần đo gần nhất</Text>
+              </Pressable>
             )
           ) : null}
         </GymStarSheet>
@@ -405,51 +449,30 @@ export function BodyMap({ onGestureLockChange }: { onGestureLockChange?: (locked
 }
 
 const styles = StyleSheet.create({
-  root: { marginTop: 15, marginHorizontal: -8 },
-  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 8, marginBottom: 5 },
-  title: { ...typography.h3, fontSize: 17, fontWeight: '700', color: palette.textPrimary },
-  inbody: {
-    borderWidth: 1,
-    borderColor: '#E2D9F0',
-    borderRadius: 9,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#F1EBF9',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inbodyLabel: { ...typography.caption, fontSize: 12, fontWeight: '600', color: '#8E79AD' },
+  root: { marginBottom: 14 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
+  heading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  title: { ...typography.h3, fontSize: 18, fontWeight: '700', color: palette.textPrimary },
+  statLabel: { ...typography.label, fontSize: 14, color: '#423A5C' },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44, minWidth: 44, justifyContent: 'center' },
+  actionLabel: { ...typography.label, fontSize: 14, color: palette.primary },
+  menu: { flexDirection: 'row', minHeight: 44, alignItems: 'center', gap: 4 },
+  addLabel: { ...typography.label, color: palette.primary, fontSize: 13, lineHeight: 22 },
+  pressed: { backgroundColor: '#EEE9FF', borderRadius: 10, transform: [{scale: 0.96}] },
+  detail: { marginHorizontal: -6 },
+  historyRow: { flexDirection: 'row', gap: 8, minHeight: 44, alignItems: 'center', borderBottomWidth: 1, borderColor: palette.border },
+  journalTitle: { ...typography.label, color: palette.textPrimary, marginVertical: 5 },
+  bmi: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10 },
+  success: { ...typography.label, color: '#12725A', textAlign: 'center', marginTop: 6 },
   errorRow: { marginHorizontal: 8, marginTop: 8, gap: 8 },
-  figureRow: { flexDirection: 'row', gap: 4, alignItems: 'center', marginTop: 16, paddingLeft: 8 },
+  figureRow: { flexDirection: 'row', gap: 4, alignItems: 'center', marginTop: 3, paddingLeft: 8 },
   figure: { flex: 1, aspectRatio: 340 / 470, position: 'relative' },
   callout: { position: 'absolute', width: '32%', minHeight: 44, justifyContent: 'center', paddingBottom: 4 },
-  calloutName: { ...typography.caption, fontSize: 12, fontWeight: '400', color: '#A499AF', marginBottom: 1 },
+  calloutName: { ...typography.caption, fontSize: 13, fontWeight: '500', color: '#615B73', marginBottom: 1 },
   note: { ...typography.caption, color: palette.textSecondary },
-  value: { ...typography.h3, fontSize: 19, fontWeight: '600', letterSpacing: -0.5, color: '#94869E' },
-  unit: { ...typography.caption, fontSize: 11, color: '#B0A5B8', fontWeight: '400' },
-  hint: { ...typography.caption, fontSize: 11, color: '#AFA4B9', textAlign: 'center', marginTop: 19, marginHorizontal: 8 },
-  bmiRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 12,
-    marginTop: 16,
-    marginHorizontal: 14,
-    paddingTop: 12,
-    minHeight: 44,
-    borderTopWidth: 1,
-    borderTopColor: '#EEE8F3',
-  },
-  bmiLabel: { ...typography.bodySmall, fontSize: 13, color: '#9C8EAA' },
-  bmiValue: { ...typography.label, fontSize: 15, fontWeight: '700', color: '#756886' },
-  historyIconBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#F5F1FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  value: { ...typography.h3, fontSize: 19, fontWeight: '600', letterSpacing: -0.5, color: '#564C6C' },
+  unit: { ...typography.caption, fontSize: 11, color: '#625D76', fontWeight: '400' },
+  hint: { ...typography.caption, fontSize: 12, color: '#625D76', textAlign: 'center', marginHorizontal: 10, marginTop: 6 },
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',

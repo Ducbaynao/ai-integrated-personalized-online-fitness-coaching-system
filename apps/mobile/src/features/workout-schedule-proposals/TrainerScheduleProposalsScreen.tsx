@@ -6,7 +6,8 @@ import { TrainerChangeProposalRows } from '../workout-schedule-change-proposals/
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
-import { sessionTime } from '../shared/sessionTime';
+import { proposalSessionDisplay } from './proposalSessionDisplay';
+import { formatTimezoneDisplay } from '../shared/timezoneUtils';
 import { ScrollView, Text, View, Pressable } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
@@ -85,16 +86,19 @@ export function TrainerScheduleProposalsScreen({ relationshipId, date }: { relat
     {query.isPending ? <WorkoutState busy title="Đang tải đề xuất" message="Vui lòng chờ." /> : null}
     {query.isError ? <WorkoutState testID="trainer-proposals-error" title="Không thể tải đề xuất" message={proposalErrorMessage(query.error)} onRetry={denied ? undefined : () => query.refetch()} /> : null}
 
-    {!query.isError ? items.map((proposal) => <Pressable key={proposal.proposalId} testID={`trainer-proposal-${proposal.proposalId}`} accessibilityRole="button" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals/${proposal.proposalId}` as never)}
+    {!query.isError ? items.map((proposal) => {
+      const display = proposalSessionDisplay(proposal.items);
+      return <Pressable key={proposal.proposalId} testID={`trainer-proposal-${proposal.proposalId}`} accessibilityRole="button" onPress={() => router.push(`/coaching/${relationshipId}/schedule-proposals/${proposal.proposalId}` as never)}
       style={({pressed}) => ({borderRadius: 16, padding: 16, backgroundColor: pressed ? theme.surfaceSubtle : theme.surface, flexDirection: 'row', alignItems: 'center', gap: 8})}>
-      <ProposalDate start={proposal.items[0]?.localStart} />
+      <ProposalDate start={display.first?.localDate} />
       <View style={{flex: 1, gap: 5}}>
       <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>{proposal.sourcePlanName?.trim() || 'Chưa có tên kế hoạch'}</Text>
-      <Text style={[styles.label, { color: theme.textPrimary }]}>{proposal.supersededByProposalId ? 'Đã cập nhật' : proposal.status === 'PENDING' ? 'Chờ phản hồi' : trainerProposalStatusLabels[proposal.status]}</Text>
+      <Text style={[styles.label, { color: theme.textPrimary }]}>{proposal.supersededByProposalId ? 'Đã cập nhật' : proposal.status === 'PENDING' ? 'Chờ phản hồi' : proposal.libraryProgram && proposal.status==='ACCEPTED' ? (proposal.applied ? 'Đã áp dụng' : 'Đã nhận giáo án') : trainerProposalStatusLabels[proposal.status]}</Text>
       <Text style={[styles.body, { color: theme.textSecondary }]}>{proposal.items.length} buổi</Text>
-      {proposal.items[0] ? <Text style={[styles.body, { color: theme.textSecondary }]}>{sessionTime(proposal.items[0].localStart.slice(0,16) + proposal.items[0].startUtcOffset, proposal.items[0].localEnd.slice(0,16) + proposal.items[0].endUtcOffset)}</Text> : null}
+      <Text style={{color:theme.textSecondary}}>{display.range}</Text>
+          {proposal.timezone && user?.timezone !== proposal.timezone && <Text style={{color:theme.textSecondary}}>{formatTimezoneDisplay(proposal.timezone)}</Text>}
       </View><AppIcon name="chevron" color={theme.textSecondary} />
-    </Pressable>) : null}
+    </Pressable>; }) : null}
     {query.hasNextPage ? <WorkoutButton label={query.isFetchingNextPage ? 'Đang tải thêm' : 'Tải thêm'} secondary busy={query.isFetchingNextPage} disabled={query.isFetchingNextPage} onPress={() => query.fetchNextPage()} /> : null}
     </>}
   </ScrollView>;

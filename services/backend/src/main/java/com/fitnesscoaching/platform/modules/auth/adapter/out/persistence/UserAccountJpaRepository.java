@@ -24,6 +24,10 @@ public interface UserAccountJpaRepository extends JpaRepository<UserAccountEntit
     int activatePendingUser(@Param("userId") UUID userId, @Param("now") Instant now);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query(value = "UPDATE fitness.users SET last_login_at = :now, updated_at = :now WHERE id = :userId", nativeQuery = true)
-    int updateLastLogin(@Param("userId") UUID userId, @Param("now") Instant now);
+    @Query(value = """
+            UPDATE fitness.users SET last_login_at = GREATEST(last_login_at, :now),
+                                     updated_at = GREATEST(updated_at, :now)
+            WHERE id = :userId AND status = 'ACTIVE'
+            """, nativeQuery = true)
+    int updateLastLoginIfActive(@Param("userId") UUID userId, @Param("now") Instant now);
 }

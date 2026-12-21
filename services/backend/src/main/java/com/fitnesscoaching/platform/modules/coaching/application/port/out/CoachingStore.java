@@ -8,6 +8,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface CoachingStore {
+    java.util.Set<UUID> assignedStudents(List<UUID> students);
+    List<UUID> activeStudents(UUID trainer);
+    List<Relationship> contacts(UUID actor, boolean student, boolean trainer, UUID[] matches, int limit, int offset);
     Instant transitionTime();
     void lockStudent(UUID studentId);
     Optional<Relationship> relationship(UUID id);

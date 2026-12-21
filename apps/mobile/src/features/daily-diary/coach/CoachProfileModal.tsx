@@ -66,7 +66,7 @@ export function CoachProfileModal({ relationship, onClose, onEnded }: { relation
       {reviewRequired ? <AppButton isDark={false} label="Tải lại quan hệ để xem lại" onPress={refresh} /> : null}
       <View style={styles.row}><View style={{ flex: 1 }}><AppButton isDark={false} label="Không" variant="secondary" disabled={busy} onPress={() => setEnding(false)} /></View><View style={{ flex: 1 }}><AppButton isDark={false} testID="coach-end-confirm-yes" label={intent && error ? 'Thử lại' : 'Có, hủy'} variant="danger" loading={busy} disabled={reviewRequired} onPress={end} /></View></View>
     </>}>
-      <Text style={styles.body}>Bạn muốn kết thúc quan hệ với {relationship.counterparty.displayName}? HLV sẽ không còn xem được dữ liệu của bạn. Giáo án, lịch đã nhận, nhật ký tập luyện, ăn uống và lịch sử của bạn vẫn được giữ.</Text>
+      <Text style={styles.body}>Bạn muốn kết thúc quan hệ với {relationship.counterparty.displayName}? HLV sẽ không còn xem được dữ liệu của bạn. Giáo án, lịch đã nhận và lịch sử của bạn vẫn được giữ.</Text>
       <Text style={styles.label}>Lý do kết thúc</Text><TextInput testID="coach-end-reason" accessibilityLabel="Lý do kết thúc huấn luyện" maxLength={500} multiline value={reason} editable={!busy && !intent} onChangeText={setReason} style={[styles.input, { minHeight: 88 }]} />
       {intent ? <Text style={styles.body}>Nếu chưa rõ kết quả, Thử lại gửi đúng lý do, phiên bản và mã lệnh đang chờ.</Text> : null}
     </CoachModal> : null}

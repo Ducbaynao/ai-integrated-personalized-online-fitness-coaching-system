@@ -67,7 +67,7 @@ function makeDualRoleUser(id: string): CurrentUserResponse {
     capabilities: {
       hasStudentProfile: true,
       hasTrainerProfile: true,
-      canCoach: false,
+      canCoach: true,
     },
     settings: {
       weekStartsOn: 1,
@@ -315,6 +315,8 @@ describe('TrainerProfileScreen upload UI end-to-end session/capability/operation
 
     await renderer.act(async () => {
       await authHandle.setActiveCapability('STUDENT');
+    });
+    await renderer.act(async () => {
       await authHandle.setActiveCapability('TRAINER');
     });
 
@@ -348,6 +350,8 @@ describe('TrainerProfileScreen upload UI end-to-end session/capability/operation
     });
     await renderer.act(async () => {
       await authHandle.setActiveCapability('STUDENT');
+    });
+    await renderer.act(async () => {
       await authHandle.setActiveCapability('TRAINER');
     });
     await renderer.act(async () => {
@@ -397,6 +401,8 @@ describe('TrainerProfileScreen upload UI end-to-end session/capability/operation
     // Capability change invalidates op #1 so current session can immediately start op #2
     await renderer.act(async () => {
       await authHandle.setActiveCapability('STUDENT');
+    });
+    await renderer.act(async () => {
       await authHandle.setActiveCapability('TRAINER');
     });
     expect(tree.root.findByProps({ testID: 'trainer-document-upload-button' }).props.disabled).toBe(false);
@@ -501,6 +507,8 @@ describe('TrainerProfileScreen upload UI end-to-end session/capability/operation
     // Switch capability and back so op #2 can begin while op #1 picker stays open
     await renderer.act(async () => {
       await authHandle.setActiveCapability('STUDENT');
+    });
+    await renderer.act(async () => {
       await authHandle.setActiveCapability('TRAINER');
     });
 

@@ -51,7 +51,7 @@ beforeEach(() => {
 });
 afterEach(() => { act(() => tree?.unmount()); cache.clear(); });
 
-it('loads automatically, keeps same-metric readings separate and sends only explicit selection after confirmation', async () => {
+it('loads automatically, keeps same-metric readings separate and sends only explicit selection with a single tap', async () => {
   await renderPicker();
   expect(list).toHaveBeenCalledTimes(1);
   expect(output()).not.toMatch(/Người nhận|YYYY-MM-DD|Tải lần đo/);
@@ -61,15 +61,14 @@ it('loads automatically, keeps same-metric readings separate and sends only expl
   expand(1);
   expect(output()).toContain('07:30');
   expect(output()).toContain('76,6');
-  expect(tree.root.findByProps({ label: 'Xem trước' }).props.disabled).toBe(true);
+  expect(tree.root.findByProps({ label: 'Gửi số đo' }).props.disabled).toBe(true);
   check(0); check(1); check(1); check(1);
   expect(contentApi.share).not.toHaveBeenCalled();
-  await press('Xem trước (2)');
-  expect(contentApi.preview).toHaveBeenCalledWith(expect.any(Object), { kind: 'METRICS', timezone, measurements: ['a', 'b'] });
-  expect(output()).not.toMatch(/Vòng eo|Measurement/);
-  expect(contentApi.share).not.toHaveBeenCalled();
+  expect(output()).not.toMatch(/Xem trước|Xác nhận chia sẻ/);
   (contentApi.share as jest.Mock).mockRejectedValueOnce(new ApiError(429, 'retry'));
-  await press('Xác nhận chia sẻ');
+  await press('Gửi 2 lần đo');
+  expect(contentApi.preview).toHaveBeenCalledWith(expect.any(Object), { kind: 'METRICS', timezone, measurements: ['a', 'b'] });
+  expect(contentApi.share).toHaveBeenCalledTimes(1);
   await press('Thử gửi lại');
   const calls = (contentApi.share as jest.Mock).mock.calls;
   expect(calls[0][1].measurements).toEqual(['a','b']);
@@ -89,12 +88,12 @@ it('ignores stale responses, changes day by calendar and clears selection even o
   check(0);
   list.mockRejectedValueOnce(new ApiError(503, 'offline'));
   act(() => { tree.root.find(n => n.props.accessibilityLabel?.startsWith('Chọn ngày đo,') && !!n.props.onPress).props.onPress(); });
-  act(() => tree.root.findByType(DatePickerModal).props.onConfirm('2027-01-01'));
+  act(() => tree.root.findByType(DatePickerModal).props.onConfirm('2024-01-01'));
   await wait();
   expect(output()).toContain('Chưa tải được chỉ số.');
   await press('Thử lại');
-  expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ fromDate: '2027-01-01', toDate: '2027-01-01', timezone }), expect.anything());
-  expect(tree.root.findByProps({ label: 'Xem trước' }).props.disabled).toBe(true);
+  expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ fromDate: '2024-01-01', toDate: '2024-01-01', timezone }), expect.anything());
+  expect(tree.root.findByProps({ label: 'Gửi số đo' }).props.disabled).toBe(true);
   expect(contentApi.preview).not.toHaveBeenCalled();
 });
 
@@ -107,16 +106,15 @@ it('uses only frozen data for reopened metrics and keeps missing data unknown', 
   expect(measurementReading({ ...row, numericValue: null } as never, timezone).value).toBe('—');
 });
 
-it('limits explicit sharing to 16 and deduplicates only repeated IDs across pages', async () => {
+it('limits explicit sharing to 32 and deduplicates only repeated IDs across pages', async () => {
   list.mockResolvedValueOnce({ content: [row], hasMore: true, page: 0 })
-    .mockResolvedValueOnce({ content: [row, ...Array.from({ length: 16 }, (_, i) => ({ ...row, id: String(i) }))], hasMore: false, page: 1 });
+    .mockResolvedValueOnce({ content: [row, ...Array.from({ length: 32 }, (_, i) => ({ ...row, id: String(i) }))], hasMore: false, page: 1 });
   await renderPicker();
-  await press('Xem thêm');
-  expand(16);
-  for (let i = 0; i < 17; i++) check(i);
-  expect(output()).toContain('Chọn tối đa 16 lần đo.');
-  await press('Xem trước (16)');
-  expect((contentApi.preview as jest.Mock).mock.calls[0][1].measurements).toEqual(['a', ...Array.from({ length: 15 }, (_, i) => String(i))]);
+  expand(32);
+  for (let i = 0; i < 33; i++) check(i);
+  expect(output()).toContain('Chọn tối đa 32 lần đo.');
+  await press('Gửi 32 lần đo');
+  expect((contentApi.preview as jest.Mock).mock.calls[0][1].measurements).toEqual(['a', ...Array.from({ length: 31 }, (_, i) => String(i))]);
 });
 
 it('localizes every V56/V79 metric in live rows and frozen headings without changing custom labels', () => {
@@ -143,17 +141,52 @@ it('localizes every V56/V79 metric in live rows and frozen headings without chan
   expect(frozen.sections[0].heading).toBe('Weight');
 });
 
-it('keeps actions outside long lists and caps explicit selections at 16', async () => {
-  list.mockResolvedValueOnce({ ...page, content: Array.from({ length: 20 }, (_, i) =>
-    ({ ...row, metricCode: 'WEIGHT', metricDisplayName: 'Weight', id: String(i) })) });
+it('selects only latest valid readings across pages, clears all and prevents duplicate submissions', async () => {
+  list.mockResolvedValueOnce({ content: [row, { ...row, id: 'old', metricCode: 'BMI', supersededById: 'new' }], page: 0, hasMore: true })
+    .mockResolvedValueOnce({ ...page, page: 1 });
   await renderPicker();
-  expand(19);
-  for (let i = 0; i < 17; i++) check(i);
-  expect(output()).toContain('Chọn tối đa 16');
-  expect(output()).not.toMatch(/\bWeight\b/);
+  expect(list).toHaveBeenCalledTimes(2);
+  await press('Chọn tất cả');
   expect(tree.root.findByProps({testID:'share-scroll'}).findAllByProps({testID:'share-actions'})).toHaveLength(0);
-  await press('Xem trước (16)');
-  expect(tree.root.findByProps({testID:'share-actions'}).findByProps({label:'Xác nhận chia sẻ'})).toBeDefined();
+  await press('Bỏ chọn hết');
+  expect(tree.root.findByProps({ label: 'Gửi số đo' }).props.disabled).toBe(true);
+  await press('Chọn tất cả');
+  const send = tree.root.findByProps({testID:'share-actions'}).findByProps({label:'Gửi 2 chỉ số'}).props.onPress;
+  await act(async () => { send(); send(); });
+  expect(contentApi.share).toHaveBeenCalledTimes(1);
+  expect(contentApi.share).toHaveBeenCalledWith(expect.anything(), {kind:'METRICS', timezone, measurements:['b','c']}, 'v', expect.any(String));
+});
+
+it('refreshes and clears stale selections after a conflict', async () => {
+  await renderPicker();
+  await press('Chọn tất cả');
+  (contentApi.share as jest.Mock).mockRejectedValueOnce(new ApiError(409, 'stale'));
+  await press('Gửi 2 chỉ số');
+  expect(list).toHaveBeenCalledTimes(2);
+  expect(output()).toContain('Số đo đã thay đổi');
+  expect(tree.root.findByProps({ label: 'Gửi số đo' }).props.disabled).toBe(true);
+});
+
+it('stops before sharing when the server denies access', async () => {
+  await renderPicker();
+  await press('Chọn tất cả');
+  (contentApi.preview as jest.Mock).mockRejectedValueOnce(new ApiError(403, 'denied'));
+  await press('Gửi 2 chỉ số');
+  expect(output()).toContain('Không còn quyền chia sẻ');
+  expect(output()).not.toContain('Cân nặng');
+  expect(contentApi.share).not.toHaveBeenCalled();
+});
+
+it('opens the last valid day without preselecting personal data', async () => {
+  list.mockResolvedValueOnce({ ...page, content: [] })
+    .mockResolvedValueOnce({ ...page, content: [
+      { ...row, validationStatus: 'REJECTED' },
+      { ...row, measuredAt: '2020-04-01T18:30:00Z' },
+    ] });
+  await renderPicker();
+  await press('Xem lần đo gần nhất');
+  expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ fromDate: '2020-04-02', toDate: '2020-04-02' }), expect.anything());
+  expect(tree.root.findByProps({ label: 'Gửi số đo' }).props.disabled).toBe(true);
   expect(contentApi.share).not.toHaveBeenCalled();
 });
 
@@ -174,4 +207,42 @@ it('counts only readings still hidden after collapse and restores expansion on d
   check(0);
   expect(output()).not.toContain('07:30');
   expand(1);
+});
+
+it('filters the selection in place and restores all rows when the final choice is removed', async () => {
+  await renderPicker();
+  check(0);
+  await press('Chỉ hiện số đo đã chọn');
+  expect(output()).not.toContain('Vòng eo');
+  await press('Hiện tất cả số đo');
+  expect(output()).toContain('Vòng eo');
+  await press('Chỉ hiện số đo đã chọn');
+  check(0);
+  expect(output()).toContain('Vòng eo');
+  expect(tree.root.findByProps({ label: 'Gửi số đo' }).props.disabled).toBe(true);
+  expect(contentApi.preview).not.toHaveBeenCalled();
+});
+
+it('shows a shared date once and preserves distinct measurement times', () => {
+  const second = {heading: 'Cân nặng', items: ['78 · kg', '12/12/2026 15:30 +07:00 · Measurement']};
+  act(() => { tree = renderer.create(<SharedMeasurements snapshot={{ ...snapshot, sections: [...snapshot.sections, second] }} />); });
+  expect(output().match(/12\/12\/2026/g)).toHaveLength(1);
+  expect(output()).toContain('07:30');
+  expect(output()).toContain('15:30');
+  expect(output()).toContain('lần đo');
+});
+
+it('preserves separate dates for older shares with multiple days', () => {
+  const second = {heading: 'Vòng eo', items: ['78 · cm', '13/12/2026 15:30 +07:00 · Measurement']};
+  act(() => { tree = renderer.create(<SharedMeasurements compact snapshot={{ ...snapshot, sections: [...snapshot.sections, second] }} />); });
+  expect(output()).toContain('12/12/2026');
+  expect(output()).toContain('13/12/2026');
+});
+
+it('shows one empty state when there is no valid history to share', async () => {
+  list.mockResolvedValue({ ...page, content: [] });
+  await renderPicker();
+  await press('Xem lần đo gần nhất');
+  expect(output()).toContain('Chưa có số đo hợp lệ để chia sẻ.');
+  expect(output()).not.toMatch(/Xem lần đo gần nhất|Chưa có số đo trong ngày/);
 });

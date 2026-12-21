@@ -1,20 +1,24 @@
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Pressable, ScrollView, StyleSheet, Text, Switch, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ApiError } from '@/types/auth';
-import { CoachingButton, CoachingCard, CoachingState, coachingUiStyles as styles } from '@/features/coaching/components/CoachingUi';
-import { getSemanticColors } from '@/design-system/tokens/colors';
-import { layout, spacing } from '@/design-system/tokens/spacing';
-import { radius } from '@/design-system/tokens/radius';
-import { fontFamily, typography } from '@/design-system/tokens/typography';
+import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { CoachingButton, CoachingState } from '@/features/coaching/components/CoachingUi';
 import { TimezoneContextPicker } from '@/components/ui/TimezoneContextPicker';
 import { formatTimezoneDisplay, resolveNewRecordDefaultTimezone } from '@/features/shared/timezoneUtils';
-import { pushApi, pushCategories, PushCategory, PushPreferenceInput, reminderApi, ReminderCategory } from '@/services/pushApi';
+import {
+  pushApi,
+  pushCategories,
+  PushCategory,
+  PushPreferenceInput,
+  reminderApi,
+  ReminderCategory,
+} from '@/services/pushApi';
 
 interface ConfirmReceipt {
   sessionToken: symbol;
@@ -41,11 +45,15 @@ function PushSettingsSession() {
   const role = activeCapability ?? '';
   const cache = useQueryClient();
   const router = useRouter();
-  const theme = getSemanticColors(useColorScheme() === 'dark');
   const queryKey = ['push-preferences', actor, role];
   const query = useQuery({ queryKey, enabled: !!actor, gcTime: 0, queryFn: pushApi.list });
   const reminderKey = ['reminder-preferences', actor, role];
-  const reminderQuery = useQuery({ queryKey: reminderKey, enabled: !!actor, gcTime: 0, queryFn: reminderApi.list });
+  const reminderQuery = useQuery({
+    queryKey: reminderKey,
+    enabled: !!actor,
+    gcTime: 0,
+    queryFn: reminderApi.list,
+  });
 
   const mountedRef = useRef(true);
   const activePushOpRef = useRef<symbol | null>(null);
@@ -53,8 +61,10 @@ function PushSettingsSession() {
   const [sessionToken] = useState<symbol>(() => Symbol('push-session'));
   const [contextVersion, setContextVersion] = useState(0);
   const [selectedZone, setSelectedZone] = useState(() => resolveNewRecordDefaultTimezone());
-  const [targetCategory, setTargetCategory] = useState<PushCategory>(() => (pushCategories[0]?.[0] ?? 'CHAT') as PushCategory);
-  const [confirmations, setConfirmations] = useState<Partial<Record<PushCategory, ConfirmReceipt>>>({});
+  const [targetCategory, setTargetCategory] = useState<PushCategory>(
+    () => (pushCategories[0]?.[0] ?? 'CHAT') as PushCategory,
+  );
+  const [editing, setEditing] = useState(false);
   const [pickerExpanded, setPickerExpanded] = useState(false);
   const [quietStart, setQuietStart] = useState('');
   const [quietEnd, setQuietEnd] = useState('');
@@ -92,37 +102,26 @@ function PushSettingsSession() {
     setContextVersion(nextVersion);
     activePushOpRef.current = null;
     setSavingPushOp(null);
-    setConfirmations({});
+
     setFormError('');
   };
 
-  const isRenderConfirmed = (receipt: ConfirmReceipt | undefined, category: PushCategory): receipt is ConfirmReceipt => {
-    if (!receipt) return false;
-    return (
-      receipt.sessionToken === sessionToken &&
-      receipt.contextVersion === contextVersion &&
-      receipt.actor === actor &&
-      receipt.role === role &&
-      receipt.category === category &&
-      receipt.timezone === selectedZone &&
-      receipt.quietHoursStart === quietStart &&
-      receipt.quietHoursEnd === quietEnd
-    );
-  };
-
-  const isHandlerSnapshotValid = useCallback((snapshot: ConfirmReceipt | null | undefined): snapshot is ConfirmReceipt => {
-    const live = liveRef.current;
-    if (!snapshot || !mountedRef.current || !live) return false;
-    return (
-      live.sessionToken === snapshot.sessionToken &&
-      live.contextVersion === snapshot.contextVersion &&
-      live.actor === snapshot.actor &&
-      live.role === snapshot.role &&
-      live.selectedZone === snapshot.timezone &&
-      live.quietStart === snapshot.quietHoursStart &&
-      live.quietEnd === snapshot.quietHoursEnd
-    );
-  }, []);
+  const isHandlerSnapshotValid = useCallback(
+    (snapshot: ConfirmReceipt | null | undefined): snapshot is ConfirmReceipt => {
+      const live = liveRef.current;
+      if (!snapshot || !mountedRef.current || !live) return false;
+      return (
+        live.sessionToken === snapshot.sessionToken &&
+        live.contextVersion === snapshot.contextVersion &&
+        live.actor === snapshot.actor &&
+        live.role === snapshot.role &&
+        live.selectedZone === snapshot.timezone &&
+        live.quietStart === snapshot.quietHoursStart &&
+        live.quietEnd === snapshot.quietHoursEnd
+      );
+    },
+    [],
+  );
 
   const makeSnapshot = (category: PushCategory): ConfirmReceipt | null => {
     if (!actor) return null;
@@ -138,18 +137,17 @@ function PushSettingsSession() {
     };
   };
 
-  const handleConfirm = useCallback((snapshot: ConfirmReceipt | null) => {
-    if (!isHandlerSnapshotValid(snapshot)) {
-      return;
-    }
-    setConfirmations((prev) => ({ ...prev, [snapshot.category]: snapshot }));
-    setPickerExpanded(false);
-    setFormError('');
-  }, [isHandlerSnapshotValid]);
-
   const reminderMutation = useMutation({
-    mutationFn: ({ type, enabled }: { type: ReminderCategory; enabled: boolean; startToken: symbol; startActor: string; startRole: string }) =>
-      reminderApi.set(type, enabled),
+    mutationFn: ({
+      type,
+      enabled,
+    }: {
+      type: ReminderCategory;
+      enabled: boolean;
+      startToken: symbol;
+      startActor: string;
+      startRole: string;
+    }) => reminderApi.set(type, enabled),
     onSuccess: (_data, vars) => {
       if (!mountedRef.current || liveRef.current?.sessionToken !== vars.startToken) return;
       void cache.invalidateQueries({ queryKey: ['reminder-preferences', vars.startActor, vars.startRole] });
@@ -163,24 +161,28 @@ function PushSettingsSession() {
     },
   });
 
-  const save = async (category: PushCategory, title: string, enabled: boolean, buttonSnapshot: ConfirmReceipt | null) => {
-    if (!isHandlerSnapshotValid(buttonSnapshot) || buttonSnapshot.category !== category || activePushOpRef.current !== null) {
+  const save = async (
+    category: PushCategory,
+    title: string,
+    enabled: boolean,
+    buttonSnapshot: ConfirmReceipt | null,
+  ) => {
+    if (
+      !isHandlerSnapshotValid(buttonSnapshot) ||
+      buttonSnapshot.category !== category ||
+      activePushOpRef.current !== null
+    ) {
       return;
     }
-    const current = query.data?.find((item) => item.eventType === category);
-    const categoryConfirm = confirmations[category];
-    const hasConfirmedForCategory = isHandlerSnapshotValid(categoryConfirm) && categoryConfirm.category === category;
-    const effectiveTimezone = hasConfirmedForCategory
-      ? categoryConfirm.timezone
-      : (!enabled && !quietStart && !quietEnd && current?.timezone ? current.timezone : '');
-
-    if (!effectiveTimezone || (enabled && !hasConfirmedForCategory)) {
-      setFormError(`Hãy xác nhận khung giờ áp dụng riêng cho mục "${title}" trước khi bật.`);
+    const effectiveTimezone = buttonSnapshot.timezone;
+    if (!effectiveTimezone) {
+      setFormError('Hãy chọn múi giờ cho ' + title + '.');
       return;
     }
     if (
       (quietStart === '') !== (quietEnd === '') ||
-      (quietStart && (!/^\d{2}:\d{2}$/.test(quietStart) || !/^\d{2}:\d{2}$/.test(quietEnd) || quietStart === quietEnd))
+      (quietStart &&
+        (!/^\d{2}:\d{2}$/.test(quietStart) || !/^\d{2}:\d{2}$/.test(quietEnd) || quietStart === quietEnd))
     ) {
       setFormError('Giờ yên tĩnh cần hai mốc HH:mm khác nhau hoặc để trống cả hai.');
       return;
@@ -201,18 +203,23 @@ function PushSettingsSession() {
 
     try {
       await pushApi.set(category, input);
-      if (!mountedRef.current || liveRef.current?.sessionToken !== startToken || activePushOpRef.current !== opId) {
+      if (
+        !mountedRef.current ||
+        liveRef.current?.sessionToken !== startToken ||
+        activePushOpRef.current !== opId
+      ) {
         return;
       }
-      setConfirmations((prev) => {
-        const next = { ...prev };
-        delete next[category];
-        return next;
-      });
+      setEditing(false);
+      invalidateContext();
       setFormError('');
       void cache.invalidateQueries({ queryKey });
     } catch (error) {
-      if (!mountedRef.current || liveRef.current?.sessionToken !== startToken || activePushOpRef.current !== opId) {
+      if (
+        !mountedRef.current ||
+        liveRef.current?.sessionToken !== startToken ||
+        activePushOpRef.current !== opId
+      ) {
         return;
       }
       if (error instanceof ApiError && [403, 404].includes(error.status)) {
@@ -231,7 +238,10 @@ function PushSettingsSession() {
   useEffect(() => {
     if (concealed) cache.removeQueries({ queryKey: ['push-preferences', actor, role] });
   }, [concealed, cache, actor, role]);
-  const reminderConcealed = reminderQuery.isError && reminderQuery.error instanceof ApiError && [403, 404].includes(reminderQuery.error.status);
+  const reminderConcealed =
+    reminderQuery.isError &&
+    reminderQuery.error instanceof ApiError &&
+    [403, 404].includes(reminderQuery.error.status);
   useEffect(() => {
     if (reminderConcealed) cache.removeQueries({ queryKey: ['reminder-preferences', actor, role] });
   }, [reminderConcealed, cache, actor, role]);
@@ -239,193 +249,295 @@ function PushSettingsSession() {
   const targetCategoryEntry = pushCategories.find(([cat]) => cat === targetCategory) ?? pushCategories[0];
   const activeTargetCategory = (targetCategoryEntry?.[0] ?? 'CHAT') as PushCategory;
   const activeTargetTitle = targetCategoryEntry?.[1] ?? 'Tin nhắn';
-  const targetConfirmation = confirmations[activeTargetCategory];
-  const targetConfirmed = isRenderConfirmed(targetConfirmation, activeTargetCategory);
-  const targetConfirmSnapshot = makeSnapshot(activeTargetCategory);
-  const pushBusy = savingPushOp !== null;
-  const reminderBusy = reminderMutation.isPending;
-
+  const settings = query.data?.find((item) => item.eventType === activeTargetCategory);
+  const shown = pushCategories.filter(([key]) => key !== 'APPOINTMENT' && key !== 'APPOINTMENT_REMINDER');
+  const subscribed = shown.filter(([key]) =>
+    query.data?.some((item) => item.eventType === key && item.enabled),
+  ).length;
+  const reminder = reminderQuery.data?.some((item) => item.type === 'WORKOUT_REMINDER' && item.enabled) ?? false;
+  const snapshot = makeSnapshot(activeTargetCategory);
+  const busy = savingPushOp !== null;
+  function open(cat: PushCategory) {
+    const original = query.data?.find((item) => item.eventType === cat);
+    invalidateContext();
+    setTargetCategory(cat);
+    setSelectedZone(original?.timezone || user?.timezone || resolveNewRecordDefaultTimezone());
+    setQuietStart(original?.quietHoursStart?.slice(0, 5) ?? '');
+    setQuietEnd(original?.quietHoursEnd?.slice(0, 5) ?? '');
+    setPickerExpanded(false);
+    setEditing(true);
+  }
+  function close() {
+    if (busy) return;
+    invalidateContext();
+    setEditing(false);
+  }
+  const toggler = (on: boolean) => {
+    invalidateContext();
+    setQuietStart(on ? '22:00' : '');
+    setQuietEnd(on ? '07:00' : '');
+  };
   return (
-    <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}>
-      <ScrollView testID="push-settings" contentContainerStyle={styles.content}>
-        <Text style={[styles.title, { color: theme.textPrimary }]}>Thông báo đẩy</Text>
-        <CoachingButton label="Quay lại thông báo" secondary onPress={() => screenBack(router, '/notifications')} />
-        <Text style={[styles.body, { color: theme.textSecondary }]}>
-          Mặc định tắt. Hộp thư trong ứng dụng vẫn hoạt động. Expo xác nhận ticket và nhà cung cấp; chúng không chứng minh thiết bị đã nhận hoặc bạn đã đọc.
-        </Text>
-        <CoachingCard>
-          <Text style={[styles.h2, { color: theme.textPrimary }]}>Nhắc lịch trong ứng dụng</Text>
-          <Text style={[styles.body, { color: theme.textSecondary }]}>
-            Mặc định tắt. Bật riêng từng loại; bật thông báo đẩy không tự bật nhắc trong ứng dụng.
-          </Text>
-          {reminderQuery.isPending ? <CoachingState busy title="Đang tải nhắc lịch" message="Vui lòng chờ." /> : null}
-          {reminderQuery.isError ? <CoachingState title="Không thể tải nhắc lịch" message="Vui lòng thử lại." onRetry={() => reminderQuery.refetch()} /> : null}
-          {!reminderQuery.isPending && !reminderQuery.isError
-            ? (['APPOINTMENT_REMINDER', 'WORKOUT_REMINDER'] as const).map((type) => {
-                const enabled = reminderQuery.data?.find((item) => item.type === type)?.enabled ?? false;
-                const title = type === 'APPOINTMENT_REMINDER' ? 'Lịch hẹn' : 'Buổi tập';
+    <SafeAreaView edges={['top', 'bottom']} style={s.screen}>
+      <ScrollView testID="push-settings" contentContainerStyle={s.container}>
+        <View style={s.top}>
+          <Pressable
+            accessibilityLabel="Quay lại thông báo"
+            accessibilityRole="button"
+            style={s.icon}
+            onPress={() => screenBack(router, '/notifications')}
+          >
+            <AppIcon name="back" color="white" />
+          </Pressable>
+          <Text style={s.heading}>Tùy chọn thông báo</Text>
+        </View>
+        <View style={s.content}>
+          <View style={[s.box, { padding: 16, gap: 7 }]}>
+            <View style={s.row}>
+              <AppIcon name="bell" color="#077F73" />
+              <Text style={s.label}>Trên điện thoại</Text>
+              {query.isSuccess && (
+                <Text style={s.accent}>
+                  {subscribed} / {shown.length} loại đang bật
+                </Text>
+              )}
+            </View>
+            <Text style={s.note}>Khi tắt thông báo đẩy, bạn vẫn xem được tin trong ứng dụng.</Text>
+          </View>
+          <Text style={s.section}>Nhắc trong ứng dụng</Text>
+          <View style={s.box}>
+            {reminderQuery.isPending ? (
+              <CoachingState busy title="Đang tải" message="Vui lòng chờ." />
+            ) : reminderQuery.isError ? (
+              <CoachingState
+                title="Chưa tải được"
+                message="Thử lại để xem cài đặt."
+                onRetry={() => reminderQuery.refetch()}
+              />
+            ) : (
+              <View style={[s.row, s.item]}>
+                <Text style={s.label}>Buổi tập</Text>
+                <Switch
+                  accessibilityLabel="Nhắc buổi tập trong ứng dụng"
+                  value={reminder}
+                  disabled={reminderMutation.isPending}
+                  trackColor={{ true: '#6343D7' }}
+                  onValueChange={(enabled) => {
+                    setFormError('');
+                    reminderMutation.mutate({
+                      type: 'WORKOUT_REMINDER',
+                      enabled,
+                      startActor: actor,
+                      startRole: role,
+                      startToken: sessionToken,
+                    });
+                  }}
+                />
+              </View>
+            )}
+          </View>
+          <Text style={s.section}>Thông báo đẩy</Text>
+          <View style={s.box}>
+            {query.isPending ? (
+              <CoachingState busy title="Đang tải" message="Vui lòng chờ." />
+            ) : query.isError ? (
+              <CoachingState
+                title="Chưa tải được"
+                message="Thử lại để xem tùy chọn."
+                onRetry={() => query.refetch()}
+              />
+            ) : (
+              shown.map(([cat, title]) => {
+                const current = query.data.find((item) => item.eventType === cat);
                 return (
-                  <View key={type}>
-                    <Text style={[styles.body, { color: theme.textSecondary }]}>
-                      {title}: {enabled ? 'Đang bật' : 'Đang tắt'}
-                    </Text>
-                    <CoachingButton
-                      label={`${enabled ? 'Tắt' : 'Bật'} nhắc ${title.toLowerCase()} trong ứng dụng`}
-                      busy={reminderBusy}
-                      disabled={reminderBusy}
-                      onPress={() => reminderMutation.mutate({ type, enabled: !enabled, startToken: sessionToken, startActor: actor, startRole: role })}
-                    />
-                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    key={cat}
+                    onPress={() => open(cat)}
+                    testID={'push-target-category-' + cat}
+                    style={({ pressed }) => [s.row, s.item, pressed && { backgroundColor: '#F7F4FF' }]}
+                  >
+                    <View style={{ flex: 1 }}>
+                      <Text style={s.label}>{title}</Text>
+                      {current?.enabled && !!current.quietHoursStart && (
+                        <Text style={s.note}>
+                          Yên tĩnh {current.quietHoursStart.slice(0, 5)} – {current.quietHoursEnd?.slice(0, 5)}
+                        </Text>
+                      )}
+                    </View>
+                    <Text style={current?.enabled ? s.accent : s.note}>{current?.enabled ? 'Bật' : 'Tắt'}</Text>
+                    <AppIcon name="chevron" size={18} color="#736F8E" />
+                  </Pressable>
                 );
               })
-            : null}
-        </CoachingCard>
-        {query.isPending ? <CoachingState busy title="Đang tải tùy chọn" message="Vui lòng chờ." /> : null}
-        {query.isError ? <CoachingState title="Không thể tải tùy chọn" message="Vui lòng thử lại." onRetry={() => query.refetch()} /> : null}
-        {!query.isError ? (
-          <View>
-            <TimezoneContextPicker
-              testIDPrefix="push-timezone"
-              label="Khung giờ giờ yên tĩnh"
-              value={selectedZone}
-              expanded={pickerExpanded}
-              onToggleExpanded={() => setPickerExpanded((v) => !v)}
-              extraTimezones={[...(query.data?.map((item) => item.timezone) ?? [])]}
-              onChange={(nextZone) => {
-                setSelectedZone(nextZone);
-                setPickerExpanded(false);
-                invalidateContext();
-              }}
-            />
-            {pushCategories.length > 1 ? (
-              <View style={localStyles.categoryRow} accessibilityRole="radiogroup" accessibilityLabel="Chọn loại thông báo để xác nhận khung giờ">
-                {pushCategories.map(([cat, title]) => {
-                  const active = cat === activeTargetCategory;
-                  return (
-                    <Pressable
-                      key={cat}
-                      testID={`push-target-category-${cat}`}
-                      accessibilityRole="radio"
-                      accessibilityState={{ checked: active, selected: active }}
-                      onPress={() => {
-                        setTargetCategory(cat);
-                        setFormError('');
-                      }}
-                      style={[
-                        localStyles.categoryChip,
-                        {
-                          borderColor: active ? theme.primary : theme.borderStrong,
-                          backgroundColor: active ? theme.brandSoft : theme.surface,
-                          borderWidth: active ? 2 : 1,
-                        },
-                      ]}
-                    >
-                      <Text style={[localStyles.categoryChipLabel, { color: active ? theme.primary : theme.textPrimary }]}>
-                        {active ? '✓ ' : ''}
-                        {title}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ) : null}
-            <Text testID="push-timezone-display" style={[styles.label, { color: theme.textPrimary }]}>
-              Trạng thái xác nhận cho {activeTargetTitle}:{' '}
-              {targetConfirmed
-                ? `Đã xác nhận ${formatTimezoneDisplay(targetConfirmation.timezone)}`
-                : `Chưa xác nhận (${formatTimezoneDisplay(selectedZone)})`}
-            </Text>
-            <CoachingButton
-              testID="push-confirm-timezone-button"
-              label={
-                targetConfirmed
-                  ? `Đã xác nhận ${formatTimezoneDisplay(targetConfirmation.timezone)} cho ${activeTargetTitle}`
-                  : `Xác nhận dùng ${formatTimezoneDisplay(selectedZone)} cho ${activeTargetTitle}`
-              }
-              secondary={targetConfirmed}
-              onPress={() => handleConfirm(targetConfirmSnapshot)}
-            />
-            <TextInput
-              accessibilityLabel="Giờ bắt đầu yên tĩnh HH:mm"
-              placeholder="Bắt đầu HH:mm (có thể bỏ trống)"
-              value={quietStart}
-              onChangeText={(value) => {
-                setQuietStart(value);
-                invalidateContext();
-              }}
-              style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
-            />
-            <TextInput
-              accessibilityLabel="Giờ kết thúc yên tĩnh HH:mm"
-              placeholder="Kết thúc HH:mm (có thể bỏ trống)"
-              value={quietEnd}
-              onChangeText={(value) => {
-                setQuietEnd(value);
-                invalidateContext();
-              }}
-              style={[styles.input, { color: theme.textPrimary, borderColor: theme.border }]}
-            />
-            <Text style={[styles.body, { color: theme.textSecondary }]}>
-              Nhắc lịch qua thông báo đẩy chỉ gửi sau giờ yên tĩnh nếu lịch chưa bắt đầu. Xác nhận riêng từng loại thông báo đẩy trước khi bật.
-            </Text>
+            )}
           </View>
-        ) : null}
-        {formError ? <CoachingState title="Chưa lưu được" message={formError} /> : null}
-        {!query.isPending && !query.isError
-          ? pushCategories.map(([category, title]) => {
-              const current = query.data?.find((item) => item.eventType === category);
-              const catConfirmation = confirmations[category];
-              const catConfirmed = isRenderConfirmed(catConfirmation, category);
-              const catConfirmSnapshot = makeSnapshot(category);
-              const catActionSnapshot = makeSnapshot(category);
-              return (
-                <CoachingCard key={category}>
-                  <Text style={[styles.h2, { color: theme.textPrimary }]}>{title}</Text>
-                  <Text style={[styles.body, { color: theme.textSecondary }]}>
-                    Thông báo đẩy: {current?.enabled ? 'Đang bật' : 'Đang tắt'}
-                    {current?.timezone ? ` · ${formatTimezoneDisplay(current.timezone)}` : ''}
-                  </Text>
-                  <CoachingButton
-                    testID={`push-confirm-category-button-${category}`}
-                    label={
-                      catConfirmed
-                        ? `Đã xác nhận ${formatTimezoneDisplay(catConfirmation.timezone)} cho ${title}`
-                        : `Xác nhận khung giờ cho ${title}`
-                    }
-                    secondary
-                    onPress={() => handleConfirm(catConfirmSnapshot)}
-                  />
-                  <CoachingButton
-                    label={current?.enabled ? `Tắt thông báo đẩy ${title}` : `Bật thông báo đẩy ${title}`}
-                    busy={pushBusy}
-                    disabled={pushBusy}
-                    onPress={() => void save(category, title, !current?.enabled, catActionSnapshot)}
-                  />
-                </CoachingCard>
-              );
-            })
-          : null}
+          {!editing && !!formError && (
+            <Text accessibilityRole="alert" style={s.error}>
+              {formError}
+            </Text>
+          )}
+          <Text style={[s.note, { marginTop: 12 }]}>Chọn từng loại để đặt giờ yên tĩnh và xác nhận múi giờ.</Text>
+        </View>
       </ScrollView>
+      {editing && query.isSuccess && (
+        <GymStarSheet title={activeTargetTitle} bottom onClose={close}>
+          <TimezoneContextPicker
+            testIDPrefix="push-timezone"
+            label="Múi giờ"
+            value={selectedZone}
+            disabled={busy}
+            expanded={pickerExpanded}
+            onToggleExpanded={() => setPickerExpanded((v) => !v)}
+            extraTimezones={query.data.map((item) => item.timezone)}
+            onChange={(zone) => {
+              setSelectedZone(zone);
+              setPickerExpanded(false);
+              invalidateContext();
+            }}
+          />
+          <View style={[s.row, { minHeight: 54 }]}>
+            <Text style={s.label}>Giờ yên tĩnh</Text>
+            <Switch
+              accessibilityLabel="Giờ yên tĩnh"
+              disabled={busy}
+              value={!!quietStart}
+              onValueChange={toggler}
+              trackColor={{ true: '#6343D7' }}
+            />
+          </View>
+          {!!quietStart && (
+            <View style={s.row}>
+              <ClockField
+                title="Từ"
+                time={quietStart}
+                disabled={busy}
+                change={(v) => {
+                  invalidateContext();
+                  setQuietStart(v);
+                }}
+              />
+              <ClockField
+                title="Đến"
+                time={quietEnd}
+                disabled={busy}
+                change={(v) => {
+                  invalidateContext();
+                  setQuietEnd(v);
+                }}
+              />
+            </View>
+          )}
+          <Text style={s.note}>
+            Áp dụng cho {activeTargetTitle.toLowerCase()} theo {formatTimezoneDisplay(selectedZone)}. Điện thoại có
+            thể hỏi quyền hiển thị thông báo khi bật.
+          </Text>
+          {!!formError && (
+            <Text accessibilityRole="alert" style={s.error}>
+              {formError}
+            </Text>
+          )}
+          <CoachingButton
+            testID="push-confirm-timezone-button"
+            label={settings?.enabled ? 'Xác nhận thay đổi' : 'Xác nhận và bật'}
+            busy={busy}
+            disabled={busy}
+            onPress={() => void save(activeTargetCategory, activeTargetTitle, true, snapshot)}
+          />
+          {settings?.enabled && (
+            <CoachingButton
+              testID="push-disable"
+              label="Tắt loại thông báo này"
+              secondary
+              disabled={busy}
+              onPress={() => void save(activeTargetCategory, activeTargetTitle, false, snapshot)}
+            />
+          )}
+        </GymStarSheet>
+      )}
     </SafeAreaView>
   );
 }
 
-const localStyles = StyleSheet.create({
-  categoryRow: {
+function ClockField({
+  title,
+  time,
+  disabled,
+  change,
+}: {
+  title: string;
+  time: string;
+  disabled: boolean;
+  change: (time: string) => void;
+}) {
+  const fields = time.split(':').map(Number);
+  const step = (i: number, delta: number) => {
+    const max = i === 0 ? 24 : 60;
+    const next = fields.map((n, j) => (i === j ? (n + delta + max) % max : n));
+    change(next.map((n) => String(n).padStart(2, '0')).join(':'));
+  };
+  return (
+    <View style={{ flex: 1, alignItems: 'center', backgroundColor: '#F5F3FC', borderRadius: 16 }}>
+      <Text style={[s.note, { marginTop: 9 }]}>{title}</Text>
+      <View style={s.row}>
+        {fields.map((n, i) => (
+          <View key={i} style={{ alignItems: 'center' }}>
+            {[1, -1].map((delta) => (
+              <React.Fragment key={delta}>
+                {delta === -1 && <Text style={s.section}>{String(n).padStart(2, '0')}</Text>}
+                <Pressable
+                  disabled={disabled}
+                  style={s.icon}
+                  accessibilityRole="button"
+                  accessibilityLabel={title + ' ' + (delta > 0 ? 'tăng ' : 'giảm ') + (i ? '5 phút' : 'giờ')}
+                  onPress={() => step(i, delta * (i ? 5 : 1))}
+                >
+                  <AppIcon name={delta > 0 ? 'up' : 'down'} color="#5D3BCD" size={18} />
+                </Pressable>
+              </React.Fragment>
+            ))}
+          </View>
+        ))}
+      </View>
+      <Text style={[s.accent, { marginBottom: 8 }]}>{time}</Text>
+    </View>
+  );
+}
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#F8F7FD' },
+  container: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 32 },
+  top: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginVertical: spacing.xs,
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#6645D5',
+    padding: 16,
+    paddingBottom: 38,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
-  categoryChip: {
-    minHeight: layout.minimumTouchTarget,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+  heading: { color: 'white', fontSize: 21, fontWeight: '700', flex: 1 },
+  icon: {
+    minWidth: 44,
+    minHeight: 44,
+    borderRadius: 24,
+    alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#FFFFFF22',
   },
-  categoryChipLabel: {
-    ...typography.bodySmall,
-    fontFamily: fontFamily.semiBold, fontWeight: '600',
+  content: { paddingHorizontal: 17, marginTop: -23 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  label: { color: '#211C40', fontSize: 15, fontWeight: '600', flexShrink: 1, flexGrow: 1 },
+  note: { color: '#66617C', fontSize: 13, lineHeight: 19 },
+  accent: { color: '#5C3ACD', fontWeight: '700', fontSize: 13 },
+  error: { color: '#B12142', fontSize: 14, marginTop: 8 },
+  box: { backgroundColor: 'white', borderWidth: 1, borderColor: '#EBE8F8', borderRadius: 20, overflow: 'hidden' },
+  item: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    minHeight: 52,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: '#EEEBF5',
   },
+  section: { fontSize: 18, color: '#211C40', fontWeight: '700', marginTop: 18, marginBottom: 10 },
 });

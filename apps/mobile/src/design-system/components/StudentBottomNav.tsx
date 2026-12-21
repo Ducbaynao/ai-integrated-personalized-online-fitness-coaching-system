@@ -1,5 +1,6 @@
+import { InvitationContext } from '@/features/chat/connectionData';
 import React, { useContext } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -41,6 +42,7 @@ export type StudentBottomNavProps = {
 
 export function StudentBottomNav({ activeTab, allowActiveTabPress = false }: StudentBottomNavProps) {
   const router = useRouter();
+  const {pending} = useContext(InvitationContext);
   const tabShell = useStudentTabShell();
   const insets = useContext(SafeAreaInsetsContext) ?? { top: 0, right: 0, bottom: 0, left: 0 };
   const { status, user, activeCapability } = useAuth();
@@ -105,7 +107,7 @@ export function StudentBottomNav({ activeTab, allowActiveTabPress = false }: Stu
               key={item.key}
               testID={item.testID}
               accessibilityRole="tab"
-              accessibilityLabel={item.label}
+              accessibilityLabel={pending && item.key==='messages'?'Tin nhắn, có lời mời':item.label}
               accessibilityState={{ selected: isActive }}
               onPress={() => handleNavigate(item)}
               {...webTooltipProps}
@@ -125,9 +127,14 @@ export function StudentBottomNav({ activeTab, allowActiveTabPress = false }: Stu
             >
               <AppIcon
                 name={item.icon}
-                size={isChatbot ? 30 : 24}
+                size={isChatbot ? 24 : 22}
                 color={isChatbot ? colors.neutral[0] : isActive ? activeIcon : inactiveIcon}
               />
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.25} style={{fontSize:10,fontWeight:'600',color:isChatbot?'white':isActive?activeIcon:inactiveIcon}}>
+                {({home:'Trang chủ',personalize:'Lịch',chatbot:'Trợ lý',messages:'Tin nhắn',profile:'Cá nhân'})[item.key]}
+              </Text>
+              {pending && item.key==='messages' && <View testID="pending-invitation-dot"
+                style={{position:'absolute',top:5,right:'22%',width:11,height:11,borderRadius:6,backgroundColor:'#BE2455',borderColor:'white',borderWidth:1}}/>}
             </Pressable>
           );
         })}
@@ -167,7 +174,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   regularButton: {
-    width: 48,
+    flex: 1,
     height: 48,
     borderRadius: radius.lg,
   },
@@ -176,7 +183,7 @@ const styles = StyleSheet.create({
     height: 62,
     borderRadius: 22,
     borderWidth: 4,
-    marginTop: -26,
+    marginTop: -16,
     shadowColor: '#7055DB',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.28,

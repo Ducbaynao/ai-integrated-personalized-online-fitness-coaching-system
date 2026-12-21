@@ -6,6 +6,24 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MealPlanChatPreferencesTest {
+    @Test void retryDoesNotBecomeAFoodPreference() {
+        var initial = MealPlanChatPreferences.merge("Tăng cơ. Tôi dị ứng với tôm.", Map.of());
+        var retry = MealPlanChatPreferences.merge("Thử lại phần ăn", initial);
+        assertThat(retry).isEqualTo(initial);
+        var corrected = MealPlanChatPreferences.merge("Thử lại phần ăn, tôi dị ứng với đậu phộng.", retry);
+        assertThat(corrected.get("allergies").toString()).contains("shrimp", "peanut");
+    }
+
+    @Test void recognizesUserGoalsWithoutTreatingNegationsOrAllergyAnswersAsGoals() {
+        assertThat(MealPlanChatPreferences.goal("Tôi không muốn giảm cân.")).isNull();
+        assertThat(MealPlanChatPreferences.goal("không dị ứng")).isNull();
+        assertThat(MealPlanChatPreferences.goal("TANG CO")).isEqualTo("Tăng cơ");
+        assertThat(MealPlanChatPreferences.goal("Ăn nhiều chất xơ")).isEqualTo("Nhiều chất xơ");
+        assertThat(MealPlanChatPreferences.goal("Không có mục tiêu cụ thể")).isEqualTo("Không có mục tiêu cụ thể");
+        assertThat(MealPlanChatPreferences.goal("Thực đơn 2.100 kcal mỗi ngày")).isEqualTo("2.100 kcal");
+        assertThat(MealPlanChatPreferences.goalFrom(List.of("Tăng cơ","Giữ cân", "Không có dị ứng"))).isEqualTo("Giữ cân");
+    }
+
     @Test void distinguishesUnknownFromExplicitNoneAndPreservesFreeTextAndCustomFoods() {
         var unknown = MealPlanChatPreferences.merge("Đề xuất thực đơn. Ưu tiên cá, ít dầu và dễ nấu", Map.of());
         assertThat(unknown.get("noAllergiesReported")).isEqualTo(false);

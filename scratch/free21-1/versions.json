@@ -1,0 +1,546 @@
+[
+  {
+    "draft": "487120fa-9016-4737-a2a5-3aa56337e3d1",
+    "rev": 1,
+    "payload": {
+      "preferences": {
+        "trainingLocation": "HOME",
+        "excludedEquipment": [
+          "DUMBBELL"
+        ]
+      },
+      "contextBuiltAt": "2026-12-20T21:01:51.397217700Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "trainingLocation": "REQUEST_PROVIDED",
+        "excludedEquipment": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "UNKNOWN",
+        "preferredSessionMinutes": "UNKNOWN"
+      }
+    },
+    "missing": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes",
+      "equipment"
+    ]
+  },
+  {
+    "draft": "487120fa-9016-4737-a2a5-3aa56337e3d1",
+    "rev": 2,
+    "payload": {
+      "preferences": {
+        "trainingLocation": "HOME",
+        "excludedEquipment": [
+          "DUMBBELL"
+        ],
+        "preferredDaysPerWeek": 3
+      },
+      "contextBuiltAt": "2026-12-20T21:01:52.842237600Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "trainingLocation": "REQUEST_PROVIDED",
+        "excludedEquipment": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "UNKNOWN"
+      }
+    },
+    "missing": [
+      "preferredSessionMinutes",
+      "equipment"
+    ]
+  },
+  {
+    "draft": "487120fa-9016-4737-a2a5-3aa56337e3d1",
+    "rev": 3,
+    "payload": {
+      "preferences": {
+        "trainingLocation": "HOME",
+        "excludedEquipment": [
+          "DUMBBELL"
+        ],
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 60
+      },
+      "contextBuiltAt": "2026-12-20T21:01:54.687974500Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "trainingLocation": "REQUEST_PROVIDED",
+        "excludedEquipment": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      }
+    },
+    "missing": [
+      "equipment"
+    ]
+  },
+  {
+    "draft": "487120fa-9016-4737-a2a5-3aa56337e3d1",
+    "rev": 4,
+    "payload": {
+      "preferences": {
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "trainingLocation": "HOME",
+        "excludedEquipment": [
+          "DUMBBELL"
+        ],
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 60
+      },
+      "contextBuiltAt": "2026-12-20T21:01:56.144328900Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "trainingLocation": "REQUEST_PROVIDED",
+        "excludedEquipment": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      }
+    },
+    "missing": [
+      "equipment"
+    ]
+  },
+  {
+    "draft": "012d9cdb-d0b1-421d-b6f5-89094a763ee3",
+    "rev": 1,
+    "payload": {
+      "days": {
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Biceps Curl",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Biceps Curl",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "cb5d26af-95c2-449e-93f2-61f3287e3f21",
+              "catalogVariationId": "23cff299-4b65-4fb9-8a89-b6516a299ebf"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "a617021f-dc18-4c3d-b644-bd6f31fc82b6",
+              "catalogVariationId": "4b7ab695-0148-42a4-bd95-f60df2b644cf"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Calf Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Calf Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "21823b06-d3a6-4347-ada8-8c504e1e0293",
+              "catalogVariationId": "3c8d1335-5781-49ae-9768-045df407645c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "exercises": [],
+          "isRestDay": true
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "1f0de0df-bd22-4170-85b1-51a24e1a1041",
+              "catalogVariationId": "1ee17fd3-563d-4e0c-abaa-3cdc613414cf"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "af8cc797-dea2-4894-a04a-ab3c9ca1bf01",
+              "catalogVariationId": "cf8e0b4c-7a86-4264-83b6-b9aa3e0d4d41"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "517775dd-5147-4109-b432-6cec508cb6e7",
+              "catalogVariationId": "ac86756f-d182-43c7-87c7-944ad5d50a73"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-25": {
+          "date": "2026-12-25",
+          "exercises": [],
+          "isRestDay": true
+        },
+        "2026-12-26": {
+          "date": "2026-12-26",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-26-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-26",
+              "displayName": "Reverse Lunge",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Reverse Lunge",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "2de270a9-82e1-41a7-8b74-1b37c518f388",
+              "catalogVariationId": "cb260d9d-7e8f-4947-b8c9-5f5020065a59"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:22",
+              "count": 10,
+              "itemId": "wf21-2026-12-26-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-26",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "fafa1da5-c0ba-404c-ac0e-dff6b1dd1882",
+              "catalogVariationId": "f8c89b56-002a-48f1-af1c-216087e2fc6c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-27": {
+          "date": "2026-12-27",
+          "exercises": [],
+          "isRestDay": true
+        },
+        "2026-12-28": {
+          "date": "2026-12-28",
+          "exercises": [],
+          "isRestDay": true
+        },
+        "2026-12-29": {
+          "date": "2026-12-29",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-29-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-29",
+              "displayName": "Shoulder Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Shoulder Press",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "0753d93e-9bfc-4354-8ed6-036b968f04b9",
+              "catalogVariationId": "e6a7c2a7-d69a-434f-a9cd-8cb194fcdc61"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-29-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-29",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "a617021f-dc18-4c3d-b644-bd6f31fc82b6",
+              "catalogVariationId": "4b7ab695-0148-42a4-bd95-f60df2b644cf"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-29-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-29",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "af8cc797-dea2-4894-a04a-ab3c9ca1bf01",
+              "catalogVariationId": "cf8e0b4c-7a86-4264-83b6-b9aa3e0d4d41"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-30": {
+          "date": "2026-12-30",
+          "exercises": [],
+          "isRestDay": true
+        },
+        "2026-12-31": {
+          "date": "2026-12-31",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-31-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-31",
+              "displayName": "Biceps Curl",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Biceps Curl",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "cb5d26af-95c2-449e-93f2-61f3287e3f21",
+              "catalogVariationId": "23cff299-4b65-4fb9-8a89-b6516a299ebf"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-31-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-31",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "1f0de0df-bd22-4170-85b1-51a24e1a1041",
+              "catalogVariationId": "1ee17fd3-563d-4e0c-abaa-3cdc613414cf"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-31-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-31",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "517775dd-5147-4109-b432-6cec508cb6e7",
+              "catalogVariationId": "ac86756f-d182-43c7-87c7-944ad5d50a73"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2027-01-01": {
+          "date": "2027-01-01",
+          "exercises": [],
+          "isRestDay": true
+        },
+        "2027-01-02": {
+          "date": "2027-01-02",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2027-01-02-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-02",
+              "displayName": "Calf Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Calf Raise",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "21823b06-d3a6-4347-ada8-8c504e1e0293",
+              "catalogVariationId": "3c8d1335-5781-49ae-9768-045df407645c"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:22",
+              "count": 10,
+              "itemId": "wf21-2027-01-02-2",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-02",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "fafa1da5-c0ba-404c-ac0e-dff6b1dd1882",
+              "catalogVariationId": "f8c89b56-002a-48f1-af1c-216087e2fc6c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2027-01-03": {
+          "date": "2027-01-03",
+          "exercises": [],
+          "isRestDay": true
+        },
+        "2027-01-04": {
+          "date": "2027-01-04",
+          "exercises": [],
+          "isRestDay": true
+        }
+      },
+      "summary": "Lập kế hoạch tập luyện cho các ngày cụ thể.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 45
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T21:02:04.305262600Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái null; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:null"
+          }
+        ],
+        "planDigest": "79fea53d2f72a6ddce95b3b43e9c7a3b42bc0773be315ea97eb8241ddac4187a",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T21:02:09.130545200Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "coachingMode": "SELF_DIRECTED",
+          "plannerDates": [],
+          "inbodyReportId": "NONE",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_null"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "47c0e4a34dc36b78aeb5605baca7c2a9340978bc78ea48af5010ae83c98a8c19",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 1,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  }
+]

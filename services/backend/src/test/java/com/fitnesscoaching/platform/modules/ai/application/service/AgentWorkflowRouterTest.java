@@ -27,6 +27,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class AgentWorkflowRouterTest {
+    @Test
+    void naturalGymAndMenuRequestKeepsBothParts() {
+        var intent = PlanIntent.parse("Tôi muốn tập gym trong 7 ngày từ t2 tuần sau tại nhà, không có tạ. Đồng thời lên thực đơn cho tôi, tôi thích ăn thịt bò",
+                fixedTimeContext(), new AgentDateResolver());
+        assertEquals(Boolean.TRUE, intent.reply().values().get("bodyweightOnly"));
+        assertEquals(PlanIntent.Action.CREATE,intent.action());
+        assertEquals(AgentWorkflowRouter.PlanContent.BOTH,intent.domain());
+    }
     @org.junit.jupiter.api.Test
     void resolvesPlanContentBeforeRouting() {
         var router = new AgentWorkflowRouter(new AgentDateResolver(), mock(WorkflowIntentFallbackClassifier.class),true,true,true);
@@ -342,5 +350,15 @@ class AgentWorkflowRouterTest {
         StructuredIntentClassifier down=(text,remaining)->{throw new IllegalStateException();};
         assertEquals("WF_PROVIDER_ERROR",new AgentWorkflowRouter(new AgentDateResolver(),down,true)
                 .route("làm giúp tôi",false,fixedTimeContext(),defaultBudget(),List::of).reasonCode());
+    }
+
+    @org.junit.jupiter.api.Test
+    void recognizesMealFollowUpsWithoutReinterpretingSeparateRequests() {
+        for (String message : java.util.List.of("lên cả thực đơn cho tôi đi tôi thích ăn thịt bò",
+                "lập kèm thực đơn", "tạo luôn thực đơn", "lên thực đơn cho mình nữa"))
+            org.assertj.core.api.Assertions.assertThat(AgentWorkflowRouter.requestsCompanionMeals(message)).as(message).isTrue();
+        for (String message : java.util.List.of("đừng lên cả thực đơn", "lên thực đơn riêng",
+                "tạo lịch tập và lên thực đơn", "tại sao phải lên thực đơn?"))
+            org.assertj.core.api.Assertions.assertThat(AgentWorkflowRouter.requestsCompanionMeals(message)).as(message).isFalse();
     }
 }

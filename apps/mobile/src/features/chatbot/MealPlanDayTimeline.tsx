@@ -22,8 +22,8 @@ const slots: Record<string, { label: string }> = {
 
 export const DashboardPhase = React.createContext<'past' | 'future' | 'unknown' | 'now' | null>(null);
 
-export function TimelineRow({ time, hideTag, workout = false, suggested, last, children, testID }: {
-  time: string; hideTag?: boolean; workout?: boolean; suggested?: boolean; last: boolean; children: React.ReactNode; testID?: string;
+export function TimelineRow({ time, endTime, hideTag, workout = false, suggested, last, children, testID }: {
+  time: string; endTime?: string; hideTag?: boolean; workout?: boolean; suggested?: boolean; last: boolean; children: React.ReactNode; testID?: string;
 }) {
   const phase = React.useContext(DashboardPhase);
   const { fontScale } = useWindowDimensions();
@@ -40,6 +40,7 @@ export function TimelineRow({ time, hideTag, workout = false, suggested, last, c
   return <View testID={testID} style={styles.row}>
     <View style={styles.rail}>
       <Text style={styles.time}>{time || 'Chưa chọn giờ'}</Text>
+      {endTime && <Text style={styles.timeHint}>{'đến ' + endTime}</Text>}
       {suggested ? <Text style={styles.timeHint}>Gợi ý</Text> : null}
     </View>
     <View style={styles.track}>

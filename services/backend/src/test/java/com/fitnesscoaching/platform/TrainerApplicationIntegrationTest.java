@@ -53,11 +53,30 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import java.time.Duration;
+
+@Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class TrainerApplicationIntegrationTest {
 
+    @Container
+    private static final GenericContainer<?> s3 = new GenericContainer<>(
+            "adobe/s3mock@sha256:ab01a6946750f451ca215a47e91030695b260e4003b8a5a6201d25029b8fca92")
+            .withEnv("COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS", "fitness-media")
+            .withExposedPorts(9090)
+            .waitingFor(Wait.forHttp("/favicon.ico").forPort(9090));
+
+    @Container
+    private static final GenericContainer<?> clamd = new GenericContainer<>(
+            "clamav/clamav@sha256:3bba6dd5ac6663d55b80f86a3126e146612d93b593cc2617188d13f637d91260")
+            .withExposedPorts(3310)
+            .waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.ofMinutes(4)));
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(
             DockerImageName.parse("pgvector/pgvector:pg18").asCompatibleSubstituteFor("postgres")
     )
@@ -71,6 +90,12 @@ class TrainerApplicationIntegrationTest {
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
+        registry.add("chat.attachments.s3.endpoint", () -> "http://" + s3.getHost() + ":" + s3.getMappedPort(9090));
+        registry.add("chat.attachments.s3.bucket", () -> "fitness-media");
+        registry.add("chat.attachments.s3.access-key", () -> "test");
+        registry.add("chat.attachments.s3.secret-key", () -> "test");
+        registry.add("chat.attachments.clamd.host", clamd::getHost);
+        registry.add("chat.attachments.clamd.port", () -> clamd.getMappedPort(3310));
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -107,7 +132,7 @@ class TrainerApplicationIntegrationTest {
         try (Connection conn = jdbcTemplate.getDataSource().getConnection()) {
             String actualUrl = conn.getMetaData().getURL();
             int containerPort = postgres.getMappedPort(5432);
-            if (!actualUrl.contains(":" + containerPort) || actualUrl.contains(":5433")) {
+            if (!actualUrl.split("[?]", 2)[0].equals(postgres.getJdbcUrl().split("[?]", 2)[0]) || containerPort == 5433) {
                 throw new IllegalStateException(
                         "DANGER: Test is pointing to live database! URL: " + actualUrl);
             }
@@ -186,6 +211,16 @@ class TrainerApplicationIntegrationTest {
                 VALUES (?, ?, ?)
                 """, certId, trainerId, name);
         return certId;
+    }
+
+    private byte[] certificateBytes() {
+        byte[] pdf = new byte[1024];
+        System.arraycopy("%PDF-1.7".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, pdf, 0, 8);
+        return pdf;
+    }
+
+    private String certificateBody(UUID trainer, String note) {
+        return "{\"documentMediaIds\":[\"" + createMediaFile(trainer, "certificate.pdf") + "\"],\"applicantNote\":\"" + note + "\"}";
     }
 
     private UUID createMediaFile(UUID ownerId, String filename) {
@@ -296,7 +331,7 @@ class TrainerApplicationIntegrationTest {
         mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content(certificateBody(userId, "")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status", is("PENDING")));
 
@@ -348,14 +383,14 @@ class TrainerApplicationIntegrationTest {
         mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content(certificateBody(trainerId, "")))
                 .andExpect(status().isCreated());
 
         // Second submission fails with 409
         mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content(certificateBody(trainerId, "")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.errorCode", is("TRAINER_APPLICATION_ALREADY_ACTIVE")));
     }
@@ -422,7 +457,7 @@ class TrainerApplicationIntegrationTest {
         mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + tokenA)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"applicantNote\": \"Trainer A application\"}"))
+                        .content(certificateBody(trainerA, "Trainer A application")))
                 .andExpect(status().isCreated());
 
         // Trainer A can see their application
@@ -445,6 +480,7 @@ class TrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "trainer-concurrent", TrainerVerificationStatus.NOT_SUBMITTED);
         String token = generateToken(trainerId, "concurrent@example.com", List.of("TRAINER"));
+        String body = certificateBody(trainerId, "");
 
         int concurrency = 2;
         ExecutorService executor = Executors.newFixedThreadPool(concurrency);
@@ -462,7 +498,7 @@ class TrainerApplicationIntegrationTest {
                     MvcResult result = mockMvc.perform(post("/api/v1/trainer-applications")
                                     .header("Authorization", "Bearer " + token)
                                     .contentType(MediaType.APPLICATION_JSON)
-                                    .content("{}"))
+                                    .content(body))
                             .andReturn();
 
                     int resStatus = result.getResponse().getStatus();
@@ -532,7 +568,7 @@ class TrainerApplicationIntegrationTest {
         mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"applicantNote\":\"Resubmitting with updated details.\"}"))
+                        .content(certificateBody(trainerId, "Resubmitting with updated details.")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status", is("PENDING")))
                 .andExpect(jsonPath("$.trainerId", is(trainerId.toString())));
@@ -586,11 +622,21 @@ class TrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "e2e-coach", TrainerVerificationStatus.NOT_SUBMITTED, true);
         String trainerToken = generateToken(trainerId, "e2e-coach@example.com", List.of("TRAINER"));
+        mockMvc.perform(get("/api/v1/trainer-applications/me/approval-impact")
+                        .header("Authorization", "Bearer " + trainerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasCoach", is(false)))
+                .andExpect(jsonPath("$.hasPendingInvitations", is(false)));
+        mockMvc.perform(post("/api/v1/trainer-applications")
+                        .header("Authorization", "Bearer " + trainerToken)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field", is("documentMediaIds")));
 
         MvcResult submitResult = mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + trainerToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"applicantNote\":\"First attempt application\"}"))
+                        .content(certificateBody(trainerId, "First attempt application")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status", is("PENDING")))
                 .andReturn();
@@ -618,17 +664,30 @@ class TrainerApplicationIntegrationTest {
                 .andExpect(jsonPath("$.status", is("REJECTED")))
                 .andExpect(jsonPath("$.rejectionReason", is("Certificates are illegible. Please re-upload.")))
                 .andExpect(jsonPath("$.reviewNotes").doesNotExist());
+        byte[] pdf = certificateBytes();
+        var uploaded = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .multipart("/api/v1/trainer-applications/documents")
+                .file(new org.springframework.mock.web.MockMultipartFile("file", "certificate.pdf", "application/pdf", pdf))
+                .header("Authorization", "Bearer " + trainerToken))
+                .andExpect(status().isCreated()).andReturn();
+        String replacement = objectMapper.readTree(uploaded.getResponse().getContentAsString()).get("id").asText();
+
 
         // Step 4: Trainer resubmits application
         MvcResult resubmitResult = mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + trainerToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"applicantNote\":\"Re-uploaded clear high-res certificates.\"}"))
+                        .content("{\"documentMediaIds\":[\"" + replacement + "\"],\"applicantNote\":\"Re-uploaded clear high-res certificates.\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status", is("PENDING")))
                 .andReturn();
 
         UUID app2Id = UUID.fromString(new ObjectMapper().readTree(resubmitResult.getResponse().getContentAsString()).get("id").asText());
+        mockMvc.perform(get("/api/v1/admin/trainer-applications/" + app2Id + "/documents/" + replacement + "/download")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().bytes(pdf));
+
 
         // Verify unverified trainer does NOT appear in public coaching discovery
         UUID studentId = createActiveUser("student-seeker@example.com");
@@ -843,7 +902,7 @@ class TrainerApplicationIntegrationTest {
                                 }
                                 """.formatted(frontId, frontId, faceId)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].field", is("faceCaptureMediaId")));
+                .andExpect(jsonPath("$.fieldErrors[0].field", is("documentMediaIds")));
 
         // Invalid: yearsExperience exceeds computed age (age ~ 26, exp 30)
         mockMvc.perform(post("/api/v1/trainer-applications")
@@ -863,7 +922,7 @@ class TrainerApplicationIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors[0].field", is("yearsExperience")));
 
-        // Valid structured submission with 3 distinct identity images
+        // Structured submission requires a professional certificate.
         String validBody = """
                 {
                   "fullName": "Nguyen Ngoc Anh",
@@ -875,12 +934,10 @@ class TrainerApplicationIntegrationTest {
                   "specialties": "Tang co, giam mo",
                   "bio": "Co 3.5 nam huan luyen ca nhan",
                   "achievements": "Top 5 PT 2025",
-                  "idCardFrontMediaId": "%s",
-                  "idCardBackMediaId": "%s",
-                  "faceCaptureMediaId": "%s",
+                  "documentMediaIds": ["%s"],
                   "submissionKey": "retry-key-2"
                 }
-                """.formatted(frontId, backId, faceId);
+                """.formatted(mediaId);
 
         MvcResult firstSubmit = mockMvc.perform(post("/api/v1/trainer-applications")
                         .header("Authorization", "Bearer " + token)
@@ -891,7 +948,7 @@ class TrainerApplicationIntegrationTest {
                 .andExpect(jsonPath("$.gender", is("FEMALE")))
                 .andExpect(jsonPath("$.contactEmail", is("ngocanh.pt@example.com")))
                 .andExpect(jsonPath("$.yearsExperience", is(3.5)))
-                .andExpect(jsonPath("$.documents", hasSize(3)))
+                .andExpect(jsonPath("$.documents", hasSize(1)))
                 .andReturn();
 
         String createdId = objectMapper.readTree(firstSubmit.getResponse().getContentAsString()).get("id").asText();
@@ -914,7 +971,7 @@ class TrainerApplicationIntegrationTest {
                 .andExpect(jsonPath("$.fullName", is("Nguyen Ngoc Anh")))
                 .andExpect(jsonPath("$.gender", is("FEMALE")))
                 .andExpect(jsonPath("$.dateOfBirth", is("2000-05-10")))
-                .andExpect(jsonPath("$.documents", hasSize(3)));
+                .andExpect(jsonPath("$.documents", hasSize(1)));
 
         // Cross-user access to private verification media must be rejected
         UUID otherUserId = createActiveUser("intruder-doc@example.com");
@@ -927,7 +984,7 @@ class TrainerApplicationIntegrationTest {
 
     @Test
     @DisplayName("Collection session binding: rejects submission mixing identity images from different sessions")
-    void identityCollectionSessionMismatch_rejected() throws Exception {
+    void historicalIdentityPhotosAreNotCertificates_rejected() throws Exception {
         UUID trainerId = createActiveUser("session-bind@example.com");
         assignRole(trainerId, "STUDENT");
         assignRole(trainerId, "TRAINER");
@@ -973,13 +1030,10 @@ class TrainerApplicationIntegrationTest {
                                   "contactEmail": "ngocanh.pt@example.com",
                                   "contactPhone": "0901234567",
                                   "yearsExperience": 2.0,
-                                  "idCardFrontMediaId": "%s",
-                                  "idCardBackMediaId": "%s",
-                                  "faceCaptureMediaId": "%s",
-                                  "collectionSessionId": "sess-1"
+                                  "documentMediaIds": ["%s","%s","%s"]
                                 }
                                 """.formatted(frontId, backId, faceId)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors[0].code", is("INVALID_COLLECTION_SESSION")));
+                .andExpect(jsonPath("$.fieldErrors[0].code", is("INVALID_MEDIA")));
     }
 }

@@ -1,0 +1,26 @@
+{
+  "counts_before": {
+    "workout_plans": 2,
+    "planned_workouts": 3,
+    "workout_session_logs": 1,
+    "ai_recommendations": 0
+  },
+  "counts_after": {
+    "workout_plans": 2,
+    "planned_workouts": 3,
+    "workout_session_logs": 1,
+    "ai_recommendations": 0
+  },
+  "row_counts_unchanged_in_checked_tables": true,
+  "mutation_check_scope": "COUNT(*)_ONLY_4_TABLES_ISOLATED_DB",
+  "mutation_check_limitation": "Unchanged COUNT(*) across checked tables does not rule out UPDATE or compensating DELETE+INSERT mutations; interpret alongside proposal_disabled_status=DENIED.",
+  "auth_preflight": {
+    "cross_user_get_conv": 403,
+    "cross_user_send_turn": 403,
+    "forged_subject_create_conv": 403,
+    "unlinked_trainer_create_conv": 403,
+    "gateway_forged_subject": 403,
+    "proposal_disabled_status": "DENIED",
+    "paid_calls": 0
+  }
+}

@@ -38,11 +38,11 @@ export function currentDraft(view: WorkflowDraftView | undefined, summary: NonNu
 
 export function questionIssue(question: string): string | null {
   const size = countCodePoints(question.trim());
-  return size < 5 ? 'Hãy nhập câu hỏi từ 5 ký tự.' : size > 1000 ? 'Câu hỏi tối đa 1.000 ký tự.' : null;
+  return size === 0 ? 'Hãy nhập tin nhắn.' : size > 1000 ? 'Câu hỏi tối đa 1.000 ký tự.' : null;
 }
 export function chatbotError(error: unknown): string {
   if (error instanceof QaJobError) return qaJobMessage(error.job);
-  if (error instanceof AiKnowledgeValidationError) return 'Câu hỏi cần từ 5 đến 1.000 ký tự.';
+  if (error instanceof AiKnowledgeValidationError) return 'Tin nhắn cần từ 1 đến 1.000 ký tự.';
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Phiên đăng nhập cần được xác thực lại. Hãy đăng nhập rồi mở lại ChatGiHiHi.';
     if (error.status === 403) return 'Bạn không có quyền tiếp tục cuộc trò chuyện này. Hãy kiểm tra tài khoản hoặc mở cuộc trò chuyện mới.';
@@ -109,7 +109,7 @@ export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraft
         failed: true,
       };
     }
-    if (turn.reasonCode === 'WF_GENERATOR_OUTPUT_INVALID' || turn.reasonCode === 'WF_BUDGET_EXCEEDED') {
+    if (turn.reasonCode === 'WF_PROVIDER_INVALID_OUTPUT' || turn.reasonCode === 'WF_GENERATOR_OUTPUT_INVALID' || turn.reasonCode === 'WF_BUDGET_EXCEEDED') {
       return { title: 'Chưa thể tạo giáo án', body: 'Bạn có thể thử lại với thông tin đã nhập.',
         provenance, information: false, failed: true };
     }

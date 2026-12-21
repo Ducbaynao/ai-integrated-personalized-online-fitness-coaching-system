@@ -1,5 +1,9 @@
 # AI subsystem
 
+- [Kiểm thử hội thoại tự nhiên, trí nhớ và chi phí tạo giáo án](natural-dialogue-evaluation.md)
+
+- [Đánh giá lập kế hoạch qua nhiều lượt và gọi hàm](dialogue-functions-evaluation.md)
+
 - [Nhận diện ảnh LLM với danh sách mở](exercise-image-open-vocabulary.md): phạm vi sản phẩm hiện tại theo yêu cầu 03/12/2026; thay thế giới hạn ba bài của pilot, giữ tài liệu và kết quả pilot cũ làm lịch sử.
 
 ## Agent upgrade planning

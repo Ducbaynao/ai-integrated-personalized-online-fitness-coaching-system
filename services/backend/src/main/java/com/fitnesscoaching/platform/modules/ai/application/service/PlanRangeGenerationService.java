@@ -511,7 +511,7 @@ public class PlanRangeGenerationService {
         if (!alternatives.isEmpty() && alternatives.stream().noneMatch(available::contains)) return false;
         if (!required && alternatives.isEmpty() && !available.contains("BODYWEIGHT")) return false;
         String difficulty = variation.difficulty() != null ? variation.difficulty() : detail.difficulty();
-        if ("BEGINNER".equalsIgnoreCase(prefs.trainingExperienceLevel()) && difficulty != null
+        if ((prefs.trainingExperienceLevel() == null || "BEGINNER".equalsIgnoreCase(prefs.trainingExperienceLevel())) && difficulty != null
                 && !"BEGINNER".equalsIgnoreCase(difficulty)) return false;
         return !"INTERMEDIATE".equalsIgnoreCase(prefs.trainingExperienceLevel()) || !"ADVANCED".equalsIgnoreCase(difficulty);
     }

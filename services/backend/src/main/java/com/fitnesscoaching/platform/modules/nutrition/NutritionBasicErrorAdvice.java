@@ -16,8 +16,8 @@ import java.time.Clock;
 import java.time.Instant;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = {NutritionBasicController.class, NutritionStrategyController.class,
-        NutritionCatalogController.class, FoodTextAnalysisController.class})
+@RestControllerAdvice(assignableTypes = {NutritionBasicController.class,
+        NutritionCatalogController.class})
 public class NutritionBasicErrorAdvice {
     private final Clock clock;
     public NutritionBasicErrorAdvice(Clock clock) { this.clock = clock; }

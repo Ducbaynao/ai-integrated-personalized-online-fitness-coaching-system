@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { queryClient } from '@/services/queryClient';
-import { rangePreferenceField, rangeDraftMessage, rangeCommandError } from './rangeClarification';
+import { rangePreferenceField, rangeDraftMessage, rangeCommandError, invalidGeneratedRange } from './rangeClarification';
 import { EquipmentChoices } from './EquipmentChoices';
 import { LimitationsChoices } from './LimitationsChoices';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -357,6 +357,11 @@ export function InlineWorkflowCard({
       if (!stillCurrent()) return;
       if (err instanceof ApiError) {
         const code = err.errorResponse?.errorCode;
+        if (!isAccept && draft?.workflowType === 'PLAN_RANGE_CREATE' && invalidGeneratedRange(code)) {
+          pendingRef.current = null;
+          setErrorMsg(rangeCommandError(code));
+          return;
+        }
         if (draft?.workflowType === 'PLAN_RANGE_CREATE' &&
             (code === 'WF_SOURCE_VERSION_DRIFT' || code === 'WF_SOURCE_VERSION_CONFLICT' || code === 'WF_FEATURE_DISABLED')) {
           pendingRef.current = null;
@@ -527,7 +532,7 @@ export function InlineWorkflowCard({
     const foodPrompt = mealReason === 'WF_UNKNOWN_ALLERGIES'
       ? 'Bạn có dị ứng thực phẩm nào không?'
       : mealReason === 'WF_MISSING_NUTRITION_TARGET'
-        ? 'Hãy thiết lập mục tiêu dinh dưỡng rồi nhắn “Thử lại phần ăn”.'
+        ? 'Bạn muốn thực đơn hỗ trợ mục tiêu gì? Ví dụ giảm mỡ, tăng cơ, giữ cân hoặc ăn cân bằng.'
         : 'Đã giữ lịch tập. Nhắn “Thử lại phần ăn” để bổ sung thực đơn.';
     const saveDisabledReason = isSaved || !capabilities
       ? null
@@ -1048,7 +1053,7 @@ export function InlineWorkflowCard({
       {errorMsg ? <Text style={styles.dangerText}>{errorMsg}</Text> : null}
 
       {draft.workflowType === 'NUTRITION_MEAL_PLAN' && payload.validationStatus === 'UNVERIFIED' ? (
-        <Text style={styles.caption}>Bản tham khảo, còn thông tin chưa xác minh. Xem chi tiết trước khi lưu.</Text>
+        <Text style={styles.caption}>Thực đơn gợi ý. Hãy kiểm tra thành phần và khẩu phần trước khi lưu.</Text>
       ) : null}
 
       <View style={styles.cardDualActionsRow}>

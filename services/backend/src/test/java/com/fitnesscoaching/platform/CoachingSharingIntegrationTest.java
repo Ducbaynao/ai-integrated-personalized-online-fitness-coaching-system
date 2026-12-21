@@ -104,6 +104,37 @@ class CoachingSharingIntegrationTest {
     }
 
     @Test
+    void defaultPlanContributionIsLimitedToCurrentCoachingAndHonoursStudentChoices() {
+        UUID student = person("STUDENT"), trainer = person("TRAINER");
+        var active = accepted(student, trainer);
+        UUID relationship = active.relationship().id();
+        for (var level : DataAccessLevel.values()) {
+            assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                    DataScope.BODY_METRICS, level)).allowed()).isFalse();
+            assertThatThrownBy(() -> sharing.grantOrReplace(student, relationship, DataScope.BODY_METRICS,
+                    SharingDecision.ALLOW, level, null, null, null, null, UUID.randomUUID()))
+                    .isInstanceOf(CoachingFailure.class).extracting("code").isEqualTo("VALIDATION_FAILED");
+        }
+        var propose = new AuthorityRequest(trainer, student, DataScope.WORKOUT_PLAN, DataAccessLevel.CONTRIBUTE);
+        assertThat(authority.evaluateCurrent(propose).allowed()).isTrue();
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.WORKOUT_PLAN, DataAccessLevel.MANAGE)).allowed()).isFalse();
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.NUTRITION_GOAL, DataAccessLevel.CONTRIBUTE)).allowed()).isFalse();
+        assertThat(sharing.summary(trainer, relationship).items())
+                .filteredOn(row -> row.dataScope() == DataScope.WORKOUT_PLAN)
+                .singleElement().satisfies(row -> assertThat(row.accessLevel()).isEqualTo(DataAccessLevel.CONTRIBUTE));
+        assertThat(sharing.list(student, relationship, 0, 20)).isEmpty();
+        var view = sharing.grantOrReplace(student, relationship, DataScope.WORKOUT_PLAN,
+                SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, null, null, UUID.randomUUID());
+        assertThat(authority.evaluateCurrent(propose).allowed()).isFalse();
+        sharing.revoke(student, relationship, view.id(), view.version(), null, UUID.randomUUID());
+        assertThat(authority.evaluateCurrent(propose).allowed()).isFalse();
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW)).allowed()).isFalse();
+    }
+
+    @Test
     void activeCoachReadsCurrentPeriodWithoutManagement() {
         UUID student = person("STUDENT"), trainer = person("TRAINER");
         Outcome active = accepted(student, trainer);
@@ -132,6 +163,8 @@ class CoachingSharingIntegrationTest {
         assertThat(current(trainer, student, DataAccessLevel.VIEW).allowed()).isTrue();
         lifecycle.relationshipAction(student, active.relationship().id(), "PAUSE", 1,
                 null, UUID.randomUUID());
+        assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student,
+                DataScope.WORKOUT_PLAN, DataAccessLevel.CONTRIBUTE)).allowed()).isFalse();
         assertThat(current(trainer, student, DataAccessLevel.VIEW).reason())
                 .isEqualTo(AuthorityReason.RELATIONSHIP_NOT_ACTIVE);
         assertThat(historical(trainer, student, from.plus(1, ChronoUnit.DAYS)).allowed()).isFalse();
@@ -143,7 +176,7 @@ class CoachingSharingIntegrationTest {
         Outcome active = accepted(student, trainer);
         Instant from = Instant.now().minus(1, ChronoUnit.DAYS);
         for (DataScope scope : new DataScope[]{DataScope.WORKOUT_PLAN, DataScope.WORKOUT_HISTORY,
-                DataScope.NUTRITION_LOGS, DataScope.BODY_METRICS}) {
+                DataScope.NUTRITION_LOGS, DataScope.WORKOUT_PLAN_HISTORY}) {
             sharing.grantOrReplace(student, active.relationship().id(), scope,
                     SharingDecision.ALLOW, DataAccessLevel.VIEW, from, null, null,
                     null, UUID.randomUUID());
@@ -152,7 +185,7 @@ class CoachingSharingIntegrationTest {
         }
         jdbc.update("UPDATE fitness.users SET status='DISABLED' WHERE id=?", student);
         for (DataScope scope : new DataScope[]{DataScope.WORKOUT_PLAN, DataScope.WORKOUT_HISTORY,
-                DataScope.NUTRITION_LOGS, DataScope.BODY_METRICS}) {
+                DataScope.NUTRITION_LOGS, DataScope.WORKOUT_PLAN_HISTORY}) {
             assertThat(authority.evaluateCurrent(new AuthorityRequest(trainer, student, scope,
                     DataAccessLevel.VIEW)).reason()).isEqualTo(AuthorityReason.ACCOUNT_UNAVAILABLE);
             assertThat(authority.evaluateHistorical(new HistoricalAuthorityRequest(trainer, student, scope,
@@ -197,7 +230,7 @@ class CoachingSharingIntegrationTest {
     void concurrentReplaceHasExactlyOneWinner() throws Exception {
         UUID student = person("STUDENT"), trainer = person("TRAINER");
         Outcome active = accepted(student, trainer);
-        sharing.grantOrReplace(student, active.relationship().id(), DataScope.BODY_METRICS,
+        sharing.grantOrReplace(student, active.relationship().id(), DataScope.WORKOUT_PLAN,
                 SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, null,
                 null, UUID.randomUUID());
         var ready = new CountDownLatch(2);
@@ -210,7 +243,7 @@ class CoachingSharingIntegrationTest {
                     ready.countDown();
                     start.await();
                     try {
-                        sharing.grantOrReplace(student, active.relationship().id(), DataScope.BODY_METRICS,
+                        sharing.grantOrReplace(student, active.relationship().id(), DataScope.WORKOUT_PLAN,
                                 SharingDecision.ALLOW, level, null, null, null, 0L, UUID.randomUUID());
                         successes.incrementAndGet();
                     } catch (CoachingFailure failure) {

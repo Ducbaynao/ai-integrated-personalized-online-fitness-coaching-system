@@ -765,7 +765,7 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
     expect(aiAgentApi.uploadExerciseImage).toHaveBeenCalledTimes(uploadCountBeforeCamera);
     expect(aiAgentApi.sendTurn).toHaveBeenCalledTimes(sendCountBeforeCamera);
     expect(tree.root.findByProps({ testID: 'chatbot-selected-image-preview' })).toBeTruthy();
-    expect(JSON.stringify(tree.toJSON())).toContain('Hãy nhập câu hỏi từ 5 ký tự.');
+    expect(JSON.stringify(tree.toJSON())).toContain('Hãy nhập tin nhắn.');
 
     // User types a question and sends captured photo together
     draft('Kiểm tra tư thế squat trong ảnh');
@@ -900,7 +900,8 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
 
 describe('ChatGiHiHi presentation helpers', () => {
   it('validates Unicode code points and blocks malformed/sensitive source URLs', () => {
-    expect(questionIssue('abcd')).not.toBeNull();
+    expect(questionIssue('  ')).not.toBeNull();
+    for (const message of ['3', '60', 'OK', 'Có']) expect(questionIssue(message)).toBeNull();
     expect(questionIssue('🏋'.repeat(1000))).toBeNull();
     expect(questionIssue('a'.repeat(1001))).not.toBeNull();
     for (const value of [

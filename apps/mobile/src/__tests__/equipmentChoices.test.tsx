@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { EquipmentChoices } from '@/features/chatbot/EquipmentChoices';
-import { rangeCommandError } from '@/features/chatbot/rangeClarification';
+import { rangeCommandError, invalidGeneratedRange } from '@/features/chatbot/rangeClarification';
 
 it('submits all suggested equipment together with the catalog cable-machine code', async () => {
   const submit = jest.fn();
@@ -48,4 +48,13 @@ it('preserves inputs while busy and rejects an overlong equipment name', async (
   expect(tree.root.findByProps({ testID: 'range-equipment-custom' }).props.value).toBe('x'.repeat(65));
   expect(tree.root.findByProps({ testID: 'range-equipment-continue' }).props.disabled).toBe(true);
   await act(async () => tree.unmount());
+});
+
+it('retries a rejected generated plan with a fresh key, preserving uncertain transport outcomes', () => {
+  for (const code of ['WF_GENERATOR_OUTPUT_INVALID', 'WF_PROVIDER_INVALID_OUTPUT']) {
+    expect(invalidGeneratedRange(code)).toBe(true);
+    expect(rangeCommandError(code)).toContain('giữ bản nháp');
+  }
+  expect(invalidGeneratedRange(undefined)).toBe(false);
+  expect(invalidGeneratedRange('WF_REVISION_CONFLICT')).toBe(false);
 });

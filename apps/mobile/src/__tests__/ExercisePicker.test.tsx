@@ -106,6 +106,30 @@ function ControlledPicker({
 }
 
 describe('ExercisePicker', () => {
+  it('keeps planner selections across a page and search and submits once per sheet',()=>{
+    const confirm=jest.fn();
+    const catalog=useExerciseCatalog as jest.Mock;
+    catalog.mockReturnValue(catalogState({data:page([exercise]),hasNextPage:true}));
+    const {root,tree,props}=renderPicker({planner:{date:'21/03',name:'An'},onConfirmMany:confirm,onManual:jest.fn()});
+    const toggle=(id:string)=>renderer.act(()=>root.findByProps({testID:'exercise-row-'+id}).props.onPress());
+    const button=()=>root.findByProps({testID:'confirm-many'}).props;
+    expect(button().disabled).toBe(true);
+    toggle(exercise.id);
+    const paged=page([exercise]);
+    paged.pages.push({...page([secondExercise]).pages[0],page:1});
+    catalog.mockReturnValue(catalogState({data:paged}));
+    renderer.act(()=>tree.update(<ExercisePicker {...props}/>));
+    toggle(secondExercise.id);
+    catalog.mockReturnValue(catalogState({data:page([secondExercise])}));
+    renderer.act(()=>root.findByType(TextInput).props.onChangeText('Bench'));
+    toggle(secondExercise.id);
+    expect(button().label).toBe('Thêm 1 bài vào ngày 21/03');
+    toggle(secondExercise.id);
+    renderer.act(()=>{button().onPress();button().onPress();});
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm).toHaveBeenCalledWith([exercise,secondExercise]);
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     (useExerciseCatalog as jest.Mock).mockReturnValue(catalogState());
@@ -122,6 +146,24 @@ describe('ExercisePicker', () => {
       mountedTrees.splice(0).forEach((tree) => tree.unmount());
     });
     jest.restoreAllMocks();
+  });
+
+  it('keeps checked items across result pages and toggles without firing the single action',()=>{
+    const many=jest.fn();
+    (useExerciseCatalog as jest.Mock).mockReturnValue(catalogState({data:page([exercise])}));
+    const {tree,root,props}=renderPicker({onConfirmMany:many});
+    const toggle=(id:string)=>renderer.act(()=>root.findByProps({testID:'exercise-row-'+id}).props.onPress());
+    toggle(exercise.id);
+    expect(root.findByProps({testID:'exercise-row-'+exercise.id}).props.accessibilityRole).toBe('checkbox');
+    (useExerciseCatalog as jest.Mock).mockReturnValue(catalogState({data:page([secondExercise])}));
+    renderer.act(()=>tree.update(<ExercisePicker {...props}/>));
+    toggle(secondExercise.id);
+    toggle(secondExercise.id);
+    expect(root.findByProps({testID:'confirm-many'}).props.label).toBe('Thêm (1)');
+    toggle(secondExercise.id);
+    renderer.act(()=>root.findByProps({testID:'confirm-many'}).props.onPress());
+    expect(many).toHaveBeenCalledWith([exercise,secondExercise]);
+    expect(props.onConfirm).not.toHaveBeenCalled();
   });
 
   it('renders the controlled initial selection with radio semantics', () => {
@@ -306,7 +348,7 @@ describe('ExercisePicker', () => {
     const text = root.findAllByType(Text).map((node) => node.props.children);
 
     expect(text).toContain('Chọn bài tập');
-    expect(text).toContain('Xác nhận');
+    expect(text).toContain('Dùng bài này');
     expect(text).not.toContain('Chưa chọn bài tập');
     expect(root.findAllByProps({ testID: 'cancel-exercise-picker' })).toHaveLength(0);
     expect(text).toContain('Back Squat');

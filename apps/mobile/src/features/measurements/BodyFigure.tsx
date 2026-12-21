@@ -3,6 +3,16 @@ import { Platform } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Path, Ellipse, G } from 'react-native-svg';
 
 // Geometry from the owner-provided GymStar 3.10 body figure; implemented as native SVG.
+const connectors = [
+  ['CHEST_CIRCUMFERENCE', 'M145 118 117 105H6'],
+  ['WAIST_CIRCUMFERENCE', 'M145 170 112 194H6'],
+  ['FOREARM_CIRCUMFERENCE', 'M98 178 76 250H6'],
+  ['THIGH_CIRCUMFERENCE', 'M148 280 112 300H6'],
+  ['ARM_CIRCUMFERENCE', 'M226 123 244 110H334'],
+  ['HIP_CIRCUMFERENCE', 'M194 211 234 230H334'],
+  ['CALF_CIRCUMFERENCE', 'M195 363 234 382H334'],
+] as const;
+
 const regions = [
   {
     code: 'CHEST_CIRCUMFERENCE',
@@ -160,12 +170,11 @@ export function BodyFigure({
         opacity={0.5}
         d="M170 92v46m-31-29q15 12 27 3m35-3q-15 12-27 3m-4 41v30m-22-22h44m-42 14h40m-42 28 22 15 22-15m-47 42 5 56m45-56-5 56m-83-192 7 22m111-22-7 22"
       />
-      <Path
-        fill="none"
-        stroke="#c6bbd4"
-        strokeWidth={1}
-        d="M145 118 117 105H6M145 170 112 194H6M98 178 76 250H6M148 280 112 300H6M226 123 244 110H334M194 211 234 230H334M195 363 234 382H334"
-      />
+      {connectors.map(([code, path]) => (
+        <Path key={code} d={path} fill="none" pointerEvents="none"
+          stroke={activeCode === code ? '#7055DB' : '#BEB0D1'}
+          strokeWidth={activeCode === code ? 2 : 1} />
+      ))}
     </Svg>
   );
 }

@@ -132,98 +132,111 @@ public class WorkflowNutritionContextBuilder {
         // 1. Nutrition Target & Actual Intake Completeness (via NutritionContextQuery)
         NutritionTargetSection targetSection;
         NutritionHistorySection historySection;
-        NutritionContextQuery nutritionQuery = nutritionContextQueryProvider != null
-                ? nutritionContextQueryProvider.getIfAvailable()
-                : null;
-        if (nutritionQuery == null) {
-            errors.add(new SectionError("nutrition", "SERVICE_UNAVAILABLE", "NutritionContextQuery unavailable"));
-            targetSection = new NutritionTargetSection(
-                    SectionAvailability.ERROR, null, null, null, null, null, null, null, null, null,
-                    List.of(), null, "SERVICE_UNAVAILABLE");
-            historySection = new NutritionHistorySection(
-                    request.includeActualIntake() ? SectionAvailability.ERROR : SectionAvailability.NOT_REQUESTED,
-                    null, null, 0, 0, 0, 0, null, "SERVICE_UNAVAILABLE");
-        } else {
-            try {
-                NutritionContextSnapshot snap = nutritionQuery.queryContext(
-                        actorId, studentId, timezone, asOf, request.includeActualIntake());
-                if (snap.sourceWatermark() != null) {
-                    sourceWatermarks.put("nutrition", snap.sourceWatermark());
-                }
-                if (snap.nutritionGoalId() != null) {
-                    sourceVersions.put("nutritionGoalId", snap.nutritionGoalId().toString());
-                    sourceVersions.put("nutritionGoalVersion", snap.goalAggregateVersion());
-                }
-                if (snap.targetVersionNumber() != null) {
-                    sourceVersions.put("nutritionTargetVersion", snap.targetVersionNumber());
-                }
-                SectionAvailability targetAvail = mapAvailability(snap.goalAvailability());
-                if (targetAvail == SectionAvailability.RESTRICTED && !isSelf) {
-                    // Fail closed if caller (Trainer) does not even have NUTRITION_GOAL VIEW authority
-                    return restrictedEnvelope(request, actorId, actorRole, studentId, coaching.periodId(), coaching.mode(),
-                            coaching.trainerId(), asOf, snap.availabilityReason(), sourceVersions, sourceWatermarks, warnings);
-                }
-                if (targetAvail == SectionAvailability.UNAVAILABLE) {
-                    missingData.add(new MissingDataItem("nutritionTarget", "OPTIONAL", snap.availabilityReason()));
-                    warnings.add("MISSING_EFFECTIVE_NUTRITION_TARGET");
-                }
-                if ("PAUSED".equalsIgnoreCase(snap.goalStatus())) {
-                    warnings.add("NUTRITION_GOAL_PAUSED");
-                }
-                List<NutritionTargetSummary> targets = snap.effectiveTargets().stream()
-                        .map(t -> new NutritionTargetSummary(t.nutrientCode(), t.unitCode(), t.dayType(), t.targetAmount()))
-                        .toList();
-                targetSection = new NutritionTargetSection(
-                        targetAvail,
-                        snap.nutritionGoalId(),
-                        snap.goalAggregateVersion(),
-                        snap.goalStatus(),
-                        snap.goalTypeCode(),
-                        snap.goalTypeName(),
-                        snap.activeTargetVersionId(),
-                        snap.targetVersionNumber(),
-                        snap.effectiveFrom(),
-                        snap.effectiveUntil(),
-                        targets,
-                        snap.sourceWatermark(),
-                        snap.availabilityReason()
-                );
-                if (snap.actualIntake() != null) {
-                    var ai = snap.actualIntake();
-                    SectionAvailability histAvail = mapAvailability(ai.availability());
-                    if (histAvail == SectionAvailability.UNAVAILABLE) {
-                        missingData.add(new MissingDataItem("nutritionHistory", "OPTIONAL", ai.restrictionReason()));
-                    } else if (histAvail == SectionAvailability.RESTRICTED) {
-                        warnings.add("NUTRITION_LOGS_SCOPE_RESTRICTED");
-                    }
-                    historySection = new NutritionHistorySection(
-                            histAvail,
-                            ai.windowFrom(),
-                            ai.windowTo(),
-                            ai.loggedDaysCount(),
-                            ai.completeDaysCount(),
-                            ai.partialDaysCount(),
-                            ai.notLoggedDaysCount(),
-                            ai.latestCompleteness(),
-                            ai.restrictionReason()
-                    );
-                } else {
-                    historySection = new NutritionHistorySection(
-                            SectionAvailability.NOT_REQUESTED, null, null, 0, 0, 0, 0, null, "NOT_REQUESTED");
-                }
-            } catch (Exception ex) {
-                errors.add(new SectionError("nutrition", "QUERY_FAILED", ex.getMessage()));
-                targetSection = new NutritionTargetSection(
-                        SectionAvailability.ERROR, null, null, null, null, null, null, null, null, null,
-                        List.of(), null, "QUERY_FAILED");
-                historySection = new NutritionHistorySection(
-                        request.includeActualIntake() ? SectionAvailability.ERROR : SectionAvailability.NOT_REQUESTED,
-                        null, null, 0, 0, 0, 0, null, "QUERY_FAILED");
-            }
-        }
-
         // 2. Dietary Preferences & Allergies (no persisted DB table exists -> explicit REQUEST_PROVIDED or UNKNOWN)
         DietaryProfileSection dietaryProfile = resolveDietaryProfile(request.inputDietaryPreferences(), missingData, warnings);
+
+        // New chat requests use conversation preferences only. Older versioned drafts still
+        // revalidate against their original target sources on the legacy path.
+        String chatGoal = MealPlanChatPreferences.goalFrom(dietaryProfile.dietaryPreferences());
+        boolean conversational = chatGoal != null || request.inputDietaryPreferences() != null
+                && Boolean.TRUE.equals(request.inputDietaryPreferences().get("useChatGoal"));
+        if (conversational) {
+            historySection = new NutritionHistorySection(SectionAvailability.NOT_REQUESTED,
+                    null, null, 0, 0, 0, 0, null, "CHAT_ONLY");
+            targetSection = new NutritionTargetSection(SectionAvailability.UNAVAILABLE, null, null, null,
+                    null, chatGoal, null, null, null, null, List.of(), null, "CHAT_ONLY");
+            if (chatGoal == null) missingData.add(new MissingDataItem("mealGoal", "REQUIRED", "ASK_IN_CHAT"));
+        } else {
+            NutritionContextQuery nutritionQuery = nutritionContextQueryProvider != null
+                    ? nutritionContextQueryProvider.getIfAvailable()
+                    : null;
+            if (nutritionQuery == null) {
+                errors.add(new SectionError("nutrition", "SERVICE_UNAVAILABLE", "NutritionContextQuery unavailable"));
+                targetSection = new NutritionTargetSection(
+                        SectionAvailability.ERROR, null, null, null, null, null, null, null, null, null,
+                        List.of(), null, "SERVICE_UNAVAILABLE");
+                historySection = new NutritionHistorySection(
+                        request.includeActualIntake() ? SectionAvailability.ERROR : SectionAvailability.NOT_REQUESTED,
+                        null, null, 0, 0, 0, 0, null, "SERVICE_UNAVAILABLE");
+            } else {
+                try {
+                    NutritionContextSnapshot snap = nutritionQuery.queryContext(
+                            actorId, studentId, timezone, asOf, request.includeActualIntake());
+                    if (snap.sourceWatermark() != null) {
+                        sourceWatermarks.put("nutrition", snap.sourceWatermark());
+                    }
+                    if (snap.nutritionGoalId() != null) {
+                        sourceVersions.put("nutritionGoalId", snap.nutritionGoalId().toString());
+                        sourceVersions.put("nutritionGoalVersion", snap.goalAggregateVersion());
+                    }
+                    if (snap.targetVersionNumber() != null) {
+                        sourceVersions.put("nutritionTargetVersion", snap.targetVersionNumber());
+                    }
+                    SectionAvailability targetAvail = mapAvailability(snap.goalAvailability());
+                    if (targetAvail == SectionAvailability.RESTRICTED && !isSelf) {
+                        // Fail closed if caller (Trainer) does not even have NUTRITION_GOAL VIEW authority
+                        return restrictedEnvelope(request, actorId, actorRole, studentId, coaching.periodId(), coaching.mode(),
+                                coaching.trainerId(), asOf, snap.availabilityReason(), sourceVersions, sourceWatermarks, warnings);
+                    }
+                    if (targetAvail == SectionAvailability.UNAVAILABLE) {
+                        missingData.add(new MissingDataItem("nutritionTarget", "OPTIONAL", snap.availabilityReason()));
+                        warnings.add("MISSING_EFFECTIVE_NUTRITION_TARGET");
+                    }
+                    if ("PAUSED".equalsIgnoreCase(snap.goalStatus())) {
+                        warnings.add("NUTRITION_GOAL_PAUSED");
+                    }
+                    List<NutritionTargetSummary> targets = snap.effectiveTargets().stream()
+                            .map(t -> new NutritionTargetSummary(t.nutrientCode(), t.unitCode(), t.dayType(), t.targetAmount()))
+                            .toList();
+                    targetSection = new NutritionTargetSection(
+                            targetAvail,
+                            snap.nutritionGoalId(),
+                            snap.goalAggregateVersion(),
+                            snap.goalStatus(),
+                            snap.goalTypeCode(),
+                            snap.goalTypeName(),
+                            snap.activeTargetVersionId(),
+                            snap.targetVersionNumber(),
+                            snap.effectiveFrom(),
+                            snap.effectiveUntil(),
+                            targets,
+                            snap.sourceWatermark(),
+                            snap.availabilityReason()
+                    );
+                    if (snap.actualIntake() != null) {
+                        var ai = snap.actualIntake();
+                        SectionAvailability histAvail = mapAvailability(ai.availability());
+                        if (histAvail == SectionAvailability.UNAVAILABLE) {
+                            missingData.add(new MissingDataItem("nutritionHistory", "OPTIONAL", ai.restrictionReason()));
+                        } else if (histAvail == SectionAvailability.RESTRICTED) {
+                            warnings.add("NUTRITION_LOGS_SCOPE_RESTRICTED");
+                        }
+                        historySection = new NutritionHistorySection(
+                                histAvail,
+                                ai.windowFrom(),
+                                ai.windowTo(),
+                                ai.loggedDaysCount(),
+                                ai.completeDaysCount(),
+                                ai.partialDaysCount(),
+                                ai.notLoggedDaysCount(),
+                                ai.latestCompleteness(),
+                                ai.restrictionReason()
+                        );
+                    } else {
+                        historySection = new NutritionHistorySection(
+                                SectionAvailability.NOT_REQUESTED, null, null, 0, 0, 0, 0, null, "NOT_REQUESTED");
+                    }
+                } catch (Exception ex) {
+                    errors.add(new SectionError("nutrition", "QUERY_FAILED", ex.getMessage()));
+                    targetSection = new NutritionTargetSection(
+                            SectionAvailability.ERROR, null, null, null, null, null, null, null, null, null,
+                            List.of(), null, "QUERY_FAILED");
+                    historySection = new NutritionHistorySection(
+                            request.includeActualIntake() ? SectionAvailability.ERROR : SectionAvailability.NOT_REQUESTED,
+                            null, null, 0, 0, 0, 0, null, "QUERY_FAILED");
+                }
+            }
+        }
 
         // 3. Alignment Context: Fitness Goal + Body Metrics + Training Continuity (reuse WF-20 loaders via domain ports)
         WorkflowRangeContextBuilder rangeBuilder = rangeContextBuilderProvider != null
@@ -249,7 +262,7 @@ public class WorkflowNutritionContextBuilder {
         ReadinessStatus readiness;
         if (!errors.isEmpty()) {
             readiness = ReadinessStatus.ERROR;
-        } else if (targetSection.availability() == SectionAvailability.UNAVAILABLE
+        } else if ((targetSection.availability() == SectionAvailability.UNAVAILABLE && chatGoal == null)
                 || dietaryProfile.allergyStatus() == AllergyStatus.UNKNOWN) {
             readiness = ReadinessStatus.NEEDS_INPUT;
         } else {

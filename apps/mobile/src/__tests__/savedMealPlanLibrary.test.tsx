@@ -16,7 +16,7 @@ import type { WorkflowDraftView, WorkflowCapabilitiesView } from '@/types/aiAgen
 
 let mockActor = 'student-a';
 jest.mock('@/services/workoutScheduleApi', () => ({ workoutScheduleApi: { list: async () => ({items: [], totalPages: 0}) } }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), canGoBack: () => true }), usePreventRemove: jest.fn() }));
+jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({}), useRouter: () => ({ back: jest.fn(), canGoBack: () => true }), usePreventRemove: jest.fn() }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: mockActor }, activeCapability: 'STUDENT' }) }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
 jest.mock('@/features/daily-diary/PlannerSession', () => ({ usePlannerSession: () => null }));
@@ -274,7 +274,8 @@ it('shows the overlap warning only for the affected dates and lanes', async () =
   await act(async () => tree.root.findByType(DatePickerModal).props.onConfirm('2027-01-15'));
   await settle();
   expect(text(tree)).toContain('Ngày có lịch sẽ bị thay thế · 15/01/2027');
-  expect(text(tree)).toContain('Thay toàn bộ lịch tập và ăn trong khoảng đã chọn');
+  expect(text(tree)).toContain('Giữ lịch trước ngày bắt đầu');
+  expect(text(tree)).toContain('Thay lịch tập và ăn trong khoảng đã chọn');
   expect(text(tree)).not.toContain('Xác nhận áp dụng');
   expect(planner.applyNutrition).not.toHaveBeenCalled();
 });
@@ -287,7 +288,8 @@ it('applies meals only after date/scope confirmation, blocks double tap and inva
   await act(async () => { tree.root.findByProps({ testID: 'planner-apply-start-date' }).props.onPress(); });
   expect(tree.root.findByType(DatePickerModal).props.visible).toBe(true);
   await act(async () => { tree.root.findByType(DatePickerModal).props.onConfirm('2027-01-15'); }); await settle();
-  expect(text(tree)).toContain('Thay toàn bộ lịch tập và ăn');
+  expect(text(tree)).toContain('Giữ lịch trước ngày bắt đầu');
+  expect(text(tree)).toContain('Thay lịch tập và ăn');
   let finish!: (value: never) => void;
   expect(tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.disabled).toBe(true);
   await act(async () => tree.root.findByProps({ testID: 'planner-use-suggestions' }).props.onPress());

@@ -156,6 +156,9 @@ class WorkflowNutritionContextIntegrationTest {
         ));
         assertThat(trainerOk.nutritionTarget().availability()).isEqualTo(SectionAvailability.AVAILABLE);
         assertThat(trainerOk.nutritionHistory().availability()).isEqualTo(SectionAvailability.RESTRICTED);
+        assertThat(trainerOk.bodyMetrics().availability()).isEqualTo(SectionAvailability.RESTRICTED);
+        assertThat(trainerOk.bodyMetrics().usableMetrics()).isEmpty();
+        assertThat(trainerOk.bodyMetrics().inbodyReportId()).isNull();
         assertThat(trainerOk.dietaryProfile().allergyStatus()).isEqualTo(AllergyStatus.UNKNOWN);
 
         // 3. Unrelated Trainer denied

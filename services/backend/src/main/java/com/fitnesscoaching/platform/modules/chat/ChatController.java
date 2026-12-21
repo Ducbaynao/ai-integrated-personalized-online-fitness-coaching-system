@@ -27,6 +27,18 @@ public class ChatController {
         return chat.openCurrent(actor(jwt),studentId,expectedCoachingPeriodId);
     }
 
+    @GetMapping("/dialogues")
+    public java.util.List<ChatService.Dialogue> dialogues(@AuthenticationPrincipal Jwt jwt) {
+        return chat.dialogues(actor(jwt));
+    }
+
+    @GetMapping("/dialogues/{id}/messages")
+    public ChatService.Timeline timeline(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id,
+            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="30") int size,
+            @RequestParam(required=false) String cursor) {
+        return chat.timeline(actor(jwt),id,page,size,cursor);
+    }
+
     @GetMapping("/conversations")
     public ChatService.Page<ChatService.Conversation> conversations(@AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
@@ -50,7 +62,7 @@ public class ChatController {
     @PostMapping("/students/{studentId}/messages")
     public ResponseEntity<ChatService.Message> send(@AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID studentId, @Valid @RequestBody SendRequest body) {
-        return ResponseEntity.status(201).body(chat.send(actor(jwt), studentId, body.body(), body.commandKey(), body.expectedCoachingPeriodId()));
+        return ResponseEntity.status(201).body(chat.send(actor(jwt), studentId, body.body(), body.commandKey(), body.expectedCoachingPeriodId(), body.replyToMessageId()));
     }
 
     @PostMapping(value = "/students/{studentId}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -94,7 +106,7 @@ public class ChatController {
     }
 
     private static UUID actor(Jwt jwt) { return UUID.fromString(jwt.getSubject()); }
-    public record SendRequest(@NotBlank @Size(max = 4000) String body, @NotNull UUID commandKey, UUID expectedCoachingPeriodId) {}
+    public record SendRequest(@NotBlank @Size(max = 4000) String body, @NotNull UUID commandKey, UUID expectedCoachingPeriodId, UUID replyToMessageId) {}
     public record LinkedRequest(@NotBlank String type, @NotNull UUID resourceId,
                                 UUID parentId, @NotNull UUID commandKey, UUID expectedCoachingPeriodId) {}
     public record ReceiptRequest(@NotBlank String kind) {}

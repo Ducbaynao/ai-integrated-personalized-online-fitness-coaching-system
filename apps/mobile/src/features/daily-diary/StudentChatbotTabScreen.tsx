@@ -678,7 +678,7 @@ function ChatbotContent() {
       activeImage = { ...activeImage, attachmentPurpose: purpose,
         uploadedMediaId: purposeChanged ? undefined : activeImage.uploadedMediaId };
     }
-    const issue = agentQa && text.length > 0 && text.length < 5 ? null : questionIssue(text);
+    const issue = questionIssue(text);
     if (issue) {
       setNotice(issue);
       return;
@@ -962,7 +962,7 @@ function ChatbotContent() {
     if (!live() || locked.current || waiting || cooldown || conversationLoading) return;
     const question = state.draft.trim();
     const activeImage = selectedImageRef.current;
-    const issue = agentQa && question.length > 0 && question.length < 5 ? null : questionIssue(question);
+    const issue = questionIssue(question);
     if (issue) {
       setNotice(issue);
       return;

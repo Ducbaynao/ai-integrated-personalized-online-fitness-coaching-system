@@ -100,15 +100,11 @@ Hoàn thành workout không đồng nghĩa đúng lịch.
 3. Nếu tiếp tục, UI hiển thị calendar time, active training time và updated projection riêng.
 4. Nếu tạo mới, history cũ vẫn trong Lifetime Progress.
 
-## 8. Nutrition logging
+## 8. Lập thực đơn trong Chatbot
 
-1. Student mở Nutrition Today, thấy daily target theo day type.
-2. Thêm food bằng search/text/manual hoặc photo.
-3. Photo AI trả kết quả ước lượng với confidence và provenance.
-4. Student xác nhận hoặc sửa trước khi lưu.
-5. Nutrition Summary cập nhật actual và completeness.
-
-Ngày thiếu log không được coi là 0 kcal.
+1. Yêu cầu lập thực đơn theo khoảng ngày. Nêu mục tiêu hoặc trả lời khi Chatbot hỏi.
+2. Khai báo dị ứng hoặc xác nhận không có. Kiểm tra thực đơn và các mục chưa xác minh trước khi lưu.
+3. Trang chủ hiển thị năng lượng đã ghi trước đây. Ngày thiếu dữ liệu được để trống.
 
 ## 9. Measurement check-in
 

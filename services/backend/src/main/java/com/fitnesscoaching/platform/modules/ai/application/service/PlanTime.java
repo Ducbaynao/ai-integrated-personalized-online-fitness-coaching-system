@@ -23,6 +23,16 @@ record PlanTime(Integer days, Integer months, LocalDate start, Map<String,Object
     }
     static PlanTime parse(String text, AgentTimeContext clock, AgentDateResolver resolver) {
         String rest = text.toLowerCase(Locale.ROOT).replaceAll("\\s+"," ").trim();
+        // Resolve quantities before the clock and calendar can consume them.
+        rest=rest.replaceAll("(?U)\\b1[.,]5 *(?:tiếng|giờ|h)\\b","90 phút")
+                .replaceAll("(?U)\\b(?:một|1) (?:tiếng|giờ) rưỡi\\b","90 phút")
+                .replaceAll("(?U)\\b(?:ba phần tư|3/4) tiếng\\b","45 phút")
+                .replaceAll("(?U)\\b(?:nửa|1/2) (?:tiếng|giờ)\\b","30 phút")
+                .replaceAll("(?U)\\b(?:một|1) tiếng\\b","60 phút")
+                .replaceAll("(?U)\\b(?:hai|2) tiếng\\b","120 phút")
+                .replaceAll("(?U)(?:mỗi |một )?tuần (?:mình |tôi )?(tập|(?:ghé|tới|đến) (?:phòng (?:gym|tạ|tập)|gym)) "
+                        +NUMBER+" (?:lần|buổi|bận)\\b","$1 $2 buổi mỗi tuần")
+                .replaceAll("(?U)("+NUMBER+") lần *(?:mỗi |một |/ *)tuần\\b","$1 buổi mỗi tuần");
         var slots = new LinkedHashMap<String,Object>();
         String ask = null;
         var freq = FREQUENCY.matcher(rest);

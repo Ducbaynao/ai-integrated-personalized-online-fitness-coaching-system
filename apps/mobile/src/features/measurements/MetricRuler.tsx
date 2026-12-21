@@ -673,8 +673,8 @@ export function MetricRuler({
               <Rect width="100%" height="100%" fill="url(#weight-fade)" />
             </Svg>
           ) : null}
-          {!vertical ? <View pointerEvents="none" style={styles.needle} /> : null}
-          {!vertical ? <View pointerEvents="none" style={styles.needleTip} /> : null}
+          {!vertical && shown != null ? <View pointerEvents="none" style={styles.needle} /> : null}
+          {!vertical && shown != null ? <View pointerEvents="none" style={styles.needleTip} /> : null}
         </View>
       </GestureDetector>
       {vertical && localOverlayVisible && !setOverlay ? (
@@ -696,12 +696,12 @@ const styles = StyleSheet.create({
   container: { gap: 7, marginTop: 8, marginLeft: 12, marginRight: 35 },
   verticalContainer: { width: 44, alignItems: 'center', gap: 8, paddingTop: 4 },
   heightReadoutButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  heightLabel: { ...typography.caption, fontSize: 10, lineHeight: 13, color: '#B1A7BA', textAlign: 'center', marginBottom: 4 },
-  heightValue: { ...typography.h3, fontSize: 16, lineHeight: 20, fontWeight: '600', color: '#93869F', textAlign: 'center' },
-  heightUnit: { ...typography.caption, fontSize: 10, lineHeight: 13, color: '#B1A7BA', textAlign: 'center' },
-  weightLabel: { ...typography.caption, fontSize: 12, color: '#A297AD' },
-  weightValue: { ...typography.h3, fontSize: 19, fontWeight: '600', letterSpacing: -0.5, color: '#94869E' },
-  weightUnit: { ...typography.caption, fontSize: 11, color: '#B0A5B8', fontWeight: '400' },
+  heightLabel: { ...typography.caption, fontSize: 12, lineHeight: 15, color: '#625D76', textAlign: 'center', marginBottom: 4 },
+  heightValue: { ...typography.h3, fontSize: 16, lineHeight: 20, fontWeight: '600', color: '#564C6C', textAlign: 'center' },
+  heightUnit: { ...typography.caption, fontSize: 12, lineHeight: 15, color: '#625D76', textAlign: 'center' },
+  weightLabel: { ...typography.caption, fontSize: 12, color: '#625D76' },
+  weightValue: { ...typography.h3, fontSize: 19, fontWeight: '600', letterSpacing: -0.5, color: '#564C6C' },
+  weightUnit: { ...typography.caption, fontSize: 11, color: '#625D76', fontWeight: '400' },
   readout: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   readoutButton: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' },
   dial: { height: 70, overflow: 'hidden', borderRadius: 14, borderWidth: 1, borderColor: dial.border, backgroundColor: dial.base },

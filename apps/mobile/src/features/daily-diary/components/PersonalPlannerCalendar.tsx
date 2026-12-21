@@ -1,5 +1,7 @@
+import type {PlannerCheck} from '../plannerAvailability';
+import { weekOf, moveDay, moveNotice, shortDay } from '../plannerDates';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, AppState, BackHandler, Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Animated, AppState, BackHandler, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -7,7 +9,7 @@ import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
-import type { PlannerCalendarChange, PlannerMonth, PlannerDays } from '@/services/monthlyPlannerApi';
+import type { PlannerCalendarChange, PlannerMonth } from '@/services/monthlyPlannerApi';
 import { emptyTemplatePlannerDay } from '../plannerDraft';
 import { hasPlannerContent } from '../monthlyPlanner';
 import { ReadOnlyScheduleCalendar, type ScheduleDayDragAppearance } from './ReadOnlyScheduleCalendar';
@@ -15,14 +17,27 @@ import { TemplateDragController, type TemplateDragState, type MeasurableNode, TE
 import { TemplateDayDeleteConfirmation } from './TemplateDayDeleteConfirmation';
 import { GymStarSheet } from './GymStarSheet';
 
-type PendingChange = { kind: 'swap' | 'delete' | 'copy'; source: number; target?: number; calendars: PlannerCalendarChange[] };
+const seenHints=new Set<string>();
+
+function MoveHint({owner}:{owner:string}) {
+  const [visible,setVisible]=React.useState(()=>!seenHints.has(owner));
+  React.useEffect(()=>{ seenHints.add(owner); },[owner]);
+  return visible ? <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:'center'}}
+    onPress={()=>setVisible(false)}><Text style={typography.caption}>Giữ và kéo ngày để di chuyển lịch · Đã hiểu</Text></Pressable> : null;
+}
+
+type PendingChange = { check:PlannerCheck; notice:string; kind: 'swap' | 'delete' | 'copy'; source: number; target?: number; calendars: PlannerCalendarChange[] };
 
 /** Calendar appearance stays in ReadOnlyScheduleCalendar; only its gestures are added here. */
-export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, onDraggingChange }: {
+export function PersonalPlannerCalendar({ hintOwner='', calendar, month, adjacentMonth, disabled, draftDates, onInvalid, onCommit, onDraggingChange }: {
+  hintOwner?:string;
   calendar: React.ComponentProps<typeof ReadOnlyScheduleCalendar>;
   month?: PlannerMonth;
+  adjacentMonth?: PlannerMonth;
   disabled: boolean;
-  onCommit: (calendars: PlannerCalendarChange[]) => void;
+  draftDates?:ReadonlySet<string>;
+  onInvalid?:()=>void;
+  onCommit: (calendars: PlannerCalendarChange[],notice:string,check:PlannerCheck) => void;
   onDraggingChange: (dragging: boolean) => void;
 }) {
   const root = useRef<React.ComponentRef<typeof View>>(null);
@@ -37,52 +52,50 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
   const [edge, setEdge] = useState(0);
   const edgeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rootBounds = useRef({ x: 0, width: 0 });
-  const { height } = useWindowDimensions();
+  const { height,width } = useWindowDimensions();
   const [trashAbove, setTrashAbove] = useState(true);
   const monthKey = `${calendar.year}-${String(calendar.monthIndex + 1).padStart(2, '0')}`;
   const isDragging = Boolean(drag);
   const { loading, error, onMonth } = calendar;
-  const dateFor = (day: number) => `${monthKey}-${String(day).padStart(2, '0')}`;
-  const hasLegacyWorkout = (day: number) => calendar.buckets[dateFor(day)]?.plannedOccurrences.some(row => row.status !== 'CANCELLED' && row.status !== 'RESCHEDULED');
+  // The native surface uses numeric slots. Across seven consecutive days the day
+  // numbers are unique; all business decisions use the ISO key, even after paging.
+  const weekDates = calendar.week ? weekOf(calendar.selected) : [];
+  const dateFor = (slot:number) => calendar.week
+    ? weekDates.find(date=>Number(date.slice(-2))===slot) ?? ''
+    : monthKey+'-'+String(slot).padStart(2,'0');
+  const monthFor = (date:string) => [month,adjacentMonth].find(m=>m && m.month===date.slice(0,7));
+  const hasDraft = (date:string) => draftDates?.has(date);
+  const eligible = (date:string) => !!date && !disabled && !loading && !error && !!monthFor(date) && !hasDraft(date);
   const stopEdge = () => { if (edgeTimer.current) clearTimeout(edgeTimer.current); edgeTimer.current = null; setEdge(0); };
 
-  const lockedDay = (day:number) => Boolean(calendar.buckets[dateFor(day)]?.actualExecutions?.length);
-  const canTarget = (day: number) => !disabled && !loading && !error && month?.month === monthKey && !lockedDay(day) && !hasLegacyWorkout(day) && dateFor(day) >= calendar.today &&
-    (!calendar.buckets[dateFor(day)]?.hasPlanned || Boolean(month?.days[day] && hasPlannerContent(month.days[day])));
-
-  const finish = (day: number, remove = false) => {
-    const held = source.current;
-    if (!held || !month || disabled || (!remove && !canTarget(day))) return false;
-    if (month.month !== monthKey || loading || error) return false;
-    if (held.month.month === month.month && (held.month.version !== month.version ||
-      !month.days[held.day] || hasLegacyWorkout(held.day) || lockedDay(held.day))) return false;
-    if (!remove && held.month.month === month.month && held.day === day) return false;
-    const sourcePlan = held.month.days[held.day];
-    if (!sourcePlan || !hasPlannerContent(sourcePlan)) return false;
-    const fromPast = `${held.month.month}-${String(held.day).padStart(2, '0')}` < calendar.today;
-    if (fromPast && remove) return false;
-    const targetPlan = month.days[day];
-    const swapping = !remove && Boolean(targetPlan && hasPlannerContent(targetPlan));
-    if (fromPast) {
-      const calendars = [{ month: month.month, expectedVersion: month.version,
-        days: { ...month.days, [day]: JSON.parse(JSON.stringify(sourcePlan)) } }];
-      if (swapping) setPending({ kind: 'copy', source: held.day, target: day, calendars });
-      else onCommit(calendars);
-      return true;
+  const canTarget = (slot:number) => {
+    const date=dateFor(slot);
+    return eligible(date) && date>=calendar.today;
+  };
+  const finish = (day:number, remove=false) => {
+    const held=source.current;
+    if (!held || disabled || loading || error) return false;
+    const from=held.month.month+'-'+String(held.day).padStart(2,'0');
+    const to=dateFor(day);
+    const destination=remove?held.month:monthFor(to);
+    const visibleSource=monthFor(from);
+    if (!destination || hasDraft(from) || (visibleSource && visibleSource.version!==held.month.version)) {
+      onInvalid?.();return false;
     }
-    const fromDays: PlannerDays = { ...held.month.days, [held.day]: swapping ? targetPlan : emptyTemplatePlannerDay() };
-    let calendars: PlannerCalendarChange[];
-    if (remove || held.month.month === month.month) {
-      if (!remove) fromDays[day] = sourcePlan;
-      calendars = [{ month: held.month.month, expectedVersion: held.month.version, days: fromDays }];
-    } else {
-      calendars = [
-        { month: held.month.month, expectedVersion: held.month.version, days: fromDays },
-        { month: month.month, expectedVersion: month.version, days: { ...month.days, [day]: sourcePlan } },
-      ];
-    }
-    if (remove || swapping) setPending({ kind: remove ? 'delete' : 'swap', source: held.day, target: day, calendars });
-    else onCommit(calendars);
+    if (!remove && (!canTarget(day) || from===to)) return false;
+    const original=held.month.days[held.day];
+    if (!original || !hasPlannerContent(original)) return false;
+    const copy=from<calendar.today;
+    if (copy && remove) return false;
+    const other=destination.days[day];
+    const swap=!remove && !!other && hasPlannerContent(other);
+    const calendars=remove ? [{month:held.month.month,expectedVersion:held.month.version,
+      days:{...held.month.days,[held.day]:emptyTemplatePlannerDay()}}] :
+      moveDay(held.month,held.day,destination,day,copy);
+    const notice=remove?'Đã xóa lịch '+shortDay(from):moveNotice(from,to,copy,swap);
+    const check={source:{date:from,version:held.month.version},target:remove?undefined:{date:to,version:destination.version}};
+    if(remove || swap)setPending({check,notice,kind:remove?'delete':copy?'copy':'swap',source:held.day,target:day,calendars});
+    else onCommit(calendars,notice,check);
     return true;
   };
 
@@ -100,16 +113,22 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
       setGhostPosition: (x, y) => position.setValue({ x, y }),
       setDragState: next => {
         if (next && !source.current) {
-          source.current = month ? { month: JSON.parse(JSON.stringify(month)), day: next.sourceDay } : null;
-          setCopying(`${month?.month}-${String(next.sourceDay).padStart(2, '0')}` < calendar.today);
+          const date=dateFor(next.sourceDay);
+          const origin=monthFor(date);
+          source.current=origin?{month:JSON.parse(JSON.stringify(origin)),day:next.sourceDay}:null;
+          setCopying(date<calendar.today);
         }
         setDrag(next);
       },
       onDraggingChange: active => { if (!active) stopEdge(); onDraggingChange(active); },
       onMoveDay: (_sourceDay, targetDay) => finish(targetDay),
       onDeleteDay: day => { finish(day, true); },
-      allowSameDayDrop: () => source.current?.month.month !== month?.month,
-      canLiftDay: day => !disabled && !loading && !error && month?.month === monthKey && !lockedDay(day) && !hasLegacyWorkout(day) && Boolean(month?.days[day] && hasPlannerContent(month.days[day])),
+      allowSameDayDrop: () => true, // finish compares the full source and destination dates.
+      canLiftDay: day => {
+        const date=dateFor(day);
+        const plan=monthFor(date)?.days[day];
+        return eligible(date) && !!plan && hasPlannerContent(plan);
+      },
       onPointerMove: (x, y) => {
         const bounds = rootBounds.current;
         const direction = y < 0 || y > height || x < bounds.x - 24 || x > bounds.x + bounds.width + 24 ? 0
@@ -121,12 +140,12 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
     });
     // Callbacks use the original source snapshot even after edge navigation changes the visible month.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [controller, month, disabled, pending, height, onDraggingChange, onCommit, calendar.today, calendar.buckets]);
+  }, [controller, month, adjacentMonth, disabled, pending, height, onDraggingChange, onCommit, calendar, draftDates]);
 
   useEffect(() => {
     if (!drag) source.current = null;
   }, [drag]);
-  useEffect(() => { controller.refreshLayout(); }, [controller, monthKey, calendar.loading]);
+  useEffect(() => { controller.refreshLayout(); }, [controller, monthKey, calendar.loading, calendar.week, calendar.selected,width,height]);
   useEffect(() => {
     if (!edge || !isDragging || loading || error) return;
     edgeTimer.current = setTimeout(() => { edgeTimer.current = null; onMonth(edge); }, 700);
@@ -144,21 +163,26 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
   // One stable native handler survives replacing all date cells during month navigation.
   const gesture = useMemo(() => controller.buildGesture(0, true, true), [controller]);
   const confirm = () => {
-    if (!pending || disabled) return;
+    if (!pending) return;
     setPending(null);
-    if (!month || loading || error || month.month !== monthKey ||
-        pending.calendars.some(change => change.month === month.month && change.expectedVersion !== month.version) ||
-        (pending.kind !== 'delete' && (!pending.target || !canTarget(pending.target)))) return;
-    onCommit(pending.calendars);
+    const changed = [pending.check.source,pending.check.target].some(d=>{
+      const current=d && monthFor(d.date);
+      return d && current && current.version!==d.version;
+    });
+    if(disabled || changed || loading || error || hasDraft(pending.check.source.date) ||
+      (pending.check.target && (hasDraft(pending.check.target.date) || pending.check.target.date<calendar.today))) {onInvalid?.();return;}
+    onCommit(pending.calendars,pending.notice,pending.check);
   };
+  const movable=Object.keys(month?.days??{}).some(day=>eligible(dateFor(Number(day))) && hasPlannerContent(month!.days[day]));
   return <GestureDetector gesture={gesture}><View ref={root} collapsable={false} testID="personal-planner-drag-root">
+    {movable && !drag && <MoveHint key={hintOwner} owner={hintOwner}/>}
     {drag ? <View pointerEvents="none" style={styles.shade} /> : null}
     <View style={drag ? styles.raised : undefined}>
       <ReadOnlyScheduleCalendar {...calendar} onSelect={day => { if (!controller.shouldSuppressTap()) calendar.onSelect(day); }} drag={{
         gesture: () => undefined,
         appearance: day => {
           if (!drag) return 'none';
-          if (source.current?.month.month === monthKey && drag.sourceDay === day) return 'origin';
+          if (source.current?.month.month === dateFor(day).slice(0,7) && drag.sourceDay === day) return 'origin';
           if (dateFor(day) < calendar.today) return 'past-blocked';
           if (drag.targetDay === day) return canTarget(day) ? 'drop-valid' : 'drop-blocked';
           return 'none' as ScheduleDayDragAppearance;
@@ -180,9 +204,12 @@ export function PersonalPlannerCalendar({ calendar, month, disabled, onCommit, o
       </Animated.View>
     </> : null}
     {pending?.kind === 'delete' ? <Modal visible transparent animationType="fade" onRequestClose={() => setPending(null)}>
-      <TemplateDayDeleteConfirmation day={pending.source} onCancel={() => setPending(null)} onConfirm={confirm} />
+      <TemplateDayDeleteConfirmation day={pending.source} dayLabel={'ngày '+pending.check.source.date.split('-').reverse().join('/')} onCancel={() => setPending(null)} onConfirm={confirm} />
     </Modal> : pending ? <GymStarSheet title={pending.kind === 'copy' ? 'Sao chép lịch' : 'Đổi lịch giữa hai ngày'} onClose={() => setPending(null)}>
-      <Text style={typography.body}>{pending.kind === 'copy' ? `Ngày ${pending.target} đã có lịch. Thay lịch ngày này bằng bản sao của ngày ${pending.source}? Lịch quá khứ được giữ nguyên.` : `Đổi toàn bộ lịch giữa ngày ${pending.source} (${pending.calendars[0].month}) và ngày ${pending.target} (${pending.calendars.at(-1)?.month})?`}</Text>
+      <Text style={typography.body}>{pending.kind==='copy'?'Sao chép từ ':'Hoán đổi lịch '}
+        {pending.check.source.date.split('-').reverse().join('/')}
+        {pending.kind==='copy'?' và thay thế ngày ':' với '}
+        {pending.check.target?.date.split('-').reverse().join('/')}?</Text>
       <AppButton label="Giữ lại" variant="secondary" onPress={() => setPending(null)} /><AppButton label={pending.kind === 'copy' ? 'Sao chép và thay thế' : 'Đổi lịch'} onPress={confirm} />
     </GymStarSheet> : null}
   </View></GestureDetector>;

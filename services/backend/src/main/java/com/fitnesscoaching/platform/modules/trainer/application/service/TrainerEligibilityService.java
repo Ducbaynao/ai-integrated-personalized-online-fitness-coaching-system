@@ -38,6 +38,14 @@ public class TrainerEligibilityService implements TrainerCoachingEligibilityQuer
     }
 
     @Override
+    public boolean isVerifiedTrainer(UUID userId) {
+        // An application already creates the TRAINER role, before admin approval.
+        return trainerProfilePort.findByUserId(userId)
+                .map(profile -> profile.verificationStatus() == com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationStatus.VERIFIED)
+                .orElse(false);
+    }
+
+    @Override
     public boolean canCoach(UUID userId) {
         return getCoachingEligibility(userId).eligible();
     }
@@ -78,6 +86,15 @@ public class TrainerEligibilityService implements TrainerCoachingEligibilityQuer
         TrainerProfile profile = trainerProfilePort.findByUserId(userId).orElse(null);
 
         return CoachingEligibility.evaluate(accountStatus, hasActiveTrainerRole, profile);
+    }
+
+    @Override
+    public Set<UUID> acceptingTrainers(Collection<UUID> ids) {
+        if (ids.isEmpty()) return Set.of();
+        var eligible = canCoachAll(ids);
+        var profiles = trainerProfilePort.findByUserIds(ids.stream().distinct().toList());
+        return profiles.entrySet().stream().filter(e -> Boolean.TRUE.equals(eligible.get(e.getKey()))
+                && e.getValue().isAcceptingStudents()).map(Map.Entry::getKey).collect(java.util.stream.Collectors.toSet());
     }
 
     @Override

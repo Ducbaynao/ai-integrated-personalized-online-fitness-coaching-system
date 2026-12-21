@@ -1,3 +1,8 @@
+import {Reveal,useArrivals} from './ChatMotion';
+import {Starters,useThreadTools} from './ThreadTools';
+import { calendarPath } from './connectionData';
+import { connectionLabel, destination, connectionNotice, scheduleNotice, scheduleText } from './chatBannerState';
+import { readPlannerProposals } from '@/features/workout-schedule-proposals/studentProposalReads';
 import { ActionRow } from '@/features/coaching/components/ActionRow';
 import { ConversationHeader, ConversationStatus, ChatAvatar, conversationUi as threadUi } from './ConversationUi';
 import { OlderMessagesStatus } from './OlderMessagesStatus';
@@ -16,12 +21,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ScrollView, Text, TextInput, View, Platform, Pressable, StyleSheet, KeyboardAvoidingView } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { PeriodBannerThread } from './ModalChat';
 import { type InfiniteData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { ApiError } from '@/types/auth';
-import { createCommandKey } from '@/services/coachingApi';
+import { coachingApi, createCommandKey } from '@/services/coachingApi';
 import { chatApi, ChatConversation, ChatMessage, ChatLinkedResource, SendChatBody, SendChatLinkedResource } from '@/services/chatApi';
 import { workoutPlanApi } from '@/services/workoutPlanApi';
 import { workoutScheduleApi } from '@/services/workoutScheduleApi';
@@ -67,15 +72,19 @@ function conversationOpenLabel(updatedAt: unknown) {
   const day = formatInstantDateVietnam(updatedAt);
   return day ? `Mở hội thoại ngày ${day}` : 'Mở hội thoại';
 }
+function unavailableReply(error: unknown) {
+  return error instanceof ApiError && error.errorResponse?.errorCode === 'CHAT_REPLY_NOT_AVAILABLE';
+}
 function errorText(error: unknown) {
+  if (unavailableReply(error)) return 'Tin gốc không còn khả dụng. Hãy hủy trả lời hoặc chọn tin khác.';
   if (error instanceof ApiError && [403, 404].includes(error.status)) return 'Không còn quyền xem nội dung này.';
   if (error instanceof ApiError && error.status === 409) return 'Kỳ huấn luyện hoặc người nhận đã thay đổi. Hãy đóng và mở lại từ quan hệ hiện tại.';
   if (error instanceof ApiError && error.status === 0) return 'Mất kết nối. Vui lòng thử lại.';
   return 'Không thể tải dữ liệu. Vui lòng thử lại.';
 }
 function useActor() {
-  const { user, activeCapability } = useAuth();
-  return { actor: user?.id ?? '', role: activeCapability ?? '' };
+  const { user, activeCapability, sessionCapability } = useAuth();
+  return { actor: user?.id ?? '', role: sessionCapability ?? activeCapability ?? '' };
 }
 
 export function ChatInboxScreen({ tabPresentation = false }: { tabPresentation?: boolean } = {}) {
@@ -120,9 +129,9 @@ export function createChatDraftStore(owner: string): ChatDraftStore & { owner: s
   let value: ChatDraft = { text: '', pending: null };
   return { owner, read: () => value, write: (next: ChatDraft) => { value = next; } };
 }
-export type ChatDraft = { text: string; pending: SendChatBody | null };
+export type ChatDraft = { replyId?:string; text: string; pending: SendChatBody | null };
 export type ChatDraftStore = { read: () => ChatDraft; write: (value: ChatDraft) => void };
-type ConversationProps = { backLabel?: string; conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string) => void; onPhotoDraftChange?: (active: boolean) => void; onBack?: () => void };
+type ConversationProps = { firstSentId?:string; backLabel?: string; conversationId?: string; studentId?: string; expectedCoachingPeriodId?: string; coachName?: string; draftStore?: ChatDraftStore; onConversationCreated?: (id: string, firstId?:string) => void; onPhotoDraftChange?: (active: boolean) => void; onBack?: () => void };
 // Keep the draft local to this route even when the first share creates a thread.
 export function PeriodConversation({ studentId, periodId, backLabel }: {
   studentId: string; periodId?: string; backLabel?: string;
@@ -139,10 +148,12 @@ function PeriodThread({ owner, actor, role, studentId, periodId, backLabel }: {
   const router = useRouter();
   const [draftStore] = useState(() => createChatDraftStore(owner));
   const [created, setCreated] = useState<string>();
+  const [firstSentId,setFirstSentId]=useState<string>();
   const live = useDiaryScope(owner);
   const { authEpoch, capabilityEpoch } = getAuthSessionBinding();
   const lookup = useQuery({
-    queryKey: ['period-thread', owner], gcTime: 0, staleTime: Infinity,
+    queryKey: ['period-thread', owner, actor], gcTime: 0, staleTime: Infinity,
+    refetchInterval: query => query.state.data === null ? 45000 : false,
     enabled: !!periodId && !created,
     queryFn: async () => {
       let cursor: string | null = null;
@@ -152,7 +163,16 @@ function PeriodThread({ owner, actor, role, studentId, periodId, backLabel }: {
         const match = result.items.find(item => item.studentId === studentId && item.coachingPeriodId === periodId
           && (role === 'TRAINER' ? item.trainerId === actor : item.studentId === actor));
         if (match) return match.id;
-        if (!result.hasMore) return null;
+        if (!result.hasMore) {
+          // A new period may already have a dialogue from friendship or an earlier period.
+          const scope = {authEpoch,capabilityEpoch,shouldContinue:live};
+          const pairs = await chatApi.dialogues(scope);
+          const peerId = role==='TRAINER' ? studentId : (await coachingApi.getCurrentContext(scope)).relationship?.trainerId;
+          if (pairs.some(d=>d.peer===peerId)) {
+            return (await chatApi.openCurrent(studentId,periodId!,scope)).id;
+          }
+          return null;
+        }
         cursor = result.nextCursor ?? null;
       }
     },
@@ -163,14 +183,14 @@ function PeriodThread({ owner, actor, role, studentId, periodId, backLabel }: {
     publishThread(resolvedThread);
     return () => publishThread(undefined);
   }, [publishThread, resolvedThread]));
-  if (periodId && !created && (lookup.isPending || lookup.isError)) return <SafeAreaView style={styles.screen}>
+  if (periodId && !created && (lookup.isPending || (lookup.isError && lookup.data === undefined))) return <SafeAreaView style={styles.screen}>
     <ConversationHeader title="Hội thoại" subtitle="Huấn luyện" canCoach={false} back={() => router.canGoBack() ? router.back() : router.replace('/messages' as never)}
       detailsDisabled details={() => undefined} />
     {lookup.isPending ? <ConversationStatus busy title="Đang tải hội thoại" />
       : <ConversationStatus title="Chưa tải được hội thoại" onRetry={() => void lookup.refetch()} />}
   </SafeAreaView>;
   return <ConversationScreen backLabel={backLabel} studentId={studentId} expectedCoachingPeriodId={periodId}
-    conversationId={created ?? lookup.data ?? undefined} draftStore={draftStore} onConversationCreated={setCreated} />;
+    conversationId={created ?? lookup.data ?? undefined} draftStore={draftStore} firstSentId={firstSentId} onConversationCreated={(id,firstId)=>{setFirstSentId(firstId);setCreated(id);}} />;
 }
 
 export function ConversationScreen(props: ConversationProps) {
@@ -190,7 +210,7 @@ function ConversationAccess(props: ConversationProps) {
     <ConversationStatus title="Không thể mở hội thoại" message="Không còn quyền xem nội dung này." onRetry={() => setDenied(false)} />
   </SafeAreaView>;
 }
-function ConversationContent({ backLabel, conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onPhotoDraftChange, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
+function ConversationContent({ firstSentId, backLabel, conversationId, studentId, expectedCoachingPeriodId, coachName, draftStore, onConversationCreated, onPhotoDraftChange, onBack, onDenied }: ConversationProps & { onDenied: (denied: boolean) => void }) {
   const { actor, role } = useActor();
   const { privateGate } = useAuth();
   const online = useChatUpdates(actor, role, conversationId) ?? [];
@@ -203,7 +223,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
   const sending = useRef(false); const picking = useRef(false);
   const [draft, setDraft] = useState(() => draftStore?.read().text ?? '');
   const [pending, setPending] = useState<SendChatBody | null>(() => draftStore?.read().pending ?? null);
-  useEffect(() => { if (draftStore) { draftStore.write({ text: draft, pending }); } }, [draft, pending, draftStore]);
+
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null);
   const [attachmentError, setAttachmentError] = useState('');
   const [info, setInfo] = useState(false);
@@ -229,8 +249,9 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     return [...new Map(flat.map(item => [item.id, item])).values()];
   }, [messages.data]);
   const chronologicalMessages = useMemo(() => [...visibleMessages].reverse(), [visibleMessages]);
+  const arrivals=useArrivals(chronologicalMessages,messages.isSuccess && !!conversationId);
   const orderedIds = useMemo(() => chronologicalMessages.map(message => message.id), [chronologicalMessages]);
-  const { onLayout, onHistoryKeyDown, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
+  const { rememberPosition, jumpToMessage, onLayout, onHistoryKeyDown, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, historyScrollStyle, maintainVisibleContentPosition } = useChatScroll(orderedIds, {
     enabled: !!conversationId && detailReadable && chatReadIsUsable(messages), hasMore: !!messages.hasNextPage, isFetching: messages.isFetching,
     isError: messages.isFetchNextPageError, pageKey: JSON.stringify(messages.data?.pageParams?.at(-1) ?? null),
     fetchOlder: async () => {
@@ -243,7 +264,10 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
   useChatDiagnosticTrace('COACHING', { rows: visibleMessages.length, pages: messages.data?.pages.length, fetching: detail.isFetching || messages.isFetching, pending: detail.isPending || messages.isPending, error: detail.isError || messages.isError, readable: detailReadable && messagesReadable });
   const targetStudent = conversationId ? detail.data?.studentId : studentId;
   const relations = useChatRelationships(actor, role);
-  const peer = detail.data && detailReadable ? conversationRelationship(detail.data, relations.isError ? [] : relations.data ?? [], actor, role) : !conversationId && !relations.isError ? relations.data?.find(row => row.studentId === studentId && row.status === 'ACTIVE' && (role !== 'TRAINER' || row.trainerId === actor)) : undefined;
+  const peer = detail.data && detailReadable ? conversationRelationship(detail.data, relations.isError ? [] : relations.data ?? [], actor, role) : !conversationId && !relations.isError ? relations.data?.find(row => row.studentId === studentId && (!row.periodId || row.periodId===expectedCoachingPeriodId) && row.status === 'ACTIVE' && (role !== 'TRAINER' || row.trainerId === actor)) : undefined;
+  const tools=useThreadTools(chronologicalMessages,actor,peer?.counterparty.displayName || detail.data?.counterpartyName || 'Đối phương',jumpToMessage,draftStore?.read().replyId,{more:!!messages.hasNextPage,busy:messages.isFetching,failed:messages.isFetchNextPageError,load:retryOlder,rememberPosition});
+  const replyId=tools.replyId;
+  useEffect(()=>{draftStore?.write({text:draft,pending,replyId});},[draft,pending,replyId,draftStore]);
   const { user } = useAuth();
   const linkWindow = useMemo(() => {
     const from = new Date();
@@ -267,7 +291,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     await cache.invalidateQueries({ queryKey: ['chat', actor, role] });
     if (!intent.live()) return;
     scrollToBottom(true);
-    if (!conversationId) { if (onConversationCreated) onConversationCreated(result.conversationId); else router.replace(`/chat/${result.conversationId}` as never); }
+    if (!conversationId) { if (onConversationCreated) onConversationCreated(result.conversationId,result.id); else router.replace(`/chat/${result.conversationId}` as never); }
   };
   const blocked = (error: unknown) => error instanceof ApiError && [403, 404, 409].includes(error.status);
   const sendLink = useMutation({ mutationFn: (intent: Intent<SendChatLinkedResource>) => chatApi.sendLinked(intent.target, intent.body, intent.scope),
@@ -282,8 +306,8 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     setPendingLink(body); sendLink.mutate(makeIntent(body));
   };
   const send = useMutation({ mutationFn: (intent: Intent<SendChatBody>) => chatApi.send(intent.target, intent.body, intent.scope),
-    onSuccess: async (result, intent) => { if (!intent.live()) return; setPending(null); setDraft(''); if (draftStore) { draftStore.write({ text: '', pending: null }); } await sent(result, intent); },
-    onError: (error, intent) => { if (!intent.live()) return; if (blocked(error)) { setPending(null); cache.removeQueries({ queryKey: ['chat', actor, role] }); } },
+    onSuccess: async (result, intent) => { if (!intent.live()) return; setPending(null); tools.reply(undefined); setDraft(''); if (draftStore) { draftStore.write({ text: '', pending: null }); } await sent(result, intent); },
+    onError: (error, intent) => { if (!intent.live()) return; if (unavailableReply(error)) { setPending(null); return; } if (blocked(error)) { setPending(null); cache.removeQueries({ queryKey: ['chat', actor, role] }); } },
     onSettled: (_data, _error, intent) => { if (intent.live()) sending.current = false; },
   });
   const sendFile = useMutation({ mutationFn: (intent: Intent<PendingAttachment>) => chatApi.sendAttachment(intent.target, intent.body, intent.body.commandKey, intent.period, intent.scope),
@@ -352,8 +376,16 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
       if (isLive()) setDownloadBusy(null);
     }
   };
+  const [contentCovered, setContentCovered] = useState(false);
+  const [composerCovered, setComposerCovered] = useState(false);
+  const refreshInbox = useCallback(() => {
+    void cache.invalidateQueries({queryKey:['chat',actor,role,binding.authEpoch,binding.capabilityEpoch,'inbox','dialogues']});
+    void cache.invalidateQueries({queryKey:['chat',actor,role,binding.authEpoch,binding.capabilityEpoch,'inbox','coaching-threads']},
+      {cancelRefetch:false});
+  }, [cache, actor, role, binding.authEpoch, binding.capabilityEpoch]);
   const receipt = useCoachingReceipts(actor, visibleMessages, scope,
-    !privateGate && !!conversationId && detail.isSuccess && messages.isSuccess);
+    !privateGate && !!conversationId && detail.isSuccess && messages.isSuccess,
+    info || tools.open || !!linkPage || composerCovered || contentCovered, refreshInbox);
   const deniedRead = [detail.error, messages.error].find(error =>
     error instanceof ApiError && [403, 404].includes(error.status));
   const concealed = !!deniedRead;
@@ -365,9 +397,9 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
   }, [concealed, draftStore, attachment, onDenied]);
   const submit = (text = draft.trim()) => {
     if (!isLive() || sending.current || !targetStudent) return;
-    const body = pending ?? { body: text, commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
+    const body = pending ?? { body: text, ...(replyId ? {replyToMessageId: replyId} : {}), commandKey: createCommandKey(), ...(period ? { expectedCoachingPeriodId: period } : {}) };
     if (!body.body || body.body.length > 4000) return;
-    sending.current = true; setPending(body); if (draftStore) { draftStore.write({ text: draft, pending: body }); } send.mutate(makeIntent(body));
+    sending.current = true; setPending(body); if (draftStore) { draftStore.write({ text: draft, pending: body,replyId }); } send.mutate(makeIntent(body));
   };
   const contentTarget = {channel:'COACHING' as const,thread:conversationId||'',live:isLive};
   const refreshContent = useCallback(() => {
@@ -387,7 +419,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     resolvedThreadRef.current = opened.id;
     return opened.id;
   }, [targetStudent, period, scope, isLive, role, actor]);
-  const entry = <ChatTextEntry inputTestID="chat-draft" value={draft} onChange={setDraft} locked={!!pending} busy={send.isPending}
+  const entry = <ChatTextEntry focusRef={tools.focusRef} inputTestID="chat-draft" value={draft} onChange={setDraft} locked={!!pending} busy={send.isPending}
     retry={!!pending && send.isError} onEmoji={() => undefined} onSend={() => submit(draft.trim() || '👍')} />;
   const canSendNow = conversationId ? !!detail.data?.sendAllowed : !!targetStudent;
   const source = linkPage === 'PLANNED_WORKOUT' ? workouts : plans;
@@ -396,11 +428,11 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
       .filter(plan => plan.currentVersionId && plan.currentVersionLockedAt && plan.studentId === targetStudent && (!plan.coachingPeriodId || plan.coachingPeriodId === period))
       .map(plan => ({ icon: 'summary', label: plan.name, link: { type: linkPage, resourceId: plan.currentVersionId!, parentId: plan.id } }))
     : linkPage === 'PLANNED_WORKOUT' ? (workouts.data?.items ?? []).filter(item => item.studentId === targetStudent)
-      .map(item => ({ icon: 'workout', label: `Gửi lịch tập: ${formatRecordedScheduleTime(item.plannedStartAt, item.timezone) ?? UNKNOWN_TIME_LABEL}`,
+      .map(item => ({ icon: 'workout', label: `${item.sessionSummary?.name || 'Buổi tập'} · ${formatRecordedScheduleTime(item.plannedStartAt, item.timezone) ?? UNKNOWN_TIME_LABEL}`,
         link: { type: linkPage, resourceId: item.occurrenceId, parentId: null } }))
     : [];
   const linksTray = linkPage && !concealed && canSendNow ? (
-    <GymStarSheet title="Gửi liên kết" onClose={() => setLinkPage(null)}>
+    <GymStarSheet title={linkPage==='PLANNED_WORKOUT'?'Gửi buổi tập':'Gửi liên kết'} onClose={() => setLinkPage(null)}>
       {pendingLink && sendLink.isError ? <CoachingState title="Chưa gửi được liên kết" message="Thử lại để gửi cùng liên kết."
         onRetry={() => {
           if (!isLive() || sending.current) return;
@@ -422,7 +454,7 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     </GymStarSheet>
   ) : null;
   const richComposer = canSendNow
-    ? <ChatContentComposer
+    ? <ChatContentComposer onCoverChange={setComposerCovered}
         disabled={!!pending || send.isPending}
         target={contentTarget}
         recipient={detail.data?.counterpartyName || coachName || 'Hội thoại huấn luyện'}
@@ -437,11 +469,18 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
           }
         }}
         onPickDocument={() => { void chooseAttachment(); }}
+        trainer={role==='TRAINER'}
+        onWorkout={()=>setLinkPage('PLANNED_WORKOUT')}
         onOpenResources={() => setLinkPage('menu')}
         entry={entry}
       />
     : null;
-  const card = (message: ChatMessage) => message.contentKind ? <ChatContentCard target={contentTarget} id={message.id} kind={message.contentKind} mine={message.senderId===actor} senderName={detail.data?.counterpartyName||coachName||'Đối phương'} revoked={message.revoked} onChange={refreshContent}/> : null;
+  const active = !concealed && detailReadable && canSendNow && peer?.status==='ACTIVE' && !!period && period===peer.periodId;
+  const calendar = active && peer && (role==='STUDENT' || (peer.workoutAccess && user?.capabilities?.canCoach))
+    ? () => router.push((role==='TRAINER'?calendarPath(peer):'/personalize') as never) : undefined;
+  const lastMessage = chronologicalMessages.at(-1);
+  const lastSent = lastMessage?.senderId===actor ? lastMessage : undefined;
+  const card = (message: ChatMessage) => message.contentKind ? <ChatContentCard quoted={tools.quoted.has(message.id)} preview={tools.preview} onCoverChange={setContentCovered} target={{...contentTarget,channel:message.social?'SOCIAL':'COACHING',thread:message.conversationId||contentTarget.thread}} id={message.id} kind={message.contentKind} mine={message.senderId===actor} senderName={detail.data?.counterpartyName||coachName||'Đối phương'} revoked={message.revoked} onChange={refreshContent}/> : null;
   const photoCaption = (message: ChatMessage) =>
     message.contentKind === 'PHOTO' && !message.revoked && message.body && message.body.trim() !== '' && message.body.trim() !== 'Ảnh' ? (
       <View style={{ marginTop: 4, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: message.senderId === actor ? theme.primary : theme.brandSoft }}>
@@ -450,13 +489,16 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     ) : null;
   return <SafeAreaView edges={coachName ? [] : ['top', 'bottom']} style={[styles.screen, { backgroundColor: theme.canvas }]}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={threadUi.threadScreen}>
     <ConversationHeader title={detailReadable ? peer?.counterparty.displayName || detail.data?.counterpartyName || coachName || 'Hội thoại' : 'Hội thoại'}
-      subtitle={detailReadable ? `Huấn luyện${detail.data && !detail.data.sendAllowed ? ' · Chỉ đọc' : ''}` : ''}
+      search={conversationId && detailReadable && messagesReadable && !privateGate ? tools.showSearch:undefined}
+      calendar={calendar}
+      subtitle={detailReadable ? `${active ? (role==='TRAINER'?'Học viên của bạn':'HLV của bạn') : 'Huấn luyện'}${detail.data && !detail.data.sendAllowed ? ' · Chỉ đọc' : ''}` : ''}
       canCoach={detailReadable && (detail.data?.counterpartyCanCoach === true || !conversationId && peer?.counterparty.canCoach === true)}
       online={detailReadable && !!detail.data && online.includes(detail.data.studentId === actor ? detail.data.trainerId : detail.data.studentId)}
       back={onBack || (() => router.canGoBack() ? router.back() : router.replace('/messages' as never))}
-      backLabel={backLabel} details={() => setInfo(true)} detailsDisabled={!conversationId || !detailReadable} />
+      backLabel={backLabel} details={() => setInfo(true)} detailsDisabled={conversationId ? !detailReadable : !peer} />
+    {!privateGate && detailReadable && messagesReadable && tools.search(!!messages.hasNextPage,messages.isFetching,messages.isFetchNextPageError,retryOlder)}
     <View style={threadUi.messagesWrap}>
-    <ScrollView ref={scrollRef} onLayout={onLayout} onScrollBeginDrag={beginUserScroll} {...(Platform.OS === 'web' ? { tabIndex: 0, onKeyDown: onHistoryKeyDown, onWheel: beginUserScroll, onTouchStart: beginUserScroll, onPointerDown: beginUserScroll } : {})} maintainVisibleContentPosition={maintainVisibleContentPosition} testID={coachName ? "coach-chat-messages" : "chat-conversation"} onScroll={onScroll} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} style={[{ flex: 1 }, historyScrollStyle]} contentContainerStyle={threadUi.messages} keyboardShouldPersistTaps="handled">
+    <ScrollView keyboardDismissMode={Platform.OS==='ios'?'interactive':Platform.OS==='android'?'on-drag':'none'} ref={scrollRef} onLayout={event=>{receipt.layout(event);onLayout();}} onScrollBeginDrag={beginUserScroll} {...(Platform.OS === 'web' ? { tabIndex: 0, onKeyDown: onHistoryKeyDown, onWheel: beginUserScroll, onTouchStart: beginUserScroll, onPointerDown: beginUserScroll } : {})} maintainVisibleContentPosition={maintainVisibleContentPosition} testID={coachName ? "coach-chat-messages" : "chat-conversation"} onScroll={event=>{receipt.scroll(event.nativeEvent);onScroll(event);}} scrollEventThrottle={16} onContentSizeChange={onContentSizeChange} style={[{ flex: 1 }, historyScrollStyle]} contentContainerStyle={threadUi.messages} keyboardShouldPersistTaps="handled">
       <OlderMessagesStatus loading={messages.isFetchingNextPage} error={messages.isFetchNextPageError || detail.isError && detailReadable || messages.isError && messagesReadable}
         errorLabel={messages.isFetchNextPageError ? 'Chưa tải được tin nhắn trước' : 'Chưa cập nhật được hội thoại'}
         retryLabel={messages.isFetchNextPageError ? 'Thử tải lại tin nhắn trước' : 'Thử cập nhật hội thoại'}
@@ -464,12 +506,15 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
     {conversationId && !detail.isError && (detail.isPending || messages.isPending) ? <ConversationStatus busy title="Đang tải hội thoại" /> : null}
     {detail.isError && !detailReadable ? <ConversationStatus title="Không thể mở hội thoại" message={errorText(detail.error)} onRetry={() => detail.refetch()} /> : null}
     {messages.isError && !messagesReadable && !messages.isFetchNextPageError ? <ConversationStatus title="Không thể tải tin nhắn" message={errorText(messages.error)} onRetry={() => messages.refetch()} /> : null}
-    {!conversationId ? <Text style={threadUi.emptyText}>Bắt đầu cuộc trò chuyện.</Text> : null}
+    {!concealed && canSendNow && !draft && !pending && (!conversationId || messages.isSuccess && !chronologicalMessages.length) && <Starters trainer={role==='TRAINER'} choose={submit}/>}
     {conversationId && detail.data && !detail.data.sendAllowed ? <ConversationStatus title="Hội thoại chỉ đọc" message="Kỳ huấn luyện này không còn cho phép gửi tin. Lịch sử của bạn vẫn được giữ nguyên." /> : null}
-    {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble key={message.id} id={message.id} messageRef={registerMessage} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} onInspect={inspectMessage} interactive={Boolean(message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, !!(message.attachmentId || message.linkedResourceType) && threadUi.resourceBubble, message.contentKind && threadUi.contentBubble]} details={<>
-      <Text style={threadUi.messageTime}>{message.senderId === actor ? 'Bạn' : 'Đối phương'} · {messageStatus[message.status]}</Text>
-      {receipt.canRead(message) ? <CoachingButton label="Đánh dấu đã đọc" secondary disabled={receipt.readPending || messages.isError || detail.isError} onPress={() => void receipt.read(message)} /> : null}
+    {!concealed && detailReadable && messagesReadable && chronologicalMessages.map((message, index) => <MessageBubble grouped={chronologicalMessages[index-1]?.senderId===message.senderId} onReply={canSendNow && !pending && !send.isPending ? tools.startReply(message):undefined} arrive={arrivals.has(message.id)||message.id===firstSentId} key={message.id} id={message.id} messageRef={registerMessage} onRowLayout={message.receiptAllowed && message.senderId!==actor ? event=>receipt.row(message.id,event) : undefined} mine={message.senderId === actor} sentAt={message.sentAt} previousSentAt={chronologicalMessages[index - 1]?.sentAt} highlighted={tools.selected===message.id} onInspect={inspectMessage} interactive={Boolean(message.replyToMessageId || message.contentKind || message.attachmentId || message.linkedResourceType)} style={[threadUi.bubble, message.senderId === actor && threadUi.mine, !!(message.attachmentId || message.linkedResourceType) && threadUi.resourceBubble, message.contentKind && threadUi.contentBubble]} details={<>
+      {message.senderId===actor && message!==lastSent && <Text style={threadUi.messageTime}>{messageStatus[message.status]}</Text>}
     </>}>
+      {message.linkedResourceType==='PLANNED_WORKOUT' && message.linkedResourceAvailable && <View style={{flexDirection:'row',gap:6,alignItems:'center'}}>
+        <AppIcon name="calendar" size={18} color={theme.primary}/><Text style={{color:theme.primary,fontWeight:'600'}}>Buổi tập</Text>
+      </View>}
+      {tools.quote(message)}
       {!message.contentKind && !!message.body?.trim() ? <Text style={[threadUi.messageBody,
         message.senderId === actor && !message.attachmentId && !message.linkedResourceType && { color: theme.textOnPrimary },
       ]}>{message.body}</Text> : null}
@@ -479,17 +524,20 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
         secondary busy={downloadBusy === message.id} disabled={!!downloadBusy}
         onPress={() => { void openAttachment(message); }} /> : null}
       {message.linkedResourceType ? message.linkedResourceAvailable
-        ? <CoachingButton label="Mở tài nguyên được chia sẻ" secondary
+        ? <CoachingButton label={message.linkedResourceType==='PLANNED_WORKOUT'?'Xem buổi tập':message.linkedResourceType==='APPOINTMENT'?'Xem liên kết cũ':'Xem kế hoạch huấn luyện'} secondary
           onPress={() => router.push(`/chat/linked/${message.id}` as never)} />
         : <Text style={[styles.body, { color: theme.textSecondary }]}>Tài nguyên không còn khả dụng.</Text> : null}
     </MessageBubble>)}
-    {send.isError ? <ConversationStatus title="Chưa gửi được" message={errorText(send.error)} /> : null}
+    {!concealed && messagesReadable && detailReadable && <>
+      {lastSent && <Reveal key={lastSent.status} duration={150}><Text style={[threadUi.messageTime,{alignSelf:'flex-end'}]}>{messageStatus[lastSent.status]}</Text></Reveal>}
+    </>}
     {attachmentError ? <ConversationStatus title="Tệp đính kèm" message={attachmentError} /> : null}
     {sendFile.isError ? <ConversationStatus title="Chưa gửi được tệp" message={errorText(sendFile.error)} /> : null}
     {sendLink.isError ? <ConversationStatus title="Chưa gửi được liên kết" message={errorText(sendLink.error)}
       onRetry={pendingLink ? () => { if (isLive() && !sending.current) { sending.current = true; sendLink.mutate(makeIntent(pendingLink)); } } : undefined} /> : null}
     </ScrollView>
-    {hasNewMessages ? (
+    {tools.backButton}
+      {hasNewMessages ? (
       <Pressable
         testID="chat-scroll-to-bottom"
         accessibilityRole="button"
@@ -501,7 +549,9 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
       </Pressable>
     ) : null}
     </View>{!concealed && detailReadable && (!conversationId || detail.data?.sendAllowed) ? <View style={{ backgroundColor: colors.neutral[0] }}>
-      {pending && send.isError ? <View style={{ paddingHorizontal: 8, paddingTop: 6 }}><CoachingButton label="Sửa tin nhắn" secondary onPress={() => setPending(null)} /></View> : null}
+      {send.isPending && <Text accessibilityLiveRegion="polite" style={[threadUi.messageTime,{textAlign:'right',padding:6}]}>Đang gửi…</Text>}
+      {send.isError && <ConversationStatus title="Chưa gửi được" message={errorText(send.error)} onRetry={pending ? ()=>submit() : undefined}/>}
+      {pending && send.isError ? <View style={{ paddingHorizontal: 8, paddingTop: 6 }}><CoachingButton label="Sửa tin nhắn" secondary onPress={() => {setPending(null);send.reset();}} /></View> : null}
       {attachment ? <View style={{ paddingHorizontal: 10, paddingVertical: 8, gap: 6, borderTopWidth: 1, borderColor: colors.neutral[200] }}>
         <Text style={[styles.body, { color: theme.textPrimary }]} numberOfLines={2} ellipsizeMode="middle">{attachment.name} · {Math.ceil(attachment.size / 1024)} KiB</Text>
         <CoachingButton label={sendFile.isError ? 'Thử gửi lại tệp' : 'Gửi tệp đính kèm'}
@@ -509,10 +559,14 @@ function ConversationContent({ backLabel, conversationId, studentId, expectedCoa
           onPress={() => { if (isLive() && !sending.current) { sending.current = true; sendFile.mutate(makeIntent(attachment)); } }} />
         <CoachingButton label="Bỏ tệp đã chọn" secondary onPress={() => { discardPickedCopy(attachment.uri); setAttachment(null); setAttachmentError(''); }} />
       </View> : null}
+      {tools.banner(!!pending || send.isPending)}
       {richComposer}
     </View> : null}
   {linksTray}
-  {!concealed && info && conversationId && detail.data && detailReadable ? <ConversationDetails canCoach={detail.data.counterpartyCanCoach === true} target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship="Huấn luyện" footer={role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => { setInfo(false); router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never); }} /> : null} members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} profile={peer ? () => { setInfo(false); router.push(`/coaching/${peer.id}` as never); } : undefined} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
+  {!concealed && info && (conversationId ? detail.data && detailReadable : peer) ? <ConversationDetails
+    search={conversationId?()=>{setInfo(false);tools.showSearch();}:undefined}
+    coachingId={peer?.id} friend={peer ? {id:peer.counterparty.userId,displayName:peer.counterparty.displayName} : undefined}
+    canCoach={detail.data?.counterpartyCanCoach === true || peer?.counterparty.canCoach===true} target={contentTarget} actor={actor} role={role} title={peer?.counterparty.displayName || detail.data?.counterpartyName || coachName || 'Hội thoại huấn luyện'} relationship={active?(role==='TRAINER'?'Học viên của bạn':'HLV chính thức'):'Huấn luyện'} footer={role === 'TRAINER' && user?.capabilities?.canCoach && peer?.status === 'ACTIVE' && detail.data?.sendAllowed ? <AppButton label="Thiết kế đề xuất cho học viên" variant="secondary" onPress={() => { setInfo(false); router.push(`/personalize?relationshipId=${encodeURIComponent(peer.id)}` as never); }} /> : null} members={[{id:actor,displayName:user?.displayName || 'Bạn'}, ...(peer ? [{id:peer.counterparty.userId,displayName:peer.counterparty.displayName}] : [])]} onClose={() => setInfo(false)} /> : null}</KeyboardAvoidingView></SafeAreaView>;
 }
 
 export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {
@@ -534,7 +588,7 @@ export function ChatLinkedResourceScreen({ messageId }: { messageId: string }) {
       }
       if (item.type === 'PLANNED_WORKOUT') {
         const workout = await workoutScheduleApi.detail(item.resourceId);
-        return { title: 'Lịch tập', summary: formatRecordedScheduleTime(workout.plannedStartAt, workout.timezone) ?? UNKNOWN_TIME_LABEL };
+        return { title: workout.sessionSummary?.name || 'Buổi tập', summary: [workout.planSummary?.planName,formatRecordedScheduleTime(workout.plannedStartAt, workout.timezone) ?? UNKNOWN_TIME_LABEL].filter(Boolean).join(' · ') };
       }
       return { title: 'Liên kết cũ', summary: 'Nội dung này không còn được hỗ trợ.' };
     },
@@ -572,7 +626,8 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
   const cache = useQueryClient();
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const [unread, setUnread] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
+  const notice=useLocalSearchParams?.<{notice?:string}>()?.notice;
+  const [open, setOpen] = useState<string | null>(notice ?? null);
   const prefix = notificationKey(actor, role);
   const query = useInfiniteQuery({
     queryKey: [...prefix, 'list', unread], enabled: !!actor, gcTime: 0,
@@ -602,6 +657,18 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
       }
     },
   });
+  const bulk=useMutation({
+    mutationFn:(through:string)=>chatApi.readAllNotifications(through),
+    onSuccess:async()=>{setOpen(null);await cache.invalidateQueries({queryKey:prefix});},
+  });
+  const openedViaBell=useRef<string|undefined>(undefined);
+  useEffect(()=>{
+    if (!notice || openedViaBell.current===notice || query.isError) return;
+    const item=query.data?.pages.flatMap(p=>p.items).find(n=>n.id===notice);
+    if (!item) return;
+    openedViaBell.current=notice;
+    if(!item.readAt) read.mutate(item.id);
+  },[notice,query.data,query.isError,read]);
   const [delivery, setDelivery] = useState<{ id: string; items: PushDeliveryState[] } | null>(null);
   const [deliveryError, setDeliveryError] = useState('');
   const showDelivery = async (id: string) => {
@@ -612,6 +679,17 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
   const pages = query.isError ? undefined : query.data?.pages;
   const items = pages?.flatMap(page => page.items) ?? [];
   const rows = [...new Map(items.map(item => [item.id, item])).values()].filter(item => !unread || !item.readAt || open === item.id);
+  const binding = getAuthSessionBinding();
+  const { privateGate } = useAuth();
+  const ids = role === 'STUDENT' && !privateGate ? rows.filter(scheduleNotice).map(row=>row.relatedEntityId!) : [];
+  const schedules = useQuery({
+    queryKey: [...prefix,'proposal-names',ids], enabled: !!actor && ids.length > 0,
+    gcTime: 0, retry: false, refetchOnReconnect:'always',
+    queryFn: async ({signal}) => {
+      const proposals = await readPlannerProposals(actor,binding,signal,ids);
+      return new Map(proposals.map(p=>[p.proposalId,p]));
+    },
+  });
   const count = pages?.[0]?.unreadCount ?? (pages && !query.hasNextPage ? rows.filter(row => !row.readAt).length : null);
   const now = usePlannerClock().getTime();
   const today = formatInstantDateVietnam(new Date(now).toISOString());
@@ -622,7 +700,11 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
       <View style={inbox.header}>
         <Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={inbox.back}
           onPress={() => screenBack(router, '/(app)/(tabs)')}><AppIcon name="back" color={colors.neutral[0]} size={22} /></Pressable>
-        <Text accessibilityRole="header" style={inbox.title}>Thông báo</Text>
+        <Text accessibilityRole="header" style={[inbox.title,{flex:1}]}>Thông báo</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Tùy chọn thông báo" style={inbox.back}
+          onPress={()=>router.push('/notifications/push' as never)}>
+          <AppIcon name="settings" color={colors.neutral[0]} size={22}/>
+        </Pressable>
       </View>
       <View style={inbox.box}>
         <View style={inbox.filters}>{[false, true].map(filter =>
@@ -632,6 +714,13 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
             <Text style={[inbox.name, unread === filter && inbox.purple]}>{filter ? 'Chưa đọc' : 'Tất cả'}</Text>
             {filter && count != null && <Text style={inbox.count} accessibilityLiveRegion="polite">{count}</Text>}
           </Pressable>)}</View>
+        {!!count && rows.length>0 && <Pressable accessibilityRole="button" disabled={bulk.isPending||read.isPending}
+          testID="notifications-read-all" style={[inbox.filter,{alignSelf:'flex-end'}]}
+          onPress={()=>bulk.mutate(rows[0].createdAt)}>
+          <AppIcon name="tick" color={colors.brand[600]} size={17}/>
+          <Text style={inbox.purple}>{bulk.isPending?'Đang cập nhật…':'Đánh dấu tất cả đã đọc'}</Text>
+        </Pressable>}
+        {bulk.isError && <Text accessibilityRole="alert" style={inbox.error}>Chưa cập nhật được. Hãy thử lại.</Text>}
         {query.isPending && <AppCard state="loading" title="Đang tải thông báo" message="Vui lòng chờ." />}
         {query.isError && <AppCard state="error" title="Không thể tải thông báo" message={errorText(query.error)} onRetry={() => query.refetch()} />}
         {read.isError && <Text accessibilityRole="alert" style={inbox.error}>{errorText(read.error)}</Text>}
@@ -642,13 +731,17 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
           const timestamp = parseExactInstant(item.createdAt);
           const first = i === 0 || date !== formatInstantDateVietnam(rows[i-1].createdAt);
           const expanded = open === item.id;
+          const schedule = role === 'STUDENT' && scheduleNotice(item);
+          const title = schedule ? 'Đề xuất lịch tập' : connectionLabel(item);
+          const body = schedule ? scheduleText(item, !privateGate && schedules.isSuccess
+            ? schedules.data.get(item.relatedEntityId!) : undefined,actor) ?? 'Bạn có đề xuất lịch tập từ HLV' : item.body;
           const chat = item.eventType === 'CHAT_MESSAGE';
           const time = timestamp === null ? UNKNOWN_TIME_LABEL : notificationTime.format(timestamp);
           const fresh = !item.readAt;
           return <View key={item.id}>
             {first && date && <Text accessibilityRole="header" style={inbox.day}>{date === today ? 'Hôm nay' : date === yesterday ? 'Hôm qua' : date}</Text>}
             <Pressable accessibilityRole="button" accessibilityState={{expanded}} testID={'notification-' + item.id}
-              accessibilityLabel={`${fresh ? 'Chưa đọc' : 'Đã đọc'}. ${item.title}. ${item.body}. ${time}`}
+              accessibilityLabel={`${fresh ? 'Chưa đọc' : 'Đã đọc'}. ${title}. ${body}. ${time}`}
               onPress={() => {
                 setOpen(expanded ? null : item.id);
                 setDeliveryError('');
@@ -660,10 +753,10 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
               </View>
               <View style={{flex: 1, gap: 4}}>
                 <View style={inbox.rowHead}>
-                  <Text style={[inbox.name, {flex: 1}, fresh && inbox.bold]}>{item.title}</Text>
+                  <Text style={[inbox.name, {flex: 1}, fresh && inbox.bold]}>{title}</Text>
                   {fresh && <View style={inbox.dot} />}
                 </View>
-                <Text style={inbox.body}>{item.body}</Text>
+                <Text style={inbox.body}>{body}</Text>
                 <View style={inbox.rowHead}><Text style={inbox.time}>{time}</Text>
                   <View style={{transform: [{rotate: expanded ? '-90deg' : '90deg'}]}}><AppIcon name="chevron" size={16} color={colors.dashboard.trendText} /></View>
                 </View>
@@ -672,8 +765,8 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
             {expanded && <View style={inbox.details}>
               {deliveryError ? <Text accessibilityRole="alert" style={inbox.error}>{deliveryError}</Text> : null}
               {chat && <AppButton label="Mở tin nhắn" variant="secondary" onPress={() => router.push((item.chat ? `/${item.chat.channel === 'SOCIAL' ? 'social-chat' : 'chat'}/${item.chat.conversationId}` : '/chat') as never)} />}
-              {item.eventType === 'FRIEND_REQUEST' && item.relatedEntityId && <AppButton label="Xem lời mời" onPress={() => router.push(`/messages?invitation=${item.relatedEntityId}` as never)} />}
-              <AppButton icon="info" label="Xem trạng thái thông báo đẩy" variant="ghost" onPress={() => { void showDelivery(item.id); }} />
+              {item.eventType === 'FRIEND_REQUEST' && item.relatedEntityId && <AppButton label="Xem lời mời" onPress={() => router.push(`/messages?invitation=${encodeURIComponent(item.relatedEntityId!)}&invitationType=friend` as never)} />}
+
               {delivery?.id === item.id ? <Text style={[styles.body, { color: theme.textSecondary }]}>
                 {delivery.items.length ? delivery.items.map(state => ({
                   QUEUED: 'Đang chờ', TICKET_ACCEPTED: 'Expo đã nhận', PROVIDER_ACCEPTED: 'Nhà cung cấp đã nhận',
@@ -688,12 +781,13 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
                 ? <AppButton label="Xem đề xuất lịch tập" variant="secondary" onPress={() => router.push(`/workout-schedule-proposals/${item.relatedEntityId}` as never)} /> : null}
               {role === 'STUDENT' && item.relatedEntityType === 'WORKOUT_CHANGE_PROPOSAL' && item.relatedEntityId
                 ? <AppButton label="Xem đề xuất đổi lịch tập" variant="secondary" onPress={() => router.push(`/workout-change-proposals/${item.relatedEntityId}` as never)} /> : null}
-              {role === 'STUDENT' && item.relatedEntityType === 'NUTRITION_STRATEGY_PROPOSAL'
-                ? <AppButton label="Xem đề xuất dinh dưỡng" variant="secondary" onPress={() => router.push('/nutrition/strategy' as never)} /> : null}
               {item.relatedEntityType === 'COACHING_REQUEST' && item.relatedEntityId
-                ? <AppButton label="Xem yêu cầu huấn luyện" variant="secondary" onPress={() => router.push(`/coaching/${item.relatedEntityId}` as never)} /> : null}
+                ? <AppButton label="Xem yêu cầu huấn luyện" variant="secondary" onPress={() => router.push((connectionNotice(item)?destination(item):`/coaching/${item.relatedEntityId}`) as never)} /> : null}
               {item.relatedEntityType === 'COACHING_RESUME_REQUEST'
                 ? <AppButton label="Xem quan hệ huấn luyện" variant="secondary" onPress={() => router.push('/coaching' as never)} /> : null}
+              <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:'center',alignSelf:'center'}} onPress={()=>void showDelivery(item.id)}>
+                <Text style={inbox.time}>Thông tin gửi đến thiết bị</Text>
+              </Pressable>
               {fresh && read.isError && <AppButton label="Đánh dấu thông báo đã đọc" onPress={() => read.mutate(item.id)} />}
             </View>}
           </View>;
@@ -708,7 +802,7 @@ function NotificationInbox({ actor, role }: { actor: string; role: string }) {
             await query.fetchNextPage();
           }} />}
       </View>
-      <AppButton icon="bell" label="Tùy chọn thông báo đẩy" variant="ghost" onPress={() => router.push('/notifications/push' as never)} />
+
     </ScrollView>
   </SafeAreaView>;
 }

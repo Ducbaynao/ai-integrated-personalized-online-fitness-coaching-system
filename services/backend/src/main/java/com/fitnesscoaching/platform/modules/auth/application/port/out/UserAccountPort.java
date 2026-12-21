@@ -17,10 +17,11 @@ public interface UserAccountPort {
 
     Optional<UserAccountRecord> findById(UUID id);
 
-    /** Read committed Account status while holding a shared row lock until session issuance commits. */
+    /** Read committed Account status while holding a shared row lock until refresh rotation commits. */
     Optional<AccountStatus> lockStatusForSessionIssue(UUID id);
 
     int activatePendingUser(UUID userId, Instant now);
 
-    int updateLastLogin(UUID userId, Instant now);
+    /** Atomically claim an active account for login. Hold its row until session creation commits. */
+    int updateLastLoginIfActive(UUID userId, Instant now);
 }

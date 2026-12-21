@@ -187,10 +187,12 @@ function TimeWheelColumn({
 
 export function PlannerTimeSelector({
   initialValue,
+  explicit=false,
   getConflict,
   onCommit,
   onDone,
 }: {
+  explicit?:boolean;
   initialValue: string;
   getConflict?: (candidateTime: string) => string | null;
   onCommit: (nextTime: string) => void;
@@ -205,6 +207,7 @@ export function PlannerTimeSelector({
   const didLayoutRef = useRef({ hour: false, minute: false });
   const draggingRef = useRef({ hour: false, minute: false });
   const momentumRef = useRef({ hour: false, minute: false });
+  const confirmedRef=useRef(false);
   const pendingDoneRef = useRef(false);
   const indexRef = useRef({ hour: initial.hour, minute: initial.minute });
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -236,6 +239,7 @@ export function PlannerTimeSelector({
     const shouldDone = pendingDoneRef.current;
     pendingDoneRef.current = false;
     setWaitingSettle(false);
+    if (explicit && !shouldDone) return;
 
     const candidate = `${pad2(indexRef.current.hour)}:${pad2(indexRef.current.minute)}`;
     const conflict = getConflict?.(candidate) ?? null;
@@ -251,13 +255,14 @@ export function PlannerTimeSelector({
   };
 
   const handleConfirmPress = () => {
+    if(explicit && confirmedRef.current)return;
     if (
       draggingRef.current.hour ||
       draggingRef.current.minute ||
       momentumRef.current.hour ||
       momentumRef.current.minute
     ) {
-      pendingDoneRef.current = true;
+      pendingDoneRef.current = !explicit;
       setWaitingSettle(true);
       return;
     }
@@ -268,6 +273,7 @@ export function PlannerTimeSelector({
       return;
     }
     setConflictError(null);
+    confirmedRef.current=true;
     onCommit(candidate);
     onDone(candidate);
   };
@@ -392,7 +398,7 @@ export function PlannerTimeSelector({
 
       <AppButton
         testID="confirm-time-picker"
-        label="Xác nhận"
+        label={explicit?'Xong':'Xác nhận'}
         loading={waitingSettle}
         onPress={handleConfirmPress}
       />

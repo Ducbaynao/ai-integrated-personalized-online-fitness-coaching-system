@@ -216,7 +216,7 @@ final class ScopedPlanEdit {
                 return true;
             }
             var add=Pattern.compile("thêm (?:bài )?(.+?) vào (?:cuối )?buổi .+").matcher(text);
-            var replace=Pattern.compile("(?:thay|đổi) (?:bài )?(.+?) ở buổi .+? (?:bằng|thành) (.+)").matcher(text);
+            var replace=Pattern.compile("(?:thay|đổi) (?!(?:buổi|giờ) )(?:bài )?(.+?) (?:ở buổi .+?|(?:ở )?ngày (?:thứ )?[1-9][0-9]?) (?:bằng|thành|sang) (.+)").matcher(text);
             if (catalog!=null && (add.matches() || replace.matches())) {
                 var candidate=catalog.apply(add.matches()?add.group(1):replace.group(2));
                 if (candidate==null || exercises.stream().anyMatch(e->candidate.catalogExerciseId().toString().equals(e.get("catalogExerciseId")))) return false;
@@ -235,7 +235,8 @@ final class ScopedPlanEdit {
                     exercise.put("restSeconds",60);
                     exercises.add(exercise);
                 } else {
-                    var matches=target.exercises().stream().filter(e->replace.group(1).equalsIgnoreCase(String.valueOf(e.get("displayName")))).toList();
+                    var matches=target.exercises().stream().filter(e->replace.group(1).equalsIgnoreCase(String.valueOf(e.get("displayName")))
+                            || replace.group(1).equals("đầu tiên") && Integer.valueOf(1).equals(e.get("sequenceNumber"))).toList();
                     if (matches.size()!=1 || !"CATALOG".equals(matches.getFirst().get("source"))) return false;
                     exercise=matches.getFirst();
                     exercise.remove("load");

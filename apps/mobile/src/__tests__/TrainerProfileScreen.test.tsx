@@ -412,6 +412,14 @@ describe('TrainerProfileScreen Component', () => {
       noteInput.props.onChangeText('Experienced coach with certifications');
     });
 
+    expect(root.findByProps({ testID: 'trainer-application-submit-button' }).props.disabled).toBeTruthy();
+    (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValueOnce({
+      canceled: false, assets: [{ uri: 'file:///cert.pdf', name: 'cert.pdf', mimeType: 'application/pdf', size: 1024 }],
+    });
+    (trainerApplicationApi.uploadDocument as jest.Mock).mockResolvedValueOnce({
+      id: 'cert', originalFilename: 'cert.pdf', scanStatus: 'CLEAN', sizeBytes: 1024, contentType: 'application/pdf',
+    });
+    await renderer.act(async () => { await root.findByProps({ testID: 'trainer-document-upload-button' }).props.onPress(); });
     const submitBtn = root.findByProps({ testID: 'trainer-application-submit-button' });
     await renderer.act(async () => {
       submitBtn.props.onPress();
@@ -432,6 +440,7 @@ describe('TrainerProfileScreen Component', () => {
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledTimes(1);
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
+      documentMediaIds: ['cert'],
       applicantNote: 'Experienced coach with certifications',
     }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
     expect(root.findByProps({ testID: 'trainer-application-success-banner' })).toBeDefined();
@@ -484,6 +493,13 @@ describe('TrainerProfileScreen Component', () => {
       noteInput.props.onChangeText('Uploaded renewed certificate valid through 2028');
     });
 
+    (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValueOnce({
+      canceled: false, assets: [{ uri: 'file:///cert.pdf', name: 'cert.pdf', mimeType: 'application/pdf', size: 1024 }],
+    });
+    (trainerApplicationApi.uploadDocument as jest.Mock).mockResolvedValueOnce({
+      id: 'cert', originalFilename: 'cert.pdf', scanStatus: 'CLEAN', sizeBytes: 1024, contentType: 'application/pdf',
+    });
+    await renderer.act(async () => { await root.findByProps({ testID: 'trainer-document-resubmit-upload-button' }).props.onPress(); });
     const resubmitBtn = root.findByProps({ testID: 'trainer-application-resubmit-button' });
     await renderer.act(async () => {
       resubmitBtn.props.onPress();
@@ -494,6 +510,7 @@ describe('TrainerProfileScreen Component', () => {
     });
 
     expect(trainerApplicationApi.submitApplication).toHaveBeenCalledWith({
+      documentMediaIds: ['cert'],
       applicantNote: 'Uploaded renewed certificate valid through 2028',
     }, expect.objectContaining({ sessionBinding: expect.any(Object), shouldContinue: expect.any(Function) }));
   });
@@ -815,6 +832,13 @@ describe('TrainerProfileScreen Component', () => {
     const uploadErr = root.findByProps({ testID: 'trainer-document-upload-error' });
     expect(uploadErr.findAll((n) => typeof n.props.children === 'string' && n.props.children.includes('quét an toàn')).length).toBeGreaterThan(0);
 
+    (DocumentPicker.getDocumentAsync as jest.Mock).mockResolvedValueOnce({
+      canceled: false, assets: [{ uri: 'file:///cert.pdf', name: 'cert.pdf', mimeType: 'application/pdf', size: 1024 }],
+    });
+    (trainerApplicationApi.uploadDocument as jest.Mock).mockResolvedValueOnce({
+      id: 'cert', originalFilename: 'cert.pdf', scanStatus: 'CLEAN', sizeBytes: 1024, contentType: 'application/pdf',
+    });
+    await renderer.act(async () => { await root.findByProps({ testID: 'trainer-document-upload-button' }).props.onPress(); });
     await renderer.act(async () => {
       root.findByProps({ testID: 'trainer-application-submit-button' }).props.onPress();
     });

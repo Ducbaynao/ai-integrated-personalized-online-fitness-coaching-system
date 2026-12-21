@@ -1,5 +1,3 @@
-import { useProfileReminder } from './useProfileReminder';
-import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -39,7 +37,6 @@ const DURATION_PRESETS = [30, 45, 60, 90];
 export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boolean } = {}) {
   const router = useRouter();
   const { user, refreshUser, logout } = useAuth();
-  const {defer} = useProfileReminder(user?.id);
   const finish = () => {
     if (fromChat && router.canGoBack()) router.back();
     else router.replace('/(app)/(tabs)');
@@ -123,14 +120,14 @@ export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boole
           };
 
       await studentProfileApi.createStudentProfile(payload);
-      await refreshUser('STUDENT');
+      await refreshUser(trainerOnly ? 'TRAINER' : 'STUDENT');
       finish();
     } catch (err) {
       if (err instanceof ApiError) {
         // Recovery logic for 409 Conflict: single refreshUser() check
         if (err.status === 409) {
           try {
-            const refreshed = await refreshUser('STUDENT');
+            const refreshed = await refreshUser(trainerOnly ? 'TRAINER' : 'STUDENT');
             if (refreshed?.capabilities?.hasStudentProfile) {
               finish();
               return;
@@ -178,11 +175,11 @@ export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boole
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={[styles.container, { backgroundColor: bg }]}>
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, trainerOnly && coachFrame]}
+        contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }]}>
           {/* Header */}
-          {trainerOnly ? <CoachHeading title="Hoàn thiện hồ sơ" back="/profile" /> : <View style={styles.header}>
+          <View style={styles.header}>
             <Text style={[styles.greeting, { color: textColor }]}>
               Chào mừng{user?.displayName ? `, ${user.displayName}` : ''}!
             </Text>
@@ -190,9 +187,11 @@ export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boole
               {trainerOnly ? 'Hoàn thiện hồ sơ cá nhân' : 'Hoàn thiện hồ sơ Học viên'}
             </Text>
             <Text style={[styles.subtitle, { color: subtextColor }]}>
-              Cung cấp thông tin thể chất ban đầu để cá nhân hóa quá trình tập luyện.
+               {trainerOnly
+                ? 'Thêm hồ sơ tập luyện để tự lên lịch và ghi số đo. Dữ liệu huấn luyện của bạn được giữ nguyên.'
+                : 'Bạn có thể đăng ký trở thành HLV sau khi hoàn tất hồ sơ cá nhân.'}
             </Text>
-          </View>}
+          </View>
 
           {/* Error Banner */}
           {errorMessage && (
@@ -276,7 +275,6 @@ export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boole
             </View>
           </View>
 
-          {!trainerOnly ? <>
           {/* 3. Training Experience Level */}
           <View style={styles.inputGroup}>
             <Text style={[styles.label, { color: textColor }]}>Trình độ tập luyện</Text>
@@ -454,7 +452,6 @@ export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boole
             )}
           </View>
 
-          </> : null}
           {/* Submit Button */}
           <Pressable
             testID="submit-button"
@@ -493,10 +490,10 @@ export function StudentOnboardingScreen({ fromChat = false }: { fromChat?: boole
                 backgroundColor: pressed ? themeColors.surfaceSubtle : 'transparent',
               },
             ]}
-            onPress={() => { if (trainerOnly) { defer(); finish(); } else void submitProfile(true); }}
+            onPress={() => void submitProfile(true)}
             disabled={isSubmitting}>
             <Text style={[styles.secondaryButtonText, { color: textColor }]}>
-              {trainerOnly ? 'Để sau' : 'Tiếp tục mà chưa nhập thông tin'}
+              Tiếp tục mà chưa nhập thông tin
             </Text>
           </Pressable>
 

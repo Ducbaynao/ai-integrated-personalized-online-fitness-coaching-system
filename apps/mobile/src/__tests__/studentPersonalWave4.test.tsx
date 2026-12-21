@@ -36,9 +36,9 @@ describe('personal modal and retained hub', () => {
   afterEach(() => act(() => tree?.unmount()));
   it('prefills server values, keeps months and cancelling discards the local draft without a request', () => {
     const root = mount();
-    expect(root.findByProps({ testID: 'personal-experience' }).props.children).toBe('18.25 tháng');
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
     expect(root.findByProps({ testID: 'personal-name' }).props.value).toBe('Ngọc Anh');
+    expect(root.findByProps({ testID: 'personal-months' }).props.value).toBe('18.25');
     expect(root.findByProps({ testID: 'personal-dob' }).props.value).toBe('2000-01-02');
     act(() => root.findByProps({ testID: 'personal-months' }).props.onChangeText('99'));
     act(() => root.findByProps({ testID: 'personal-cancel' }).props.onPress());
@@ -89,7 +89,7 @@ describe('personal modal and retained hub', () => {
     expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
     expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
-    expect(root.findByProps({ testID: 'personal-zalo' })).toBeTruthy();
+    expect(root.findAllByProps({ testID: 'personal-zalo' })).toHaveLength(0);
     act(() => root.findByProps({ testID: 'personal-cancel' }).props.onPress());
     expect(mockPush).not.toHaveBeenCalled();
     expect(root.findByProps({ testID: 'logout-button' })).toBeTruthy();
@@ -129,14 +129,13 @@ describe('personal modal and retained hub', () => {
 
     const root = mount();
     const zaloBtn = root.findByProps({ testID: 'personal-social-zalo' });
-    const fbBtn = root.findByProps({ testID: 'personal-social-facebook' });
-    expect(zaloBtn.props.disabled).toBe(false);
-    expect(fbBtn.props.disabled).toBe(true);
+    expect(root.findAllByProps({ testID: 'personal-social-facebook' })).toHaveLength(0);
+    expect(zaloBtn.props.accessibilityRole).toBe('link');
     await act(async () => { await zaloBtn.props.onPress(); });
     expect(openSpy).toHaveBeenCalledWith('https://zalo.me/0901234567');
     openSpy.mockRestore();
 
-    act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
+    act(() => root.findByProps({ testID: 'personal-edit-social' }).props.onPress());
     act(() => root.findByProps({ testID: 'personal-facebook' }).props.onChangeText('http://facebook.com/invalid'));
     await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
     expect(root.findByProps({ testID: 'personal-save-error' }).props.children).toContain('Facebook');
@@ -219,7 +218,7 @@ describe('personal modal and retained hub', () => {
     expect(JSON.stringify(tree.toJSON())).not.toMatch(/Ảnh tiến độ|Thêm ảnh/);
     expect(request).not.toHaveBeenCalled();
     expect(JSON.stringify((useQuery as jest.Mock).mock.calls)).not.toMatch(/progress.?photo/i);
-    act(() => root.findByProps({testID: 'personal-edit'}).props.onPress());
+    act(() => root.findByProps({testID: 'personal-edit-coach'}).props.onPress());
     expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
     expect(root.findByProps({accessibilityLabel: 'Giới thiệu nghề nghiệp'}).props.value).toBe('Đã lưu');
     expect(root.findAllByProps({testID: 'personal-editor-goals'})).toHaveLength(0);

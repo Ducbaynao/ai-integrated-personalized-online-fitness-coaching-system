@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { type Href, usePreventRemove, useRouter } from 'expo-router';
+import { type Href, useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
@@ -29,6 +29,25 @@ export function PlannerLibraryScreen() {
     },
   });
 
+  const {savedTemplateId,applyProposal}=useLocalSearchParams<{savedTemplateId?:string;applyProposal?:string}>();
+  const received=applyProposal && controller.query.data?.find(item=>item.sourceMetadata?.receivedProposalId===applyProposal);
+  const targetId=received ? received.id : savedTemplateId;
+  const opened=useRef<string|undefined>(undefined);
+  const linked=!!savedTemplateId && controller.detail?.id===savedTemplateId &&
+    !controller.editing && !controller.applyConfirm && !controller.editorProps && !controller.busy &&
+    !controller.startPickerOpen && !controller.discard && !controller.hasUnsavedChanges;
+  useEffect(()=>{
+    if (!targetId || opened.current===targetId || controller.activeCapability!=='STUDENT' ||
+        controller.query.isFetching || !controller.query.isSuccess || !controller.isScopeLive() ||
+        controller.loadingDetail || controller.busy || controller.editing || controller.detail ||
+        controller.hasUnsavedChanges || controller.applyConfirm || controller.dayDraft) return;
+    const template=controller.query.data?.find(row=>row.id===targetId);
+    if (!template) return;
+    if(received && controller.activeSelectionQuery.isPending) return;
+    opened.current=targetId;
+    void controller.openTemplate(template, false, Boolean(received));
+  },[targetId,received,controller]);
+
   const [dragging, setDragging] = useState(false);
   const cancelDragRef = useRef<(() => void) | null>(null);
 
@@ -47,14 +66,15 @@ export function PlannerLibraryScreen() {
       cancelDragRef.current?.();
       return;
     }
+    if (linked) {screenBack(router, PERSONALIZE_ROUTE);return;}
     if (hasDetail || controller.applyConfirm) {
       back();
       return;
     }
     screenBack(router, PERSONALIZE_ROUTE);
-  }, [dragging, hasDetail, controller.applyConfirm, back, router]);
+  }, [linked, dragging, hasDetail, controller.applyConfirm, back, router]);
 
-  usePreventRemove(hasDetail || Boolean(controller.applyConfirm) || dragging, ({ repeat }) => {
+  usePreventRemove((hasDetail && !linked) || Boolean(controller.applyConfirm) || dragging, ({ repeat }) => {
     if (dragging) {
       cancelDragRef.current?.();
       return;
@@ -86,7 +106,7 @@ export function PlannerLibraryScreen() {
         <Pressable
           testID="planner-library-back"
           accessibilityRole="button"
-          accessibilityLabel={hasDetail ? 'Quay lại Kho giáo án' : 'Quay lại Cá nhân hóa'}
+          accessibilityLabel={linked?'Quay lại đề xuất':hasDetail ? 'Quay lại Kho giáo án' : 'Quay lại Cá nhân hóa'}
           onPress={handleBack}
           style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
         >
@@ -108,7 +128,7 @@ export function PlannerLibraryScreen() {
       >
         <View style={styles.content}>
           <PlannerLibraryContent
-            controller={controller}
+            controller={linked ? {...controller,back:handleBack} : controller}
             onDraggingChange={setDragging}
             cancelDragRef={cancelDragRef}
           />

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CoachingLifecycleUseCase {
+    record Changed(UUID student, UUID trainer) {}
     record FriendOptions(UUID userId, boolean student, boolean trainer, String state,
                          UUID relationshipId, String direction) {}
     FriendOptions friendOptions(UUID actor, UUID peer, boolean asTrainer);

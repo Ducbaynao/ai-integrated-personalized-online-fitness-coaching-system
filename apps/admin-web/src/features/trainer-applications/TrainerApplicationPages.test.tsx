@@ -30,7 +30,10 @@ function createTestQueryClient() {
 describe('Trainer Application Pages', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(trainerApplicationApi.getApplicationDocuments).mockResolvedValue([])
+    vi.mocked(trainerApplicationApi.getApplicationDocuments).mockResolvedValue([{
+      id: 'doc-1', originalFilename: 'coach.pdf', contentType: 'application/pdf', documentType: 'VERIFICATION_DOCUMENT',
+      sizeBytes: 1024, scanStatus: 'CLEAN', downloadUrl: '/documents/doc-1/download', createdAt: '2026-12-04T00:00:00Z',
+    }])
     vi.mocked(trainerApplicationApi.getApplicationCertificates).mockResolvedValue([])
   })
 
@@ -144,7 +147,7 @@ describe('Trainer Application Pages', () => {
       )
 
       await waitFor(() => {
-        expect(screen.getByText('Chi tiết hồ sơ xác minh HLV')).toBeInTheDocument()
+        expect(screen.getByText('Chi tiết hồ sơ')).toBeInTheDocument()
       })
 
       expect(screen.getByText('Certified fitness coach with 5 years experience')).toBeInTheDocument()
@@ -152,7 +155,7 @@ describe('Trainer Application Pages', () => {
       expect(screen.getByRole('button', { name: 'Từ chối hồ sơ' })).toBeInTheDocument()
     })
 
-    it('blocks an incomplete identity snapshot but keeps rejection available', async () => {
+    it('blocks missing certificates but keeps rejection available', async () => {
       vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValue({ ...mockAppPending, fullName: 'Synthetic' })
       vi.mocked(trainerApplicationApi.getApplicationDocuments).mockResolvedValue([])
       render(
@@ -165,7 +168,7 @@ describe('Trainer Application Pages', () => {
         </QueryClientProvider>,
       )
 
-      expect(await screen.findByText(/Hồ sơ cần đủ/)).toBeInTheDocument()
+      expect(await screen.findByText(/Cần ít nhất một chứng chỉ/)).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Phê duyệt hồ sơ' })).toBeDisabled()
       expect(screen.getByRole('button', { name: 'Từ chối hồ sơ' })).toBeEnabled()
     })
@@ -195,12 +198,13 @@ describe('Trainer Application Pages', () => {
 
       await user.click(screen.getByRole('button', { name: 'Phê duyệt hồ sơ' }))
 
-      expect(screen.getByText('Phê duyệt hồ sơ huấn luyện viên')).toBeInTheDocument()
+      expect(screen.getByText('Phê duyệt hồ sơ HLV?')).toBeInTheDocument()
 
+      await user.click(screen.getByText('Ghi chú nội bộ (tùy chọn)'))
       const notesInput = screen.getByLabelText('Ghi chú xét duyệt')
       await user.type(notesInput, 'All credentials verified via registry')
 
-      const confirmBtn = screen.getByRole('button', { name: 'Xác nhận phê duyệt' })
+      const confirmBtn = screen.getByRole('button', { name: 'Phê duyệt' })
       await user.click(confirmBtn)
 
       await waitFor(() => {
@@ -213,7 +217,7 @@ describe('Trainer Application Pages', () => {
         )
       })
 
-      expect(screen.getByText(/Phê duyệt hồ sơ HLV thành công/)).toBeInTheDocument()
+      expect(screen.getByText(/Đã phê duyệt hồ sơ của/)).toBeInTheDocument()
     })
 
     it('rejects an application requiring a rejection reason', async () => {
@@ -242,9 +246,9 @@ describe('Trainer Application Pages', () => {
 
       await user.click(screen.getByRole('button', { name: 'Từ chối hồ sơ' }))
 
-      expect(screen.getByText('Từ chối hồ sơ huấn luyện viên')).toBeInTheDocument()
+      expect(screen.getByText('Từ chối hồ sơ HLV?')).toBeInTheDocument()
 
-      const confirmBtn = screen.getByRole('button', { name: 'Xác nhận từ chối' })
+      const confirmBtn = screen.getByRole('button', { name: 'Từ chối' })
       expect(confirmBtn).toBeDisabled()
 
       const reasonInput = screen.getByLabelText('Lý do từ chối')
@@ -264,7 +268,7 @@ describe('Trainer Application Pages', () => {
         )
       })
 
-      expect(screen.getByText(/Đã từ chối hồ sơ HLV và ghi nhận lý do từ chối/)).toBeInTheDocument()
+      expect(screen.getByText(/Đã từ chối hồ sơ của/)).toBeInTheDocument()
     })
 
     it('does not display decision action buttons when application is already VERIFIED', async () => {
@@ -281,7 +285,7 @@ describe('Trainer Application Pages', () => {
       )
 
       await waitFor(() => {
-        expect(screen.getByText('Chi tiết hồ sơ xác minh HLV')).toBeInTheDocument()
+        expect(screen.getByText('Chi tiết hồ sơ')).toBeInTheDocument()
       })
 
       expect(screen.queryByRole('button', { name: 'Phê duyệt hồ sơ' })).not.toBeInTheDocument()
@@ -309,6 +313,7 @@ describe('Trainer Application Pages', () => {
           originalFilename: 'nasm-cert.pdf',
           contentType: 'application/pdf',
           sizeBytes: 2048576,
+          documentType: 'VERIFICATION_DOCUMENT',
           scanStatus: 'CLEAN',
           downloadUrl: '/api/v1/admin/trainer-applications/app-pending-1234-5678-90ab/documents/media-1/download',
           createdAt: '2026-11-08T10:00:00Z',
@@ -388,11 +393,11 @@ describe('Trainer Application Pages', () => {
       )
 
       await waitFor(() => {
-        expect(screen.getByText('01 · Thông tin cá nhân ứng viên')).toBeInTheDocument()
+        expect(screen.getByText('Thông tin cá nhân')).toBeInTheDocument()
       })
 
       expect(screen.getByRole('heading', { level: 1, name: 'Nguyễn Ngọc Anh' })).toBeInTheDocument()
-      expect(screen.getByText('Nguyễn Ngọc Anh', { selector: 'dd' })).toBeInTheDocument()
+      expect(screen.queryByText('Nguyễn Ngọc Anh', { selector: 'dd' })).not.toBeInTheDocument()
       expect(screen.getByText('Nữ')).toBeInTheDocument()
       expect(screen.getByText('ngocanh.pt@example.com')).toBeInTheDocument()
       expect(screen.getByText('0901234567')).toBeInTheDocument()
@@ -401,7 +406,7 @@ describe('Trainer Application Pages', () => {
       expect(screen.getByText('NASM-CPT')).toBeInTheDocument()
     })
 
-    it('renders labeled identity verification documents (front, back, face) without relying on certificateTitle', async () => {
+    it('does not count historical identity photos as certificates', async () => {
       vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValue({
         ...mockAppPending,
         fullName: 'Nguyễn Ngọc Anh',
@@ -451,11 +456,9 @@ describe('Trainer Application Pages', () => {
         </QueryClientProvider>,
       )
 
-      await waitFor(() => {
-        expect(screen.getByText('Mặt trước căn cước')).toBeInTheDocument()
-      })
-      expect(screen.getByText('Mặt sau căn cước')).toBeInTheDocument()
-      expect(screen.getByText('Ảnh khuôn mặt')).toBeInTheDocument()
+      expect(await screen.findByText(/Cần ít nhất một chứng chỉ/)).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Phê duyệt hồ sơ' })).toBeDisabled()
+      expect(screen.queryByText('Mặt trước căn cước')).not.toBeInTheDocument()
     })
   })
 })

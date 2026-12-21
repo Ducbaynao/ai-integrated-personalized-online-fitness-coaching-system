@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
@@ -15,9 +15,9 @@ export interface SavedInbodyTriggerProps {
   request: () => void; busy: boolean; disabled: boolean; enabled: boolean; onOpen?: () => void;
 }
 /** One confirmation/export flow for the profile hold action and the full form. */
-export function SavedInbodyExport({ data, loading, failed, enabled = true, isCurrent, trigger: Trigger, onOpen }: {
+export function SavedInbodyExport({ data, loading, failed, enabled = true, isCurrent, trigger: Trigger, onOpen, dirty }: {
   data: Saved; loading: boolean; failed: boolean; enabled?: boolean; isCurrent?: () => boolean;
-  trigger?: React.ComponentType<SavedInbodyTriggerProps>; onOpen?: () => void;
+  dirty?: boolean; trigger?: React.ComponentType<SavedInbodyTriggerProps>; onOpen?: () => void;
 }) {
   const { user } = useAuth();
   const live = useDiaryScope(`inbody-export:${user?.id ?? ''}`, enabled);
@@ -60,17 +60,19 @@ export function SavedInbodyExport({ data, loading, failed, enabled = true, isCur
   const disabled = !enabled || loading || failed || !data.sources.length;
   const note = { ...typography.bodySmall, color: palette.textSecondary };
   return <>
-    {Trigger ? <Trigger request={request} busy={busy} disabled={disabled} enabled={enabled} onOpen={onOpen} /> : <>
-      <AppButton label="Xuất PDF từ số đo đã lưu" loading={busy} disabled={disabled} onPress={request} />
-      {!loading && !failed && !data.sources.length ? <Text style={note}>Chưa có số đo đã lưu phù hợp để xuất PDF.</Text> : null}
-    </>}
-    {notice && !intent ? <Text accessibilityRole="alert" style={note}>{notice}</Text> : null}
+    {Trigger ? <Trigger request={request} busy={busy} disabled={disabled} enabled={enabled} onOpen={onOpen} /> : (
+      <AppButton label="Xuất" icon="summary" variant="ghost" accessibilityLabel="Xuất PDF từ số đo đã lưu"
+        testID="inbody-pdf" loading={busy} disabled={disabled} onPress={request} />
+    )}
+    {notice && !intent && Trigger ? <Text accessibilityRole="alert" style={note}>{notice}</Text> : null}
     {intent && enabled ? <GymStarSheet title="Xuất phiếu InBody?" onClose={cancel} maxWidth={360}>
-      <Text style={note}>Tạo phiếu PDF từ các chỉ số đã lưu của bạn? Bản nhập chưa lưu không được đưa vào phiếu. Các chỉ số thiếu giữ dấu gạch; nguồn và thời điểm từng số đo được ghi trên phiếu.</Text>
+      <Text style={note}>{dirty ? 'Các thay đổi chưa lưu sẽ không có trong PDF.' : 'Phiếu PDF chỉ gồm số đo đã lưu.'}</Text>
       {notice ? <Text accessibilityRole="alert" style={note}>{notice}</Text> : null}
       {!available ? <Text accessibilityRole="alert" style={note}>Chưa xác minh được số đo. Tải lại dữ liệu trước khi xuất.</Text> : null}
-      <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={cancel} />
-      <AppButton label={notice ? 'Thử xuất lại' : 'Xác nhận xuất PDF'} disabled={!available} loading={busy} onPress={() => void confirm()} />
+      <View style={{flexDirection: 'row', gap: 10}}>
+      <AppButton style={{flex: 1}} label="Hủy" variant="secondary" disabled={busy} onPress={cancel} />
+      <AppButton style={{flex: 1}} label={notice ? 'Thử xuất lại' : 'Xuất PDF'} disabled={!available} loading={busy} onPress={() => void confirm()} />
+      </View>
     </GymStarSheet> : null}
   </>;
 }

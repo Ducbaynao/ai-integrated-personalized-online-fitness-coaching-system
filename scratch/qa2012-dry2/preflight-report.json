@@ -1,0 +1,15 @@
+{
+  "preflight_passed": false,
+  "sql_dry_run_passed": true,
+  "errors": [
+    "Endpoint unreachable at http://127.0.0.1:18172/health: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>"
+  ],
+  "model": "gpt-4o-mini-2024-07-18",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "max_requests": 34,
+  "max_cost_usd": 0.12,
+  "prior_budget_classification": "NONE",
+  "prior_verified_cost_usd": 0.0,
+  "prior_conservative_reserve_usd": 0.0,
+  "prior_budget_control_base_usd": 0.0
+}

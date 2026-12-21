@@ -43,6 +43,16 @@ public class SocialChatService implements FriendshipQuery {
     Boolean.class, users.getFirst(), users.getLast()));
  }
 
+ @Override
+ public Set<UUID> blockedPeers(UUID actor, Collection<UUID> peers) {
+  if (peers.isEmpty()) return Set.of();
+  UUID[] ids = peers.toArray(UUID[]::new);
+  return new HashSet<>(db.queryForList("""
+    SELECT CASE WHEN user_low=? THEN user_high ELSE user_low END FROM fitness.social_connections
+    WHERE status='BLOCKED' AND ((user_low=? AND user_high=ANY(?)) OR (user_high=? AND user_low=ANY(?)))
+    """, UUID.class, actor, actor, ids, actor, ids));
+ }
+
  private boolean studentOnly(UUID id) {
   return Boolean.TRUE.equals(db.queryForObject("""
     SELECT EXISTS(SELECT FROM fitness.student_profiles WHERE user_id=?)
@@ -69,7 +79,7 @@ public class SocialChatService implements FriendshipQuery {
          rs.getBigDecimal(2)),peer);
  }
 
- public record Identification(SocialIdentityQuery.Person person, String action, UUID relationshipId) {}
+ public record Identification(SocialIdentityQuery.Person person, String action, UUID relationshipId, CoachingQrUseCase.Connection connection) {}
  @Transactional(readOnly=true)
  public Identification identify(UUID actor,UUID peer) {
   requireActive(actor);
@@ -80,26 +90,28 @@ public class SocialChatService implements FriendshipQuery {
   if (trainer && target.canCoach()) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
   if (!trainer && !target.canCoach()) {
    requireStudents(List.of(actor, peer));
-   return new Identification(target, "FRIEND", null);
+   return new Identification(target, "FRIEND", null, null);
   }
 
   // A dual-role learner can reopen this exact pair without qualifying for new connections.
   UUID studentId = trainer ? peer : actor;
   UUID trainerId = trainer ? actor : peer;
-  var current = coachingQr.currentPairId(studentId, trainerId);
-  if (current.isEmpty() && !studentOnly(studentId)) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
-  return new Identification(target, trainer ? "INVITE" : "REQUEST", current.orElse(null));
+  var current = coachingQr.connection(actor, studentId, trainerId);
+  if (current.relationshipId() == null && !studentOnly(studentId)) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
+  return new Identification(target, trainer ? "INVITE" : "REQUEST", current.relationshipId(), current);
  }
 
  public record Connection(UUID id,SocialIdentityQuery.Person person,String status,boolean incoming,boolean blockedByMe,long version) {}
  public record Contact(UUID userId,String commandKey) {}
  public record Decision(String action,long expectedVersion,String commandKey) {}
  public record Open(UUID userId,String commandKey) {}
- public record Send(String body,String commandKey) {}
+ public record Send(String body,String commandKey,UUID replyToMessageId) {
+  public Send(String body,String commandKey) { this(body,commandKey,null); }
+ }
  public record Leave(String commandKey) {}
  public record LeaveResult(boolean left) {}
  public record MessagePage(List<Message> items, int page, boolean hasMore, String nextCursor) {}
- public record Message(UUID id,UUID senderId,String senderName,String body,String sentAt,int readCount,int recipientCount,String contentKind,boolean revoked) {}
+ public record Message(UUID id,UUID senderId,String senderName,String body,String sentAt,int readCount,int recipientCount,String contentKind,boolean revoked,UUID replyToMessageId) {}
  public record Member(UUID id,String displayName,boolean canCoach) {}
  public record Thread(UUID id,String kind,String title,List<Member> members,boolean sendAllowed,String updatedAt,String lastMessage,Instant lastMessageAt,int unread) {}
  public record Page<T>(List<T> items,int page,boolean hasMore,String nextCursor) {
@@ -135,15 +147,35 @@ public class SocialChatService implements FriendshipQuery {
   var people=identities.persons(peerIds);
   return rows.stream().map(r->{UUID peer=(UUID)r.get(actor.equals(r.get("user_low"))?"user_high":"user_low");return new Connection((UUID)r.get("id"),people.get(peer),(String)r.get("status"),!actor.equals(r.get("requested_by")),actor.equals(r.get("blocked_by")),((Number)r.get("version")).longValue());}).toList();
  }
- @Transactional(readOnly=true) public List<SocialIdentityQuery.Person> search(UUID actor,String query){requireActive(actor);if (!studentOnly(actor)) return List.of();return identities.search(query).stream().filter(p -> studentOnly(p.id())).filter(p->!p.id().equals(actor)).filter(p->{UUID id=connectionId(actor,p.id());return id==null||db.queryForObject("SELECT status<>'BLOCKED' FROM fitness.social_connections WHERE id=?",Boolean.class,id);}).toList();}
- @Transactional public Connection request(UUID actor,Contact c){if(c==null)throw new Failure("VALIDATION_FAILED",400);var p=pair(actor,c.userId());lockUsers(p);requireStudents(p);return command(actor,c.commandKey(),List.of("REQUEST",c.userId()),Connection.class,()->{
+ private void requireFriendPair(List<UUID> pair) {
+  if (!Boolean.TRUE.equals(db.queryForObject(
+      "SELECT " + ChatPreviews.FRIEND_PAIR + " FROM (VALUES (?::uuid,?::uuid)) c(user_low,user_high)",
+      Boolean.class, pair.get(0),pair.get(1)))) throw new Failure("SOCIAL_ROLE_UNSUPPORTED",403);
+ }
+
+ @Transactional(readOnly=true)
+ public List<SocialIdentityQuery.Person> search(UUID actor,String query) {
+  requireActive(actor);
+  var people=identities.search(query);
+  if (people.isEmpty()) return List.of();
+  UUID[] ids=people.stream().map(SocialIdentityQuery.Person::id).toArray(UUID[]::new);
+  var eligible=new HashSet<>(db.queryForList("""
+      SELECT c.user_high FROM (SELECT ?::uuid AS user_low,unnest(?::uuid[]) AS user_high) c
+      WHERE c.user_low<>c.user_high AND NOT EXISTS (
+         SELECT FROM fitness.social_connections sc WHERE sc.status='BLOCKED'
+           AND sc.user_low=least(c.user_low,c.user_high) AND sc.user_high=greatest(c.user_low,c.user_high))
+      AND
+      """ + ChatPreviews.FRIEND_PAIR,UUID.class,actor,ids));
+  return people.stream().filter(p->eligible.contains(p.id())).toList();
+ }
+ @Transactional public Connection request(UUID actor,Contact c){if(c==null)throw new Failure("VALIDATION_FAILED",400);var p=pair(actor,c.userId());lockUsers(p);requireFriendPair(p);return command(actor,c.commandKey(),List.of("REQUEST",c.userId()),Connection.class,()->{
   UUID id=connectionId(actor,c.userId());if(id==null){id=UUID.randomUUID();db.update("INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status) VALUES (?,?,?,?,'PENDING')",id,p.get(0),p.get(1),actor);}else{var row=connectionRow(id);String status=(String)row.get("status");if(status.equals("BLOCKED"))throw new Failure("SOCIAL_CONNECTION_UNAVAILABLE",403);if(status.equals("ACCEPTED")||status.equals("PENDING"))return connection(actor,id);db.update("UPDATE fitness.social_connections SET status='PENDING',requested_by=?,version=version+1,updated_at=clock_timestamp() WHERE id=?",actor,id);}
   notifications.invitation(c.userId(),id,connection(actor,id).version());
   changed(Set.copyOf(p),actor,"SOCIAL_REQUESTED",id);return connection(actor,id);
  });}
  @Transactional public Connection decide(UUID actor,UUID id,Decision c){requireActive(actor);if(c==null||c.action()==null)throw new Failure("VALIDATION_FAILED",400);var initial=connectionRow(id);var users=pair((UUID)initial.get("user_low"),(UUID)initial.get("user_high"));if(!users.contains(actor))throw new Failure("SOCIAL_CONNECTION_NOT_FOUND",404);lockUsers(users);
   return command(actor,c.commandKey(),Arrays.asList("DECIDE",id,c.action(),c.expectedVersion()),Connection.class,()->{var row=connectionRow(id);if(((Number)row.get("version")).longValue()!=c.expectedVersion())throw new Failure("SOCIAL_VERSION_CONFLICT",409);String status=(String)row.get("status");boolean initiator=actor.equals(row.get("requested_by"));String next=switch(c.action()){
-   case "ACCEPT"->{requireStudents(users);if(!status.equals("PENDING")||initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "ACCEPTED";}
+   case "ACCEPT"->{requireFriendPair(users);if(!status.equals("PENDING")||initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "ACCEPTED";}
    case "REJECT"->{if(!status.equals("PENDING")||initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "REJECTED";}
    case "CANCEL"->{if(!status.equals("PENDING")||!initiator)throw new Failure("SOCIAL_DECISION_DENIED",403);yield "CANCELLED";}
    case "REMOVE"->{if(!status.equals("ACCEPTED"))throw new Failure("SOCIAL_STATE_CONFLICT",409);yield "CANCELLED";}
@@ -168,12 +200,12 @@ public class SocialChatService implements FriendshipQuery {
  @Transactional public Thread open(UUID actor,Open c){if(c==null)throw new Failure("VALIDATION_FAILED",400);lockUsers(pair(actor,c.userId()));friends(actor,c.userId());return command(actor,c.commandKey(),List.of("OPEN",c.userId()),Thread.class,()->{UUID pairId=connectionId(actor,c.userId());var ids=db.query("SELECT conversation_id FROM fitness.social_chat_threads WHERE pair_id=?",(r,n)->r.getObject(1,UUID.class),pairId);UUID id;if(ids.isEmpty()){id=UUID.randomUUID();db.update("INSERT INTO fitness.conversations(id,conversation_type,created_by) VALUES (?,'DIRECT_SOCIAL',?)",id,actor);db.update("INSERT INTO fitness.social_chat_threads(conversation_id,kind,owner_id,pair_id) VALUES (?,'DIRECT',?,?)",id,actor,pairId);for(UUID member:List.of(actor,c.userId()))db.update("INSERT INTO fitness.conversation_members(conversation_id,user_id) VALUES (?,?)",id,member);changed(Set.of(actor,c.userId()),actor,"SOCIAL_THREAD_OPENED",id);}else id=ids.getFirst();return thread(actor,id);});}
  private List<UUID> memberIds(UUID id){return db.query("SELECT m.user_id FROM fitness.conversation_members m JOIN fitness.social_chat_threads t ON t.conversation_id=m.conversation_id WHERE m.conversation_id=? AND m.left_at IS NULL ORDER BY m.user_id",(r,n)->r.getObject(1,UUID.class),id);}
  // Keep this predicate inside the page query, before LIMIT and unread/preview projection.
- private static final String VISIBLE = """
+ static final String VISIBLE = """
    AND (t.kind='GROUP' OR (m.user_id IN (sc.user_low,sc.user_high)
         AND (sc.status='ACCEPTED' OR (sc.status='BLOCKED' AND sc.blocked_as_friends))))
    """;
 
- private void member(UUID actor,UUID id) {
+ void member(UUID actor,UUID id) {
   requireActive(actor);
   if (db.queryForList("""
      SELECT m.user_id FROM fitness.conversation_members m
@@ -283,17 +315,17 @@ public class SocialChatService implements FriendshipQuery {
   String next=more&&!result.isEmpty()?result.getLast().updatedAt()+"|"+result.getLast().id():null;
   return new Page<>(List.copyOf(result),page,more,next);
  }
- private Message message(UUID id){var r=db.queryForMap("SELECT id,sender_id,body,sent_at,content_kind,content_revoked_at FROM fitness.messages WHERE id=?",id);UUID sender=(UUID)r.get("sender_id");int total=db.queryForObject("SELECT count(*) FROM fitness.message_read_receipts WHERE message_id=?",Integer.class,id);int read=db.queryForObject("SELECT count(*) FROM fitness.message_read_receipts WHERE message_id=? AND read_at IS NOT NULL",Integer.class,id);return new Message(id,sender,sender==null?"Tài khoản đã xóa":identities.person(sender).displayName(),(String)r.get("body"),((java.sql.Timestamp)r.get("sent_at")).toInstant().toString(),read,total,(String)r.get("content_kind"),r.get("content_revoked_at")!=null);}
+ private Message message(UUID id){var r=db.queryForMap("SELECT id,sender_id,body,sent_at,content_kind,content_revoked_at,reply_to_message_id FROM fitness.messages WHERE id=?",id);UUID sender=(UUID)r.get("sender_id");int total=db.queryForObject("SELECT count(*) FROM fitness.message_read_receipts WHERE message_id=?",Integer.class,id);int read=db.queryForObject("SELECT count(*) FROM fitness.message_read_receipts WHERE message_id=? AND read_at IS NOT NULL",Integer.class,id);return new Message(id,sender,sender==null?"Tài khoản đã xóa":identities.person(sender).displayName(),(String)r.get("body"),((java.sql.Timestamp)r.get("sent_at")).toInstant().toString(),read,total,(String)r.get("content_kind"),r.get("content_revoked_at")!=null,(UUID)r.get("reply_to_message_id"));}
  @Transactional public MessagePage messages(UUID actor, UUID id, int page, String cursor) {
   member(actor, id);
   if (page < 0 || page > 10000 || (page != 0 && cursor == null)) throw new Failure("VALIDATION_FAILED", 400);
-  record RawMsg(UUID id,UUID senderId,String body,Instant sentAt,String contentKind,boolean revoked) {}
-  String select = "SELECT id,sender_id,body,sent_at,content_kind,content_revoked_at FROM fitness.messages WHERE conversation_id=? AND deleted_at IS NULL ";
+  record RawMsg(UUID id,UUID senderId,String body,Instant sentAt,String contentKind,boolean revoked,UUID replyToMessageId) {}
+  String select = "SELECT id,sender_id,body,sent_at,content_kind,content_revoked_at,reply_to_message_id FROM fitness.messages WHERE conversation_id=? AND deleted_at IS NULL ";
   String order = " ORDER BY sent_at DESC,id DESC LIMIT 31";
   List<RawMsg> raw;
   if (cursor == null) {
    raw = db.query(select + order, (r,n) -> new RawMsg(r.getObject("id",UUID.class),r.getObject("sender_id",UUID.class),
-     r.getString("body"),r.getTimestamp("sent_at").toInstant(),r.getString("content_kind"),r.getTimestamp("content_revoked_at")!=null), id);
+     r.getString("body"),r.getTimestamp("sent_at").toInstant(),r.getString("content_kind"),r.getTimestamp("content_revoked_at")!=null,r.getObject("reply_to_message_id",UUID.class)), id);
   } else {
    try {
     String[] parts = cursor.split("[|]", -1);
@@ -302,7 +334,7 @@ public class SocialChatService implements FriendshipQuery {
     var lastId = UUID.fromString(parts[2]);
     raw = db.query(select + "AND (sent_at,id)<(?,?)" + order,
       (r,n) -> new RawMsg(r.getObject("id",UUID.class),r.getObject("sender_id",UUID.class),
-        r.getString("body"),r.getTimestamp("sent_at").toInstant(),r.getString("content_kind"),r.getTimestamp("content_revoked_at")!=null),
+        r.getString("body"),r.getTimestamp("sent_at").toInstant(),r.getString("content_kind"),r.getTimestamp("content_revoked_at")!=null,r.getObject("reply_to_message_id",UUID.class)),
       id, time, lastId);
    } catch (IllegalArgumentException | java.time.DateTimeException invalid) {
     throw new Failure("SOCIAL_CURSOR_INVALID", 400);
@@ -333,14 +365,20 @@ public class SocialChatService implements FriendshipQuery {
    String senderName = m.senderId() == null ? "Tài khoản đã xóa"
      : senders.getOrDefault(m.senderId(),"Người dùng");
    items.add(new Message(m.id(), m.senderId(), senderName, m.body(), m.sentAt().toString(),
-     read, total, m.contentKind(), m.revoked()));
+     read, total, m.contentKind(), m.revoked(),m.replyToMessageId()));
   }
   String next = more ? id + "|" + items.getLast().sentAt() + "|" + items.getLast().id() : null;
   return new MessagePage(List.copyOf(items),page,more,next);
  }
  @Transactional public Message send(UUID actor,UUID id,Send c){return sendContent(actor,id,c,null);}
 
- Message sendContent(UUID actor,UUID id,Send c,String fingerprint){if(c==null||c.body()==null||c.body().isBlank()||c.body().length()>4000)throw new Failure("VALIDATION_FAILED",400);member(actor,id);var recipients=memberIds(id);lockUsers(recipients);lockDirectPair(id);db.queryForList("SELECT id FROM fitness.conversations WHERE id=? FOR UPDATE",id);member(actor,id);if(!thread(actor,id).sendAllowed())throw new Failure("SOCIAL_SEND_DENIED",403);return command(actor,c.commandKey(),fingerprint==null?List.of("SEND",id,c.body().trim()):List.of("CONTENT",id,fingerprint),Message.class,()->{UUID msg=UUID.randomUUID();db.update("INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type,body,status) VALUES (?,?,?,'TEXT',?,'SENT')",msg,id,actor,c.body().trim());for(UUID user:recipients)if(!user.equals(actor)){
+ Message sendContent(UUID actor,UUID id,Send c,String fingerprint){if(c==null||c.body()==null||c.body().isBlank()||c.body().length()>4000)throw new Failure("VALIDATION_FAILED",400);member(actor,id);var recipients=memberIds(id);lockUsers(recipients);lockDirectPair(id);db.queryForList("SELECT id FROM fitness.conversations WHERE id=? FOR UPDATE",id);member(actor,id);if(!thread(actor,id).sendAllowed())throw new Failure("SOCIAL_SEND_DENIED",403);return command(actor,c.commandKey(),fingerprint!=null?List.of("CONTENT",id,fingerprint):
+    c.replyToMessageId()==null?List.of("SEND",id,c.body().trim()):List.of("REPLY",id,c.body().trim(),c.replyToMessageId()),Message.class,()->{
+  if(!ChatReplies.available(db,id,c.replyToMessageId())) throw new Failure("CHAT_REPLY_NOT_AVAILABLE",409);
+  UUID msg=UUID.randomUUID();
+  db.update("INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type,body,status,reply_to_message_id) VALUES (?,?,?,'TEXT',?,'SENT',?)",
+    msg,id,actor,c.body().trim(),c.replyToMessageId());
+  for(UUID user:recipients)if(!user.equals(actor)){
     db.update("INSERT INTO fitness.message_read_receipts(message_id,user_id) VALUES (?,?)",msg,user);
     notifications.messageCommitted(user,msg,null,null,null);
   }

@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.ai.application.service;
 
+import com.fitnesscoaching.platform.modules.workout.application.port.in.PlannerActivityQuery;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.BodyMetricsSection;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.BuildRangeContextRequest;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.ClarificationPrompt;
@@ -35,25 +36,11 @@ import com.fitnesscoaching.platform.modules.nutrition.application.port.in.Nutrit
 import com.fitnesscoaching.platform.modules.nutrition.application.port.in.NutritionContextQuery.NutritionAvailability;
 import com.fitnesscoaching.platform.modules.nutrition.application.port.in.NutritionContextQuery.NutritionContextSnapshot;
 import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ContinuityState;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ProgressSnapshot;
-import com.fitnesscoaching.platform.modules.progress.domain.ProgressError;
-import com.fitnesscoaching.platform.modules.progress.domain.ProgressFailure;
-import com.fitnesscoaching.platform.modules.student.application.port.in.GetStudentProfileUseCase;
-import com.fitnesscoaching.platform.modules.student.domain.StudentProfile;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserAccountStatusQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserRoleQuery;
-import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutPlanViews.PlanDetail;
-import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutPlanQueryUseCase;
-import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleCalendarQuery;
-import com.fitnesscoaching.platform.modules.workout.domain.WorkoutPlanError;
-import com.fitnesscoaching.platform.modules.workout.domain.WorkoutPlanFailure;
-import com.fitnesscoaching.platform.modules.workout.domain.WorkoutScheduleFailure;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -66,7 +53,6 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -80,6 +66,8 @@ import java.util.UUID;
  */
 @Service
 public class WorkflowRangeContextBuilder {
+    private final PlannerActivityQuery plannerActivity;
+
 
     public static final String CONSISTENCY_NOTE = "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC";
 
@@ -98,13 +86,9 @@ public class WorkflowRangeContextBuilder {
     private final ObjectProvider<UserAccountStatusQuery> accountStatusQueryProvider;
     private final ObjectProvider<UserRoleQuery> userRoleQueryProvider;
     private final ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider;
-    private final ObjectProvider<GetStudentProfileUseCase> studentProfileProvider;
     private final ObjectProvider<InbodyReportContextQuery> inbodyContextQueryProvider;
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private ObjectProvider<MeasurementProgressQuery> measurementProgressQueryProvider;
-    private final ObjectProvider<ProgressEngineQuery> progressEngineQueryProvider;
-    private final ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider;
-    private final ObjectProvider<WorkoutScheduleCalendarQuery> scheduleCalendarQueryProvider;
     private final ObjectProvider<NutritionContextQuery> nutritionContextQueryProvider;
     private final Clock clock;
 
@@ -113,11 +97,8 @@ public class WorkflowRangeContextBuilder {
             ObjectProvider<UserAccountStatusQuery> accountStatusQueryProvider,
             ObjectProvider<UserRoleQuery> userRoleQueryProvider,
             ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider,
-            ObjectProvider<GetStudentProfileUseCase> studentProfileProvider,
+            PlannerActivityQuery plannerActivity,
             ObjectProvider<InbodyReportContextQuery> inbodyContextQueryProvider,
-            ObjectProvider<ProgressEngineQuery> progressEngineQueryProvider,
-            ObjectProvider<WorkoutPlanQueryUseCase> workoutPlanQueryProvider,
-            ObjectProvider<WorkoutScheduleCalendarQuery> scheduleCalendarQueryProvider,
             ObjectProvider<NutritionContextQuery> nutritionContextQueryProvider,
             Clock clock
     ) {
@@ -125,11 +106,8 @@ public class WorkflowRangeContextBuilder {
         this.accountStatusQueryProvider = accountStatusQueryProvider;
         this.userRoleQueryProvider = userRoleQueryProvider;
         this.coachingAuthorityQueryProvider = coachingAuthorityQueryProvider;
-        this.studentProfileProvider = studentProfileProvider;
+        this.plannerActivity = plannerActivity;
         this.inbodyContextQueryProvider = inbodyContextQueryProvider;
-        this.progressEngineQueryProvider = progressEngineQueryProvider;
-        this.workoutPlanQueryProvider = workoutPlanQueryProvider;
-        this.scheduleCalendarQueryProvider = scheduleCalendarQueryProvider;
         this.nutritionContextQueryProvider = nutritionContextQueryProvider;
         this.clock = clock != null ? clock : Clock.systemUTC();
     }
@@ -201,32 +179,27 @@ public class WorkflowRangeContextBuilder {
             clarifications.add(new ClarificationPrompt("requestedPeriod", rc, q));
         }
 
-        // 3. Student Profile + Preferences (DOMAIN_PROFILE vs REQUEST_PROVIDED; never fabricated)
-        StudentProfile profile = loadStudentProfile(studentId, errors);
         PreferencesSection preferences = resolvePreferences(
-                profile, request.inputPreferences(), missingData, clarifications, warnings);
-
+                request.inputPreferences(), missingData, clarifications, warnings);
 
         // 5. Body Metrics & InBody (WF-19 read-only, never reads unconfirmed drafts)
         BodyMetricsSection bodyMetrics = loadBodyMetricsSection(
                 actorId, studentId, timezone, asOf, missingData, warnings, errors, sourceVersions, sourceWatermarks);
 
-        // 6. Training Continuity & Progress Engine (bounded 28-day window, never lifetime history)
         TrainingContinuitySection continuity = loadTrainingContinuitySection(
                 actorId, studentId, timezone, asOf, warnings, errors, sourceWatermarks);
-        if (continuity != null && continuity.continuityState() != null) {
-            sourceVersions.put("continuityState", continuity.continuityState());
-        }
-
-        // 7. Current Active Plan & Bounded Future Schedule (never inferred from past history)
-        CurrentPlanSection currentPlan = loadCurrentPlanSection(
-                actorId, studentId, errors, sourceVersions);
         FutureScheduleSection futureSchedule = loadFutureScheduleSection(
                 actorId, studentId, isSelf, period, timezone, errors);
-        if (futureSchedule != null && futureSchedule.availability() == SectionAvailability.AVAILABLE) {
-            sourceVersions.put("scheduledWorkoutDates",
+        if (futureSchedule.availability() == SectionAvailability.AVAILABLE) {
+            sourceVersions.put("plannerDates",
                     futureSchedule.upcomingWorkoutDates().stream().map(LocalDate::toString).toList());
         }
+        CurrentPlanSection currentPlan = new CurrentPlanSection(
+                futureSchedule.plannedWorkoutCount() > 0 ? SectionAvailability.AVAILABLE :
+                (futureSchedule.availability() == SectionAvailability.AVAILABLE ?
+                        SectionAvailability.UNAVAILABLE : futureSchedule.availability()),
+                null, null, futureSchedule.plannedWorkoutCount() > 0 ? "Lịch cá nhân hóa" : null,
+                null, "PLANNER_WINDOW");
 
         // 8. Nutrition (only when requested and scope permits)
         NutritionSection nutrition = loadNutritionSection(
@@ -315,24 +288,7 @@ public class WorkflowRangeContextBuilder {
         return decision != null && decision.allowed();
     }
 
-    private StudentProfile loadStudentProfile(UUID studentId, List<SectionError> errors) {
-        GetStudentProfileUseCase profileUseCase = studentProfileProvider != null
-                ? studentProfileProvider.getIfAvailable()
-                : null;
-        if (profileUseCase == null) {
-            errors.add(new SectionError("studentProfile", "SERVICE_UNAVAILABLE", "StudentProfile service unavailable"));
-            return null;
-        }
-        try {
-            return profileUseCase.getStudentProfile(studentId);
-        } catch (Exception ex) {
-            errors.add(new SectionError("studentProfile", "QUERY_FAILED", ex.getMessage()));
-            return null;
-        }
-    }
-
     private PreferencesSection resolvePreferences(
-            StudentProfile profile,
             Map<String, Object> rawPrefs,
             List<MissingDataItem> missingData,
             List<ClarificationPrompt> clarifications,
@@ -340,19 +296,9 @@ public class WorkflowRangeContextBuilder {
     ) {
         Map<String, Object> prefs = rawPrefs != null ? rawPrefs : Map.of();
 
-        String expLevel = profile != null && profile.trainingExperienceLevel() != null
-                ? profile.trainingExperienceLevel().name()
-                : null;
-        ValueSource expSource = expLevel != null ? ValueSource.DOMAIN_PROFILE : ValueSource.UNKNOWN;
-        if (expLevel == null) {
-            missingData.add(new MissingDataItem("trainingExperienceLevel", "REQUIRED", "MISSING_EXPERIENCE_LEVEL"));
-            clarifications.add(new ClarificationPrompt(
-                    "trainingExperienceLevel",
-                    "MISSING_EXPERIENCE_LEVEL",
-                    "Trình độ tập luyện hiện tại của bạn là gì (ví dụ: BEGINNER, INTERMEDIATE, ADVANCED)?"));
-        }
-
-        boolean confirm=Boolean.TRUE.equals(prefs.get("confirmSchedule"));
+        // Difficulty is a constraint, not an assertion about the student's level.
+        String expLevel = null;
+        ValueSource expSource = ValueSource.UNKNOWN;
         if (prefs.containsKey("pendingExclusions")) {
             missingData.add(new MissingDataItem("scheduleResolution","REQUIRED","AMBIGUOUS_EXCLUSIONS"));
             clarifications.add(new ClarificationPrompt("scheduleResolution","AMBIGUOUS_EXCLUSIONS",
@@ -365,9 +311,6 @@ public class WorkflowRangeContextBuilder {
         ValueSource daysSource = ValueSource.UNKNOWN;
         if (daysPerWeek != null) {
             daysSource = ValueSource.REQUEST_PROVIDED;
-        } else if (!confirm && profile != null && profile.availableDaysPerWeek() != null) {
-            daysPerWeek = profile.availableDaysPerWeek();
-            daysSource = ValueSource.DOMAIN_PROFILE;
         }
         if (daysPerWeek!=null && prefs.get("unavailableWeekdays") instanceof List<?> unavailable
                 && !prefs.containsKey("pendingExclusions") && daysPerWeek>7-unavailable.size()) {
@@ -382,8 +325,6 @@ public class WorkflowRangeContextBuilder {
             clarifications.add(new ClarificationPrompt(
                     "preferredDaysPerWeek",
                     "MISSING_DAYS_PER_WEEK",
-                    (confirm && profile!=null && profile.availableDaysPerWeek()!=null ?
-                        "Hồ sơ ghi bạn rảnh "+profile.availableDaysPerWeek()+" ngày/tuần. " : "") +
                     "Bạn dự kiến tập bao nhiêu buổi mỗi tuần (1–7 buổi)?"));
         }
 
@@ -394,9 +335,6 @@ public class WorkflowRangeContextBuilder {
         ValueSource minutesSource = ValueSource.UNKNOWN;
         if (sessionMinutes != null) {
             minutesSource = ValueSource.REQUEST_PROVIDED;
-        } else if (!confirm && profile != null && profile.preferredSessionMinutes() != null) {
-            sessionMinutes = profile.preferredSessionMinutes();
-            minutesSource = ValueSource.DOMAIN_PROFILE;
         }
         if (sessionMinutes == null || sessionMinutes < 15 || sessionMinutes > 180) {
             sessionMinutes = null;
@@ -405,8 +343,6 @@ public class WorkflowRangeContextBuilder {
             clarifications.add(new ClarificationPrompt(
                     "preferredSessionMinutes",
                     "MISSING_SESSION_MINUTES",
-                    (confirm && profile!=null && profile.preferredSessionMinutes()!=null ?
-                        "Hồ sơ gợi ý "+profile.preferredSessionMinutes()+" phút. " : "") +
                     "Mỗi buổi tập bạn có thể dành khoảng bao nhiêu phút (15–180 phút)?"));
         }
 
@@ -498,6 +434,13 @@ public class WorkflowRangeContextBuilder {
             Map<String, String> sourceWatermarks
     ) {
         LocalDate asOfDate = asOf.atZone(timezone).toLocalDate();
+        if (!actorId.equals(studentId)) {
+            // Also used by the meal planner. Never send another person's measurements
+            // or InBody identifiers to a model, even when an old grant exists.
+            return new BodyMetricsSection(
+                    SectionAvailability.RESTRICTED, null, null, List.of(), null, "UNCLASSIFIED", null,
+                    List.of(), List.of(), List.of(), List.of(), null, "MEASUREMENT_ACCESS_DENIED");
+        }
         LocalDate measFrom = asOfDate.minusDays(BOUNDED_MEASUREMENT_DAYS - 1L);
 
         // 1. Read Measurement independently via MeasurementProgressQuery (VALID, non-superseded, measuredAt <= asOf, within sharing window)
@@ -813,114 +756,24 @@ public class WorkflowRangeContextBuilder {
             List<SectionError> errors,
             Map<String, String> sourceWatermarks
     ) {
-        ProgressEngineQuery progressQuery = progressEngineQueryProvider != null
-                ? progressEngineQueryProvider.getIfAvailable()
-                : null;
-        if (progressQuery == null) {
-            errors.add(new SectionError("trainingContinuity", "SERVICE_UNAVAILABLE", "ProgressEngineQuery unavailable"));
-            return new TrainingContinuitySection(
-                    SectionAvailability.ERROR, null, null, null, null, 0, 0, 0, 0,
-                    null, List.of(), null, "SERVICE_UNAVAILABLE");
-        }
-        LocalDate toDate = asOf.atZone(timezone).toLocalDate();
-        LocalDate fromDate = toDate.minusDays(BOUNDED_HISTORY_DAYS - 1L);
+        LocalDate today = asOf.atZone(timezone).toLocalDate();
         try {
-            ProgressSnapshot snap = progressQuery.query(actorId, studentId, fromDate, toDate, timezone, asOf);
-            if (snap.compositeWatermark() != null) {
-                sourceWatermarks.put("progressEngine", snap.compositeWatermark());
-            }
-            var workout = snap.workout();
-            var continuity = snap.continuity();
-            if (workout != null && workout.availability() == ProgressEngineQuery.SourceAvailability.RESTRICTED) {
-                return new TrainingContinuitySection(
-                        SectionAvailability.RESTRICTED,
-                        ContinuityState.RESTRICTED_HISTORY.name(),
-                        null, null, null, 0, 0, 0, 0, null,
-                        continuity != null && continuity.safetyFlags() != null ? continuity.safetyFlags() : List.of(),
-                        snap.compositeWatermark(),
-                        workout.restrictionReason()
-                );
-            }
-            if (continuity != null && continuity.state() == ContinuityState.PROLONGED_INACTIVITY) {
-                warnings.add("PROLONGED_INACTIVITY_RETURN_ASSESSMENT_REQUIRED");
-            }
-            var adherence = workout != null ? workout.adherence() : null;
-            var volume = workout != null ? workout.volumeAndIntensity() : null;
+            var days = plannerActivity.days(actorId, studentId, today.minusDays(BOUNDED_HISTORY_DAYS - 1), BOUNDED_HISTORY_DAYS);
+            var last = days.stream().filter(PlannerActivityQuery.ActivityDay::confirmed)
+                    .map(PlannerActivityQuery.ActivityDay::date).max(LocalDate::compareTo);
+            // A day check-in cannot establish how many individual sessions were completed.
             return new TrainingContinuitySection(
-                    SectionAvailability.AVAILABLE,
-                    continuity != null && continuity.state() != null ? continuity.state().name() : ContinuityState.UNKNOWN_HISTORY.name(),
-                    continuity != null ? continuity.daysSinceLastWorkout() : null,
-                    adherence != null ? adherence.onTimeAdherenceRate() : null,
-                    adherence != null ? adherence.rawCompletionRate() : null,
-                    adherence != null ? adherence.completedDueCount() : 0,
-                    adherence != null ? adherence.scheduledDueCount() : 0,
-                    adherence != null ? adherence.missedCount() : 0,
-                    adherence != null ? adherence.rescheduledCount() : 0,
-                    volume != null ? volume.knownVolumeKg() : null,
-                    continuity != null && continuity.safetyFlags() != null ? continuity.safetyFlags() : List.of(),
-                    snap.compositeWatermark(),
-                    "OK"
-            );
-        } catch (ProgressFailure pf) {
-            if (pf.error() == ProgressError.PROGRESS_ACCESS_DENIED) {
-                return new TrainingContinuitySection(
-                        SectionAvailability.RESTRICTED, ContinuityState.RESTRICTED_HISTORY.name(),
-                        null, null, null, 0, 0, 0, 0, null, List.of(), null, pf.getMessage());
-            }
-            errors.add(new SectionError("trainingContinuity", "QUERY_FAILED", pf.getMessage()));
-            return new TrainingContinuitySection(
-                    SectionAvailability.ERROR, null, null, null, null, 0, 0, 0, 0,
-                    null, List.of(), null, "QUERY_FAILED");
-        } catch (Exception ex) {
-            errors.add(new SectionError("trainingContinuity", "QUERY_FAILED", ex.getMessage()));
-            return new TrainingContinuitySection(
-                    SectionAvailability.ERROR, null, null, null, null, 0, 0, 0, 0,
-                    null, List.of(), null, "QUERY_FAILED");
-        }
-    }
-
-    private CurrentPlanSection loadCurrentPlanSection(
-            UUID actorId,
-            UUID studentId,
-            List<SectionError> errors,
-            Map<String, Object> sourceVersions
-    ) {
-        WorkoutPlanQueryUseCase planQuery = workoutPlanQueryProvider != null
-                ? workoutPlanQueryProvider.getIfAvailable()
-                : null;
-        if (planQuery == null) {
-            errors.add(new SectionError("currentPlan", "SERVICE_UNAVAILABLE", "WorkoutPlanQueryUseCase unavailable"));
-            return new CurrentPlanSection(SectionAvailability.ERROR, null, null, null, null, "SERVICE_UNAVAILABLE");
-        }
-        try {
-            Optional<PlanDetail> detailOpt = planQuery.findActive(actorId, studentId);
-            if (detailOpt.isEmpty()) {
-                sourceVersions.put("activePlanId", "NONE");
-                sourceVersions.put("activePlanVersion", "NONE");
-                return new CurrentPlanSection(SectionAvailability.UNAVAILABLE, null, null, null, null, "NO_ACTIVE_PLAN");
-            }
-            PlanDetail detail = detailOpt.get();
-            sourceVersions.put("activePlanId", detail.plan().id().toString());
-            sourceVersions.put("activePlanVersion", detail.plan().aggregateVersion());
-            return new CurrentPlanSection(
-                    SectionAvailability.AVAILABLE,
-                    detail.plan().id(),
-                    detail.plan().aggregateVersion(),
-                    detail.plan().name(),
-                    detail.plan().currentVersionNumber(),
-                    "OK"
-            );
-        } catch (WorkoutPlanFailure wf) {
-            if (wf.error() == WorkoutPlanError.WORKOUT_PLAN_ACCESS_DENIED) {
-                return new CurrentPlanSection(SectionAvailability.RESTRICTED, null, null, null, null, "WORKOUT_PLAN_SCOPE_DENIED");
-            }
-            errors.add(new SectionError("currentPlan", "QUERY_FAILED", wf.getMessage()));
-            return new CurrentPlanSection(SectionAvailability.ERROR, null, null, null, null, "QUERY_FAILED");
-        } catch (AccessDeniedException ade) {
-            return new CurrentPlanSection(SectionAvailability.RESTRICTED, null, null, null, null, "WORKOUT_PLAN_SCOPE_DENIED");
-        } catch (Exception ex) {
-            errors.add(new SectionError("currentPlan", "QUERY_FAILED", ex.getMessage()));
-            return new CurrentPlanSection(SectionAvailability.ERROR, null, null, null, null, "QUERY_FAILED");
+                    last.isPresent() ? SectionAvailability.AVAILABLE : SectionAvailability.UNAVAILABLE,
+                    null, last.map(d -> (int) java.time.temporal.ChronoUnit.DAYS.between(d,today)).orElse(null),
+                    null, null, 0, days.stream().mapToInt(d -> d.sessions().size()).sum(), 0, 0, null,
+                    List.of(), null, last.isPresent() ? "DAY_CHECKIN" : "NO_CONFIRMED_DAY");
+        } catch (org.springframework.web.server.ResponseStatusException denied) {
+            return new TrainingContinuitySection(SectionAvailability.RESTRICTED, null, null, null, null,
+                    0, 0, 0, 0, null, List.of(), null, "CHECKIN_RESTRICTED");
+        } catch (RuntimeException ex) {
+            errors.add(new SectionError("trainingContinuity", "QUERY_FAILED", "Check-in unavailable"));
+            return new TrainingContinuitySection(SectionAvailability.ERROR, null, null, null, null,
+                    0, 0, 0, 0, null, List.of(), null, "QUERY_FAILED");
         }
     }
 
@@ -938,54 +791,21 @@ public class WorkflowRangeContextBuilder {
                     SectionAvailability.NOT_REQUESTED, null, null, 0, List.of(), 0,
                     "FUTURE_SCHEDULE_NOT_INFERRED_WITHOUT_RESOLVED_PERIOD", "UNRESOLVED_PERIOD");
         }
-        WorkoutScheduleCalendarQuery calendarQuery = scheduleCalendarQueryProvider != null
-                ? scheduleCalendarQueryProvider.getIfAvailable()
-                : null;
-        if (calendarQuery == null) {
-            return new FutureScheduleSection(
-                    SectionAvailability.UNAVAILABLE, period.startDate(), period.endExclusive(),
-                    0, List.of(), 0, "CALENDAR_PORT_UNAVAILABLE", "CALENDAR_PORT_UNAVAILABLE");
-        }
-        LocalDate boundedEnd = period.endExclusive().isAfter(period.startDate().plusDays(MAX_FUTURE_CALENDAR_DAYS))
-                ? period.startDate().plusDays(MAX_FUTURE_CALENDAR_DAYS)
-                : period.endExclusive();
-        Instant fromInst = period.startDate().atStartOfDay(timezone).toInstant();
-        Instant untilInst = boundedEnd.atStartOfDay(timezone).toInstant();
+        int days = (int) Math.min(MAX_FUTURE_CALENDAR_DAYS, java.time.temporal.ChronoUnit.DAYS.between(
+                period.startDate(), period.endExclusive()));
+        var end = period.startDate().plusDays(days);
         try {
-            WorkoutScheduleCalendarQuery.Page page = isSelf
-                    ? calendarQuery.listMine(actorId, fromInst, untilInst, 0, 100)
-                    : calendarQuery.listForTrainer(actorId, studentId, fromInst, untilInst, 0, 100);
-            List<LocalDate> dates = page.items().stream()
-                    .map(o -> o.plannedStartAt().atZone(timezone).toLocalDate())
-                    .distinct()
-                    .sorted()
-                    .toList();
-            int linkedAppts = (int) page.items().stream().filter(o -> o.linkedAppointmentId() != null).count();
-            return new FutureScheduleSection(
-                    SectionAvailability.AVAILABLE,
-                    period.startDate(),
-                    boundedEnd,
-                    (int) page.totalItems(),
-                    dates,
-                    linkedAppts,
-                    "PLANNED_WORKOUTS_SEPARATE_FROM_APPOINTMENTS",
-                    "OK"
-            );
-        } catch (WorkoutScheduleFailure wsf) {
-            if (wsf.status() == 403 || wsf.status() == 404) {
-                return new FutureScheduleSection(
-                        SectionAvailability.RESTRICTED, period.startDate(), boundedEnd,
-                        0, List.of(), 0, "PLANNED_WORKOUTS_SEPARATE_FROM_APPOINTMENTS", wsf.code());
-            }
-            errors.add(new SectionError("futureSchedule", "QUERY_FAILED", wsf.getMessage()));
-            return new FutureScheduleSection(
-                    SectionAvailability.ERROR, period.startDate(), boundedEnd,
-                    0, List.of(), 0, "PLANNED_WORKOUTS_SEPARATE_FROM_APPOINTMENTS", "QUERY_FAILED");
-        } catch (Exception ex) {
-            errors.add(new SectionError("futureSchedule", "QUERY_FAILED", ex.getMessage()));
-            return new FutureScheduleSection(
-                    SectionAvailability.ERROR, period.startDate(), boundedEnd,
-                    0, List.of(), 0, "PLANNED_WORKOUTS_SEPARATE_FROM_APPOINTMENTS", "QUERY_FAILED");
+            var rows = plannerActivity.days(actorId, studentId, period.startDate(), days);
+            return new FutureScheduleSection(SectionAvailability.AVAILABLE, period.startDate(), end,
+                    rows.stream().mapToInt(d -> d.sessions().size()).sum(),
+                    rows.stream().map(PlannerActivityQuery.ActivityDay::date).toList(), 0, "PERSONAL_AND_SCHEDULED", null);
+        } catch (org.springframework.web.server.ResponseStatusException denied) {
+            return new FutureScheduleSection(SectionAvailability.RESTRICTED, period.startDate(), end,
+                    0, List.of(), 0, null, "SCHEDULE_RESTRICTED");
+        } catch (RuntimeException ex) {
+            errors.add(new SectionError("futureSchedule", "QUERY_FAILED", "Calendar unavailable"));
+            return new FutureScheduleSection(SectionAvailability.ERROR, period.startDate(), end,
+                    0, List.of(), 0, null, "QUERY_FAILED");
         }
     }
 

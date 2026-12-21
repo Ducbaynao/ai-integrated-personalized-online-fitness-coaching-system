@@ -85,8 +85,6 @@ ai:
       fixed-delay-ms: ${AI_KNOWLEDGE_OUTBOX_WORKER_DELAY_MS:5000}
       initial-delay-ms: ${AI_KNOWLEDGE_OUTBOX_WORKER_INITIAL_DELAY_MS:5000}
       batch-size: ${AI_KNOWLEDGE_OUTBOX_WORKER_BATCH_SIZE:10}
-  f06:
-    processing-timeout-seconds: ${AI_F06_PROCESSING_TIMEOUT_SECONDS:300}
   service:
     enabled: ${AI_SERVICE_ENABLED:true}
     mode: ${AI_SERVICE_MODE:simulated} # 'simulated' or 'http'

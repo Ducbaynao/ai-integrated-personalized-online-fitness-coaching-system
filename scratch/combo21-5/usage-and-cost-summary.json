@@ -1,0 +1,1151 @@
+{
+  "generated_at": "2026-12-20T19:09:34Z",
+  "model": "gpt-4o-mini-2024-07-18",
+  "embedding_model": "text-embedding-3-small",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "embedding_upstream_url": "https://api.openai.com/v1/embeddings",
+  "ledger_file": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\scratch\\combo21-5\\provider-requests.jsonl",
+  "attempts_total": 12,
+  "measured_requests": 12,
+  "chat_attempts_total": 3,
+  "chat_measured_requests": 3,
+  "embedding_attempts_total": 9,
+  "embedding_measured_requests": 9,
+  "unknown_requests": 0,
+  "pending_intents_without_outcome": 0,
+  "unresolved_attempts": 0,
+  "error_no_usage_requests": 0,
+  "prompt_tokens_measured": 3932,
+  "completion_tokens_measured": 3263,
+  "total_tokens_measured": 7195,
+  "embedding_tokens_measured": 9246,
+  "chat_cost_usd_measured": 0.0025476,
+  "chat_cost_usd_measured_exact": "0.0025476",
+  "chat_cost_usd_reserved_unsettled": 0.0,
+  "embedding_cost_usd_measured": 0.00018492,
+  "embedding_cost_usd_measured_exact": "0.00018492",
+  "embedding_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_measured": 0.00273252,
+  "wave_cost_usd_measured_exact": "0.00273252",
+  "wave_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_reserved_unsettled_exact": "0.0",
+  "wave_cost_usd_worst_case_committed": 0.00273252,
+  "wave_cost_usd_worst_case_committed_exact": "0.00273252",
+  "prior_budget_classification": "EXPLICIT_VERIFIED_AND_RESERVE",
+  "prior_verified_cost_usd": 0.0,
+  "prior_verified_cost_usd_exact": "0.0",
+  "prior_reserve_status": "NONE",
+  "prior_conservative_reserve_usd": 0.0,
+  "prior_conservative_reserve_usd_exact": "0.0",
+  "prior_budget_control_base_usd": 0.0,
+  "prior_budget_control_base_usd_exact": "0.0",
+  "verified_cumulative_usd": 0.00273252,
+  "verified_cumulative_usd_exact": "0.00273252",
+  "conservative_reserve_cumulative_usd": 0.0,
+  "conservative_reserve_cumulative_usd_exact": "0.0",
+  "budget_control_total_usd": 0.00273252,
+  "budget_control_total_usd_exact": "0.00273252",
+  "wave_budget_cap_usd": 0.12,
+  "wave_request_cap": 34,
+  "wave_embedding_budget_cap_usd": 0.005,
+  "wave_embedding_request_cap": 40,
+  "wave_total_budget_cap_usd": 0.125,
+  "openai_cumulative_ceiling_usd": 0.5,
+  "cohere_baseline_usd": 0.06,
+  "cohere_ceiling_usd": 0.1,
+  "halted_on_unknown_or_cap": false,
+  "attempts": [
+    {
+      "local_attempt_id": "att-cc1cbf16-f69d-49b6-ae72-2e124a41a7c0",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 1,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:34Z",
+      "completed_at": "2026-12-20T19:08:35Z",
+      "http_status": 200,
+      "provider_request_id": "req_b97916d89a2741a18bfb275bd7b95d0b",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1193,
+        "total_tokens": 1193
+      },
+      "cost_usd": 2.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 823,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002386"
+    },
+    {
+      "local_attempt_id": "att-ee1dd1ac-ab64-432e-b46b-889197310571",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 2,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:35Z",
+      "completed_at": "2026-12-20T19:08:36Z",
+      "http_status": 200,
+      "provider_request_id": "req_b64592b52c314254b8a3f455f0b55286",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1930,
+        "total_tokens": 1930
+      },
+      "cost_usd": 3.86e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 423,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.0000386"
+    },
+    {
+      "local_attempt_id": "att-7d3bc756-917a-49ff-92f1-d9c4f4e7a407",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 3,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:36Z",
+      "completed_at": "2026-12-20T19:08:36Z",
+      "http_status": 200,
+      "provider_request_id": "req_a1f2a9443a5747cfa48447daedcf99f6",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 971,
+        "total_tokens": 971
+      },
+      "cost_usd": 1.942e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 558,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001942"
+    },
+    {
+      "local_attempt_id": "att-b63e5d8d-a7d8-4e0c-a03e-4e37c61f9e0f",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 4,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:36Z",
+      "completed_at": "2026-12-20T19:08:37Z",
+      "http_status": 200,
+      "provider_request_id": "req_ad3b1f812fda4a83ac50b548ea201bc3",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1521,
+        "total_tokens": 1521
+      },
+      "cost_usd": 3.042e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 532,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00003042"
+    },
+    {
+      "local_attempt_id": "att-8673a4b1-08c0-4eda-b371-c60056e20af2",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 5,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:37Z",
+      "completed_at": "2026-12-20T19:08:38Z",
+      "http_status": 200,
+      "provider_request_id": "req_d66a49016d2c4e46b08e722f37794f67",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1088,
+        "total_tokens": 1088
+      },
+      "cost_usd": 2.176e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 533,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002176"
+    },
+    {
+      "local_attempt_id": "att-4cd98623-5d8f-4510-8138-97138bbdd36b",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 6,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:38Z",
+      "completed_at": "2026-12-20T19:08:38Z",
+      "http_status": 200,
+      "provider_request_id": "req_06a1d129a4fd4209ba95c00bc7cb1c86",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 569,
+        "total_tokens": 569
+      },
+      "cost_usd": 1.138e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 555,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001138"
+    },
+    {
+      "local_attempt_id": "att-5ce710e3-39bb-420d-9a6f-17db4a091fdc",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 7,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:38Z",
+      "completed_at": "2026-12-20T19:08:39Z",
+      "http_status": 200,
+      "provider_request_id": "req_8a8c792685b74efdb1e6fc93db33f452",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 693,
+        "total_tokens": 693
+      },
+      "cost_usd": 1.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 571,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001386"
+    },
+    {
+      "local_attempt_id": "att-f5934e2a-c1da-430a-82bb-170996b7b6dc",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 8,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:39Z",
+      "completed_at": "2026-12-20T19:08:39Z",
+      "http_status": 200,
+      "provider_request_id": "req_cb218715b32947d88bfe410abb160d92",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 599,
+        "total_tokens": 599
+      },
+      "cost_usd": 1.198e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 404,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001198"
+    },
+    {
+      "local_attempt_id": "att-743b9529-9569-4529-9ff1-8c85f318d5ac",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 9,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:08:39Z",
+      "completed_at": "2026-12-20T19:08:40Z",
+      "http_status": 200,
+      "provider_request_id": "req_c99ca114565e4567a4e2604e3df5774c",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 682,
+        "total_tokens": 682
+      },
+      "cost_usd": 1.364e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 508,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001364"
+    },
+    {
+      "local_attempt_id": "att-4687a7e3-11e2-4c70-aaf4-09542e7bbb9e",
+      "case_id": "COMBO",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 10,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T19:08:46Z",
+      "completed_at": "2026-12-20T19:08:54Z",
+      "http_status": 200,
+      "provider_request_id": "req_c62a9be80d1d41e69c4f999ccb32134c",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1560,
+        "completion_tokens": 642,
+        "total_tokens": 2202
+      },
+      "cost_usd": 0.0006192,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 8524,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0006192",
+      "final_output": {
+        "summary": "3-day training plan focusing on muscle gain using dumbbell exercises.",
+        "days": [
+          {
+            "date": "2026-12-22",
+            "isRestDay": false,
+            "focus": "Muscle Gain",
+            "estimatedDurationMinutes": 45,
+            "notes": null,
+            "exercises": [
+              {
+                "sequenceNumber": 1,
+                "candidateKey": "cand-5",
+                "customDisplayName": "Goblet Squat Tiêu chuẩn",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 12,
+                "restSeconds": 60,
+                "time": "17:00",
+                "load": null,
+                "notes": null
+              },
+              {
+                "sequenceNumber": 2,
+                "candidateKey": "cand-4",
+                "customDisplayName": "Dumbbell Floor Press",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 12,
+                "restSeconds": 60,
+                "time": "17:15",
+                "load": null,
+                "notes": null
+              },
+              {
+                "sequenceNumber": 3,
+                "candidateKey": "cand-3",
+                "customDisplayName": "Dumbbell Row Một tay",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 12,
+                "restSeconds": 60,
+                "time": "17:30",
+                "load": null,
+                "notes": null
+              }
+            ]
+          },
+          {
+            "date": "2026-12-23",
+            "isRestDay": false,
+            "focus": "Muscle Gain",
+            "estimatedDurationMinutes": 45,
+            "notes": null,
+            "exercises": [
+              {
+                "sequenceNumber": 1,
+                "candidateKey": "cand-9",
+                "customDisplayName": "Dumbbell Shoulder Press",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 12,
+                "restSeconds": 60,
+                "time": "17:00",
+                "load": null,
+                "notes": null
+              },
+              {
+                "sequenceNumber": 2,
+                "candidateKey": "cand-7",
+                "customDisplayName": "Dumbbell Reverse Lunge",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 10,
+                "restSeconds": 60,
+                "time": "17:15",
+                "load": null,
+                "notes": null
+              },
+              {
+                "sequenceNumber": 3,
+                "candidateKey": "cand-2",
+                "customDisplayName": "Dumbbell Calf Raise",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 15,
+                "restSeconds": 60,
+                "time": "17:30",
+                "load": null,
+                "notes": null
+              }
+            ]
+          },
+          {
+            "date": "2026-12-24",
+            "isRestDay": false,
+            "focus": "Muscle Gain",
+            "estimatedDurationMinutes": 45,
+            "notes": null,
+            "exercises": [
+              {
+                "sequenceNumber": 1,
+                "candidateKey": "cand-8",
+                "customDisplayName": "Dumbbell Romanian Deadlift",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 12,
+                "restSeconds": 60,
+                "time": "17:00",
+                "load": null,
+                "notes": null
+              },
+              {
+                "sequenceNumber": 2,
+                "candidateKey": "cand-6",
+                "customDisplayName": "Dumbbell Lateral Raise",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 12,
+                "restSeconds": 60,
+                "time": "17:15",
+                "load": null,
+                "notes": null
+              },
+              {
+                "sequenceNumber": 3,
+                "candidateKey": "cand-1",
+                "customDisplayName": "Dumbbell Biceps Curl",
+                "sets": 3,
+                "kind": "REPS",
+                "count": 12,
+                "restSeconds": 60,
+                "time": "17:30",
+                "load": null,
+                "notes": null
+              }
+            ]
+          }
+        ],
+        "reasoning": [],
+        "usedData": [],
+        "missingData": [],
+        "assumptions": [],
+        "limitations": []
+      }
+    },
+    {
+      "local_attempt_id": "att-450a91b0-fb50-4e35-ac0d-8da9df928068",
+      "case_id": "COMBO",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 11,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T19:08:55Z",
+      "completed_at": "2026-12-20T19:09:12Z",
+      "http_status": 200,
+      "provider_request_id": "req_720bba98676d48e19e7449bceece3ff1",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1183,
+        "completion_tokens": 1485,
+        "total_tokens": 2668
+      },
+      "cost_usd": 0.00106845,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 16512,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00106845",
+      "final_output": {
+        "summary": "Kế hoạch bữa ăn cho tăng cơ trong 3 ngày sắp tới.",
+        "days": [
+          {
+            "date": "2026-12-22",
+            "dayType": "TRAINING_DAY",
+            "notes": null,
+            "meals": [
+              {
+                "mealSlot": "BREAKFAST",
+                "title": "Bữa sáng năng lượng",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "yến mạch",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "sữa chua",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "UNSPECIFIED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "các loại hạt hỗn hợp",
+                    "quantity": 30,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "LUNCH",
+                "title": "Bữa trưa thịt gà",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "thịt gà nướng",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "cơm trắng",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "UNSPECIFIED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "rau xanh hấp",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "DINNER",
+                "title": "Bữa tối cá hồi",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "cá hồi nướng",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "khoai tây nghiền",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "salad trộn",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2026-12-23",
+            "dayType": "TRAINING_DAY",
+            "notes": null,
+            "meals": [
+              {
+                "mealSlot": "BREAKFAST",
+                "title": "Bữa sáng tăng cường",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "trứng bác",
+                    "quantity": 3,
+                    "basis": "SERVING",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "bánh mì nguyên cám",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "UNSPECIFIED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "sinh tố chuối",
+                    "quantity": 250,
+                    "basis": "MILLILITRE",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "LUNCH",
+                "title": "Bữa trưa thịt bò",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "thịt bò xào",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "mỳ ý",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "rau cải luộc",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "DINNER",
+                "title": "Bữa tối cá ngừ",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "cá ngừ hấp",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "gạo lứt",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "rau trộn",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2026-12-24",
+            "dayType": "TRAINING_DAY",
+            "notes": null,
+            "meals": [
+              {
+                "mealSlot": "BREAKFAST",
+                "title": "Bữa sáng protein",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "sữa đậu nành",
+                    "quantity": 250,
+                    "basis": "MILLILITRE",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "granola",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "trái cây tươi",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "LUNCH",
+                "title": "Bữa trưa đậu hủ",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "đậu hủ xào",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "cơm trắng",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "UNSPECIFIED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "rau trộn",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "DINNER",
+                "title": "Bữa tối hải sản",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "tôm nướng",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "mì soba",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "rau xanh xào",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "suggestions": [],
+        "usedData": [],
+        "missingData": [],
+        "assumptions": [],
+        "limitations": []
+      }
+    },
+    {
+      "local_attempt_id": "att-1b1b6aa9-66b3-4867-8afe-a271eccf4b0c",
+      "case_id": "COMBO",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 12,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T19:09:11Z",
+      "completed_at": "2026-12-20T19:09:24Z",
+      "http_status": 200,
+      "provider_request_id": "req_3c0442954267454f9af807b215dd4c9c",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1189,
+        "completion_tokens": 1136,
+        "total_tokens": 2325
+      },
+      "cost_usd": 0.00085995,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 12375,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00085995",
+      "final_output": {
+        "summary": "Lịch thực đơn cho 3 ngày với mục tiêu tăng cơ",
+        "days": [
+          {
+            "date": "2026-12-22",
+            "dayType": "TRAINING_DAY",
+            "notes": null,
+            "meals": [
+              {
+                "mealSlot": "BREAKFAST",
+                "title": "Bữa sáng năng lượng",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Yến mạch",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Sữa tươi",
+                    "quantity": 200,
+                    "basis": "MILLILITRE",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "LUNCH",
+                "title": "Bữa trưa đầy đủ",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Gà nướng",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Cơm gạo lứt",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 3,
+                    "catalogKey": null,
+                    "foodNameQuery": "Rau xanh trộn",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "DINNER",
+                "title": "Bữa tối protein",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Cá hồi nướng",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Khoai tây nướng",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2026-12-23",
+            "dayType": "REST_DAY",
+            "notes": null,
+            "meals": [
+              {
+                "mealSlot": "BREAKFAST",
+                "title": "Bữa sáng bổ dưỡng",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Trứng chiên",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Bánh mì nguyên cám",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "LUNCH",
+                "title": "Bữa trưa nhẹ nhàng",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Thịt bò xào",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Miến trộn rau củ",
+                    "quantity": 200,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "DINNER",
+                "title": "Bữa tối nhẹ",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Gà luộc",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Rau muống xào tỏi",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "date": "2026-12-24",
+            "dayType": "TRAINING_DAY",
+            "notes": null,
+            "meals": [
+              {
+                "mealSlot": "BREAKFAST",
+                "title": "Bữa sáng tái tạo",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Bột protein với nước",
+                    "quantity": 30,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Quả chuối",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "LUNCH",
+                "title": "Bữa trưa cao năng lượng",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Tôm xào",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Mì ống nguyên cám",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  }
+                ]
+              },
+              {
+                "mealSlot": "DINNER",
+                "title": "Bữa tối bổ dưỡng",
+                "items": [
+                  {
+                    "sequenceNumber": 1,
+                    "catalogKey": null,
+                    "foodNameQuery": "Thịt gà quay",
+                    "quantity": 150,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "COOKED",
+                    "notes": null
+                  },
+                  {
+                    "sequenceNumber": 2,
+                    "catalogKey": null,
+                    "foodNameQuery": "Salad trộn dầu oliu",
+                    "quantity": 100,
+                    "basis": "GRAM",
+                    "portionLabel": null,
+                    "preparationState": "RAW",
+                    "notes": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "suggestions": [],
+        "usedData": [],
+        "missingData": [],
+        "assumptions": [],
+        "limitations": []
+      }
+    }
+  ],
+  "halted": false,
+  "halt_reason": null
+}

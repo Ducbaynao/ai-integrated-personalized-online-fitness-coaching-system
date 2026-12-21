@@ -1,5 +1,11 @@
 import type { WorkflowDraftView } from '@/types/aiAgent';
 
+// These failures have a terminal receipt. A new attempt needs a new command key.
+// Transport failures retain their original key until the outcome is known.
+export function invalidGeneratedRange(code?: string): boolean {
+  return code === 'WF_GENERATOR_OUTPUT_INVALID' || code === 'WF_PROVIDER_INVALID_OUTPUT';
+}
+
 export function rangeCommandError(code?: string): string | null {
   switch (code) {
     case 'WF_SOURCE_VERSION_DRIFT':
@@ -7,8 +13,9 @@ export function rangeCommandError(code?: string): string | null {
       return 'Dữ liệu nguồn không khớp với bản nháp. Hãy kiểm tra lại giáo án hoặc tạo bản mới trước khi lưu.';
     case 'WF_FEATURE_DISABLED':
       return 'Tính năng này đang tắt. Bạn vẫn có thể xem lại bản nháp.';
+    case 'WF_PROVIDER_INVALID_OUTPUT':
     case 'WF_GENERATOR_OUTPUT_INVALID':
-      return 'Giáo án chưa đủ dữ liệu hợp lệ. Hãy thử lại.';
+      return 'Lịch do AI tạo chưa khớp yêu cầu. Mình đã giữ bản nháp. Bạn có thể thử tạo lại.';
     case 'WF_BUDGET_EXCEEDED':
     case 'WF_PROVIDER_TIMEOUT':
       return 'Đã hết thời gian tạo giáo án. Hãy thử lại.';

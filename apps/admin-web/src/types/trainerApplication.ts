@@ -8,6 +8,7 @@ export type TrainerVerificationStatus =
 export interface AdminTrainerApplicationResponse {
   id: string
   trainerName?: string | null
+  hasCurrentCoach?: boolean | null
   statusHistory?: {
     id: string
     fromStatus: TrainerVerificationStatus | null

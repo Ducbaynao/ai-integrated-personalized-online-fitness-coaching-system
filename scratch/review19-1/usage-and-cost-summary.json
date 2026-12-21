@@ -1,0 +1,1268 @@
+{
+  "generated_at": "2026-12-20T22:34:52Z",
+  "model": "gpt-4o-mini-2024-07-18",
+  "embedding_model": "text-embedding-3-small",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "embedding_upstream_url": "https://api.openai.com/v1/embeddings",
+  "ledger_file": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\scratch\\review19-1\\provider-requests.jsonl",
+  "attempts_total": 13,
+  "measured_requests": 13,
+  "chat_attempts_total": 4,
+  "chat_measured_requests": 4,
+  "embedding_attempts_total": 9,
+  "embedding_measured_requests": 9,
+  "unknown_requests": 0,
+  "pending_intents_without_outcome": 0,
+  "unresolved_attempts": 0,
+  "error_no_usage_requests": 0,
+  "prompt_tokens_measured": 8922,
+  "completion_tokens_measured": 1913,
+  "total_tokens_measured": 10835,
+  "embedding_tokens_measured": 9246,
+  "chat_cost_usd_measured": 0.0024861,
+  "chat_cost_usd_measured_exact": "0.0024861",
+  "chat_cost_usd_reserved_unsettled": 0.0,
+  "embedding_cost_usd_measured": 0.00018492,
+  "embedding_cost_usd_measured_exact": "0.00018492",
+  "embedding_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_measured": 0.00267102,
+  "wave_cost_usd_measured_exact": "0.00267102",
+  "wave_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_reserved_unsettled_exact": "0.0",
+  "wave_cost_usd_worst_case_committed": 0.00267102,
+  "wave_cost_usd_worst_case_committed_exact": "0.00267102",
+  "prior_budget_classification": "EXPLICIT_VERIFIED_AND_RESERVE",
+  "prior_verified_cost_usd": 0.0,
+  "prior_verified_cost_usd_exact": "0.0",
+  "prior_reserve_status": "NONE",
+  "prior_conservative_reserve_usd": 0.0,
+  "prior_conservative_reserve_usd_exact": "0.0",
+  "prior_budget_control_base_usd": 0.0,
+  "prior_budget_control_base_usd_exact": "0.0",
+  "verified_cumulative_usd": 0.00267102,
+  "verified_cumulative_usd_exact": "0.00267102",
+  "conservative_reserve_cumulative_usd": 0.0,
+  "conservative_reserve_cumulative_usd_exact": "0.0",
+  "budget_control_total_usd": 0.00267102,
+  "budget_control_total_usd_exact": "0.00267102",
+  "wave_budget_cap_usd": 0.12,
+  "wave_request_cap": 34,
+  "wave_embedding_budget_cap_usd": 0.005,
+  "wave_embedding_request_cap": 40,
+  "wave_total_budget_cap_usd": 0.125,
+  "openai_cumulative_ceiling_usd": 0.5,
+  "cohere_baseline_usd": 0.06,
+  "cohere_ceiling_usd": 0.1,
+  "halted_on_unknown_or_cap": false,
+  "attempts": [
+    {
+      "local_attempt_id": "att-5cbea4ca-960c-4536-900d-3fc4e9367f12",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 1,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:20Z",
+      "completed_at": "2026-12-20T22:33:23Z",
+      "http_status": 200,
+      "provider_request_id": "req_02aa8575d724431f92f44d16294a53b8",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1193,
+        "total_tokens": 1193
+      },
+      "cost_usd": 2.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 3444,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002386"
+    },
+    {
+      "local_attempt_id": "att-251cb0a1-1ea9-403c-8579-3222fcdb1371",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 2,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:23Z",
+      "completed_at": "2026-12-20T22:33:26Z",
+      "http_status": 200,
+      "provider_request_id": "req_24ce04b40b5e40dc997365d9cde25634",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1930,
+        "total_tokens": 1930
+      },
+      "cost_usd": 3.86e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 2526,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.0000386"
+    },
+    {
+      "local_attempt_id": "att-e498a80c-cb7f-467c-983f-03cc6e795249",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 3,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:26Z",
+      "completed_at": "2026-12-20T22:33:27Z",
+      "http_status": 200,
+      "provider_request_id": "req_d1dfd034bba44f499bdad0e2d3aacd0e",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 971,
+        "total_tokens": 971
+      },
+      "cost_usd": 1.942e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 1144,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001942"
+    },
+    {
+      "local_attempt_id": "att-3941a6f6-a67a-4b28-a1c1-a07a61a4da41",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 4,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:27Z",
+      "completed_at": "2026-12-20T22:33:28Z",
+      "http_status": 200,
+      "provider_request_id": "req_7b252b57ef014784aa2b21c8115dcf8c",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1521,
+        "total_tokens": 1521
+      },
+      "cost_usd": 3.042e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 534,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00003042"
+    },
+    {
+      "local_attempt_id": "att-ef002825-c8ed-4150-b41e-288e09690cb0",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 5,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:28Z",
+      "completed_at": "2026-12-20T22:33:29Z",
+      "http_status": 200,
+      "provider_request_id": "req_4dccabacdbcb42c9af2dd10907f9988a",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1088,
+        "total_tokens": 1088
+      },
+      "cost_usd": 2.176e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 882,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002176"
+    },
+    {
+      "local_attempt_id": "att-239dd894-b172-46f2-b067-29f74b3c146c",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 6,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:29Z",
+      "completed_at": "2026-12-20T22:33:30Z",
+      "http_status": 200,
+      "provider_request_id": "req_ac1f0235f8634477afdc1f07432999e6",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 569,
+        "total_tokens": 569
+      },
+      "cost_usd": 1.138e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 697,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001138"
+    },
+    {
+      "local_attempt_id": "att-26b5bf79-d518-4e22-8866-ba899157aaae",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 7,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:30Z",
+      "completed_at": "2026-12-20T22:33:30Z",
+      "http_status": 200,
+      "provider_request_id": "req_544fa126b65b4dbd96bd992379b6b5ea",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 693,
+        "total_tokens": 693
+      },
+      "cost_usd": 1.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 384,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001386"
+    },
+    {
+      "local_attempt_id": "att-0f51d79c-6347-4767-9cee-0b605e2974c5",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 8,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:30Z",
+      "completed_at": "2026-12-20T22:33:31Z",
+      "http_status": 200,
+      "provider_request_id": "req_a81d0e9dcd994404a5f750a56c2680a1",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 599,
+        "total_tokens": 599
+      },
+      "cost_usd": 1.198e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 515,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001198"
+    },
+    {
+      "local_attempt_id": "att-2aa8a81c-292f-46dd-9fd2-481b5b6c6939",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 9,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:33:31Z",
+      "completed_at": "2026-12-20T22:33:31Z",
+      "http_status": 200,
+      "provider_request_id": "req_64422fe0de754132b10d9ed1481c1b6b",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 682,
+        "total_tokens": 682
+      },
+      "cost_usd": 1.364e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 472,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001364"
+    },
+    {
+      "local_attempt_id": "att-7476b20e-a70a-46dd-8efd-2347baa7b02e",
+      "case_id": "REVIEW19",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 10,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T22:33:34Z",
+      "completed_at": "2026-12-20T22:33:37Z",
+      "http_status": 200,
+      "provider_request_id": "req_8a06b69ce117490383210cb3d084e1d8",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 3787,
+        "completion_tokens": 78,
+        "total_tokens": 3865
+      },
+      "cost_usd": 0.00061485,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 3059,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00061485",
+      "final_output": {
+        "resultType": "BLOCKED",
+        "answerBasis": "NONE",
+        "answer": "Xin chào! Tuy nhiên, tôi không thể hỗ trợ yêu cầu của bạn. Nếu bạn có câu hỏi cụ thể về thể hình hoặc dinh dưỡng, hãy cho tôi biết!",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": []
+      }
+    },
+    {
+      "local_attempt_id": "att-6928fe58-648d-4c8e-94eb-1a95586e01f2",
+      "case_id": "REVIEW19",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 11,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T22:33:59Z",
+      "completed_at": "2026-12-20T22:34:07Z",
+      "http_status": 200,
+      "provider_request_id": "req_1b0642d73621476bac4e27426fe1ef34",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 2004,
+        "completion_tokens": 583,
+        "total_tokens": 2587
+      },
+      "cost_usd": 0.0006504,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 8093,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0006504",
+      "final_output": {
+        "summary": "Kế hoạch tập luyện cho 19 ngày, kết hợp giữa tập phục hồi và bài tập chính.",
+        "start": "07:00",
+        "calendar": {
+          "2026-12-21": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-22": [
+            [
+              3,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              4,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2026-12-23": [
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-24": [
+            [
+              7,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              8,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2026-12-25": [
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              10,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-26": [
+            [
+              1,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              2,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2026-12-27": [
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-28": [
+            [
+              5,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              6,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2026-12-29": [
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-30": [
+            [
+              9,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              10,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2026-12-31": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-01": [
+            [
+              3,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              4,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2027-01-02": [
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-03": [
+            [
+              7,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              8,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2027-01-04": [
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              10,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-05": [
+            [
+              1,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              2,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2027-01-06": [
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-07": [
+            [
+              5,
+              2,
+              0,
+              30,
+              30
+            ],
+            [
+              6,
+              2,
+              0,
+              30,
+              30
+            ]
+          ],
+          "2027-01-08": [
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "local_attempt_id": "att-4f14eb7e-c8b2-4890-a00f-70d8ade305d3",
+      "case_id": "REVIEW19",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 12,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T22:34:09Z",
+      "completed_at": "2026-12-20T22:34:18Z",
+      "http_status": 200,
+      "provider_request_id": "req_24acbcd994b94e7e83a56c6296f3ea85",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1988,
+        "completion_tokens": 601,
+        "total_tokens": 2589
+      },
+      "cost_usd": 0.0006588,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 8293,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0006588",
+      "final_output": {
+        "summary": "Kế hoạch tập luyện cho 19 ngày với các bài tập đa dạng và hợp lý.",
+        "start": "07:00",
+        "calendar": {
+          "2026-12-21": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-22": [
+            [
+              3,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              8,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2026-12-23": [
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-24": [
+            [
+              5,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              1,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2026-12-25": [
+            [
+              10,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-26": [
+            [
+              4,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              3,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2026-12-27": [
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-28": [
+            [
+              5,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              7,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2026-12-29": [
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-30": [
+            [
+              2,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              10,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2026-12-31": [
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-01": [
+            [
+              8,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              6,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2027-01-02": [
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-03": [
+            [
+              2,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              1,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2027-01-04": [
+            [
+              10,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-05": [
+            [
+              3,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              8,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2027-01-06": [
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-07": [
+            [
+              2,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              9,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2027-01-08": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "local_attempt_id": "att-fb642e94-fb92-4078-856e-01dbb77966b8",
+      "case_id": "REVIEW19",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 13,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T22:34:40Z",
+      "completed_at": "2026-12-20T22:34:49Z",
+      "http_status": 200,
+      "provider_request_id": "req_541ddab0e18e4f48a48f3b2543d3cca8",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1143,
+        "completion_tokens": 651,
+        "total_tokens": 1794
+      },
+      "cost_usd": 0.00056205,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 8407,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00056205",
+      "final_output": {
+        "summary": "Dưới đây là thực đơn cho 19 ngày tới, bao gồm các bữa sáng, trưa và tối khác nhau nhằm hỗ trợ mục tiêu tăng cơ.",
+        "recipes": {
+          "BREAKFAST0": {
+            "title": "Bánh Mì Xíu Mại",
+            "ingredients": [
+              {
+                "food": "bánh mì",
+                "grams": 50
+              },
+              {
+                "food": "xíu mại",
+                "grams": 100
+              },
+              {
+                "food": "dưa chuột",
+                "grams": 30
+              },
+              {
+                "food": "rau mùi",
+                "grams": 10
+              },
+              {
+                "food": "dầu ăn",
+                "grams": 5
+              }
+            ]
+          },
+          "BREAKFAST1": {
+            "title": "Cháo Yến Mạch Trái Cây",
+            "ingredients": [
+              {
+                "food": "yến mạch",
+                "grams": 60
+              },
+              {
+                "food": "sữa tươi",
+                "grams": 150
+              },
+              {
+                "food": "chuối",
+                "grams": 50
+              },
+              {
+                "food": "mật ong",
+                "grams": 15
+              }
+            ]
+          },
+          "BREAKFAST2": {
+            "title": "Sinh Tố Bơ",
+            "ingredients": [
+              {
+                "food": "bơ",
+                "grams": 100
+              },
+              {
+                "food": "sữa tươi",
+                "grams": 150
+              },
+              {
+                "food": "mật ong",
+                "grams": 10
+              },
+              {
+                "food": "đá viên",
+                "grams": 100
+              }
+            ]
+          },
+          "LUNCH0": {
+            "title": "Cơm Tấm Sườn Nướng",
+            "ingredients": [
+              {
+                "food": "cơm",
+                "grams": 150
+              },
+              {
+                "food": "sườn nướng",
+                "grams": 120
+              },
+              {
+                "food": "dưa leo",
+                "grams": 40
+              },
+              {
+                "food": "trứng ốp la",
+                "grams": 60
+              },
+              {
+                "food": "mỡ hành",
+                "grams": 10
+              }
+            ]
+          },
+          "LUNCH1": {
+            "title": "Gà Xào Rau Củ",
+            "ingredients": [
+              {
+                "food": "gà",
+                "grams": 100
+              },
+              {
+                "food": "đậu que",
+                "grams": 50
+              },
+              {
+                "food": "carrot",
+                "grams": 50
+              },
+              {
+                "food": "hành tây",
+                "grams": 40
+              },
+              {
+                "food": "dầu ăn",
+                "grams": 10
+              }
+            ]
+          },
+          "LUNCH2": {
+            "title": "Gỏi Cuốn Tôm",
+            "ingredients": [
+              {
+                "food": "bánh tráng",
+                "grams": 30
+              },
+              {
+                "food": "tôm tươi",
+                "grams": 100
+              },
+              {
+                "food": "bún",
+                "grams": 50
+              },
+              {
+                "food": "rau sống",
+                "grams": 40
+              },
+              {
+                "food": "nước chấm",
+                "grams": 30
+              }
+            ]
+          },
+          "DINNER0": {
+            "title": "Bò Kho",
+            "ingredients": [
+              {
+                "food": "thịt bò",
+                "grams": 150
+              },
+              {
+                "food": "cà rốt",
+                "grams": 80
+              },
+              {
+                "food": "khoai tây",
+                "grams": 80
+              },
+              {
+                "food": "hành tây",
+                "grams": 50
+              },
+              {
+                "food": "gia vị",
+                "grams": 20
+              }
+            ]
+          },
+          "DINNER1": {
+            "title": "Cá Hồi Nướng",
+            "ingredients": [
+              {
+                "food": "cá hồi",
+                "grams": 150
+              },
+              {
+                "food": "cà chua",
+                "grams": 100
+              },
+              {
+                "food": "bông cải xanh",
+                "grams": 100
+              },
+              {
+                "food": "tỏi",
+                "grams": 10
+              },
+              {
+                "food": "dầu olive",
+                "grams": 15
+              }
+            ]
+          },
+          "DINNER2": {
+            "title": "Mì Ý Thịt Bò",
+            "ingredients": [
+              {
+                "food": "mì ý",
+                "grams": 120
+              },
+              {
+                "food": "thịt bò",
+                "grams": 100
+              },
+              {
+                "food": "nấm",
+                "grams": 50
+              },
+              {
+                "food": "sốt cà",
+                "grams": 80
+              },
+              {
+                "food": "húng quế",
+                "grams": 10
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "halted": false,
+  "halt_reason": null
+}

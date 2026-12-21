@@ -89,7 +89,7 @@ class ChatSnapshotSource {
 
             }
         } else if ("METRICS".equals(s.kind())) {
-            if(Boolean.TRUE.equals(s.workouts())||Boolean.TRUE.equals(s.meals())||s.measurements()==null||s.measurements().isEmpty()||s.measurements().size()>16||new HashSet<>(s.measurements()).size()!=s.measurements().size()) throw invalid();
+            if(Boolean.TRUE.equals(s.workouts())||Boolean.TRUE.equals(s.meals())||s.measurements()==null||s.measurements().isEmpty()||s.measurements().size()>32||new HashSet<>(s.measurements()).size()!=s.measurements().size()) throw invalid();
             for(UUID id:s.measurements()) {
                 if(id==null) throw invalid();
                 com.fitnesscoaching.platform.modules.measurement.adapter.in.web.dto.MeasurementResponse m;

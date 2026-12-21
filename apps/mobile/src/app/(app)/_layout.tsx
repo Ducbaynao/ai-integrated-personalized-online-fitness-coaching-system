@@ -1,3 +1,5 @@
+import {Reveal,useChatMotion} from '@/features/chat/MotionSurface';
+import {Platform} from 'react-native';
 import { ChatBanner } from '@/features/chat/ChatBanner';
 import React from 'react';
 import { useCoachingRefresh } from '@/features/shared/useCoachingRefresh';
@@ -8,23 +10,31 @@ import { Redirect, Stack, useGlobalSearchParams, usePathname } from 'expo-router
 import { useAuth, PersonalScope } from '@/features/auth/AuthContext';
 import { canAccessMainApp, getAuthenticatedHomeRoute } from '@/features/auth/routeGuard';
 import { parseCoachingQrUri } from '@/features/coaching/coachingQrCodec';
-import { setPendingCoachingQrIntent } from '@/features/coaching/pendingQrIntent';
+import { setPendingCoachingQrIntent, socialQrIntent, clearPendingCoachingQrIntent } from '@/features/coaching/pendingQrIntent';
 
 export default function AppLayout() {
+  const motion=useChatMotion();
+  const chatTransition={animation:motion?'slide_from_right' as const:'none' as const,animationDuration:220};
   const { status, user, isLoading, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
   const pathname = usePathname();
   useCoachingRefresh(pathname, status === 'AUTHENTICATED' ? user?.id : undefined);
-  const params = useGlobalSearchParams<{ c?: string; v?: string; targetRole?: string }>();
+  const params = useGlobalSearchParams<{ code?: string; c?: string; v?: string; targetRole?: string }>();
 
   if (isLoading) {
     return null;
   }
 
   if (status !== 'AUTHENTICATED') {
+    if (pathname?.endsWith('/social')) {
+      const intent = socialQrIntent(params.v, params.code);
+      if (intent) setPendingCoachingQrIntent(intent);
+      else clearPendingCoachingQrIntent();
+    }
     if (pathname?.endsWith('/coaching/qr') && (typeof params.c === 'string' || typeof params.v === 'string')) {
       const rawUri = `ai-fitness-coaching://coaching/qr?v=${encodeURIComponent(params.v ?? '')}&c=${encodeURIComponent(params.c ?? '')}`;
       const parsed = parseCoachingQrUri(rawUri);
+      if (!parsed.ok) clearPendingCoachingQrIntent();
       if (parsed.ok) {
         const targetRole = params.targetRole === 'TRAINER' || params.targetRole === 'STUDENT' ? params.targetRole : undefined;
         setPendingCoachingQrIntent({ publicCode: parsed.publicCode, payloadVersion: parsed.payloadVersion, targetRole });
@@ -44,9 +54,12 @@ export default function AppLayout() {
     <PlannerSessionProvider key={sessionKey}><ChatBanner>
     <Stack
       screenLayout={({ route, children }) => {
-        const personal = ['(tabs)', 'planner-library', 'diary', 'workouts', 'nutrition', 'measurements', 'progress', 'inbody',
+        const personal = ['(tabs)', 'planner-library', 'workouts', 'measurements', 'progress', 'inbody',
           'workout-plans', 'workout-change-proposals', 'workout-schedule-proposals', 'planned-workout-series',
           'profile', 'exercises'].includes(route.name.split('/')[0]);
+        if(Platform.OS==='web' && ['chat/[conversationId]','chat/new','social-chat/[id]'].includes(route.name)){
+          return <Reveal x={24} duration={220} style={{flex:1}}>{children}</Reveal>;
+        }
         return personal ? <PersonalScope>{children}</PersonalScope> : <>{children}</>;
       }}
       screenOptions={{
@@ -88,12 +101,10 @@ export default function AppLayout() {
       <Stack.Screen name="workout-change-proposals/[proposalId]" />
       <Stack.Screen name="workouts/history" />
       <Stack.Screen name="workouts/[executionId]" />
-      <Stack.Screen name="nutrition/index" />
-      <Stack.Screen name="nutrition/strategy" />
-      <Stack.Screen name="nutrition/food-analysis" />
       <Stack.Screen name="chat/index" />
-      <Stack.Screen name="chat/new" />
-      <Stack.Screen name="chat/[conversationId]" />
+      <Stack.Screen name="social-chat/[id]" options={chatTransition} />
+      <Stack.Screen name="chat/new" options={chatTransition} />
+      <Stack.Screen name="chat/[conversationId]" options={chatTransition} />
       <Stack.Screen name="chat/linked/[messageId]" />
       <Stack.Screen name="notifications/index" />
       <Stack.Screen name="notifications/push" />

@@ -25,7 +25,7 @@ describe('trainerApplicationApi', () => {
     const payload = {
       applicantNote: 'Certified personal trainer with NASM credentials',
       certificateIds: [],
-      documentMediaIds: [],
+      documentMediaIds: ['cert-1'],
     };
 
     const result = await trainerApplicationApi.submitApplication(payload);

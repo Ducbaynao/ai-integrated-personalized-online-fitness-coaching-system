@@ -2,6 +2,15 @@
 
 Spring Boot exposes versioned REST APIs and WebSocket channels. Clients use DTO contracts; persistence entities are never external response models.
 
+## Dashboard, check-ins and calendar cutovers
+
+The [OpenAPI specification](../../contracts/openapi/openapi.yaml) describes the following authenticated paths under `/api/v1`.
+
+- `GET /planner/checkins` reads 1–42 civil dates from `from`. Cross-account reads require both current workout-plan and history access. Training results are limited to the history grant window.
+- `POST /planner/checkins` accepts the owner's session key, local day, source version, observed revision, outcome and command UUID. After a conflict, reload before offering another action. Use the same ID and body for a transport retry. No endpoint allows the coach to report a result for a student.
+- `GET /planner/active-selection` includes the effective `periods` for both present and future. Use `POST /planner/active-selection/cancel` only for the latest choice before its start. The calendar is already dated, so crossing midnight requires no background write.
+- `POST /notifications/me/read-all?through=...` takes the newest visible notification's creation instant. This covers unread pages without marking later arrivals or changing chat read receipts.
+
 ## Phase 2 F12 Coaching QR — approved design, not implemented
 
 D08 (2026-11-25) assigns Dev A the Coaching-owned QR issue/read/rotate and authenticated minimal-profile resolver contracts. Existing `/api/v1/coaching/relationships/requests`, `/invitations` and `/{relationshipId}/{accept|reject|cancel}` remain the mutation boundary with command keys/version checks and current authority. QR is a public discovery identifier, never a credential or sharing grant. New paths, DTOs, concealment/rate limits and any forward Flyway migration must be reviewed and added to executable OpenAPI together with implementation. See [F12 Coaching QR contract design (A-QR-01, PLANNED)](coaching-qr-contract.md) and [F12 plan and tests](../07-development/features/phase-2-dev-a-coaching-qr.md).

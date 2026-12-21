@@ -204,14 +204,14 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
             sql = "SELECT " + BASE_COLUMNS + """
                     FROM fitness.trainer_applications
                     WHERE status = ?::fitness.trainer_verification_state
-                    ORDER BY submitted_at ASC, id ASC
+                    ORDER BY submitted_at DESC, id DESC
                     LIMIT ? OFFSET ?
                     """;
             apps = jdbcTemplate.query(sql, applicationRowMapper, status.name(), limit, offset);
         } else {
             sql = "SELECT " + BASE_COLUMNS + """
                     FROM fitness.trainer_applications
-                    ORDER BY submitted_at ASC, id ASC
+                    ORDER BY submitted_at DESC, id DESC
                     LIMIT ? OFFSET ?
                     """;
             apps = jdbcTemplate.query(sql, applicationRowMapper, limit, offset);
@@ -241,7 +241,7 @@ public class TrainerApplicationPersistenceAdapter implements TrainerApplicationP
     public List<TrainerApplication> findApplications(TrainerVerificationStatus status, String search, long offset, int limit) {
         var parameters = searchParameters(status, search).addValue("limit", limit).addValue("offset", offset);
         var apps = namedParameterJdbcTemplate.query("SELECT a.* " + searchFrom(status)
-                + " ORDER BY a.submitted_at ASC, a.id ASC LIMIT :limit OFFSET :offset", parameters, applicationRowMapper);
+                + " ORDER BY a.submitted_at DESC, a.id DESC LIMIT :limit OFFSET :offset", parameters, applicationRowMapper);
         return apps.isEmpty() ? List.of() : populateAttachmentsBatch(apps);
     }
 

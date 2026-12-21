@@ -34,6 +34,8 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
     private final ObjectMapper mapper;
     private final ConfirmedAppointmentLinkPort appointmentLinks;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ProgramLibraryStore programs;
     private final MonthlyPlannerReadPort library;
     private final ExerciseReferenceQuery exercises;
 
@@ -113,15 +115,63 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
         return materialize(c, student, "TRAINER_PROPOSAL", proposalId, trainerId);
     }
 
+    @Override
+    public List<ConfirmedItem> inspectAcceptance(ConfirmBatch c, UUID trainerId) {
+        validateBase(c);
+        var plan = plans.lockPlan(c.planId());
+        var open = plans.lockOpenVersion(c.planId());
+        Instant now = plans.databaseNow();
+        checkedVersion(c, plan, open, now, trainerId);
+        var rows = resolveItems(c, open.id(), now, true, true);
+        validateInternalOverlap(rows);
+        var items = new HashMap<UUID, Item>();
+        c.items().forEach(i -> items.put(i.clientItemId(), i));
+        for (var row : rows.stream().filter(r -> items.get(r.clientItemId()).appointmentId() != null)
+                .sorted(Comparator.comparing(r -> items.get(r.clientItemId()).appointmentId())).toList()) {
+            var item = items.get(row.clientItemId());
+            if (item.observedAppointmentVersion() == null || !appointmentLinks.lockQualifyingProposal(
+                    item.appointmentId(), item.observedAppointmentVersion(), c.actorId(), trainerId,
+                    plan.coachingPeriodId(), row.plannedStartAt(), row.plannedEndAt()))
+                throw fail("WORKOUT_SCHEDULE_APPOINTMENT_NOT_QUALIFYING", 409, item.clientItemId());
+        }
+        return rows;
+    }
+
     private ConfirmedBatch materialize(ConfirmBatch c, UUID student, String source,
                                        UUID proposalId, UUID trainerId) {
+        return materialize(c, student, source, proposalId, trainerId, false);
+    }
+
+    @Override public boolean isProgram(ConfirmBatch c, UUID trainer) {
+        var plan = plans.lockPlan(c.planId());
+        if (!plans.isProposalSource(c.sourcePlanVersionId(), trainer, plan.coachingPeriodId())) return false;
+        if (!plans.findPlanStudent(c.planId()).equals(c.actorId())) throw fail("WORKOUT_PLAN_NOT_FOUND", 404);
+        checkedVersion(c, plan, plans.lockOpenVersion(c.planId()), plans.databaseNow(), trainer);
+        return true;
+    }
+
+    @Override public List<ConfirmedItem> inspectProgram(ConfirmBatch c, UUID trainer) {
+        validateBase(c);
+        if (!isProgram(c, trainer)) throw fail("WORKOUT_SCHEDULE_SOURCE_MISMATCH", 409);
+        var rows = resolveItems(c, c.sourcePlanVersionId(), plans.databaseNow(), true, true, true);
+        validateInternalOverlap(rows);
+        return rows;
+    }
+
+    @Override public ConfirmedBatch applyProgram(ConfirmBatch c, UUID proposalId, UUID trainer) {
+        if (!isProgram(c, trainer)) throw fail("WORKOUT_SCHEDULE_SOURCE_MISMATCH", 409);
+        return materialize(c, c.actorId(), "TRAINER_PROPOSAL", proposalId, trainer, true);
+    }
+
+    private ConfirmedBatch materialize(ConfirmBatch c, UUID student, String source,
+                                       UUID proposalId, UUID trainerId, boolean libraryApply) {
         var plan = plans.lockPlan(c.planId());
         var open = plans.lockOpenVersion(c.planId());
         Instant at = plans.databaseNow();
         checkedVersion(c, plan, open, at, trainerId);
         if (batches.hasScheduledUnknownEnd(student))
             throw fail("WORKOUT_SCHEDULE_EXISTING_END_UNKNOWN", 409);
-        List<ConfirmedItem> created = resolveItems(c, open.id(), at, true, proposalId != null && trainerId != null);
+        List<ConfirmedItem> created = resolveItems(c, open.id(), at, true, proposalId != null && trainerId != null, libraryApply);
         validateInternalOverlap(created);
         for (ConfirmedItem item : created) {
             if (proposalId != null && library.hasPersonalWorkoutStart(student, item.plannedStartAt(), item.plannedEndAt()))
@@ -192,24 +242,49 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
     @Override
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     public ConfirmBatch snapshot(UUID actor, UUID student, UUID period, UUID templateId, long version,
-                                 String timezone, List<TemplateSlot> slots, String key) {
+                                 String timezone, List<TemplateSlot> slots, String key,
+                                 LocalDate origin, LocalDate startDate, LocalDate endExclusive) {
         var template = library.findOwnedTemplate(actor, templateId)
                 .orElseThrow(() -> fail("WORKOUT_PLAN_NOT_FOUND", 404));
         if (template.version() != version) throw fail("WORKOUT_SCHEDULE_PLAN_VERSION_STALE", 409);
         if (slots == null || slots.isEmpty() || slots.stream().anyMatch(slot -> slot == null ||
                 slot.day() == null || slot.localStart() == null || slot.localEnd() == null) ||
-                slots.stream().map(TemplateSlot::day).distinct().count() != slots.size())
+                slots.stream().map(slot -> Arrays.asList(slot.day(), slot.sessionId())).distinct().count() != slots.size())
             throw fail("VALIDATION_FAILED", 400);
+        if (origin != null || startDate != null || endExclusive != null) {
+            if (origin == null || template.startDate() == null || template.endExclusive() == null
+                    || !"DATED_RANGE".equals(template.templateKind()))
+                throw fail("WORKOUT_SCHEDULE_INVALID_RANGE", 400);
+            long length = ChronoUnit.DAYS.between(template.startDate(), template.endExclusive());
+            LocalDate first = origin, end = origin.plusDays(length);
+            for (TemplateSlot slot : slots) {
+                LocalDate day = slot.localStart().toLocalDate();
+                if (day.isBefore(first)) first = day;
+                if (!day.isBefore(end)) end = day.plusDays(1);
+            }
+            if (!first.equals(startDate) || !end.equals(endExclusive))
+                throw fail("WORKOUT_SCHEDULE_INVALID_RANGE", 400);
+        }
         var anchor = slots.stream().map(slot -> slot.localStart().toLocalDate()).min(LocalDate::compareTo)
                 .orElseThrow().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         List<WorkoutSessionTemplate> sessions = new ArrayList<>();
+        var frozen = new ArrayList<List<MonthlyPlannerReadPort.PlannerExerciseSnapshot>>();
         Set<UUID> variations = new LinkedHashSet<>();
         Map<UUID, UUID> defaults = new HashMap<>();
         for (var slot : slots) {
             var day = template.days().get(slot.day());
             if (day == null || day.exercises().isEmpty()) throw fail("VALIDATION_FAILED", 400);
             List<ExercisePrescription> targets = new ArrayList<>();
-            for (var exercise : day.exercises()) {
+            var groups = day.workoutSessions() == null ? List.<String>of() :
+                    day.workoutSessions().stream().map(group -> group.id()).toList();
+            if (slot.sessionId() != null && !groups.contains(slot.sessionId())) throw fail("VALIDATION_FAILED", 400);
+            var selected = day.exercises().stream().filter(ex -> slot.sessionId() == null
+                    ? ex.sessionId() == null || !groups.contains(ex.sessionId())
+                    : slot.sessionId().equals(ex.sessionId()))
+                    .sorted(java.util.Comparator.comparingInt(ex -> ex.order() == null ? Integer.MAX_VALUE : ex.order())).toList();
+            frozen.add(selected);
+            if (selected.isEmpty()) throw fail("VALIDATION_FAILED", 400);
+            for (var exercise : selected) {
                 UUID variation;
                 try {
                     if ("CUSTOM".equals(exercise.source())) throw fail("WORKOUT_PLAN_EXERCISE_UNAVAILABLE", 409);
@@ -244,6 +319,7 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
         var ids = plans.sealProposalSource(source, actor, now);
         List<Item> items = new ArrayList<>();
         for (int i = 0; i < slots.size(); i++) {
+            programs.freeze(ids.get(i), frozen.get(i));
             var slot = slots.get(i);
             var session = sessions.get(i);
             items.add(new Item(UUID.randomUUID(), ids.get(i), session.weekNumber(), session.dayNumber(),
@@ -271,6 +347,11 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
     }
 
     private List<ConfirmedItem> resolveItems(ConfirmBatch c, UUID versionId, Instant at, boolean enforceFuture, boolean proposal) {
+        return resolveItems(c, versionId, at, enforceFuture, proposal, false);
+    }
+
+    private List<ConfirmedItem> resolveItems(ConfirmBatch c, UUID versionId, Instant at, boolean enforceFuture,
+                                             boolean proposal, boolean libraryApply) {
         ZoneId zone = zone(c.timezone());
         if (c.weekAnchorDate().getYear() < 1 || c.weekAnchorDate().getYear() > 9999
                 || c.weekAnchorDate().getDayOfWeek() != DayOfWeek.MONDAY)
@@ -294,7 +375,10 @@ public class WorkoutScheduleBatchService implements WorkoutScheduleBatchUseCase 
             try { weekStart = c.weekAnchorDate().plusWeeks(item.weekNumber() - 1L); }
             catch (DateTimeException overflow) { throw fail("VALIDATION_FAILED", 400, item.clientItemId()); }
             LocalDate date = item.localStart().toLocalDate();
-            if (date.isBefore(weekStart) || date.isAfter(weekStart.plusDays(6)))
+            // A received program moves as one unit. Only server-rebased items may cross source weeks.
+            if (libraryApply && (!"SELF_ALLOWED".equals(session.supervision()) || item.appointmentId() != null))
+                throw fail("WORKOUT_SCHEDULE_SOURCE_MISMATCH", 409);
+            if (!libraryApply && (date.isBefore(weekStart) || date.isAfter(weekStart.plusDays(6))))
                 throw fail("VALIDATION_FAILED", 400, item.clientItemId());
             Instant start = resolveInstant(item.localStart(), item.startUtcOffset(), zone, item.clientItemId());
             Instant end = resolveInstant(item.localEnd(), item.endUtcOffset(), zone, item.clientItemId());

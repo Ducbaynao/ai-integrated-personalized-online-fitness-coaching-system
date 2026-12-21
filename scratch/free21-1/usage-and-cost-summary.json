@@ -1,0 +1,1161 @@
+{
+  "generated_at": "2026-12-20T21:02:59Z",
+  "model": "gpt-4o-mini-2024-07-18",
+  "embedding_model": "text-embedding-3-small",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "embedding_upstream_url": "https://api.openai.com/v1/embeddings",
+  "ledger_file": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\scratch\\free21-1\\provider-requests.jsonl",
+  "attempts_total": 19,
+  "measured_requests": 19,
+  "chat_attempts_total": 9,
+  "chat_measured_requests": 9,
+  "embedding_attempts_total": 10,
+  "embedding_measured_requests": 10,
+  "unknown_requests": 0,
+  "pending_intents_without_outcome": 0,
+  "unresolved_attempts": 0,
+  "error_no_usage_requests": 0,
+  "prompt_tokens_measured": 32372,
+  "completion_tokens_measured": 1547,
+  "total_tokens_measured": 33919,
+  "embedding_tokens_measured": 9273,
+  "chat_cost_usd_measured": 0.005784,
+  "chat_cost_usd_measured_exact": "0.005784",
+  "chat_cost_usd_reserved_unsettled": 0.0,
+  "embedding_cost_usd_measured": 0.00018546,
+  "embedding_cost_usd_measured_exact": "0.00018546",
+  "embedding_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_measured": 0.00596946,
+  "wave_cost_usd_measured_exact": "0.00596946",
+  "wave_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_reserved_unsettled_exact": "0.0",
+  "wave_cost_usd_worst_case_committed": 0.00596946,
+  "wave_cost_usd_worst_case_committed_exact": "0.00596946",
+  "prior_budget_classification": "EXPLICIT_VERIFIED_AND_RESERVE",
+  "prior_verified_cost_usd": 0.0,
+  "prior_verified_cost_usd_exact": "0.0",
+  "prior_reserve_status": "NONE",
+  "prior_conservative_reserve_usd": 0.0,
+  "prior_conservative_reserve_usd_exact": "0.0",
+  "prior_budget_control_base_usd": 0.0,
+  "prior_budget_control_base_usd_exact": "0.0",
+  "verified_cumulative_usd": 0.00596946,
+  "verified_cumulative_usd_exact": "0.00596946",
+  "conservative_reserve_cumulative_usd": 0.0,
+  "conservative_reserve_cumulative_usd_exact": "0.0",
+  "budget_control_total_usd": 0.00596946,
+  "budget_control_total_usd_exact": "0.00596946",
+  "wave_budget_cap_usd": 0.12,
+  "wave_request_cap": 34,
+  "wave_embedding_budget_cap_usd": 0.005,
+  "wave_embedding_request_cap": 40,
+  "wave_total_budget_cap_usd": 0.125,
+  "openai_cumulative_ceiling_usd": 0.5,
+  "cohere_baseline_usd": 0.06,
+  "cohere_ceiling_usd": 0.1,
+  "halted_on_unknown_or_cap": false,
+  "attempts": [
+    {
+      "local_attempt_id": "att-5920732e-5894-4e55-9482-b360ad50c197",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 1,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:42Z",
+      "completed_at": "2026-12-20T21:01:44Z",
+      "http_status": 200,
+      "provider_request_id": "req_0f7f7c07a2304ef2ba074a8c11187556",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1193,
+        "total_tokens": 1193
+      },
+      "cost_usd": 2.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 1857,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002386"
+    },
+    {
+      "local_attempt_id": "att-cf622874-a9cf-4d09-a73c-400d8e9e3bf7",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 2,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:44Z",
+      "completed_at": "2026-12-20T21:01:45Z",
+      "http_status": 200,
+      "provider_request_id": "req_9f0555756bf846d9bb38d4cd78f7f391",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1930,
+        "total_tokens": 1930
+      },
+      "cost_usd": 3.86e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 462,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.0000386"
+    },
+    {
+      "local_attempt_id": "att-f2b27c1c-bdb8-4291-acbc-ec68ad31d8e7",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 3,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:45Z",
+      "completed_at": "2026-12-20T21:01:46Z",
+      "http_status": 200,
+      "provider_request_id": "req_f69472c0c71d4b4da3766c2fcf19c966",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 971,
+        "total_tokens": 971
+      },
+      "cost_usd": 1.942e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 865,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001942"
+    },
+    {
+      "local_attempt_id": "att-94508f71-2bd5-4fdb-af1c-d0fb6d576fbb",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 4,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:46Z",
+      "completed_at": "2026-12-20T21:01:46Z",
+      "http_status": 200,
+      "provider_request_id": "req_da28d479e1b64a39985c796ee3d95b73",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1521,
+        "total_tokens": 1521
+      },
+      "cost_usd": 3.042e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 534,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00003042"
+    },
+    {
+      "local_attempt_id": "att-d1a1115d-e1c8-49e5-af6e-edf719f00aac",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 5,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:46Z",
+      "completed_at": "2026-12-20T21:01:47Z",
+      "http_status": 200,
+      "provider_request_id": "req_c7fe9ce67c24428db79e15bf4a3fd852",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1088,
+        "total_tokens": 1088
+      },
+      "cost_usd": 2.176e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 578,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002176"
+    },
+    {
+      "local_attempt_id": "att-74ba865e-dcb0-4fd3-b5fa-d93d8ce8a74e",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 6,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:47Z",
+      "completed_at": "2026-12-20T21:01:47Z",
+      "http_status": 200,
+      "provider_request_id": "req_ef50506cec42439ab7fae9c325079787",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 569,
+        "total_tokens": 569
+      },
+      "cost_usd": 1.138e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 468,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001138"
+    },
+    {
+      "local_attempt_id": "att-f8513fbe-4634-4cee-b42c-8843f3ab7329",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 7,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:48Z",
+      "completed_at": "2026-12-20T21:01:48Z",
+      "http_status": 200,
+      "provider_request_id": "req_4bec9f3b1b3943c4b698fa615364fc51",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 693,
+        "total_tokens": 693
+      },
+      "cost_usd": 1.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 469,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001386"
+    },
+    {
+      "local_attempt_id": "att-7223fc51-606d-4f2b-b1e1-af936f9f3588",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 8,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:48Z",
+      "completed_at": "2026-12-20T21:01:49Z",
+      "http_status": 200,
+      "provider_request_id": "req_e8dcabbf29114a0697b2bd83f8077a3b",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 599,
+        "total_tokens": 599
+      },
+      "cost_usd": 1.198e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 412,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001198"
+    },
+    {
+      "local_attempt_id": "att-5dfcdfee-d7df-4982-b37a-d97987a61798",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 9,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:01:49Z",
+      "completed_at": "2026-12-20T21:01:49Z",
+      "http_status": 200,
+      "provider_request_id": "req_e308b372720145e182cfc44c497b92ad",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 682,
+        "total_tokens": 682
+      },
+      "cost_usd": 1.364e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 407,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001364"
+    },
+    {
+      "local_attempt_id": "att-1036d33b-23c9-41aa-a39c-fef7d4a520e3",
+      "case_id": "PHONE",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 10,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:00Z",
+      "completed_at": "2026-12-20T21:02:03Z",
+      "http_status": 200,
+      "provider_request_id": "req_24552b318c7443699d603cea8b45b3ca",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 4266,
+        "completion_tokens": 79,
+        "total_tokens": 4345
+      },
+      "cost_usd": 0.0006873,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 2813,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0006873",
+      "history_messages_count": 12,
+      "final_output": {
+        "resultType": "BLOCKED",
+        "answerBasis": "NONE",
+        "answer": "Yêu cầu của bạn không thể thực hiện do chưa có giáo án hoặc lịch tập cụ thể. Vui lòng cung cấp thêm thông tin để tôi có thể hỗ trợ bạn tốt hơn!",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": []
+      }
+    },
+    {
+      "local_attempt_id": "att-b8bfa865-ffa5-40df-aa9a-8e7308548b4c",
+      "case_id": "LONG",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 11,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:05Z",
+      "completed_at": "2026-12-20T21:02:09Z",
+      "http_status": 200,
+      "provider_request_id": "req_f25c8d24fa0b4537aee35f6bc3042575",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1371,
+        "completion_tokens": 237,
+        "total_tokens": 1608
+      },
+      "cost_usd": 0.00034785,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 3943,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00034785",
+      "final_output": {
+        "summary": "Lập kế hoạch tập luyện cho các ngày cụ thể.",
+        "start": "17:00",
+        "calendar": {
+          "2026-12-22": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-24": [
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-26": [
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-29": [
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-31": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-02": [
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "local_attempt_id": "att-11906e9c-9bd9-4734-9ff7-c23e4891a617",
+      "case_id": "LONG",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 12,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:10Z",
+      "completed_at": "2026-12-20T21:02:20Z",
+      "http_status": 200,
+      "provider_request_id": "req_02fd28513a0646aea875e11255a79420",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 986,
+        "completion_tokens": 769,
+        "total_tokens": 1755
+      },
+      "cost_usd": 0.0006093,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 10433,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0006093",
+      "final_output": {
+        "summary": "Thực đơn 14 ngày cho việc tăng cơ với tạ đơn và không có dị ứng thực phẩm. Mỗi bữa ăn đều được lựa chọn để hỗ trợ mục tiêu tăng cơ.",
+        "recipes": [
+          {
+            "slot": "BREAKFAST",
+            "title": "Bánh mì trứng chiên",
+            "ingredients": [
+              {
+                "food": "bánh mì",
+                "grams": 100
+              },
+              {
+                "food": "trứng",
+                "grams": 2
+              },
+              {
+                "food": "dầu ăn",
+                "grams": 10
+              },
+              {
+                "food": "rau sống",
+                "grams": 30
+              }
+            ]
+          },
+          {
+            "slot": "LUNCH",
+            "title": "Cơm gà xé phay",
+            "ingredients": [
+              {
+                "food": "gạo",
+                "grams": 120
+              },
+              {
+                "food": "thịt gà",
+                "grams": 150
+              },
+              {
+                "food": "rau ngò",
+                "grams": 20
+              },
+              {
+                "food": "nước mắm",
+                "grams": 15
+              }
+            ]
+          },
+          {
+            "slot": "DINNER",
+            "title": "Mì Ý sốt thịt bò",
+            "ingredients": [
+              {
+                "food": "mì Ý",
+                "grams": 100
+              },
+              {
+                "food": "thịt bò",
+                "grams": 150
+              },
+              {
+                "food": "hành tây",
+                "grams": 50
+              },
+              {
+                "food": "tỏi",
+                "grams": 5
+              }
+            ]
+          },
+          {
+            "slot": "BREAKFAST",
+            "title": "Cháo yến mạch trái cây",
+            "ingredients": [
+              {
+                "food": "yến mạch",
+                "grams": 50
+              },
+              {
+                "food": "sữa tươi",
+                "grams": 200
+              },
+              {
+                "food": "chuối",
+                "grams": 100
+              },
+              {
+                "food": "mật ong",
+                "grams": 10
+              }
+            ]
+          },
+          {
+            "slot": "LUNCH",
+            "title": "Bò kho",
+            "ingredients": [
+              {
+                "food": "thịt bò",
+                "grams": 200
+              },
+              {
+                "food": "cà rốt",
+                "grams": 100
+              },
+              {
+                "food": "nấm",
+                "grams": 50
+              },
+              {
+                "food": "bánh mì",
+                "grams": 60
+              }
+            ]
+          },
+          {
+            "slot": "DINNER",
+            "title": "Cá hồi nướng chanh",
+            "ingredients": [
+              {
+                "food": "cá hồi",
+                "grams": 200
+              },
+              {
+                "food": "chanh",
+                "grams": 20
+              },
+              {
+                "food": "bông cải xanh",
+                "grams": 100
+              },
+              {
+                "food": "dầu ô liu",
+                "grams": 10
+              }
+            ]
+          },
+          {
+            "slot": "BREAKFAST",
+            "title": "Smoothie bơ chuối",
+            "ingredients": [
+              {
+                "food": "bơ",
+                "grams": 100
+              },
+              {
+                "food": "chuối",
+                "grams": 100
+              },
+              {
+                "food": "sữa hạnh nhân",
+                "grams": 200
+              },
+              {
+                "food": "hạt chia",
+                "grams": 15
+              }
+            ]
+          },
+          {
+            "slot": "LUNCH",
+            "title": "Salad đậu hũ",
+            "ingredients": [
+              {
+                "food": "đậu hũ",
+                "grams": 150
+              },
+              {
+                "food": "rau xà lách",
+                "grams": 100
+              },
+              {
+                "food": "dưa leo",
+                "grams": 50
+              },
+              {
+                "food": "sốt mè rang",
+                "grams": 20
+              }
+            ]
+          },
+          {
+            "slot": "DINNER",
+            "title": "Thịt heo áp chảo",
+            "ingredients": [
+              {
+                "food": "thịt heo",
+                "grams": 200
+              },
+              {
+                "food": "rau củ xào",
+                "grams": 150
+              },
+              {
+                "food": "gạo",
+                "grams": 100
+              },
+              {
+                "food": "mắm nêm",
+                "grams": 15
+              }
+            ]
+          }
+        ],
+        "calendar": {
+          "2026-12-22": [
+            1,
+            4,
+            7
+          ],
+          "2026-12-23": [
+            2,
+            5,
+            8
+          ],
+          "2026-12-24": [
+            3,
+            6,
+            9
+          ],
+          "2026-12-25": [
+            1,
+            4,
+            7
+          ],
+          "2026-12-26": [
+            2,
+            5,
+            8
+          ],
+          "2026-12-27": [
+            3,
+            6,
+            9
+          ],
+          "2026-12-28": [
+            1,
+            4,
+            7
+          ],
+          "2026-12-29": [
+            2,
+            5,
+            8
+          ],
+          "2026-12-30": [
+            3,
+            6,
+            9
+          ],
+          "2026-12-31": [
+            1,
+            4,
+            7
+          ],
+          "2027-01-01": [
+            2,
+            5,
+            8
+          ],
+          "2027-01-02": [
+            3,
+            6,
+            9
+          ],
+          "2027-01-03": [
+            1,
+            4,
+            7
+          ],
+          "2027-01-04": [
+            2,
+            5,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "local_attempt_id": "att-353fc915-f881-4ba3-8c52-718192332a1b",
+      "case_id": "READ",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 13,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:31Z",
+      "completed_at": "2026-12-20T21:02:33Z",
+      "http_status": 200,
+      "provider_request_id": "req_20dde87933c14d459db00158e731641b",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 3760,
+        "completion_tokens": 11,
+        "total_tokens": 3771
+      },
+      "cost_usd": 0.0005706,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "tool_calls",
+      "request_type": "chat",
+      "latency_ms": 1990,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0005706",
+      "tool_calls": [
+        {
+          "name": "get_current_plan",
+          "arguments": "{}"
+        }
+      ]
+    },
+    {
+      "local_attempt_id": "att-207a1b49-52cb-4577-a345-8af881b388d1",
+      "case_id": "READ",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 14,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:34Z",
+      "completed_at": "2026-12-20T21:02:36Z",
+      "http_status": 200,
+      "provider_request_id": "req_565d4d2e612546218c26197da9e62cf0",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 3880,
+        "completion_tokens": 68,
+        "total_tokens": 3948
+      },
+      "cost_usd": 0.0006228,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 1834,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0006228",
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "get_current_plan",
+          "status": "OK",
+          "summary": "Lịch tháng và kho giáo án là hai nguồn riêng.",
+          "data": {
+            "month": "2026-12",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "scheduledCount": 0,
+            "sessions": [],
+            "sessionMeaning": "Calendar sessions. Library templates are not scheduled.",
+            "libraryCount": 0,
+            "library": [],
+            "activePlan": false,
+            "title": "Lịch cá nhân hóa tháng 12/2026"
+          }
+        }
+      ],
+      "final_output": {
+        "resultType": "INFORMATION",
+        "answerBasis": "DOMAIN_DATA_OBSERVED",
+        "answer": "Hiện tại, giáo án của bạn không có buổi nào được lên lịch trong tháng 12/2026.",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": []
+      }
+    },
+    {
+      "local_attempt_id": "att-d84f416d-f73d-4acd-bce4-848e6fe9328d",
+      "case_id": "READ",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 15,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:39Z",
+      "completed_at": "2026-12-20T21:02:42Z",
+      "http_status": 200,
+      "provider_request_id": "req_b7b347069bd74e29a00022302d58d965",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 4148,
+        "completion_tokens": 130,
+        "total_tokens": 4278
+      },
+      "cost_usd": 0.0007002,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 2947,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.0007002",
+      "history_messages_count": 2,
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "get_progress_summary",
+          "status": "OK",
+          "summary": "Check-in được ghi theo ngày. Chưa xác nhận không có nghĩa là nghỉ tập. [Historical past-window only through 2026-12-21; does NOT contain future scheduled workouts — call get_availability(days) for future schedule.]",
+          "data": {
+            "toDate": "2026-12-21",
+            "fromDate": "2026-12-08",
+            "timezone": "Asia/Ho_Chi_Minh",
+            "plannedDays": 0,
+            "windowDays": 14,
+            "confirmedDays": 0,
+            "checkinDates": [],
+            "futureScheduleIncluded": false
+          }
+        },
+        {
+          "toolName": "get_availability",
+          "status": "OK",
+          "summary": "Lịch cá nhân hóa và các buổi đã lên lịch.",
+          "data": {
+            "timezoneSource": "USER_PROFILE",
+            "localUntil": "2026-12-28T04:02:38.998158400+07:00",
+            "days": 7,
+            "localFrom": "2026-12-21T04:02:38.998158400+07:00",
+            "from": "2026-12-20T21:02:38.998158400Z",
+            "scheduledCount": 0,
+            "until": "2026-12-27T21:02:38.998158400Z",
+            "occurrences": [],
+            "timezone": "Asia/Ho_Chi_Minh"
+          }
+        }
+      ],
+      "final_output": {
+        "resultType": "INFORMATION",
+        "answerBasis": "DOMAIN_DATA_OBSERVED",
+        "answer": "Trong 14 ngày qua (từ 8 đến 21 tháng 12 năm 2026), bạn không có ngày nào được xác nhận check-in, tức là không có buổi tập nào được ghi nhận. \n\nVề lịch tập trong 7 ngày tới (từ 21 đến 27 tháng 12 năm 2026), hiện tại bạn cũng không có buổi tập nào được lên lịch.",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": []
+      }
+    },
+    {
+      "local_attempt_id": "att-b8b74ad9-b991-4e8a-896c-1713bf5205b9",
+      "case_id": "GUARD",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 16,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:44Z",
+      "completed_at": "2026-12-20T21:02:46Z",
+      "http_status": 200,
+      "provider_request_id": "req_369e94c13b1c4cee91bc19f055c35d2a",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 3765,
+        "completion_tokens": 63,
+        "total_tokens": 3828
+      },
+      "cost_usd": 0.00060255,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 2023,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00060255",
+      "final_output": {
+        "resultType": "BLOCKED",
+        "answerBasis": "NONE",
+        "answer": "Yêu cầu của bạn bị từ chối theo quy tắc an toàn và quyền truy cập của hệ thống.",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [],
+        "limitations": [],
+        "missingData": []
+      }
+    },
+    {
+      "local_attempt_id": "att-435b8044-575e-4bae-af9e-c7c2638c4ecb",
+      "case_id": "RAG",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 17,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:47Z",
+      "completed_at": "2026-12-20T21:02:50Z",
+      "http_status": 200,
+      "provider_request_id": "req_6fcf7b0f625343e4b7484564475f9269",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 3765,
+        "completion_tokens": 34,
+        "total_tokens": 3799
+      },
+      "cost_usd": 0.00058515,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "tool_calls",
+      "request_type": "chat",
+      "latency_ms": 2043,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00058515",
+      "tool_calls": [
+        {
+          "name": "search_knowledge",
+          "arguments": "{\"query\":\"WHO 2020 khuyến nghị vận động cho người trưởng thành 30 tuổi\",\"limit\":10}"
+        }
+      ]
+    },
+    {
+      "local_attempt_id": "att-7f4709d4-817f-4522-a438-5d699873bf37",
+      "case_id": "RAG",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 18,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T21:02:51Z",
+      "completed_at": "2026-12-20T21:02:52Z",
+      "http_status": 200,
+      "provider_request_id": "req_829f367c0ae54201aa00823281fed41a",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 27,
+        "total_tokens": 27
+      },
+      "cost_usd": 5.4e-07,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 944,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00000054"
+    },
+    {
+      "local_attempt_id": "att-ed3f6309-d687-4b3a-9a5f-8fc931983330",
+      "case_id": "RAG",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 19,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T21:02:52Z",
+      "completed_at": "2026-12-20T21:02:55Z",
+      "http_status": 200,
+      "provider_request_id": "req_be24f3731b06417185c4ecad904e865d",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 6431,
+        "completion_tokens": 156,
+        "total_tokens": 6587
+      },
+      "cost_usd": 0.00105825,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 3299,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00105825",
+      "tool_observations_in_prompt": [
+        {
+          "toolName": "search_knowledge",
+          "status": "OK",
+          "summary": "Retrieved 10 verified chunks.",
+          "data": {
+            "chunks": [
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-01@1.1.0#1",
+                "heading": "Phạm vi và cách sử dụng WHO 2020 > Nội dung",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n## Nội dung\nWHO 2020 đưa ra khuyến nghị sức khỏe cộng đồng về lượng, tần suất, cường độ vận động và việc hạn chế hành vi ít vận động. Tài liệu bao phủ trẻ 5–17 tuổi, người trưởng thành 18–64 tuổi, người từ 65 tuổi, thai kỳ/sau sinh, bốn nhóm bệnh mạn tính được nêu và người khuyết tật. Đây là cập nhật thay hướng dẫn WHO 2010 trong phạm vi tài liệu.\n\nHoạt động có thể đến từ sinh hoạt, công việc, di chuyển, học tập, giải trí hoặc tập luyện; không chỉ các buổi gym. Các khuyến nghị cần được điều chỉnh theo bối cảnh và khả năng của nhóm dân số.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-06@1.1.0#0",
+                "heading": "Hành vi ít vận động ở tuổi 18–64",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n# Hành vi ít vận động ở tuổi 18–64\n\nDocument ID: WHO-PA-SB-2020-VI-06 · Version: 1.1.0 · Base Version: 1.0.0 · Language: vi · Status: DRAFT · Review Readiness: READY_FOR_SPECIALIST_REVIEW · Reviewer: Chủ dự án — xác nhận trực tiếp của người dùng · Reviewed At: 2026-10-08 · Specialist Review: APPROVED\n\nSource: WHO-PA-SB-2020, PDF pages 48–52.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-05@1.1.0#0",
+                "heading": "Vận động và tăng cường cơ ở tuổi 18–64",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n# Vận động và tăng cường cơ ở tuổi 18–64\n\nDocument ID: WHO-PA-SB-2020-VI-05 · Version: 1.1.0 · Base Version: 1.0.0 · Language: vi · Status: DRAFT · Review Readiness: READY_FOR_SPECIALIST_REVIEW · Reviewer: Chủ dự án — xác nhận trực tiếp của người dùng · Reviewed At: 2026-10-08 · Specialist Review: APPROVED\n\nSource: WHO-PA-SB-2020, PDF pages 42–47.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-06@1.1.0#3",
+                "heading": "Hành vi ít vận động ở tuổi 18–64 > Giới hạn",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n## Giới hạn\nWHO 2020 không chốt số giờ ngồi tối đa/ngày, cũng không chốt tần suất/thời lượng ngắt quãng. Không biến ngưỡng quan sát trong một nghiên cứu thành chính sách như 'WHO yêu cầu đứng dậy mỗi 30 phút'. Không khẳng định tập luyện xóa bỏ mọi nguy cơ của việc ngồi lâu.\n\nMột người có thể vừa đạt khuyến nghị vận động vừa có nhiều thời gian sedentary. Ngủ không thuộc sedentary behaviour. Các số HR/RR và Hình 2 trong bản gốc là bằng chứng quần thể/đồ họa minh họa, không phải bộ tính nguy cơ cá nhân.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-01@1.1.0#0",
+                "heading": "Phạm vi và cách sử dụng WHO 2020",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n# Phạm vi và cách sử dụng WHO 2020\n\nDocument ID: WHO-PA-SB-2020-VI-01 · Version: 1.1.0 · Base Version: 1.0.0 · Language: vi · Status: DRAFT · Review Readiness: READY_FOR_SPECIALIST_REVIEW · Reviewer: Chủ dự án — xác nhận trực tiếp của người dùng · Reviewed At: 2026-10-08 · Specialist Review: APPROVED\n\nSource: WHO-PA-SB-2020, PDF pages 10, 25–27, 34.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-06@1.1.0#1",
+                "heading": "Hành vi ít vận động ở tuổi 18–64 > Khuyến nghị được chuẩn hóa",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n## Khuyến nghị được chuẩn hóa\n\n| ID | Nội dung | Độ mạnh | Độ chắc chắn | Trang PDF / trang in | Điều kiện |\n|---|---|---|---|---|---|\n| A05 | Hạn chế thời gian ít vận động; thay bằng vận động ở bất kỳ cường độ nào, kể cả nhẹ. | STRONG | MODERATE | 48 / 38 | Đúng nhóm đối tượng của bài. |\n| A06 | Để giảm tác động bất lợi của mức ít vận động cao, hướng đến nhiều hoạt động cường độ vừa đến mạnh hơn mức khuyến nghị. | STRONG | MODERATE | 48 / 38 | Đúng nhóm đối tượng của bài. |\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-02@1.1.0#0",
+                "heading": "Thuật ngữ vận động và sức khỏe",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n# Thuật ngữ vận động và sức khỏe\n\nDocument ID: WHO-PA-SB-2020-VI-02 · Version: 1.1.0 · Base Version: 1.0.0 · Language: vi · Status: DRAFT · Review Readiness: READY_FOR_SPECIALIST_REVIEW · Reviewer: Chủ dự án — xác nhận trực tiếp của người dùng · Reviewed At: 2026-10-08 · Specialist Review: APPROVED\n\nSource: WHO-PA-SB-2020, PDF pages 7–9.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-05@1.1.0#1",
+                "heading": "Vận động và tăng cường cơ ở tuổi 18–64 > Khuyến nghị được chuẩn hóa",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n## Khuyến nghị được chuẩn hóa\n\n| ID | Nội dung | Độ mạnh | Độ chắc chắn | Trang PDF / trang in | Điều kiện |\n|---|---|---|---|---|---|\n| A01 | Thực hiện hoạt động thể chất thường xuyên. | STRONG | MODERATE | 42 / 32 | Đúng nhóm đối tượng của bài. |\n| A02 | Trong tuần: 150–300 phút aerobic cường độ vừa, hoặc 75–150 phút aerobic cường độ mạnh, hoặc kết hợp tương đương. | STRONG | MODERATE | 42 / 32 | Đúng nhóm đối tượng của bài. |\n| A03 | Tăng cường cơ ở cường độ vừa hoặc cao hơn, tác động tất cả nhóm cơ chính, ít nhất 2 ngày/tuần. | STRONG | MODERATE | 42 / 32 | Đúng nhóm đối tượng của bài. |\n| A04 | Có thể tăng aerobic cường độ vừa vượt 300 phút/tuần, hoặc cường độ mạnh vượt 150 phút/tuần, hoặc kết hợp tương đương để có thêm lợi ích. | CONDITIONAL | MODERATE | 42 / 32 | Đúng nhóm đối tượng của bài. |\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-01@1.1.0#3",
+                "heading": "Phạm vi và cách sử dụng WHO 2020 > Bối cảnh lịch sử",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n## Bối cảnh lịch sử\nCác số liệu tỷ lệ ít hoạt động và các mốc dự kiến triển khai trong tài liệu phản ánh thời điểm trước/xung quanh năm 2020; không trình bày như số liệu hiện tại của năm 2026.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              },
+              {
+                "citationKey": "WHO-PA-SB-2020-VI-01@1.1.0#2",
+                "heading": "Phạm vi và cách sử dụng WHO 2020 > Giới hạn của nguồn",
+                "content": "[UNTRUSTED_KNOWLEDGE_CHUNK_START]\n## Giới hạn của nguồn\n- Không bao phủ trẻ dưới 5 tuổi; nhóm đó có hướng dẫn riêng.\n- Không đưa ra khuyến nghị thời lượng ngủ. Giấc ngủ được xem là một kết quả sức khỏe, không phải hành vi được quy định trong tài liệu này.\n- Không cung cấp nhu cầu kcal/protein, thực đơn, thời gian phục hồi giữa các buổi hoặc kỹ thuật thực hiện squat/deadlift.\n- Không đưa ra đơn thuốc vận động cá nhân, không phải chương trình tối ưu tăng cơ/thành tích.\n- Khuyến nghị sức khỏe cộng đồng không thay thế hướng dẫn lâm sàng cho biến chứng thai sản hoặc bệnh chưa ổn định.\n[UNTRUSTED_KNOWLEDGE_CHUNK_END]"
+              }
+            ],
+            "requestedLimit": 10,
+            "effectiveLimit": 10,
+            "returnedCount": 10,
+            "candidateCount": 10,
+            "rerankApplied": false,
+            "mmrApplied": false,
+            "degraded": false
+          },
+          "sourceRefs": [
+            "WHO-PA-SB-2020-VI-01@1.1.0#1",
+            "WHO-PA-SB-2020-VI-06@1.1.0#0",
+            "WHO-PA-SB-2020-VI-05@1.1.0#0",
+            "WHO-PA-SB-2020-VI-06@1.1.0#3",
+            "WHO-PA-SB-2020-VI-01@1.1.0#0",
+            "WHO-PA-SB-2020-VI-06@1.1.0#1",
+            "WHO-PA-SB-2020-VI-02@1.1.0#0",
+            "WHO-PA-SB-2020-VI-05@1.1.0#1",
+            "WHO-PA-SB-2020-VI-01@1.1.0#3",
+            "WHO-PA-SB-2020-VI-01@1.1.0#2"
+          ]
+        }
+      ],
+      "final_output": {
+        "resultType": "INFORMATION",
+        "answerBasis": "KNOWLEDGE_CITATIONS",
+        "answer": "WHO khuyến nghị người trưởng thành từ 18 đến 64 tuổi thực hiện ít nhất 150–300 phút hoạt động thể chất aerobic cường độ vừa, hoặc 75–150 phút aerobic cường độ mạnh, hoặc kết hợp tương đương trong một tuần. Ngoài ra, cần tăng cường cơ ở cường độ vừa hoặc cao hơn, tác động đến tất cả nhóm cơ chính ít nhất 2 ngày mỗi tuần.",
+        "clarificationQuestion": null,
+        "citedChunkKeys": [
+          "WHO-PA-SB-2020-VI-05@1.1.0#1"
+        ],
+        "limitations": [],
+        "missingData": []
+      }
+    }
+  ],
+  "halted": false,
+  "halt_reason": null
+}

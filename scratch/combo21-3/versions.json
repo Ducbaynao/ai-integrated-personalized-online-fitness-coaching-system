@@ -1,0 +1,4621 @@
+[
+  {
+    "draft": "b0d7dc16-773a-4384-9835-a9b2aae4a7be",
+    "rev": 1,
+    "payload": {
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true
+      },
+      "contextBuiltAt": "2026-12-20T18:59:32.610449300Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "UNKNOWN",
+        "preferredSessionMinutes": "UNKNOWN"
+      }
+    },
+    "missing": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ]
+  },
+  {
+    "draft": "b0d7dc16-773a-4384-9835-a9b2aae4a7be",
+    "rev": 2,
+    "payload": {
+      "days": {
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "bbb97197-22a3-4a9a-961d-4370163c0620",
+              "catalogVariationId": "b96db44e-0d33-437e-a0cc-9b8c5b609bfe"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "9ec69183-5829-4f42-aa31-38980bc0ee17",
+              "catalogVariationId": "cdf76522-dfeb-4d51-81ca-3115d9bfa9f0"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Shoulder Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Shoulder Press",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "ac37a6e4-3da5-4d8c-8e50-792b9dd36b0c",
+              "catalogVariationId": "91ff2e7b-21fd-4168-89b3-0053ebfb6759"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "0686bc47-4474-4bd3-9cd9-10535990024f",
+              "catalogVariationId": "85a71f37-c4f9-4f15-9772-8301f83d8da5"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Reverse Lunge",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Reverse Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "f2835c17-1554-4e13-a481-9dfa63b64fa8",
+              "catalogVariationId": "30af7477-fc42-4d10-8167-1f4c777a2c9c"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "17db58b8-cf89-4b54-a011-2f50c2bb9132",
+              "catalogVariationId": "1054e2f1-05ca-4bd2-92f6-f4dee1e25de5"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "28e15254-eef0-4f03-a9d7-4554b209e130",
+              "catalogVariationId": "f2668bd8-764a-4429-93a7-8942e509016f"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 15,
+              "itemId": "wf21-2026-12-24-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Calf Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Calf Raise",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "ee52b4bf-4228-4158-a25f-4f288957b497",
+              "catalogVariationId": "5108ec88-c8b5-4aed-9a86-954ac6457ef3"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-24-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Biceps Curl",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Biceps Curl",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "982c1932-c562-42a7-84f3-de32f86a0486",
+              "catalogVariationId": "89055428-efca-41c6-936c-4ebaa00ffbbd"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        }
+      },
+      "summary": "Three-day workout plan focusing on muscle gain with a variety of dumbbell exercises.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 45
+      },
+      "nutritionPlan": {
+        "days": {
+          "2026-12-22": {
+            "date": "2026-12-22",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trứng chiên",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bánh mì nguyên cám",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng giàu protein",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gà nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau xanh xào",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá hồi nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "quinoa",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "TRAINING_DAY",
+            "dayTypeVerificationStatus": "UNVERIFIED_MISSING_SCHEDULE_CONTEXT"
+          },
+          "2026-12-23": {
+            "date": "2026-12-23",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sữa chua Hy Lạp",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trái cây hỗn hợp",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng năng lượng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "thịt bò xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gạo lứt",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa giàu dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sò điệp quyện bơ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau trộn",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối nhẹ nhàng",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "TRAINING_DAY",
+            "dayTypeVerificationStatus": "UNVERIFIED_MISSING_SCHEDULE_CONTEXT"
+          },
+          "2026-12-24": {
+            "date": "2026-12-24",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bột yến mạch",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "chuối",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng cân bằng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá ngừ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "khoai lang bọc giấy",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa bổ dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+                    "quantity": 250.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "hải sản xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "mì buckwheat",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi sau tập",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "TRAINING_DAY",
+            "dayTypeVerificationStatus": "UNVERIFIED_MISSING_SCHEDULE_CONTEXT"
+          }
+        },
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "message": "Thiếu nguồn lịch tập/cấu hình loại ngày cho 2026-12-22 (SCHEDULE_CONTEXT_UNAVAILABLE); không chấp nhận dayType=TRAINING_DAY chỉ vì model khai báo, fallback về DEFAULT và đánh dấu UNVERIFIED.",
+            "category": "INSUFFICIENT_EVIDENCE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "DAY_TYPE_UNVERIFIED_NO_SCHEDULE_CONTEXT",
+            "requiresItemVerification": true,
+            "genericUserConfirmationAllowed": false
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-23",
+            "message": "Thiếu nguồn lịch tập/cấu hình loại ngày cho 2026-12-23 (SCHEDULE_CONTEXT_UNAVAILABLE); không chấp nhận dayType=TRAINING_DAY chỉ vì model khai báo, fallback về DEFAULT và đánh dấu UNVERIFIED.",
+            "category": "INSUFFICIENT_EVIDENCE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "DAY_TYPE_UNVERIFIED_NO_SCHEDULE_CONTEXT",
+            "requiresItemVerification": true,
+            "genericUserConfirmationAllowed": false
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-24",
+            "message": "Thiếu nguồn lịch tập/cấu hình loại ngày cho 2026-12-24 (SCHEDULE_CONTEXT_UNAVAILABLE); không chấp nhận dayType=TRAINING_DAY chỉ vì model khai báo, fallback về DEFAULT và đánh dấu UNVERIFIED.",
+            "category": "INSUFFICIENT_EVIDENCE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "DAY_TYPE_UNVERIFIED_NO_SCHEDULE_CONTEXT",
+            "requiresItemVerification": true,
+            "genericUserConfirmationAllowed": false
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          }
+        ],
+        "mealGoal": "Tăng cơ",
+        "dietaryProfile": {
+          "allergies": [],
+          "allergySource": "REQUEST_PROVIDED",
+          "allergyStatus": "NONE_DECLARED_EXPLICITLY",
+          "foodRestrictions": [],
+          "preferenceSource": "REQUEST_PROVIDED",
+          "preferenceStatus": "DECLARED",
+          "dietaryPreferences": [
+            "Tạo lịch tập và thực đơn 3 ngày từ ngày mai, tăng cơ, có tạ đơn, không chấn",
+            "thương, không dị ứng, tập lúc 17h."
+          ]
+        },
+        "fullyValidated": false,
+        "validationStatus": "UNVERIFIED",
+        "validatedRevision": 2,
+        "mealPlanValidationPending": false
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T18:59:34.200946Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (3 ngày): kiểm tra phần lẻ 3 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái UNKNOWN_HISTORY; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:UNKNOWN_HISTORY"
+          }
+        ],
+        "planDigest": "3369cff85393cf52556bfa4f073538b92e9d74b4feaf373f4f3d16935959bdc9",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T18:59:43.923809Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "activePlanId": "9feac523-0925-4129-af25-5edae38436df",
+          "coachingMode": "SELF_DIRECTED",
+          "inbodyReportId": "NONE",
+          "continuityState": "UNKNOWN_HISTORY",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "activePlanVersion": 1,
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "scheduledWorkoutDates": [],
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_UNKNOWN_HISTORY"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "a892f9c6beaa96f5c7801b321d4ba7e0d0f3ba4813c48f55927e8a51cf5d875a",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 2,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  },
+  {
+    "draft": "b0d7dc16-773a-4384-9835-a9b2aae4a7be",
+    "rev": 3,
+    "payload": {
+      "days": {
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "bbb97197-22a3-4a9a-961d-4370163c0620",
+              "catalogVariationId": "b96db44e-0d33-437e-a0cc-9b8c5b609bfe"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "9ec69183-5829-4f42-aa31-38980bc0ee17",
+              "catalogVariationId": "cdf76522-dfeb-4d51-81ca-3115d9bfa9f0"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Shoulder Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Shoulder Press",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "ac37a6e4-3da5-4d8c-8e50-792b9dd36b0c",
+              "catalogVariationId": "91ff2e7b-21fd-4168-89b3-0053ebfb6759"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "0686bc47-4474-4bd3-9cd9-10535990024f",
+              "catalogVariationId": "85a71f37-c4f9-4f15-9772-8301f83d8da5"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Reverse Lunge",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Reverse Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "f2835c17-1554-4e13-a481-9dfa63b64fa8",
+              "catalogVariationId": "30af7477-fc42-4d10-8167-1f4c777a2c9c"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "17db58b8-cf89-4b54-a011-2f50c2bb9132",
+              "catalogVariationId": "1054e2f1-05ca-4bd2-92f6-f4dee1e25de5"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "28e15254-eef0-4f03-a9d7-4554b209e130",
+              "catalogVariationId": "f2668bd8-764a-4429-93a7-8942e509016f"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 15,
+              "itemId": "wf21-2026-12-24-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Calf Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Calf Raise",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "ee52b4bf-4228-4158-a25f-4f288957b497",
+              "catalogVariationId": "5108ec88-c8b5-4aed-9a86-954ac6457ef3"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-24-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Biceps Curl",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Biceps Curl",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "982c1932-c562-42a7-84f3-de32f86a0486",
+              "catalogVariationId": "89055428-efca-41c6-936c-4ebaa00ffbbd"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        }
+      },
+      "summary": "Three-day workout plan focusing on muscle gain with a variety of dumbbell exercises.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 45
+      },
+      "editReference": {
+        "day": "1",
+        "kind": "both",
+        "revision": 3
+      },
+      "nutritionPlan": {
+        "days": {
+          "2026-12-22": {
+            "date": "2026-12-22",
+            "meals": [
+              {
+                "time": "07:15",
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trứng chiên",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bánh mì nguyên cám",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng giàu protein",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "EDITED",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gà nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau xanh xào",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá hồi nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "quinoa",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-23": {
+            "date": "2026-12-23",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sữa chua Hy Lạp",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trái cây hỗn hợp",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng năng lượng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "thịt bò xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gạo lứt",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa giàu dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sò điệp quyện bơ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau trộn",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối nhẹ nhàng",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-24": {
+            "date": "2026-12-24",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bột yến mạch",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "chuối",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng cân bằng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá ngừ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "khoai lang bọc giấy",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa bổ dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+                    "quantity": 250.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "hải sản xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "mì buckwheat",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi sau tập",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          }
+        },
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          }
+        ],
+        "mealGoal": "Tăng cơ",
+        "dietaryProfile": {
+          "allergies": [],
+          "allergySource": "REQUEST_PROVIDED",
+          "allergyStatus": "NONE_DECLARED_EXPLICITLY",
+          "foodRestrictions": [],
+          "preferenceSource": "REQUEST_PROVIDED",
+          "preferenceStatus": "DECLARED",
+          "dietaryPreferences": [
+            "Tạo lịch tập và thực đơn 3 ngày từ ngày mai, tăng cơ, có tạ đơn, không chấn",
+            "thương, không dị ứng, tập lúc 17h."
+          ]
+        },
+        "fullyValidated": false,
+        "totalsComplete": false,
+        "unresolvedItems": [],
+        "validationStatus": "UNVERIFIED",
+        "validatedRevision": 3,
+        "mealPlanValidationPending": false
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T18:59:34.200946Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (3 ngày): kiểm tra phần lẻ 3 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái UNKNOWN_HISTORY; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:UNKNOWN_HISTORY"
+          }
+        ],
+        "planDigest": "1c87a3a32c83ee2698591b06b0ce1707fff6cb76d6979dd54332485856036e62",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T19:00:00.118357300Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "activePlanId": "9feac523-0925-4129-af25-5edae38436df",
+          "coachingMode": "SELF_DIRECTED",
+          "inbodyReportId": "NONE",
+          "continuityState": "UNKNOWN_HISTORY",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "activePlanVersion": 1,
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "scheduledWorkoutDates": [],
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_UNKNOWN_HISTORY"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "a892f9c6beaa96f5c7801b321d4ba7e0d0f3ba4813c48f55927e8a51cf5d875a",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 3,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  },
+  {
+    "draft": "b0d7dc16-773a-4384-9835-a9b2aae4a7be",
+    "rev": 4,
+    "payload": {
+      "days": {
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "bbb97197-22a3-4a9a-961d-4370163c0620",
+              "catalogVariationId": "b96db44e-0d33-437e-a0cc-9b8c5b609bfe"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "9ec69183-5829-4f42-aa31-38980bc0ee17",
+              "catalogVariationId": "cdf76522-dfeb-4d51-81ca-3115d9bfa9f0"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Shoulder Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Shoulder Press",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "ac37a6e4-3da5-4d8c-8e50-792b9dd36b0c",
+              "catalogVariationId": "91ff2e7b-21fd-4168-89b3-0053ebfb6759"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "0686bc47-4474-4bd3-9cd9-10535990024f",
+              "catalogVariationId": "85a71f37-c4f9-4f15-9772-8301f83d8da5"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Reverse Lunge",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Reverse Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "f2835c17-1554-4e13-a481-9dfa63b64fa8",
+              "catalogVariationId": "30af7477-fc42-4d10-8167-1f4c777a2c9c"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "17db58b8-cf89-4b54-a011-2f50c2bb9132",
+              "catalogVariationId": "1054e2f1-05ca-4bd2-92f6-f4dee1e25de5"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "28e15254-eef0-4f03-a9d7-4554b209e130",
+              "catalogVariationId": "f2668bd8-764a-4429-93a7-8942e509016f"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 15,
+              "itemId": "wf21-2026-12-24-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Calf Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Calf Raise",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "ee52b4bf-4228-4158-a25f-4f288957b497",
+              "catalogVariationId": "5108ec88-c8b5-4aed-9a86-954ac6457ef3"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-24-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Biceps Curl",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Biceps Curl",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "982c1932-c562-42a7-84f3-de32f86a0486",
+              "catalogVariationId": "89055428-efca-41c6-936c-4ebaa00ffbbd"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        }
+      },
+      "summary": "Three-day workout plan focusing on muscle gain with a variety of dumbbell exercises.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 45
+      },
+      "editReference": {
+        "day": "1",
+        "kind": "meal",
+        "revision": 4
+      },
+      "nutritionPlan": {
+        "days": {
+          "2026-12-22": {
+            "date": "2026-12-22",
+            "meals": [
+              {
+                "time": "07:45",
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trứng chiên",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bánh mì nguyên cám",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng giàu protein",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "EDITED",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gà nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau xanh xào",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá hồi nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "quinoa",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-23": {
+            "date": "2026-12-23",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sữa chua Hy Lạp",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trái cây hỗn hợp",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng năng lượng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "thịt bò xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gạo lứt",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa giàu dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sò điệp quyện bơ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau trộn",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối nhẹ nhàng",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-24": {
+            "date": "2026-12-24",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bột yến mạch",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "chuối",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng cân bằng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá ngừ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "khoai lang bọc giấy",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa bổ dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+                    "quantity": 250.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "hải sản xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "mì buckwheat",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi sau tập",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          }
+        },
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          }
+        ],
+        "mealGoal": "Tăng cơ",
+        "dietaryProfile": {
+          "allergies": [],
+          "allergySource": "REQUEST_PROVIDED",
+          "allergyStatus": "NONE_DECLARED_EXPLICITLY",
+          "foodRestrictions": [],
+          "preferenceSource": "REQUEST_PROVIDED",
+          "preferenceStatus": "DECLARED",
+          "dietaryPreferences": [
+            "Tạo lịch tập và thực đơn 3 ngày từ ngày mai, tăng cơ, có tạ đơn, không chấn",
+            "thương, không dị ứng, tập lúc 17h."
+          ]
+        },
+        "fullyValidated": false,
+        "totalsComplete": false,
+        "unresolvedItems": [],
+        "validationStatus": "UNVERIFIED",
+        "validatedRevision": 4,
+        "mealPlanValidationPending": false
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T18:59:34.200946Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (3 ngày): kiểm tra phần lẻ 3 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái UNKNOWN_HISTORY; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:UNKNOWN_HISTORY"
+          }
+        ],
+        "planDigest": "1c87a3a32c83ee2698591b06b0ce1707fff6cb76d6979dd54332485856036e62",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T19:00:00.118357300Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "activePlanId": "9feac523-0925-4129-af25-5edae38436df",
+          "coachingMode": "SELF_DIRECTED",
+          "inbodyReportId": "NONE",
+          "continuityState": "UNKNOWN_HISTORY",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "activePlanVersion": 1,
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "scheduledWorkoutDates": [],
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_UNKNOWN_HISTORY"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "a892f9c6beaa96f5c7801b321d4ba7e0d0f3ba4813c48f55927e8a51cf5d875a",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 4,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  },
+  {
+    "draft": "b0d7dc16-773a-4384-9835-a9b2aae4a7be",
+    "rev": 5,
+    "payload": {
+      "days": {
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "16:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "bbb97197-22a3-4a9a-961d-4370163c0620",
+              "catalogVariationId": "b96db44e-0d33-437e-a0cc-9b8c5b609bfe"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "16:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "9ec69183-5829-4f42-aa31-38980bc0ee17",
+              "catalogVariationId": "cdf76522-dfeb-4d51-81ca-3115d9bfa9f0"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "16:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Shoulder Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Shoulder Press",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "ac37a6e4-3da5-4d8c-8e50-792b9dd36b0c",
+              "catalogVariationId": "91ff2e7b-21fd-4168-89b3-0053ebfb6759"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "0686bc47-4474-4bd3-9cd9-10535990024f",
+              "catalogVariationId": "85a71f37-c4f9-4f15-9772-8301f83d8da5"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Reverse Lunge",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Reverse Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "f2835c17-1554-4e13-a481-9dfa63b64fa8",
+              "catalogVariationId": "30af7477-fc42-4d10-8167-1f4c777a2c9c"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "17db58b8-cf89-4b54-a011-2f50c2bb9132",
+              "catalogVariationId": "1054e2f1-05ca-4bd2-92f6-f4dee1e25de5"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "28e15254-eef0-4f03-a9d7-4554b209e130",
+              "catalogVariationId": "f2668bd8-764a-4429-93a7-8942e509016f"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 15,
+              "itemId": "wf21-2026-12-24-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Calf Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Calf Raise",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "ee52b4bf-4228-4158-a25f-4f288957b497",
+              "catalogVariationId": "5108ec88-c8b5-4aed-9a86-954ac6457ef3"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-24-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Biceps Curl",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Biceps Curl",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "982c1932-c562-42a7-84f3-de32f86a0486",
+              "catalogVariationId": "89055428-efca-41c6-936c-4ebaa00ffbbd"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        }
+      },
+      "summary": "Three-day workout plan focusing on muscle gain with a variety of dumbbell exercises.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 45
+      },
+      "editReference": {
+        "day": "1",
+        "kind": "both",
+        "revision": 5
+      },
+      "nutritionPlan": {
+        "days": {
+          "2026-12-22": {
+            "date": "2026-12-22",
+            "meals": [
+              {
+                "time": "08:15",
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trứng chiên",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bánh mì nguyên cám",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng giàu protein",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "EDITED",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gà nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau xanh xào",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá hồi nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "quinoa",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-23": {
+            "date": "2026-12-23",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sữa chua Hy Lạp",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trái cây hỗn hợp",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng năng lượng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "thịt bò xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gạo lứt",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa giàu dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sò điệp quyện bơ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau trộn",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối nhẹ nhàng",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-24": {
+            "date": "2026-12-24",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bột yến mạch",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "chuối",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng cân bằng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá ngừ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "khoai lang bọc giấy",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa bổ dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+                    "quantity": 250.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "hải sản xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "mì buckwheat",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi sau tập",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          }
+        },
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          }
+        ],
+        "mealGoal": "Tăng cơ",
+        "dietaryProfile": {
+          "allergies": [],
+          "allergySource": "REQUEST_PROVIDED",
+          "allergyStatus": "NONE_DECLARED_EXPLICITLY",
+          "foodRestrictions": [],
+          "preferenceSource": "REQUEST_PROVIDED",
+          "preferenceStatus": "DECLARED",
+          "dietaryPreferences": [
+            "Tạo lịch tập và thực đơn 3 ngày từ ngày mai, tăng cơ, có tạ đơn, không chấn",
+            "thương, không dị ứng, tập lúc 17h."
+          ]
+        },
+        "fullyValidated": false,
+        "totalsComplete": false,
+        "unresolvedItems": [],
+        "validationStatus": "UNVERIFIED",
+        "validatedRevision": 5,
+        "mealPlanValidationPending": false
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T18:59:34.200946Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (3 ngày): kiểm tra phần lẻ 3 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái UNKNOWN_HISTORY; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:UNKNOWN_HISTORY"
+          }
+        ],
+        "planDigest": "f1ffc2287cfdbf69f5c28f1307765f1642ec7bfc6e36932b99096b1ef3ec7154",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T19:00:04.481134700Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "activePlanId": "9feac523-0925-4129-af25-5edae38436df",
+          "coachingMode": "SELF_DIRECTED",
+          "inbodyReportId": "NONE",
+          "continuityState": "UNKNOWN_HISTORY",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "activePlanVersion": 1,
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "scheduledWorkoutDates": [],
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_UNKNOWN_HISTORY"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "a892f9c6beaa96f5c7801b321d4ba7e0d0f3ba4813c48f55927e8a51cf5d875a",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 5,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  },
+  {
+    "draft": "b0d7dc16-773a-4384-9835-a9b2aae4a7be",
+    "rev": 6,
+    "payload": {
+      "days": {
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "bbb97197-22a3-4a9a-961d-4370163c0620",
+              "catalogVariationId": "b96db44e-0d33-437e-a0cc-9b8c5b609bfe"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "9ec69183-5829-4f42-aa31-38980bc0ee17",
+              "catalogVariationId": "cdf76522-dfeb-4d51-81ca-3115d9bfa9f0"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "18:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Shoulder Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Shoulder Press",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "ac37a6e4-3da5-4d8c-8e50-792b9dd36b0c",
+              "catalogVariationId": "91ff2e7b-21fd-4168-89b3-0053ebfb6759"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "0686bc47-4474-4bd3-9cd9-10535990024f",
+              "catalogVariationId": "85a71f37-c4f9-4f15-9772-8301f83d8da5"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Reverse Lunge",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Reverse Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "f2835c17-1554-4e13-a481-9dfa63b64fa8",
+              "catalogVariationId": "30af7477-fc42-4d10-8167-1f4c777a2c9c"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "17db58b8-cf89-4b54-a011-2f50c2bb9132",
+              "catalogVariationId": "1054e2f1-05ca-4bd2-92f6-f4dee1e25de5"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "28e15254-eef0-4f03-a9d7-4554b209e130",
+              "catalogVariationId": "f2668bd8-764a-4429-93a7-8942e509016f"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 15,
+              "itemId": "wf21-2026-12-24-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Calf Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Calf Raise",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "ee52b4bf-4228-4158-a25f-4f288957b497",
+              "catalogVariationId": "5108ec88-c8b5-4aed-9a86-954ac6457ef3"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 12,
+              "itemId": "wf21-2026-12-24-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Biceps Curl",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Biceps Curl",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "982c1932-c562-42a7-84f3-de32f86a0486",
+              "catalogVariationId": "89055428-efca-41c6-936c-4ebaa00ffbbd"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        }
+      },
+      "summary": "Three-day workout plan focusing on muscle gain with a variety of dumbbell exercises.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 45
+      },
+      "nutritionPlan": {
+        "days": {
+          "2026-12-22": {
+            "date": "2026-12-22",
+            "meals": [
+              {
+                "time": "07:45",
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trứng chiên",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bánh mì nguyên cám",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng giàu protein",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "EDITED",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gà nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau xanh xào",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá hồi nướng",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "quinoa",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-23": {
+            "date": "2026-12-23",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sữa chua Hy Lạp",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "trái cây hỗn hợp",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng năng lượng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "thịt bò xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "gạo lứt",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa giàu dinh dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "sò điệp quyện bơ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "rau trộn",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối nhẹ nhàng",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          },
+          "2026-12-24": {
+            "date": "2026-12-24",
+            "meals": [
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "bột yến mạch",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "chuối",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "UNSPECIFIED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa sáng cân bằng",
+                "mealId": "meal-0",
+                "totals": null,
+                "mealSlot": "BREAKFAST",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "07:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+                    "quantity": 200.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "cá ngừ",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+                    "quantity": 150.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "khoai lang bọc giấy",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa trưa bổ dưỡng",
+                "mealId": "meal-1",
+                "totals": null,
+                "mealSlot": "LUNCH",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "12:00",
+                "totalsComplete": false
+              },
+              {
+                "items": [
+                  {
+                    "basis": "GRAM",
+                    "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+                    "quantity": 250.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "hải sản xào",
+                    "sequenceNumber": 1,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  },
+                  {
+                    "basis": "GRAM",
+                    "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+                    "quantity": 100.0,
+                    "foodSource": "CUSTOM",
+                    "portionLabel": null,
+                    "foodNameQuery": "mì buckwheat",
+                    "sequenceNumber": 2,
+                    "nutritionSource": "UNKNOWN",
+                    "preparationState": "COOKED",
+                    "resolutionStatus": "CUSTOM_REFERENCE",
+                    "computedNutrients": null,
+                    "allergenVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED",
+                    "restrictionVerificationStatus": "NOT_APPLICABLE_NONE_DECLARED"
+                  }
+                ],
+                "title": "Bữa tối phục hồi sau tập",
+                "mealId": "meal-2",
+                "totals": null,
+                "mealSlot": "DINNER",
+                "timeStatus": "SUGGESTED",
+                "suggestedTime": "19:30",
+                "totalsComplete": false
+              }
+            ],
+            "notes": null,
+            "totals": null,
+            "dayType": "DEFAULT",
+            "dayTypeSource": "SCHEDULE_CONTEXT_UNAVAILABLE",
+            "fullyValidated": false,
+            "totalsComplete": false,
+            "targetComparison": {
+              "targetMet": null,
+              "overallStatus": "CHAT_GOAL_ONLY",
+              "totalsComplete": false,
+              "targetEffectiveOnDate": false
+            },
+            "validationStatus": "UNVERIFIED",
+            "llmDeclaredDayType": "DEFAULT",
+            "dayTypeVerificationStatus": "DEFAULT_ONLY_NO_SCHEDULE_CONTEXT"
+          }
+        },
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "itemId": "d9dddc72-cdbe-4766-ac69-7e6bff5ec360",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "5452e05b-ba95-4e1a-9ac6-7e855f78f784",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "37293d9b-bf4c-4d25-a0f5-4dfbed528eeb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "66af2380-b1b1-421a-a055-6a694fca8c8e",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "9c499a61-0639-4684-bb95-ea3750c147f3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "itemId": "34d9ceaf-bf93-47ec-ba5c-3cc1507f9a89",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-22",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "5bae0f89-68f4-4ae8-a348-2921e84b68da",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "c554a652-4ef7-4b12-a7a4-a3057e487ef6",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d7fd12d4-70c4-4832-a13a-33ab5f7fee7b",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "d6a54546-db75-4b90-bd35-2f95c1a830b0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "3a8a109e-94d9-43c0-9748-eee6dc9cd2f1",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "itemId": "1dc0e934-fc55-4a39-95d3-f8451757e93a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-23",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "65866e61-a3ce-4d28-ab13-5c1cb36c7daf",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "ed2ebb72-6f9a-4d64-abc2-1350b20842fb",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "BREAKFAST",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "9bf76d8b-2657-418e-87a0-6805ac126d53",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "52b97de2-6c8b-4cad-9982-81158554531a",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "LUNCH",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "6a71b54f-c1be-409e-af31-b953d06dafd0",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "itemId": "1e436c4c-b7f7-4166-9159-fbd3a13214b3",
+            "message": "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu.",
+            "category": "CUSTOM_REFERENCE",
+            "mealSlot": "DINNER",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CUSTOM_FOOD_NUTRIENTS_UNKNOWN"
+          },
+          {
+            "date": "2026-12-24",
+            "message": "Thực đơn tham khảo theo yêu cầu trong chat. Chưa đối chiếu chỉ tiêu dinh dưỡng.",
+            "category": "TARGET_COVERAGE",
+            "severity": "UNVERIFIED",
+            "reasonCode": "CHAT_GOAL_ONLY"
+          }
+        ],
+        "mealGoal": "Tăng cơ",
+        "dietaryProfile": {
+          "allergies": [],
+          "allergySource": "REQUEST_PROVIDED",
+          "allergyStatus": "NONE_DECLARED_EXPLICITLY",
+          "foodRestrictions": [],
+          "preferenceSource": "REQUEST_PROVIDED",
+          "preferenceStatus": "DECLARED",
+          "dietaryPreferences": [
+            "Tạo lịch tập và thực đơn 3 ngày từ ngày mai, tăng cơ, có tạ đơn, không chấn",
+            "thương, không dị ứng, tập lúc 17h."
+          ]
+        },
+        "fullyValidated": false,
+        "totalsComplete": false,
+        "unresolvedItems": [],
+        "validationStatus": "UNVERIFIED",
+        "validatedRevision": 6,
+        "mealPlanValidationPending": false
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T18:59:34.200946Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (3 ngày): kiểm tra phần lẻ 3 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái UNKNOWN_HISTORY; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:UNKNOWN_HISTORY"
+          }
+        ],
+        "planDigest": "1c87a3a32c83ee2698591b06b0ce1707fff6cb76d6979dd54332485856036e62",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T19:00:05.886970100Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "activePlanId": "9feac523-0925-4129-af25-5edae38436df",
+          "coachingMode": "SELF_DIRECTED",
+          "inbodyReportId": "NONE",
+          "continuityState": "UNKNOWN_HISTORY",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "activePlanVersion": 1,
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "scheduledWorkoutDates": [],
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_UNKNOWN_HISTORY"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "a892f9c6beaa96f5c7801b321d4ba7e0d0f3ba4813c48f55927e8a51cf5d875a",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 6,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  }
+]

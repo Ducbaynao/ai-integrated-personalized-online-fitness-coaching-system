@@ -14,7 +14,7 @@ import { queryClient } from '@/services/queryClient';
 import { PushReceiptListener } from '@/features/chat/PushReceiptListener';
 import { appFontAssets } from '@/design-system/fonts';
 import { parseCoachingQrUri } from '@/features/coaching/coachingQrCodec';
-import { setPendingCoachingQrIntent } from '@/features/coaching/pendingQrIntent';
+import { setPendingCoachingQrIntent, socialQrIntent } from '@/features/coaching/pendingQrIntent';
 
 if (Platform.OS !== 'web') {
   SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -32,6 +32,12 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     let disposed = false;
     const captureUrl = (url: string | null | undefined) => {
       if (disposed || !url) return;
+      const social = /^gymstar:\/\/social\?v=1&code=([a-f0-9]{48})$/.exec(url);
+      const intent = socialQrIntent('1', social?.[1]);
+      if (intent) {
+        setPendingCoachingQrIntent(intent);
+        return;
+      }
       const parsed = parseCoachingQrUri(url);
       if (parsed.ok) {
         setPendingCoachingQrIntent({

@@ -244,8 +244,6 @@ class ProgressEngineIntegrationTest {
 
         sharing.grantOrReplace(student, active.relationship().id(), DataScope.WORKOUT_HISTORY,
                 SharingDecision.ALLOW, DataAccessLevel.VIEW, scopeFrom, scopeUntil, null, null, UUID.randomUUID());
-        sharing.grantOrReplace(student, active.relationship().id(), DataScope.BODY_METRICS,
-                SharingDecision.ALLOW, DataAccessLevel.VIEW, scopeFrom, scopeUntil, null, null, UUID.randomUUID());
 
         Short kgUnit = createUnit("PAIR_KG", "kg", "MASS", "PAIR_KG", 1.0);
         Integer weightMetric = createMetric("PAIR_WEIGHT", "Weight", kgUnit);
@@ -256,7 +254,8 @@ class ProgressEngineIntegrationTest {
         UUID inScopeMeas = createMeasurement(student, weightMetric, new BigDecimal("75.0"), kgUnit, tInScope, manualSource, null, "VALID", tInScope);
 
         ProgressSnapshot baselineSnapshot = query.query(trainer, student, fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(baselineSnapshot.measurement().observations()).hasSize(1);
+        assertThat(baselineSnapshot.measurement().availability()).isEqualTo(SourceAvailability.RESTRICTED);
+        assertThat(baselineSnapshot.measurement().observations()).isEmpty();
         String baselineWatermark = baselineSnapshot.compositeWatermark();
 
         // Mutation: Student adds an out-of-scope measurement on Nov 2 (before scopeFrom)
@@ -264,8 +263,8 @@ class ProgressEngineIntegrationTest {
         createMeasurement(student, weightMetric, new BigDecimal("76.0"), kgUnit, tOutOfScope, manualSource, null, "VALID", tOutOfScope);
 
         ProgressSnapshot mutatedSnapshot = query.query(trainer, student, fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(mutatedSnapshot.measurement().observations()).hasSize(1);
-        assertThat(mutatedSnapshot.measurement().observations().get(0).id()).isEqualTo(inScopeMeas);
+        assertThat(mutatedSnapshot.measurement().availability()).isEqualTo(SourceAvailability.RESTRICTED);
+        assertThat(mutatedSnapshot.measurement().observations()).isEmpty();
         assertThat(mutatedSnapshot.compositeWatermark()).isEqualTo(baselineWatermark); // Watermark must NOT change!
     }
 

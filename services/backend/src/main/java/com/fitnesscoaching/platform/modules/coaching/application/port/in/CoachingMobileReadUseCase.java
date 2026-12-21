@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.UUID;
 
 public interface CoachingMobileReadUseCase {
+    record Access(UUID periodId, String workoutAccess, Long grantVersion, boolean canAccept) {}
+    java.util.Map<UUID, Access> access(UUID actor, List<Relationship> rows);
+    List<Relationship> contacts(UUID actor, int page, int size, String studentName);
     TrainerDirectoryPage discoverTrainers(UUID actorId, String displayNameQuery, int page, int size);
 
     UserDisplaySummary lookupStudent(UUID actorId, String email);

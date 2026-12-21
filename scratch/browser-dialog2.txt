@@ -1,0 +1,36 @@
+http://127.0.0.1:18103/student
+Chào mừng, Coach Alex Smoke!
+Hoàn thiện hồ sơ cá nhân
+Thêm hồ sơ tập luyện để tự lên lịch và ghi số đo. Dữ liệu huấn luyện của bạn được giữ nguyên.
+Ngày sinh
+Chọn ngày sinh
+›
+Giới tính
+Nam
+Nữ
+Không muốn tiết lộ
+Trình độ tập luyện
+Mới bắt đầu
+Trung cấp
+Nâng cao
+Kinh nghiệm tập luyện (tháng)
+Tổng số tháng kinh nghiệm tập luyện thường xuyên (ví dụ: 12)
+Số ngày có thể tập mỗi tuần
+Bạn có thể tập luyện bao nhiêu ngày mỗi tuần? (1 đến 7)
+1
+2
+3
+4
+5
+6
+7
+Thời lượng buổi tập mong muốn (phút)
+Thời lượng thông thường từ 5 đến 480 phút
+30m
+45m
+60m
+90m
+Hoàn tất thiết lập
+Tiếp tục mà chưa nhập thông tin
+Không phải tài khoản của bạn? Đăng xuất
+[['e.g., 12', 'text'], ['Hoặc nhập số phút tùy chỉnh (ví dụ: 45)', 'text']]

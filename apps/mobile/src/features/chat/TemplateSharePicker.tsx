@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
@@ -23,7 +23,9 @@ function TemplateRow({ template, disabled, onPress }: {
 }) {
   const [focused, setFocused] = useState(false);
   const period = templateSubtitle(template);
-  return <Pressable accessibilityRole="button" accessibilityLabel={[template.name, period].filter(Boolean).join(', ')}
+  const summary = Object.values(template.days ?? {}).filter(d=>d?.exercises?.length || d?.workoutSessions?.length).length;
+  const caption = [period, summary ? summary+' ngày tập' : null].filter(Boolean).join(' · ');
+  return <Pressable accessibilityRole="button" accessibilityLabel={[template.name, caption].filter(Boolean).join(', ')}
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} disabled={disabled} onPress={onPress}
     style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12,
       borderRadius: 16, borderWidth: 1, borderColor: focused ? colors.brand[500] : colors.neutral[200],
@@ -31,7 +33,7 @@ function TemplateRow({ template, disabled, onPress }: {
     <AppIcon name="calendar" size={22} color={colors.brand[600]} />
     <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
       <Text style={{ ...typography.label, color: colors.neutral[900] }}>{template.name}</Text>
-      {period ? <Text style={{ ...typography.bodySmall, color: colors.neutral[700] }}>{period}</Text> : null}
+      {caption ? <Text style={{ ...typography.bodySmall, color: colors.neutral[700] }}>{caption}</Text> : null}
     </View>
     <AppIcon name="chevron" size={18} color={colors.neutral[500]} />
   </Pressable>;
@@ -41,6 +43,8 @@ export function TemplateSharePicker({ target, recipient, group, timezone, done, 
   target: Target; recipient: string; group?: boolean; timezone: string; done: () => void; onSending: (value: boolean) => void;
 }) {
   const { user } = useAuth();
+  const [search,setSearch] = useState('');
+  const normalize = (text:string)=>text.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
   const router = useRouter();
   const binding = getAuthSessionBinding();
   const scope = useDiaryScope(`${target.channel}:${target.thread}:share-template`);
@@ -110,6 +114,7 @@ export function TemplateSharePicker({ target, recipient, group, timezone, done, 
     void query.refetch({ cancelRefetch: false });
   };
   const libraryReadable = chatReadIsUsable(query);
+  const filtered = query.data?.filter(t=>normalize(t.name).includes(normalize(search))) ?? [];
   const actions = preview && libraryReadable && !denied ? <>
       <AppButton label={uncertain ? 'Thử gửi lại' : 'Gửi lịch'} disabled={busy} loading={busy} onPress={() => void send()} />
       {!uncertain ? <AppButton label="Chọn giáo án khác" variant="secondary" disabled={busy} onPress={chooseAnother} /> : null}
@@ -123,8 +128,12 @@ export function TemplateSharePicker({ target, recipient, group, timezone, done, 
       {query.isPending || query.isFetching ? <ActivityIndicator accessibilityLabel="Đang tải kho giáo án" />
         : query.isError ? <><Text accessibilityRole="alert">Chưa tải được Kho giáo án.</Text>
           <AppButton label="Tải lại kho giáo án" onPress={() => void query.refetch()} /></>
-        : query.data?.length ? query.data.map(template =>
-          <TemplateRow key={template.id} template={template} disabled={busy} onPress={() => void choose(template)} />)
+        : query.data?.length ? <>
+          <TextInput accessibilityLabel="Tìm giáo án" placeholder="Tìm giáo án" placeholderTextColor={colors.neutral[600]} value={search} onChangeText={setSearch}
+            style={{minHeight:44,paddingHorizontal:14,borderRadius:14,backgroundColor:colors.neutral[50],color:colors.neutral[900]}}/>
+          {!filtered.length && <Text>Không tìm thấy giáo án.</Text>}
+          {filtered.map(template =>
+          <TemplateRow key={template.id} template={template} disabled={busy} onPress={() => void choose(template)} />)}</>
         : <><Text>Chưa có giáo án trong Kho.</Text>
           <AppButton label="Mở Kho giáo án" variant="secondary" onPress={() => router.push('/planner-library' as never)} /></>}
       {busy ? <ActivityIndicator accessibilityLabel="Đang tải giáo án" /> : null}

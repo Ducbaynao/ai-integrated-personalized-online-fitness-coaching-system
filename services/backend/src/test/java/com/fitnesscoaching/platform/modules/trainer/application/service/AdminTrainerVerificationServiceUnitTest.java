@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.trainer.application.service;
 
+import com.fitnesscoaching.platform.modules.coaching.application.port.in.TrainerPromotionUseCase;
 import com.fitnesscoaching.platform.common.exception.AccountUnavailableException;
 import com.fitnesscoaching.platform.common.exception.ApplicationValidationException;
 import com.fitnesscoaching.platform.common.exception.InvalidLifecycleTransitionException;
@@ -74,6 +75,7 @@ class AdminTrainerVerificationServiceUnitTest {
 
     private AdminTrainerVerificationService service;
 
+    @Mock private TrainerPromotionUseCase promotion;
     private static final UUID ADMIN_ID = UUID.fromString("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
     private static final UUID TRAINER_ID = UUID.fromString("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb");
     private static final UUID APP_ID = UUID.fromString("cccccccc-cccc-cccc-cccc-cccccccccccc");
@@ -88,6 +90,7 @@ class AdminTrainerVerificationServiceUnitTest {
                 userPermissionQuery,
                 auditService,
                 documentStorageService,
+                promotion,
                 clock
         );
     }
@@ -103,7 +106,6 @@ class AdminTrainerVerificationServiceUnitTest {
         mockActiveAdmin(ADMIN_ID);
         var pending = org.mockito.Mockito.mock(TrainerApplication.class);
         when(pending.status()).thenReturn(TrainerVerificationStatus.PENDING);
-        when(pending.fullName()).thenReturn("Synthetic");
         when(trainerApplicationPort.findByIdForUpdate(APP_ID)).thenReturn(Optional.of(pending));
         org.junit.jupiter.api.Assertions.assertThrows(ApplicationValidationException.class,
                 () -> service.decideApplication(new DecideTrainerApplicationCommand(
@@ -112,6 +114,11 @@ class AdminTrainerVerificationServiceUnitTest {
     }
 
     private TrainerApplication createPendingApp() {
+        var doc = new com.fitnesscoaching.platform.modules.trainer.domain.TrainerVerificationDocumentInfo(
+                UUID.randomUUID(), "certificate.pdf", "application/pdf", 4L, "CLEAN", fixedNow);
+        org.mockito.Mockito.lenient().when(documentStorageService.loadFile("verification-docs/" + TRAINER_ID + "/" + doc.id() + "/certificate.pdf"))
+                .thenReturn(new byte[4]);
+        org.mockito.Mockito.lenient().when(documentStorageService.validateAndDetectContentType(any(), any(), any())).thenReturn("application/pdf");
         return new TrainerApplication(
                 APP_ID,
                 TRAINER_ID,
@@ -122,8 +129,9 @@ class AdminTrainerVerificationServiceUnitTest {
                 null,
                 null,
                 "Please verify me",
+                null, null, null, null, null, null, null, null, null, null, null,
                 List.of(UUID.randomUUID()),
-                List.of(UUID.randomUUID()),
+                List.of(doc.id()), List.of(doc),
                 fixedNow.minusSeconds(3600),
                 fixedNow.minusSeconds(3600)
         );

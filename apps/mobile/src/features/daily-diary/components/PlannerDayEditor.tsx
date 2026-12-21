@@ -1,3 +1,12 @@
+import {HomeScheduleTimeline} from './HomeScheduleTimeline';
+import {PlannerActivityRow} from './PlannerActivityRow';
+import {PlannerMealForm,Choice} from './PlannerMealForm';
+import {PlannerWorkoutSessionForm} from './PlannerWorkoutSessionForm';
+import {copySession,workoutGroups,sessionProblem} from '../plannerSessions';
+import {ProposalOverlay, useProposalOverlay} from '@/features/chat/ModalChat';
+import {PlannerButton,s as ui,usePlannerMotion,type PlannerIdentity} from './PlannerUi';
+import {plannerColors as c} from './plannerColors';
+import {shortDay} from '../plannerDates';
 import { ExerciseImage } from '@/features/exercise/components/ExerciseImage';
 import { MealPlanMealContent } from '@/features/chatbot/MealPlanDayTimeline';
 import React, { useState } from 'react';
@@ -20,17 +29,17 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
-import { iconSize, layout, spacing } from '@/design-system/tokens/spacing';
+import { layout, spacing } from '@/design-system/tokens/spacing';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
 import { ExercisePicker } from '@/features/exercise/ExercisePicker';
 import { ExerciseSummary } from '@/types/exercise';
 import { TemplateDayDeleteConfirmation } from './TemplateDayDeleteConfirmation';
 import {
-  buildTemplateTimeline, withPlannerMealTimes, editFoodFields, editMealFoods, richPlannerMeal, type FoodEdit,
+  type WorkoutSession,type PlannerExercise,type PlannerFood,
+  buildTemplateTimeline, withPlannerMealTimes, editFoodFields, editMealFoods, richPlannerMeal, displayPlannerMeal, type FoodEdit,
   emptyTemplatePlannerDay,
   findDuplicateTimeConflict,
   findFirstDuplicateTimeError,
-  formatTemplateExerciseMeta,
   nextPlannerOrder,
   PlannerDayDraft,
   PlannerExerciseSource,
@@ -39,13 +48,51 @@ import {
   validatePlannerExercise,
   validatePlannerMeal,
   validateTemplateDayDetails,
-  formatPlannedKcal,
 } from '../plannerDraft';
 import { hasPlannerContent } from '../monthlyPlanner';
 import { GymStarSheet } from './GymStarSheet';
 import { PlannerTimeSelector, PlannerTimeTrigger } from './PlannerTimePicker';
 
 const MEAL_SUGGESTIONS = ['Bữa sáng', 'Bữa trưa', 'Bữa tối', 'Bữa phụ'] as const;
+
+type CopyTargets={
+  keys:string[];days:Record<string,PlannerDayDraft>;
+  add:(key:string,next:PlannerDayDraft)=>void;
+};
+function CopySessionSheet({source,session,targets,close}:{
+  source:PlannerDayDraft;session:WorkoutSession;targets:CopyTargets;close:(notice?:string)=>void;
+}){
+  const [key,choose]=useState('');
+  const [time,change]=useState(session.start);
+  const [picker,pick]=useState(false);
+  const target=targets.days[key]??emptyTemplatePlannerDay();
+  const preview=key?copySession(source,target,session.id,time,createCommandKey):undefined;
+  const error=preview && (sessionProblem(preview) || findDuplicateTimeConflict(target,time));
+  const label=(d:string)=>d.includes('-')?d.split('-').reverse().join('/'):'Ngày '+d;
+  if(picker)return <GymStarSheet bottom title="Đổi giờ" onClose={()=>pick(false)}>
+    <PlannerTimeSelector explicit initialValue={time} onCommit={()=>{}} onDone={v=>{change(v);pick(false);}}/>
+    <Choice label="Hủy" press={()=>pick(false)}/>
+  </GymStarSheet>;
+  return <GymStarSheet bottom title="Nhân bản buổi tập" onClose={()=>close()}
+    footer={<View style={{padding:12,gap:6}}>
+      {!!key && <Text>{label(key)} · Giữ {workoutGroups(target).length} buổi, {target.meals.length} bữa · Thêm 1 buổi lúc {time}</Text>}
+      {!!error && <Text accessibilityRole="alert" style={{color:c.danger}}>{error}</Text>}
+      <View style={ui.row}>
+        <Choice label="Hủy" press={()=>close()}/>
+        <Choice label="Đổi giờ" press={()=>pick(true)}/>
+        <PlannerButton label="Nhân bản" disabled={!preview || !!error} onPress={()=>{
+          if(!preview || error)return;
+          targets.add(key,preview);close('Đã thêm vào '+label(key)+' · Chưa lưu');
+        }}/>
+      </View>
+    </View>}>
+    <Text>{source.exercises.filter(e=>e.sessionId===session.id).map(e=>e.name).join(', ')}</Text>
+    <Text style={ui.secondary}>Chọn ngày đích</Text>
+    <View style={[ui.row,{flexWrap:'wrap'}]}>{targets.keys.map(d=>
+      <Choice key={d} id={'copy-to-'+d} selected={d===key} label={label(d)} press={()=>choose(d)}/>)}</View>
+  </GymStarSheet>;
+}
+type DayActions = {dirty?:boolean;person:PlannerIdentity; pending?:React.ReactNode; summary:string; canSave:boolean; frozen:boolean; saved:boolean; move?:()=>void};
 
 export function PlannerField({
   label,
@@ -105,17 +152,8 @@ type FloatingItemForm =
   | { kind: 'meal'; mode: 'add' | 'edit'; itemId?: string; draft: PlannerMeal };
 
 type SubPickerView = 'time' | 'catalog' | null;
-
-function emptyNewExercise(): ExerciseFormDraft {
-  return { id: '', catalogName: '', name: '', source: 'CUSTOM', time: '', sets: '', kind: 'reps', count: '', load: '', restSeconds: '' };
-}
-
 function newFood(name = ''): FoodEdit {
   return { itemId: createCommandKey(), name, quantity: '', unit: '' };
-}
-
-function emptyNewMeal(): PlannerMeal {
-  return { name: '', food: '', time: '', kcal: '' };
 }
 
 function TemplateDayEditor({
@@ -127,10 +165,11 @@ function TemplateDayEditor({
   onClose,
   saving = false,
   saveError,
-  confirmed,
+  schedule,
   onSave,
-  onDelete,
+  onDelete, actions, templateName,suggestions,targets,
 }: {
+  actions?:DayActions; templateName?:string;suggestions?:PlannerFood[];targets?:CopyTargets;
   date: string;
   dayTitleLabel?: string;
   deleteDayLabel?: string;
@@ -139,12 +178,18 @@ function TemplateDayEditor({
   onClose: () => void;
   saving?: boolean;
   saveError?: string | null;
-  confirmed?: React.ReactNode;
+  schedule?: DaySchedule;
   onSave?: () => void;
   onDelete?: () => void;
 }) {
+  const motion=usePlannerMotion(!!actions);
+  const [copy,setCopy]=useState<WorkoutSession>();
+  const [notice,notify]=useState<string>();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [confirmClearDay, setConfirmClearDay] = useState(false);
+  // Keep the exact calendar version shown when deletion was requested.
+  const [clearRequest,setClearRequest]=useState<{commit?:()=>void}>();
+  const confirmClearDay=!!clearRequest;
+  const setConfirmClearDay=(open:boolean)=>setClearRequest(open?{commit:onDelete}:undefined);
   const foodOffsets = React.useRef<Record<string, number>>({});
   const formScroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const revealFood = React.useRef(false);
@@ -154,37 +199,16 @@ function TemplateDayEditor({
   const [subView, setSubView] = useState<SubPickerView>(null);
 
   const dayNumber = Number(date.slice(-2));
-  const dayTitle = dayTitleLabel ?? `Ngày ${dayNumber}`;
+  const dayTitle=dayTitleLabel ?? 'Ngày '+dayNumber;
   const dayHasPlan = hasPlannerContent(draft);
 
-  const removeExerciseById = (itemId: string) => {
-    onChange({
-      ...draft,
-      exercises: draft.exercises.filter((row, index) => (row.itemId || `exercise-${index}`) !== itemId),
-    });
-  };
-
-  const removeMealById = (itemId: string) => {
-    onChange(withPlannerMealTimes({
-      ...draft,
-      meals: draft.meals.filter((row, index) => (row.itemId || `meal-${index}`) !== itemId),
-    }));
-  };
-
-  const openAddExercise = () => {
-    setMenuOpen(false);
-    setFormError(null);
-    setSubView(null);
-    setItemForm({ kind: 'exercise', mode: 'add', draft: emptyNewExercise() });
-  };
-
-  const openAddMeal = () => {
-    setFoods([newFood()]);
-    setMenuOpen(false);
-    setFormError(null);
-    setSubView(null);
-    setItemForm({ kind: 'meal', mode: 'add', draft: emptyNewMeal() });
-  };
+  const [activity,open]=useState<{kind:'meal';meal?:PlannerMeal}|{kind:'workout';session?:WorkoutSession;legacy?:PlannerExercise[]}>();
+  const [undo,remember]=useState<PlannerDayDraft>();
+  const remove=(next:PlannerDayDraft)=>{remember(draft);onChange(next);open(undefined);};
+  const removeExerciseById=(itemId:string)=>remove({...draft,
+    exercises:draft.exercises.filter((row,i)=>(row.itemId || 'exercise-'+i)!==itemId)});
+  const removeMealById=(itemId:string)=>remove(withPlannerMealTimes({...draft,
+    meals:draft.meals.filter((row,i)=>(row.itemId || 'meal-'+i)!==itemId)}));
 
   const openEditExercise = (itemId: string, exercise: PlannerDayDraft['exercises'][number]) => {
     setMenuOpen(false);
@@ -314,13 +338,14 @@ function TemplateDayEditor({
             if ((row.itemId || `exercise-${index}`) !== itemForm.itemId) return row;
             const nextLoadUnit = candidate.load ? (row.loadUnit ?? 'kg') : null;
             const nextLoadGuidance = candidate.load ? null : row.loadGuidance ?? null;
-            const nextCatalogVarId = candidate.source === 'CATALOG' ? (row.catalogVariationId ?? null) : null;
+            const nextCatalogVarId = candidate.source === 'CATALOG' && candidate.id===row.id ? (row.catalogVariationId ?? null) : null;
             return {
               ...row,
               ...candidate,
               loadUnit: nextLoadUnit,
               loadGuidance: nextLoadGuidance,
               catalogVariationId: nextCatalogVarId,
+              variantLabel:candidate.id===row.id?row.variantLabel:null,
               itemId: row.itemId ?? itemForm.itemId,
             };
           }),
@@ -351,8 +376,9 @@ function TemplateDayEditor({
       ? [...draft.meals, { ...candidate, order: nextPlannerOrder(draft) }]
       : draft.meals.map((row, index) => (row.itemId || `meal-${index}`) === itemId ? { ...row, ...candidate } : row);
     try {
-      const updated = editMealFoods({ ...draft, meals }, itemId, foods);
-      if (updated.nutritionDay && date.length === 10) updated.nutritionDay = { ...updated.nutritionDay, date };
+      const flatOnly=!richPlannerMeal(draft,itemId) && foods.length===1 && !foods[0].unit && !foods[0].quantity;
+      const updated = flatOnly?{...draft,meals}:editMealFoods({ ...draft, meals }, itemId, foods);
+      if (!flatOnly && updated.nutritionDay && date.length === 10) updated.nutritionDay = { ...updated.nutritionDay, date };
       onChange(withPlannerMealTimes(updated));
     } catch {
       setFormError('Kiểm tra tên món, số lượng và đơn vị.');
@@ -362,15 +388,39 @@ function TemplateDayEditor({
   };
 
   const timeline = buildTemplateTimeline(draft);
+  // Use the existing validation copy and keep a single alert beside the invalid control.
+  const errorAt=!actions || !formError ? undefined :
+    formError.startsWith('Giờ')?'time':
+    formError.startsWith('Thời gian nghỉ')?'rest':
+    formError.startsWith('Số lần')?'count':
+    /^(Số hiệp|Tạ)/.test(formError)?'sets':
+    formError.includes('món')?'food':'name';
+  const inlineError=(field:string)=>errorAt===field ?
+    <Text testID="item-form-error" accessibilityRole="alert" style={styles.errorText}
+      onLayout={event=>formScroll.current?.scrollTo({y:Math.max(0,event.nativeEvent.layout.y-84),animated:false})}>
+      {formError}
+    </Text>:null;
   React.useEffect(() => {
-    if (!formError?.startsWith('Nhập tên')) return;
+    if (!formError?.startsWith('Nhập tên') || errorAt) return;
     const invalid = foods.find(row => !row.name.trim());
     const y = itemForm?.kind === 'meal' && invalid ? foodOffsets.current[invalid.itemId] : 0;
     formScroll.current?.scrollTo?.({ y: y ?? 0, animated: false });
-  }, [formError, foods, itemForm]);
+  }, [formError, foods, itemForm,errorAt]);
   const errors = validateTemplateDayDetails(draft);
+  const editEntry = (entry: (typeof timeline)[number]) => {
+    if (entry.kind === 'exercise') {
+      if (entry.session) open({kind:'workout',session:entry.session});
+      else openEditExercise(entry.itemId,entry.exercise);
+    } else if (entry.meal.items && !displayPlannerMeal(draft,entry.itemId)) {
+      open({kind:'meal',meal:entry.meal});
+    } else openEditMeal(entry.itemId,entry.meal);
+  };
   const legacyTimeWarning = findFirstDuplicateTimeError(draft);
   const overlayOpen = Boolean(itemForm || subView || confirmClearDay);
+  // Keep the editor mounted while a banner opens the proposal. An unfinished
+  // exercise or meal exists only in this component until the user saves it.
+  const {inDetail} = React.useContext(ProposalOverlay);
+  const proposalBanner = useProposalOverlay(actions && !inDetail ? () => {} : undefined);
 
   const handleModalBack = () => {
     if (subView !== null) {
@@ -393,9 +443,24 @@ function TemplateDayEditor({
       ? itemForm.mode === 'add' ? 'Thêm bài tập' : 'Chi tiết bài tập'
       : itemForm.mode === 'add' ? 'Thêm bữa ăn' : 'Chi tiết bữa ăn'
     : '';
+  const context=(actions?'Lịch của tôi':templateName || 'Giáo án')+' · '+dayTitle;
+  const untimed=draft.exercises.filter(row=>!row.time && !draft.workoutSessions?.some(s=>s.id===row.sessionId));
+  const total=workoutGroups(draft).length;
+  const close=()=>open(undefined);
+  const apply=(next:PlannerDayDraft)=>{if(!actions?.frozen){remember(undefined);onChange(next);close();}};
+  if(copy && targets)return <CopySessionSheet source={draft} session={copy} targets={targets}
+    close={message=>{setCopy(undefined);notify(message);setMenuOpen(false);}}/>;
+  if(activity?.kind==='workout'){
+    const {session,legacy}=activity;
+    return <PlannerWorkoutSessionForm {...{day:draft,session,legacy,context,apply,close}}
+      remove={session?()=>remove({...draft,workoutSessions:draft.workoutSessions?.filter(s=>s.id!==session.id),
+        exercises:draft.exercises.filter(row=>row.sessionId!==session.id)}):undefined}/>;
+  }
+  if(activity?.kind==='meal')return <PlannerMealForm {...{day:draft,context,apply,close,suggestions}} meal={activity.meal}
+    remove={activity.meal?.itemId?()=>removeMealById(activity.meal!.itemId!):undefined}/>;
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={handleModalBack}>
+    <Modal visible={!actions || !inDetail} transparent animationType={actions?(motion?'slide':'none'):'fade'} onRequestClose={handleModalBack}>
       <View style={styles.sheetOverlayRoot}>
         <Pressable
           testID="gymstar-sheet-backdrop"
@@ -405,7 +470,7 @@ function TemplateDayEditor({
           style={StyleSheet.absoluteFill}
         />
 
-        <SafeAreaView style={styles.sheetSafeWrap} pointerEvents={overlayOpen ? 'none' : 'box-none'}>
+        <SafeAreaView style={[styles.sheetSafeWrap,actions && styles.dock]} pointerEvents={overlayOpen ? 'none' : 'box-none'}>
           <View
             accessibilityViewIsModal={!overlayOpen}
             accessibilityElementsHidden={overlayOpen}
@@ -413,30 +478,21 @@ function TemplateDayEditor({
             aria-modal={!overlayOpen}
             role="dialog"
             accessibilityLabel={dayTitle}
-            style={styles.daySheetCard}
+            style={actions?ui.sheet:styles.daySheetCard}
           >
-            <View style={styles.sheetHeader}>
-              <Text accessibilityRole="header" style={styles.sheetTitle}>
+            {actions && <View style={ui.handle}/>}
+            <View style={actions?ui.head:styles.sheetHeader}>
+              <Text accessibilityRole="header" style={actions?ui.headTitle:styles.sheetTitle}>
                 {dayTitle}
               </Text>
-              {dayHasPlan ? (
-                <Pressable
-                  testID="template-clear-day"
-                  accessibilityRole="button"
-                  accessibilityLabel={`Xóa toàn bộ kế hoạch ngày ${dayNumber}`}
-                  onPress={() => setConfirmClearDay(true)}
-                  style={styles.headerTrashBtn}
-                >
-                  <AppIcon name="trash" size={iconSize.small} color={palette.dangerText} />
-                  <Text style={styles.headerTrashText}>Xóa</Text>
-                </Pressable>
-              ) : null}
+              {actions ? <Text style={{color:c.violet,fontWeight:'600'}}>{actions.dirty?'Chưa lưu':actions.summary}</Text> :
+                dayHasPlan && <Choice id="day-options" label="•••" press={()=>setMenuOpen(!menuOpen)}/>}
               <Pressable
                 testID="gymstar-sheet-close"
                 accessibilityRole="button"
                 accessibilityLabel={`Đóng ${dayTitle}`}
                 onPress={saving ? () => {} : onClose}
-                style={styles.sheetCloseBtn}
+                style={actions?ui.icon:styles.sheetCloseBtn}
               >
                 <AppIcon name="close" color={colors.neutral[700]} size={22} />
               </Pressable>
@@ -444,185 +500,74 @@ function TemplateDayEditor({
 
             <ScrollView
               scrollEnabled={!overlayOpen}
-              contentContainerStyle={styles.sheetBody}
+              style={actions && {flexShrink:1}}
+              contentContainerStyle={actions?{paddingHorizontal:16,paddingVertical:6}:styles.sheetBody}
               keyboardShouldPersistTaps="handled"
             >
-              <View style={styles.form} testID="planner-day-editor">
-                <View style={styles.heading}>
-                  <Text style={styles.title}>Lịch trong ngày</Text>
-                  <AppButton
-                    testID="template-add-item"
-                    label="Thêm"
-                    icon="plus"
-                    variant="secondary"
-                    onPress={() => setMenuOpen(previous => !previous)}
-                  />
+              <View style={actions?undefined:styles.form} testID="planner-day-editor" pointerEvents={actions?.frozen?'none':'auto'}>
+                <Text style={ui.secondary}>{actions?'Lịch của tôi':templateName || 'Giáo án'}</Text>
+                {actions?.pending}
+                {!!notice && <Text accessibilityLiveRegion="polite">{notice}</Text>}
+                {menuOpen && !!targets?.keys.length && draft.workoutSessions?.map(session=>
+                  <Choice id={'copy-session-'+session.start} key={session.id} label={'Nhân bản buổi '+session.start} press={()=>setCopy(session)}/>)}
+                {menuOpen && <Choice id="template-clear-day" label="Xóa ngày" danger press={()=>setConfirmClearDay(true)}/>}
+                <View style={[ui.row,{paddingVertical:10}]}>
+                  {(['workout','meal'] as const).map(kind=>{
+                    const workout=kind==='workout',label=workout?'+ Buổi tập':'+ Bữa ăn',color=workout?c.violet:c.success;
+                    return <Pressable key={kind} accessibilityRole="button" accessibilityLabel={label} testID={'add-'+kind}
+                      disabled={actions?.frozen} onPress={()=>open({kind})}
+                      style={[ui.row,{flex:1,minHeight:50,padding:6,borderRadius:14,justifyContent:'center',backgroundColor:workout?c.soft:'#E5F7F0'}]}>
+                      <AppIcon name={workout?'workout':'nutrition'} color={color} size={18}/>
+                      <Text style={{color,fontWeight:'700',flexShrink:1}}>{label}</Text>
+                    </Pressable>;
+                  })}
                 </View>
-
-                {menuOpen ? (
-                  <View testID="template-add-menu" style={styles.choiceCard}>
-                    <Text style={styles.choiceTitle}>Chọn mục cần thêm</Text>
-                    <View style={styles.row}>
-                      <AppButton
-                        testID="template-add-choice-exercise"
-                        label="Bài tập"
-                        icon="workout"
-                        variant="secondary"
-                        onPress={openAddExercise}
-                        style={styles.flexBtn}
-                      />
-                      <AppButton
-                        testID="template-add-choice-meal"
-                        label="Bữa ăn"
-                        icon="nutrition"
-                        variant="secondary"
-                        onPress={openAddMeal}
-                        style={styles.flexBtn}
-                      />
-                    </View>
-                  </View>
-                ) : null}
-
-                {legacyTimeWarning ? (
+                {untimed.length>0 && <Choice label={'Đặt giờ cho '+untimed.length+' bài'} press={()=>open({kind:'workout',legacy:untimed})}/>}
+                {undo && <View style={ui.row}><Text style={ui.secondary}>Đã xóa hoạt động</Text>
+                  <Choice label="Hoàn tác" id="undo-activity" press={()=>apply(undo)}/></View>}
+                {!actions && legacyTimeWarning ? (
                   <Text testID="template-legacy-time-warning" accessibilityRole="alert" style={styles.errorText}>
                     {legacyTimeWarning}
                   </Text>
                 ) : null}
 
-                {confirmed}
-                {timeline.length === 0 && confirmed ? null : timeline.length === 0 ? (
-                  <Text testID="template-timeline-empty" style={styles.emptyNote}>Chưa có hoạt động nào trong ngày này.</Text>
+                {schedule && (timeline.length || schedule.occurrences.length) ? (
+                  <HomeScheduleTimeline {...schedule} plannedDay={draft}
+                    editor={{entries:timeline,edit:editEntry,errors:errors.items}} />
+                ) : timeline.length === 0 ? (
+                  <Text testID="template-timeline-empty" style={styles.emptyNote}>Chưa có lịch ăn và tập</Text>
                 ) : (
                   <View testID="template-timeline" style={styles.timeline}>
-                    {timeline.map((entry, idx) => {
-                      const isLast = idx === timeline.length - 1;
-                      const hasTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(entry.time);
-                      const cardError = errors.items[entry.itemId];
-
-                      return (
-                        <View key={entry.itemId} testID={`timeline-row-${entry.itemId}`} style={styles.timelineRow}>
-                          <View style={styles.timelineRail}>
-                            <Text testID={`timeline-time-${entry.itemId}`} style={[styles.timelineTime, !hasTime && styles.timelineUntimed]}>
-                              {hasTime ? entry.time : 'Chưa chọn giờ'}
-                            </Text>
-                            <View style={[styles.timelineDot, hasTime && styles.timelineDotTimed]} />
-                            {!isLast ? <View style={styles.timelineLine} /> : null}
-                          </View>
-
-                          {entry.kind === 'exercise' ? (
-                            <View
-                              style={[
-                                styles.timelineCard,
-                                styles.exerciseCard,
-                                cardError && styles.itemCardError,
-                                isLast && styles.timelineCardLast,
-                              ]}
-                            >
-                              <View style={styles.cardSplitRow}>
-                                <Pressable
-                                  testID={`timeline-card-${entry.itemId}`}
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`Chỉnh sửa bài tập ${entry.exercise.name || 'chưa đặt tên'}${hasTime ? `, lúc ${entry.time}` : ''}`}
-                                  onPress={() => openEditExercise(entry.itemId, entry.exercise)}
-                                  style={({ pressed }) => [styles.cardPressArea, pressed && styles.cardPressed]}
-                                >
-                                  <View style={styles.cardTitleWrap}>
-                                    <View style={styles.kindTag}>
-                                      <AppIcon name="workout" size={14} color={colors.brand[700]} />
-                                      <Text style={styles.kindTagText}>Bài tập</Text>
-                                    </View>
-                                    {(entry.exercise.source ?? (entry.exercise.id ? 'CATALOG' : 'CUSTOM')) === 'CATALOG' ? (
-                                      <Text style={styles.sourceTag}>Thư viện</Text>
-                                    ) : (
-                                      <Text style={styles.sourceTag}>Bài ngoài thư viện</Text>
-                                    )}
-                                  </View>
-                                  <Text style={styles.cardTitle}>
-                                    {entry.exercise.name || 'Bài tập chưa đặt tên'}
-                                    {entry.exercise.variantLabel ? ` (${entry.exercise.variantLabel})` : ''}
-                                  </Text>
-                                  <Text style={styles.cardMeta}>{formatTemplateExerciseMeta(entry.exercise)}</Text>
-                                  {cardError ? (
-                                    <Text testID={`item-error-${entry.itemId}`} accessibilityRole="alert" style={styles.errorText}>
-                                      {cardError}
-                                    </Text>
-                                  ) : null}
-                                </Pressable>
-
-                                <Pressable
-                                  testID={`remove-item-${entry.itemId}`}
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`Xóa ${entry.exercise.name}`}
-                                  onPress={() => removeExerciseById(entry.itemId)}
-                                  style={styles.iconBtn}
-                                >
-                                  <AppIcon name="trash" size={iconSize.small} color={palette.dangerText} />
-                                </Pressable>
-                              </View>
-                            </View>
-                          ) : (
-                            <View
-                              style={[
-                                styles.timelineCard,
-                                styles.mealCard,
-                                cardError && styles.itemCardError,
-                                isLast && styles.timelineCardLast,
-                              ]}
-                            >
-                              <View style={styles.cardSplitRow}>
-                                <Pressable
-                                  testID={`timeline-card-${entry.itemId}`}
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`Chỉnh sửa bữa ăn ${entry.meal.name.trim() || 'chưa đặt tên'}${hasTime ? `, lúc ${entry.time}` : ''}`}
-                                  onPress={() => openEditMeal(entry.itemId, entry.meal)}
-                                  style={({ pressed }) => [styles.cardPressArea, pressed && styles.cardPressed]}
-                                >
-                                  <View style={styles.cardTitleWrap}>
-                                    <View style={[styles.kindTag, styles.mealTag]}>
-                                      <AppIcon name="nutrition" size={14} color={colors.dashboard.energyText} />
-                                      <Text style={[styles.kindTagText, styles.mealTagText]}>Bữa ăn</Text>
-                                    </View>
-                                  </View>
-                                  <Text style={styles.cardTitle}>{entry.meal.name.trim() || 'Bữa ăn chưa đặt tên'}</Text>
-                                  {richPlannerMeal(draft, entry.itemId)?.items.length ? (
-                                    <MealPlanMealContent meal={richPlannerMeal(draft, entry.itemId)!}
-                                      showTitle={false} findings={draft.nutritionDay?.findings} />
-                                  ) : <Text style={styles.cardMeta}>
-                                    {entry.meal.food.trim() || 'Món ăn: Chưa nhập'}
-                                    {entry.meal.kcal ? ` · ${formatPlannedKcal(entry.meal.kcal)} kcal dự kiến` : ''}
-                                  </Text>}
-                                  {cardError ? (
-                                    <Text testID={`item-error-${entry.itemId}`} accessibilityRole="alert" style={styles.errorText}>
-                                      {cardError}
-                                    </Text>
-                                  ) : null}
-                                </Pressable>
-
-                                <Pressable
-                                  testID={`remove-item-${entry.itemId}`}
-                                  accessibilityRole="button"
-                                  accessibilityLabel={`Xóa ${entry.meal.name}`}
-                                  onPress={() => removeMealById(entry.itemId)}
-                                  style={styles.iconBtn}
-                                >
-                                  <AppIcon name="trash" size={iconSize.small} color={palette.dangerText} />
-                                </Pressable>
-                              </View>
-                            </View>
-                          )}
-                        </View>
-                      );
+                    {timeline.map(entry=>{
+                      const rich=entry.kind==='meal'?displayPlannerMeal(draft,entry.itemId):undefined;
+                      return <PlannerActivityRow key={entry.itemId} entry={entry} error={errors.items[entry.itemId]} edit={()=>editEntry(entry)}>
+                        {rich?.items.length?<MealPlanMealContent meal={rich} showTitle={false} findings={draft.nutritionDay?.findings}/>:undefined}
+                      </PlannerActivityRow>;
                     })}
                   </View>
                 )}
 
-                {saveError ? <Text accessibilityRole="alert" style={styles.errorText}>{saveError}</Text> : null}
-                {onSave ? <AppButton label="Lưu kế hoạch" loading={saving} onPress={onSave} /> : null}
               </View>
             </ScrollView>
+            {actions?.saved && <View style={[ui.row,{paddingHorizontal:16}]}>
+              {actions.move && <Pressable accessibilityRole="button" disabled={actions.frozen} onPress={actions.move} style={[ui.icon,ui.row]}>
+                <AppIcon name="calendar" color={c.violet} size={16}/>
+                <Text style={[ui.status,{color:c.violet}]}>Đổi ngày</Text>
+              </Pressable>}
+              <View style={ui.grow}/>
+              <Pressable testID="template-clear-day" accessibilityRole="button" disabled={actions.frozen}
+                accessibilityLabel={'Xóa toàn bộ kế hoạch ngày '+dayNumber} style={[ui.icon,ui.row]} onPress={()=>setConfirmClearDay(true)}>
+                <AppIcon name="trash" color={c.danger} size={16}/>
+                <Text style={[ui.status,{color:c.danger}]}>Xóa lịch ngày</Text>
+              </Pressable>
+            </View>}
+            {!actions && <View style={{padding:12}}><PlannerButton label="Xong ngày" onPress={onClose}/></View>}
+            {onSave && (actions?.dirty || saveError || saving) && <View style={{paddingHorizontal:16,paddingVertical:9,borderTopWidth:1,borderColor:c.line}}>
+              {saveError ? <Text accessibilityRole="alert" style={styles.errorText}>{saveError}</Text> : null}
+              <PlannerButton label={saveError && actions?.canSave?'Thử lại':'Lưu ngày '+shortDay(date)} busy={saving} disabled={actions && !actions.canSave} onPress={onSave}/>
+            </View>}
           </View>
         </SafeAreaView>
-
         {itemForm && subView === null ? (
           <View style={styles.overlayLayer}>
             <Pressable
@@ -636,34 +581,36 @@ function TemplateDayEditor({
               style={styles.keyboard}
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
-              <SafeAreaView style={styles.sheetSafeWrap} pointerEvents="box-none">
+              <SafeAreaView style={[styles.sheetSafeWrap,actions && styles.dock]} pointerEvents="box-none">
                 <View
                   testID="template-item-modal"
                   accessibilityViewIsModal
                   aria-modal
                   role="dialog"
                   accessibilityLabel={modalTitle}
-                  style={styles.floatingCard}
+                  style={actions?ui.sheet:styles.floatingCard}
                 >
-                  <View style={styles.sheetHeader}>
-                    <Text accessibilityRole="header" style={styles.sheetTitle}>{modalTitle}</Text>
+                  {actions && <View style={ui.handle}/>}
+                  <View style={actions?ui.head:styles.sheetHeader}>
+                    <Text accessibilityRole="header" style={actions?ui.headTitle:styles.sheetTitle}>{modalTitle}</Text>
                     <Pressable
                       testID="template-item-modal-close"
                       accessibilityRole="button"
                       accessibilityLabel={`Đóng ${modalTitle}`}
                       onPress={closeItemForm}
-                      style={styles.sheetCloseBtn}
+                      style={actions?ui.icon:styles.sheetCloseBtn}
                     >
                       <AppIcon name="close" color={colors.neutral[700]} size={22} />
                     </Pressable>
                   </View>
 
+                  {actions && <Text numberOfLines={1} style={[ui.secondary,{paddingHorizontal:16,flexShrink:0}]}>{shortDay(date)} · {actions.person.name}</Text>}
                   <ScrollView ref={formScroll} onContentSizeChange={() => {
                     if (revealFood.current) {
                       revealFood.current = false;
                       formScroll.current?.scrollToEnd({animated:false});
                     }
-                  }} contentContainerStyle={styles.floatingBody} keyboardShouldPersistTaps="handled">
+                  }} style={actions && {flexShrink:1}} contentContainerStyle={[styles.floatingBody,actions && {gap:10,paddingVertical:10}]} keyboardShouldPersistTaps="handled">
                     {itemForm.kind === 'exercise' ? (
                       <>
                         {itemForm.draft.source === 'CATALOG' && itemForm.draft.id ? (
@@ -693,6 +640,7 @@ function TemplateDayEditor({
                           />
                         </View>}
 
+                        {inlineError('name')}
                         <PlannerTimeTrigger
                           testID="form-time-trigger"
                           clearTestID="form-time-clear"
@@ -701,6 +649,7 @@ function TemplateDayEditor({
                           onPress={() => setSubView('time')}
                           onClear={() => updateExerciseForm({ time: '' })}
                         />
+                        {inlineError('time')}
 
                         <View style={styles.row}>
                           <PlannerField
@@ -721,6 +670,7 @@ function TemplateDayEditor({
                           />
                         </View>
 
+                        {inlineError('sets')}
                         <View style={styles.countAndUnitRow}>
                           <PlannerField
                             label={itemForm.draft.kind === 'reps' ? 'Số lần' : 'Thời gian (giây)'}
@@ -758,6 +708,7 @@ function TemplateDayEditor({
                           </View>
                         </View>
 
+                        {inlineError('count')}
                         <PlannerField
                           label="Thời gian nghỉ (giây)"
                           accessibilityLabel="Thời gian nghỉ giây"
@@ -766,6 +717,7 @@ function TemplateDayEditor({
                           numeric
                           onChange={restSeconds => updateExerciseForm({ restSeconds })}
                         />
+                        {inlineError('rest')}
                       </>
                     ) : (
                       <>
@@ -795,6 +747,7 @@ function TemplateDayEditor({
                           placeholder="Ví dụ: Bữa sáng"
                         />
 
+                        {inlineError('name')}
                         <PlannerTimeTrigger
                           testID="form-time-trigger"
                           clearTestID="form-time-clear"
@@ -803,6 +756,7 @@ function TemplateDayEditor({
                           onPress={() => setSubView('time')}
                           onClear={() => updateMealForm({ time: '' })}
                         />
+                        {inlineError('time')}
 
                         {foods.map((field, index) => {
                           const change = (patch: Partial<FoodEdit>) => { setFormError(null); setFoods(rows => rows.map(row =>
@@ -825,6 +779,7 @@ function TemplateDayEditor({
                             </View>
                           </View>;
                         })}
+                        {inlineError('food')}
                         <AppButton label="+ Thêm món ăn" variant="secondary" onPress={() => {
                           const row = newFood();
                           revealFood.current = true;
@@ -832,20 +787,25 @@ function TemplateDayEditor({
                         }} />
                       </>
                     )}
-
+                    {itemForm.itemId && <Choice label={itemForm.kind==='meal'?'Xóa bữa ăn':'Xóa bài'} danger press={()=>{
+                      if(itemForm.kind==='meal')removeMealById(itemForm.itemId!);else removeExerciseById(itemForm.itemId!);
+                      closeItemForm();
+                    }}/>}
                   </ScrollView>
                   <View style={{paddingHorizontal:16,paddingVertical:8}}>
-                    {formError ? (
+                    {formError && !errorAt ? (
                       <Text testID="item-form-error" accessibilityRole="alert" style={styles.errorText}>
                         {formError}
                       </Text>
                     ) : null}
 
+                    {actions?<PlannerButton testID="confirm-item-form"
+                      label={itemForm.kind==='meal'?'Lưu bữa ăn':itemForm.mode==='add'?'Thêm':'Lưu thay đổi'} onPress={submitItemForm}/>:
                     <AppButton
                       testID="confirm-item-form"
                       label={itemForm.kind === 'meal' ? 'Lưu bữa ăn' : itemForm.mode === 'add' ? 'Thêm' : 'Lưu thay đổi'}
                       onPress={submitItemForm}
-                    />
+                    />}
                   </View>
                 </View>
               </SafeAreaView>
@@ -862,7 +822,7 @@ function TemplateDayEditor({
               onPress={() => setSubView(null)}
               style={StyleSheet.absoluteFill}
             />
-            <SafeAreaView style={styles.sheetSafeWrap} pointerEvents="box-none">
+            <SafeAreaView style={[styles.sheetSafeWrap,actions && styles.dock]} pointerEvents="box-none">
               <View
                 testID="template-time-overlay"
                 accessibilityViewIsModal
@@ -872,7 +832,7 @@ function TemplateDayEditor({
                 style={[styles.floatingCard, {maxHeight:'100%'}]}
               >
                 <View style={[styles.sheetHeader, {paddingVertical: 4}]}>
-                  <Text accessibilityRole="header" style={styles.sheetTitle}>
+                  <Text accessibilityRole="header" style={actions?ui.headTitle:styles.sheetTitle}>
                     {itemForm.kind === 'exercise' ? 'Chọn giờ tập' : 'Chọn giờ ăn'}
                   </Text>
                   <Pressable
@@ -880,13 +840,13 @@ function TemplateDayEditor({
                     accessibilityRole="button"
                     accessibilityLabel={itemForm.kind === 'exercise' ? 'Đóng Chọn giờ tập' : 'Đóng Chọn giờ ăn'}
                     onPress={() => setSubView(null)}
-                    style={styles.sheetCloseBtn}
+                    style={actions?ui.icon:styles.sheetCloseBtn}
                   >
                     <AppIcon name="close" color={colors.neutral[700]} size={22} />
                   </Pressable>
                 </View>
 
-                <PlannerTimeSelector
+                <PlannerTimeSelector explicit
                   initialValue={itemForm.draft.time}
                   getConflict={candidate => findDuplicateTimeConflict(draft, candidate, itemForm.itemId)}
                   onCommit={nextTime => {
@@ -931,10 +891,10 @@ function TemplateDayEditor({
         {confirmClearDay ? (
           <TemplateDayDeleteConfirmation
             day={dayNumber}
-            dayLabel={deleteDayLabel}
+            dayLabel={(deleteDayLabel || 'ngày '+dayNumber)+' ('+total+' buổi tập, '+draft.meals.length+' bữa ăn)'}
             onCancel={() => setConfirmClearDay(false)}
             onConfirm={() => {
-              if (onDelete) { setConfirmClearDay(false); onDelete(); return; }
+              if (clearRequest?.commit) { setConfirmClearDay(false); clearRequest.commit(); return; }
               onChange(emptyTemplatePlannerDay());
               setConfirmClearDay(false);
               setMenuOpen(false);
@@ -942,14 +902,18 @@ function TemplateDayEditor({
             }}
           />
         ) : null}
+        {proposalBanner}
       </View>
     </Modal>
   );
 }
 
-export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, onChange, onClose, onLibrary, onManage, onSave, onDelete, saving = false, saveError, template = false, timeline = false, confirmed }: {
+type DaySchedule = Omit<React.ComponentProps<typeof HomeScheduleTimeline>, 'editor' | 'plannedDay'>;
+
+export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, onChange, onClose, onLibrary, onManage, onSave, onDelete, saving = false, saveError, template = false, timeline = false, schedule, actions, templateName,suggestions,targets }: {
+  actions?:DayActions; templateName?:string;suggestions?:PlannerFood[];targets?:CopyTargets;
   date: string; dayTitleLabel?: string; deleteDayLabel?: string; draft: PlannerDayDraft; onChange: (draft: PlannerDayDraft) => void; onClose: () => void; onLibrary: () => void; onManage: () => void;
-  confirmed?: React.ReactNode;
+  schedule?: DaySchedule;
   onSave?: () => void; saving?: boolean; saveError?: string | null; template?: boolean;
   timeline?: boolean; onDelete?: () => void;
 }) {
@@ -969,7 +933,7 @@ export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, o
         onClose={onClose}
         saving={saving}
         saveError={saveError}
-        confirmed={confirmed}
+        schedule={schedule} actions={actions} templateName={templateName} suggestions={suggestions} targets={targets}
         onSave={timeline ? onSave : undefined}
         onDelete={onDelete}
       />
@@ -1000,7 +964,7 @@ export function PlannerDayEditor({ date, dayTitleLabel, deleteDayLabel, draft, o
       <AppButton label="Lưu vào kho giáo án" variant="secondary" disabled={saving} onPress={onLibrary} />
       <AppButton label="Quản lý lịch tập đã lưu" variant="secondary" onPress={onManage} />
       <AppButton label="Bỏ bản soạn ngày này" variant="secondary" onPress={() => setDiscard(true)} />
-      {discard ? <View accessibilityRole="alert" style={styles.card}><Text style={styles.note}>Bỏ bản soạn? Lịch đã lưu và nhật ký được giữ nguyên.</Text><View style={styles.row}><AppButton label="Giữ lại" variant="secondary" onPress={() => setDiscard(false)} /><AppButton label="Bỏ bản soạn" onPress={() => { onChange({ title: '', workoutTime: '', exercises: [], meals: draft.meals.map(row => ({ ...row, food: '', time: '', kcal: '' })) }); setDiscard(false); }} /></View></View> : null}
+      {discard ? <View accessibilityRole="alert" style={styles.card}><Text style={styles.note}>Bỏ bản soạn? Lịch đã lưu được giữ nguyên.</Text><View style={styles.row}><AppButton label="Giữ lại" variant="secondary" onPress={() => setDiscard(false)} /><AppButton label="Bỏ bản soạn" onPress={() => { onChange({ title: '', workoutTime: '', exercises: [], meals: draft.meals.map(row => ({ ...row, food: '', time: '', kcal: '' })) }); setDiscard(false); }} /></View></View> : null}
     </View>
   </GymStarSheet>;
 }
@@ -1039,6 +1003,7 @@ export const plannerStyles = StyleSheet.create({
   segmentText: { ...typography.label, color: palette.textPrimary },
   segmentTextActive: { color: palette.textOnPrimary },
   sheetOverlayRoot: { flex: 1, backgroundColor: '#25203880', justifyContent: 'center', alignItems: 'center' },
+  dock:{justifyContent:'flex-end',padding:0},
   sheetSafeWrap: { flex: 1, width: '100%', justifyContent: 'center', alignItems: 'center', padding: 12 },
   daySheetCard: { width: '100%', maxWidth: 420, maxHeight: '90%', borderRadius: 26, overflow: 'hidden', backgroundColor: colors.neutral[0] },
   sheetHeader: { padding: 16, flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderColor: colors.neutral[200] },

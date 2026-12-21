@@ -1,10 +1,13 @@
+import {Reveal} from './MotionSurface';
+import {PhotoViewer,photoSize,type PhotoOrigin} from './PhotoViewer';
+import { templateSubtitle } from '@/features/daily-diary/templatePeriod';
 import { SharedMeasurements } from './SharedMeasurements';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { MessageSelectionContext, MessageContentAction } from './MessageBubble';
 import {
   ActivityIndicator,
   AppState,
-  Dimensions,
+  Dimensions,useWindowDimensions,
   Image,
   Platform,
   StyleSheet,
@@ -35,7 +38,7 @@ export { SharedSnapshotView as SnapshotSections } from "./SharedSnapshotView";
 
 export function ChatContentCard(props: React.ComponentProps<typeof ContentCard>) {
   if (props.revoked) return <Text style={s.meta}>Nội dung đã được thu hồi</Text>;
-  if (props.kind === "VOICE") return <ChatVoicePlayer target={props.target} id={props.id} mine={props.mine} />;
+  if (props.kind === "VOICE") return <ChatVoicePlayer quoted={props.quoted} preview={props.preview} target={props.target} id={props.id} mine={props.mine} />;
   return <ContentCard key={props.id} {...props} />;
 }
 function ContentCard({
@@ -48,6 +51,7 @@ function ContentCard({
   senderName,
   compact,
   initialOpen,
+  quoted,preview,onCoverChange,
 }: {
   target: Target;
   id: string;
@@ -58,7 +62,13 @@ function ContentCard({
   senderName?: string;
   compact?: boolean;
   initialOpen?: boolean;
+  quoted?:boolean;
+  preview?:(id:string,uri?:string,label?:string)=>void;
+  onCoverChange?: (active: boolean) => void;
 }) {
+  const {width}=useWindowDimensions();
+  const [origin,setOrigin]=useState<PhotoOrigin>();
+  const [size,setSize]=useState({width:200,height:150});
   const { channel, thread, live } = target;
   const selected = React.useContext(MessageSelectionContext);
   const [open, setOpen] = useState(!!initialOpen),
@@ -69,6 +79,11 @@ function ContentCard({
     [retry, setRetry] = useState(0),
     [busy, setBusy] = useState(false),
     [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    if (!open || !onCoverChange) return;
+    onCoverChange(true);
+    return () => onCoverChange(false);
+  }, [open, onCoverChange]);
   const [visible, setVisible] = useState(false);
   const node = useRef<React.ElementRef<typeof View>>(null),
     lock = useRef(false),
@@ -77,7 +92,7 @@ function ContentCard({
   const media = kind === "PHOTO" || kind === "VOICE",
     gone = removed || revoked;
   useEffect(() => {
-    if (gone || visible) return;
+    if (gone || visible || quoted) return;
     if (Platform.OS !== "web") {
       let watching = true;
       const timer = setInterval(() => {
@@ -100,7 +115,8 @@ function ContentCard({
     });
     if (node.current) observer.observe(node.current as unknown as Element);
     return () => observer.disconnect();
-  }, [live, visible, gone]);
+  }, [live, visible, gone,quoted]);
+  const loadContent=!!(visible||quoted);
   useFocusEffect(
     useCallback(() => {
       active.current = true;
@@ -134,7 +150,7 @@ function ContentCard({
           checking = false;
         }
       };
-      if (!gone && (open || visible))
+      if (!gone && (open || loadContent))
         void (async () => {
           setError("");
           setUri("");
@@ -180,7 +196,7 @@ function ContentCard({
         setUri("");
         setDetail(null);
       };
-    }, [channel, thread, live, id, gone, kind, media, open, visible, retry]),
+    }, [channel, thread, live, id, gone, kind, media, open, loadContent, retry]),
   );
   const allowed = () => active.current && live();
   const download = async () => {
@@ -220,6 +236,17 @@ function ContentCard({
       if (allowed()) setBusy(false);
     }
   };
+  useEffect(()=>{
+    if(!uri || compact || Platform.OS!=='web')return;
+    let active=true;
+    Image.getSize(uri,(w,h)=>{if(active && w && h)setSize({width:w,height:h});},()=>{});
+    return ()=>{active=false;};
+  },[uri,compact]);
+  const titlePreview=detail?.snapshot?.template?.name;
+  useEffect(()=>{
+    preview?.(id,uri||undefined,titlePreview);
+    return ()=>preview?.(id);
+  },[preview,id,uri,titlePreview]);
   if (gone) return <Text style={s.meta}>Nội dung đã được thu hồi</Text>;
   const title =
     kind === "PHOTO"
@@ -227,33 +254,44 @@ function ContentCard({
       : kind === "VOICE"
         ? "Tin nhắn âm thanh"
         : kind === "PLAN"
-          ? "Lịch được chia sẻ"
-          : "Chỉ số được chia sẻ";
-  const openContent = () => setOpen(true);
+          ? "Giáo án được chia sẻ"
+          : "Số đo được chia sẻ";
+  const openContent = () => {
+    // The focus effect revokes the thumbnail URL before loading the viewer copy.
+    if(kind==='PHOTO'){
+      setOrigin(undefined);
+      node.current?.measureInWindow?.((x,y,width,height)=>setOrigin({x,y,width,height}));
+      setUri('');
+    }
+    setOpen(true);
+  };
   const time =
     detail && Number.isFinite(Date.parse(detail.sharedAt))
       ? new Date(detail.sharedAt)
       : null;
   return (
-    <View ref={node} style={s.content}>
+    <View ref={node} style={[s.content,kind==='PHOTO'?{minWidth:0,alignSelf:mine?'flex-end':'flex-start'}:{width:Math.min(310,(width-32)*0.77)}]}>
       {kind === "PHOTO" ? (
         <MessageContentAction
           accessibilityRole="button"
           accessibilityLabel="Mở ảnh đã nhận"
           onPress={openContent}
-          style={[s.thumbnail, compact && {width:124,height:124,overflow:"hidden"}, selected && { backgroundColor: colors.brand[100] }]}
+          style={[s.thumbnail,photoSize(size.width,size.height,width),uri && {backgroundColor:"transparent"}, compact && {width:124,height:124,overflow:"hidden"}, selected && { backgroundColor: colors.brand[100] }]}
         >
           {uri ? (
-            <Image
+            <Reveal key={uri} duration={180} style={s.image}>
+            <Image fadeDuration={0}
               accessibilityLabel="Ảnh thu nhỏ"
+              onLoad={({nativeEvent:{source}})=>{if(source?.width && source.height)setSize({width:source.width,height:source.height});}}
               onError={() => {
                 setUri("");
                 setError("Không giải mã được ảnh. Hãy thử tải lại.");
               }}
               source={{ uri }}
               resizeMode={compact ? "cover" : "contain"}
-              style={compact ? {width:124,height:124} : s.image}
+              style={s.image}
             />
+            </Reveal>
           ) : error ? (
             <Text style={s.meta}>Ảnh chưa tải được</Text>
           ) : visible ? (
@@ -268,9 +306,16 @@ function ContentCard({
           accessibilityRole="button"
           accessibilityLabel={kind === "PLAN" ? "Xem lịch" : "Xem chỉ số"}
           onPress={openContent}
-          style={[s.card, selected && { backgroundColor: colors.brand[100] }]}
+          style={[s.card, kind==="METRICS"?{backgroundColor:"#ECF9F5",borderColor:"#CCEDE5"}:{backgroundColor:"#EEF3FF"}, selected && { backgroundColor: colors.brand[100] }]}
         >
-          <Text style={s.title}>{kind === "PLAN" ? detail?.snapshot?.template?.name ?? title : title}</Text>
+          <View style={{flexDirection:'row',gap:6,alignItems:'center'}}>
+            <AppIcon name={kind==='PLAN'?'calendar':'measurement'} size={18} color={colors.brand[600]}/>
+            <Text style={s.link}>{kind === 'PLAN' ? 'Giáo án' : 'Số đo cơ thể'}</Text>
+          </View>
+          {kind==='PLAN' && detail?.snapshot?.template && <>
+            <Text style={s.title}>{detail.snapshot.template.name}</Text>
+            <Text style={s.meta}>{templateSubtitle(detail.snapshot.template)}</Text>
+          </>}
           {detail?.snapshot && kind === "METRICS" ? <SharedMeasurements snapshot={detail.snapshot} compact /> : null}
           {detail?.snapshot && kind === "PLAN" && !detail.snapshot.template ? (
             <Text style={s.meta}>{snapshotSummary(detail.snapshot)}</Text>
@@ -293,7 +338,9 @@ function ContentCard({
           <Text style={s.link}>Thử tải lại</Text>
         </MessageContentAction>
       ) : null}
-      {open ? (
+      {open && kind==="PHOTO" && !error ? <PhotoViewer origin={origin} busy={busy} uri={uri} close={()=>{setUri("");setOpen(false);}} fail={()=>setError("Không giải mã được ảnh.")}>
+        {detail && <AppButton label="Tải ảnh" variant="secondary" loading={busy} disabled={busy} onPress={()=>void download()}/>}
+      </PhotoViewer> : open ? (
         <GymStarSheet
           title={title}
           onClose={() => {
@@ -316,16 +363,6 @@ function ContentCard({
               onPress={() => setRetry((x) => x + 1)}
             />
           ) : null}
-          {kind === "PHOTO" && uri ? (
-            <Image
-              accessibilityLabel="Ảnh trong cuộc trò chuyện"
-              resizeMode="contain"
-              source={{ uri }}
-              onError={() => setError("Không giải mã được ảnh.")}
-              style={{ width: "100%", height: 360 }}
-            />
-          ) : null}
-
           {media && detail ? (
             <AppButton
               label="Tải ảnh"
@@ -390,7 +427,7 @@ const s = StyleSheet.create({
     width: 200,
     maxWidth: "100%",
     height: 150,
-    borderRadius: 14,
+    borderRadius: 18,
     overflow: "hidden",
     backgroundColor: colors.neutral[100],
     alignItems: "center",

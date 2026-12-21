@@ -287,8 +287,8 @@ public class PlanRangeDomainValidator {
                 addFinding(findings, "WF22-RANGE-005", FindingSeverity.NEEDS_INPUT,
                         "WF22_EXISTING_WORKOUT_ON_DATE_TIME_UNKNOWN",
                         dateStr, "day", null, "futureSchedule:" + dateStr,
-                        "Ngày " + dateStr + " đã có Planned Workout trên lịch; bản nháp chưa có giờ bắt đầu/thời lượng cụ thể nên chưa thể kết luận không xung đột.",
-                        "Kiểm tra và chọn giờ tập phù hợp khi Apply mà không tự ý sửa lịch đang hoạt động.");
+                        "Ngày " + d.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " bạn đã có buổi tập. Mình chưa đủ thông tin để loại trừ trùng giờ. Bạn muốn đổi ngày tập hay xem lại bản nháp?",
+                        "Kiểm tra giờ và thời lượng của hai buổi trước khi áp dụng. Lịch hiện tại vẫn được giữ nguyên.");
             }
 
             // Day supervision check

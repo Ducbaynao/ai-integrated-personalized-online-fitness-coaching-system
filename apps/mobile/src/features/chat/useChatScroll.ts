@@ -1,6 +1,7 @@
+import {chatMotionEnabled} from './MotionSurface';
 import { emitChatDiagnostic } from './chatDiagnostics';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Platform, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView, type View, type ViewStyle } from 'react-native';
+import { Keyboard, Platform, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollView, type View, type ViewStyle } from 'react-native';
 
 const BOTTOM_THRESHOLD_PX = 48;
 const HISTORY_THRESHOLD_PX = 160;
@@ -85,10 +86,16 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     atBottom.current = false;
     const viewport = Platform.OS === 'web' ? await measure(scrollRef.current) : null;
     if (viewport) {
-      const measured = await Promise.all(current.current.ids.map(async id => ({ id, rect: await measure(nodes.current.get(id)) })));
-      const first = measured.filter(row => row.rect && row.rect.y + row.rect.height > viewport.y + 1
-        && row.rect.y < viewport.y + viewport.height).sort((a, b) => a.rect!.y - b.rect!.y)[0];
-      if (first?.rect) anchor.current = { id: first.id, y: first.rect.y };
+      // Rows are laid out in chronological order. Stop at the first visible row
+      // instead of measuring the entire history on each prepend.
+      for(const id of current.current.ids){
+        const rect=await measure(nodes.current.get(id));
+        if(!alive.current){fetchingOlder.current=false;return;}
+        if(rect && rect.y+rect.height>viewport.y+1 && rect.y<viewport.y+viewport.height){
+          anchor.current={id,y:rect.y};
+          break;
+        }
+      }
     }
     let resume = false;
     try {
@@ -132,6 +139,23 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     atBottom.current = false;
   }, []);
 
+  const rememberPosition = useCallback(async(id:string)=>{
+    const [item,view]=await Promise.all([measure(nodes.current.get(id)),measure(scrollRef.current)]);
+    return item && view ? item.y-view.y : undefined;
+  },[]);
+  const jumpToMessage = useCallback(async (id:string,offset?:number)=>{
+    anchor.current=null;
+    restoring.current++;
+    inspectMessage(id);
+    const node=nodes.current.get(id);
+    const [item,view]=await Promise.all([measure(node),measure(scrollRef.current)]);
+    if (!item || !view || !alive.current || node!==nodes.current.get(id)) return;
+    const viewport=scrollRef.current as (typeof scrollRef.current & {scrollTop?:number});
+    const y=Math.max(0,(viewport?.scrollTop??scrollY.current)+item.y-view.y-(offset??view.height/4));
+    programmaticY.current=y;
+    scrollRef.current?.scrollTo({y,animated:false});
+  },[inspectMessage]);
+
   const scrollToBottom = useCallback((animated = true) => {
     anchor.current = null; restoring.current++;
     legacyAnchor.current = null;
@@ -139,13 +163,21 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     atBottom.current = true;
     setHasNewMessages(false);
     emitChatDiagnostic('SCROLL_REQUEST', { scrollY: scrollY.current });
-    scrollRef.current?.scrollToEnd({ animated });
+    scrollRef.current?.scrollToEnd({ animated: animated && chatMotionEnabled() });
   }, []);
 
   const beginUserScroll = useCallback(() => { initialPin.current = false; userScrolled.current = true; inspecting.current = false; }, []);
   const onLayout = useCallback(() => {
     if (!inspecting.current && (initialPin.current || atBottom.current)) scrollRef.current?.scrollToEnd({ animated: false });
   }, []);
+  useEffect(()=>{
+    if(Platform.OS==='web')return;
+    const willChange=Platform.OS==='ios'?Keyboard.addListener('keyboardWillChangeFrame',event=>{
+      if(chatMotionEnabled() && !inspecting.current && atBottom.current)Keyboard.scheduleLayoutAnimation?.(event);
+    }):undefined;
+    const shown=Keyboard.addListener('keyboardDidShow',onLayout);
+    return ()=>{willChange?.remove();shown?.remove();};
+  },[onLayout]);
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const previousY = scrollY.current, y = Math.max(0, contentOffset.y);
@@ -212,7 +244,7 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     if (!appended) return;
     if (atBottom.current && !fetchingOlder.current && !anchor.current) {
       emitChatDiagnostic('SCROLL_INCOMING', { scrollY: scrollY.current });
-      scrollRef.current?.scrollToEnd({ animated: true });
+      scrollRef.current?.scrollToEnd({ animated: chatMotionEnabled() });
     }
     else setHasNewMessages(true);
   }, [orderedMessageIds]);
@@ -223,7 +255,7 @@ export function useChatScroll(orderedMessageIds: readonly string[], pagination?:
     }
   }, [beginUserScroll]);
 
-  return { onLayout, onHistoryKeyDown, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, markLoadingOlder,
+  return { rememberPosition, jumpToMessage, onLayout, onHistoryKeyDown, beginUserScroll, scrollRef, hasNewMessages, onScroll, onContentSizeChange, scrollToBottom, registerMessage, inspectMessage, retryOlder, markLoadingOlder,
     historyScrollStyle: Platform.OS === 'web' ? manualAnchorStyle : undefined,
     maintainVisibleContentPosition: Platform.OS === 'web' ? undefined : { minIndexForVisible: 1 },
   };

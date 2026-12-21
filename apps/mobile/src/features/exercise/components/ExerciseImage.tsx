@@ -15,6 +15,7 @@ interface Props {
   mediaId?: string;
   available?: boolean;
   compact?: boolean;
+  miniature?: React.ReactNode;
   tile?: boolean;
   isDark?: boolean;
 }
@@ -23,7 +24,7 @@ const sessionKey = () => {
   return `${binding.authEpoch}:${binding.capabilityEpoch}`;
 };
 
-export function ExerciseImage({ exerciseId, name, mediaId, available = true, compact = false, tile = false, isDark = false }: Props) {
+export function ExerciseImage({ exerciseId, name, mediaId, miniature, available = true, compact = false, tile = false, isDark = false }: Props) {
   const colors = getSemanticColors(isDark);
   const session = useSyncExternalStore(subscribeAuthSession, sessionKey, sessionKey);
   const [attempt, retry] = useState(0);
@@ -51,10 +52,12 @@ export function ExerciseImage({ exerciseId, name, mediaId, available = true, com
     return () => { mounted = false; abort.abort(); if (local) releaseExerciseImage(local); };
   }, [available, foreground, exerciseId, mediaId, session, attempt, key]);
 
+  if(miniature && (!foreground || !available || !current?.uri || current.error))return <>{miniature}</>;
   return (
     <View testID={`exercise-image-${mediaId ?? exerciseId}`} style={[
       styles.frame, compact ? styles.compact : tile ? styles.tile : !available || current?.missing || current?.error ? styles.missing : styles.large,
       { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
+      !!miniature && {width:46,height:46},
     ]}>
       {available && foreground && current?.uri && !current.error ? (
         <Image source={{ uri: current.uri }} style={[StyleSheet.absoluteFill, tile && styles.tileInset]} contentFit="contain"

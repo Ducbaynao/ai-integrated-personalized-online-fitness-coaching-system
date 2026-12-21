@@ -1,3 +1,4 @@
+import { Reveal } from './MotionSurface';
 import { emitChatDiagnostic, useChatDiagnosticTrace } from './chatDiagnostics';
 import { resolveDiaryTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -54,9 +55,10 @@ export function ChatContentComposer({
   onInsertEmoji,
   ensureThread,
   onThreadResolved,
-  onPhotoDraftChange,
+  onPhotoDraftChange, onCoverChange,
   onPickDocument,
   onOpenResources,
+  onWorkout, trainer,
   legacyTools,
   disabled: parentDisabled = false,
   plusAccessibilityLabel = "Đính kèm và chia sẻ",
@@ -69,8 +71,11 @@ export function ChatContentComposer({
   onInsertEmoji?: (emoji: string) => void;
   ensureThread?: () => Promise<string>;
   onThreadResolved?: (threadId: string) => void;
+  onCoverChange?: (active: boolean) => void;
   onPhotoDraftChange?: (active: boolean) => void;
   onPickDocument?: () => void;
+  onWorkout?: () => void;
+  trainer?: boolean;
   onOpenResources?: () => void;
   legacyTools?: () => void;
   disabled?: boolean;
@@ -84,6 +89,11 @@ export function ChatContentComposer({
   const [sheet, setSheet] = useState<ModalSheet>(null);
   const [captureOpen, setCaptureOpen] = useState(false);
   const [error, setError] = useState("");
+  const covered = !!sheet || captureOpen;
+  useEffect(() => {
+    onCoverChange?.(covered);
+    return () => onCoverChange?.(false);
+  }, [covered, onCoverChange]);
   const [captureError, setCaptureError] = useState("");
   const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<MediaDraft[]>([]);
@@ -97,6 +107,12 @@ export function ChatContentComposer({
   const beginPicker = useChatPhotoPickerActivity();
   const traceKind = target.channel === 'COACHING' ? 'COACHING' : group ? 'GROUP' : 'SOCIAL';
   const generation = useRef(0);
+  const [metricsSent, setMetricsSent] = useState(false);
+  useEffect(() => {
+    if (!metricsSent) return;
+    const timer = setTimeout(() => setMetricsSent(false), 2200);
+    return () => clearTimeout(timer);
+  }, [metricsSent]);
 
   // A newly opened coaching thread can appear in the inbox during a batch.
   // Keep ownership of the remaining files and command keys through retries.
@@ -114,6 +130,7 @@ export function ChatContentComposer({
 
   const clear = useCallback(() => {
     emitChatDiagnostic('COMPOSER_CLEAR', {}, 'COMPOSER');
+    setMetricsSent(false);
     generation.current++;
     finishPicker.current?.(true);
     finishPicker.current = undefined;
@@ -365,12 +382,14 @@ export function ChatContentComposer({
     setPanel(null);
   };
 
+  const [typing, setTyping] = useState(false);
   const renderedEntry =
     React.isValidElement(entry)
       ? React.cloneElement(
           entry as React.ReactElement<{
             onEmoji?: () => void;
             onFocus?: () => void;
+            onBlur?: () => void;
           }>,
           {
             ...(onInsertEmoji
@@ -383,15 +402,24 @@ export function ChatContentComposer({
                   },
                 }
               : {}),
-            onFocus: collapseInlinePanels,
+            onFocus: () => {setTyping(true);collapseInlinePanels();},
+            onBlur: () => setTyping(false),
           },
         )
       : entry;
 
-  const sheetTitle = sheet === "PLAN" ? "Chia sẻ giáo án" : "Chia sẻ chỉ số";
+  const sheetTitle = sheet === "PLAN" ? "Chia sẻ giáo án" : "Chia sẻ số đo";
 
   return (
     <View style={s.root}>
+      {metricsSent && !panel && !sheet && (
+        <View pointerEvents="none" style={s.notice}>
+          <Reveal y={6} style={s.noticeBody}>
+            <AppIcon name="tick" color="#12634E" size={16} />
+            <Text accessibilityRole="alert" style={s.noticeText}>Đã gửi số đo</Text>
+          </Reveal>
+        </View>
+      )}
       <View testID="chat-composer-row" style={s.composerRow}>
         <Tool
           testID="chat-plus-button"
@@ -401,6 +429,7 @@ export function ChatContentComposer({
           busy={busy || disabled}
           onPress={togglePlusPanel}
         />
+        {!typing && panel !== "plus" && <>
         <Tool
           testID="chat-camera-button"
           icon="camera"
@@ -416,6 +445,7 @@ export function ChatContentComposer({
           busy={busy || disabled}
           onPress={togglePhotoPanel}
         />
+        </>}
         {renderedEntry}
       </View>
 
@@ -428,28 +458,17 @@ export function ChatContentComposer({
       {panel === "plus" ? (
         <View testID="chat-plus-tray" style={s.tray}>
           <View style={s.tileGrid}>
-            <TrayTile
-              testID="plus-tile-plan"
-              icon="calendar"
-              label="Giáo án"
-              accessibilityLabel="Chia sẻ giáo án"
-              disabled={busy || disabled}
-              onPress={() => {
-                setPanel(null);
-                setSheet("PLAN");
-              }}
-            />
-            <TrayTile
-              testID="plus-tile-metrics"
-              icon="measurement"
-              label="Chỉ số"
-              accessibilityLabel="Chia sẻ chỉ số"
-              disabled={busy || disabled}
-              onPress={() => {
-                setPanel(null);
-                setSheet("METRICS");
-              }}
-            />
+            {(trainer ? ['workout','plan','photo','metrics'] : ['metrics','workout','photo','plan']).map(kind=>{
+              const locked = busy || disabled;
+              const choose = (next:()=>void)=>()=>{setPanel(null);next();};
+              switch(kind){
+                case 'workout': return onWorkout ? <TrayTile key={kind} testID="plus-tile-workout" icon="workout" label="Buổi tập" accessibilityLabel="Chia sẻ buổi tập" disabled={locked} onPress={choose(onWorkout)}/> : null;
+                case 'metrics': return <TrayTile key={kind} testID="plus-tile-metrics" icon="measurement" label="Số đo của tôi" accessibilityLabel="Chia sẻ số đo" disabled={locked} onPress={choose(()=>setSheet("METRICS"))}/>;
+                case 'photo': return <TrayTile key={kind} testID="plus-tile-photo" icon="photo" label="Ảnh" disabled={locked} onPress={togglePhotoPanel}/>;
+                default: return <TrayTile key={kind} testID="plus-tile-plan" icon="calendar" label="Giáo án" accessibilityLabel="Chia sẻ giáo án" disabled={locked} onPress={choose(()=>setSheet("PLAN"))}/>;
+              }
+            })}
+            <TrayTile testID="plus-tile-camera" icon="camera" label="Máy ảnh" disabled={busy || disabled} onPress={openCameraCapture}/>
             {onPickDocument ? (
               <TrayTile
                 testID="plus-tile-document"
@@ -538,6 +557,7 @@ export function ChatContentComposer({
             }
             done={() => {
               clear();
+              if (sheet === "METRICS") setMetricsSent(true);
               refresh();
             }}
           />
@@ -626,6 +646,10 @@ function TrayTile({
 }
 
 const s = StyleSheet.create({
+  notice: { position: 'absolute', bottom: '100%', alignSelf: 'center', paddingBottom: 8 },
+  noticeBody: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 18,
+    paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.success[100] },
+  noticeText: { ...typography.label, color: '#12634E' },
   root: {
     backgroundColor: colors.neutral[50],
   },
@@ -668,8 +692,8 @@ const s = StyleSheet.create({
   },
   tile: {
     flexGrow: 1,
-    flexBasis: 60,
-    maxWidth: 100,
+    flexBasis: "23%",
+    maxWidth: "32%",
     minHeight: 80,
     alignItems: "center",
     gap: 6,

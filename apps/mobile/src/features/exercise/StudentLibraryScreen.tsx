@@ -18,7 +18,7 @@ import { getExerciseCatalogErrorCopy, isExerciseAccessError } from './exerciseMe
 import { ExerciseFilterModal } from './components/ExerciseFilterModal';
 
 /** Browse presentation only: the workout picker retains its existing catalog content. */
-export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { contentBottomInset?: number; onBack?: () => void }) {
+export function StudentLibraryScreen({ contentBottomInset = 0, onBack, planner }: { planner?:Record<string,string>; contentBottomInset?: number; onBack?: () => void }) {
   const router = useRouter();
   const low = useWindowDimensions().height <= 540;
   const tabShell = useStudentTabShell();
@@ -83,7 +83,7 @@ export function StudentLibraryScreen({ contentBottomInset = 0, onBack }: { conte
   return <SafeAreaView edges={['top']} style={styles.root}>
     <FlatList ref={list} testID="library-grid" data={blocked ? [] : items} numColumns={1} keyExtractor={item => item.id} contentContainerStyle={[styles.content, { paddingBottom: resolvedBottomInset + spacing.xl }]} keyboardShouldPersistTaps="handled" ListHeaderComponent={header}
       refreshControl={<RefreshControl refreshing={catalog.isRefetching && !catalog.isFetchingNextPage} onRefresh={() => { void catalog.refetch(); }} tintColor={palette.primary} />}
-      renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { exerciseId: item.id } } as never)} style={styles.tile}>
+      renderItem={({ item }) => <Pressable testID={'library-item-' + item.id} accessibilityRole="button" accessibilityLabel={item.name} accessibilityHint="Mở chi tiết bài tập" onPress={() => router.push({ pathname: '/(app)/exercises/[exerciseId]', params: { ...planner,exerciseId: item.id } } as never)} style={styles.tile}>
         <View testID={'library-media-' + item.id} accessibilityLabel={item.mediaAvailable ? 'Ảnh minh họa ' + item.name : 'Ảnh bài tập chưa khả dụng'}><ExerciseImage exerciseId={item.id} name={item.name} available={item.mediaAvailable} compact /></View>
         <View style={styles.tileCopy}><Text numberOfLines={2} style={styles.tileName}>{item.name}</Text><Text numberOfLines={2} style={styles.muted}>{[...item.primaryMuscles, ...(item.equipment ?? [])].map(row => row.name).join(' · ') || 'Chưa có nhóm cơ'}</Text></View>
         <Text style={styles.muted}>›</Text>

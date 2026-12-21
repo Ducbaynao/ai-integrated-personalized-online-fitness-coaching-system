@@ -44,11 +44,9 @@ tags:
   - name: Workout Execution
     description: Student-owned workout execution, actual set logging, terminal outcomes, and authority-scoped history.
   - name: Basic Nutrition
-    description: Student-owned user-reported food and day logging; no strategic target or AI estimation authority.
-  - name: Nutrition Strategy
-    description: Student-confirmed Nutrition Goal, effective target versions, Trainer proposals and frozen daily targets.
+    description: Owner-only historical intake for the seven-day chart.
   - name: Nutrition Catalog
-    description: Admin-curated USDA Foundation subset, separate from Student USER_REPORTED private foods.
+    description: Admin-curated foods for meal planning.
   - name: Chat
     description: Period-scoped Student–Trainer text messaging with durable REST history.
   - name: In-App Notification
@@ -67,7 +65,7 @@ tags:
       Spring Boot validates authority, builds minimal context, invokes FastAPI summarization, and returns an INFORMATION projection.
       Supports readback with real-time authority revalidation and source watermark freshness detection.
   - name: Measurements
-    description: Student and Trainer manual measurements, canonical metrics catalog, and correction history.
+    description: Owner-only body measurements, canonical metrics catalog, and correction history. Students can send selected snapshots in chat.
   - name: Progress Dashboard
     description: Deterministic multi-dimensional progress tracking (authorized time range) independent from AI.
 
@@ -85,6 +83,23 @@ paths:
     $ref: './monthly-planner.yaml#/paths/month'
   /planner/calendars:
     $ref: './monthly-planner.yaml#/paths/calendars'
+  /planner/templates/{id}/apply-preview:
+    get:
+      tags: [Workout Plan]
+      operationId: previewReceivedProgramApplication
+      summary: Preview the private impact of applying an owned trainer program at a chosen date
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: startDate, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Student-local impact bound to the source, target date and current calendar
+          content: { application/json: { schema: { $ref: '#/components/schemas/ScheduleAcceptancePreview' } } }
+        '400': { description: Invalid date or time }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/WorkoutScheduleForbidden' }
+        '404': { $ref: '#/components/responses/WorkoutScheduleConcealed' }
+        '409': { $ref: '#/components/responses/WorkoutScheduleConflict' }
   /planner/templates/{id}/apply-range:
     $ref: './monthly-planner.yaml#/paths/applyRange'
   /planner/nutrition/{id}/apply:
@@ -160,6 +175,10 @@ paths:
       - Chat
       operationId: requestSocialFriend
       summary: Request friendship without automatic acceptance
+      description: >
+        Students can befriend other students and multiple active verified trainers.
+        Either side may initiate. Acceptance enables social chat only and never
+        creates, replaces or ends an official coaching relationship.
       security:
       - bearerAuth: []
       responses:
@@ -305,6 +324,16 @@ paths:
                 properties:
                   person: { $ref: '#/components/schemas/SocialPerson' }
                   action: { type: string, enum: [REQUEST, INVITE, FRIEND] }
+                  connection:
+                    type: [object, 'null']
+                    description: Coaching only. Reflects the scanned pair only. Revalidate before writing.
+                    required: [status, canSend]
+                    properties:
+                      status: { type: string, enum: [READY, ASSIGNED, UNAVAILABLE, NOT_ACCEPTING, PENDING, ACTIVE, PAUSED] }
+                      relationshipId: { type: [string, 'null'], format: uuid }
+                      direction: { type: [string, 'null'], enum: [INCOMING, OUTGOING, null] }
+                      version: { type: [integer, 'null'], format: int64 }
+                      canSend: { type: boolean }
                   relationshipId:
                     type: [string, 'null']
                     format: uuid
@@ -1147,6 +1176,83 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/AiConversationContext' } }
         '401': { description: Authentication required }
         '403': { description: Access denied }
+  /planner/checkins:
+    get:
+      tags: [Monthly Planner]
+      operationId: listWorkoutCheckins
+      summary: Read scheduled sessions and outcomes in the student's timezone
+      description: Trainer reads require both current plan and history access. A missing response is unconfirmed. Execution logs take precedence.
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, format: date } }
+        - { name: days, in: query, schema: { type: integer, minimum: 1, maximum: 42, default: 7 } }
+        - { name: studentId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Sessions ordered by planned start
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/WorkoutCheckinSession' }
+        '400': { description: Invalid date window }
+        '403': { description: No access to this student's results }
+    post:
+      tags: [Monthly Planner]
+      operationId: recordMyWorkoutCheckin
+      summary: Confirm, skip or undo a started session on the caller's calendar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [day, sessionKey, sourceVersion, revision, result, commandId]
+              properties:
+                day: { type: string, format: date }
+                sessionKey: { type: string, format: uuid }
+                sourceVersion: { type: integer, format: int64 }
+                revision: { type: integer, format: int64, minimum: 0 }
+                result: { type: string, enum: [DONE, SKIPPED, UNCONFIRMED] }
+                commandId: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Persisted revision or replay of the same command
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revision, result, recordedAt]
+                properties:
+                  revision: { type: integer, format: int64 }
+                  result: { type: string, enum: [DONE, SKIPPED, UNCONFIRMED] }
+                  recordedAt: { type: string, format: date-time }
+        '400': { description: Missing fields or invalid outcome }
+        '403': { description: Student account required }
+        '409': { description: Session unavailable, protected, not yet started or stale }
+  /planner/active-selection/cancel:
+    post:
+      tags: [Monthly Planner]
+      operationId: cancelUpcomingPlannerSelection
+      summary: Cancel the latest future selection without reviving an earlier schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [selectionId, expectedSelectionVersion, commandKey]
+              properties:
+                selectionId: { type: string, format: uuid }
+                expectedSelectionVersion: { type: integer, format: int64 }
+                commandKey: { type: string, minLength: 1, maxLength: 120 }
+      responses:
+        '200':
+          description: Updated effective periods
+          content:
+            application/json:
+              schema: { $ref: './monthly-planner.yaml#/components/schemas/ActiveSelection' }
+        '403': { description: Calendar owner required }
+        '409': { description: Stale, protected or already started }
   /planner/active-selection:
     get:
       tags: [Monthly Planner]
@@ -1566,6 +1672,47 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/AttentionConcealed' }
         '409': { $ref: '#/components/responses/AttentionConflict' }
+  /chat/marks:
+    get:
+      tags: [Chat]
+      operationId: listChatMarks
+      summary: List private marks for readable coaching and social conversations
+      responses:
+        '200':
+          description: Only conversations with at least one active mark
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/ChatMarks' } }
+        '401': { description: Authentication required }
+  /chat/marks/{id}:
+    put:
+      tags: [Chat]
+      operationId: setChatMarks
+      summary: Set the caller's specified marks without changing omitted flags
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              anyOf:
+                - required: [pinned]
+                - required: [needsReply]
+              properties:
+                pinned: { type: boolean }
+                needsReply: { type: boolean }
+                importOnly: { type: boolean, default: false, description: Only initialize flags never set on this account. }
+      responses:
+        '200':
+          description: Saved private marks
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatMarks' }
+        '400': { description: No flag specified }
+        '404': { description: Conversation unavailable }
   /chat/conversations:
     get:
       tags: [Chat]
@@ -1591,6 +1738,47 @@ paths:
         '200':
           description: Currently authorized conversation
           content: { application/json: { schema: { $ref: '#/components/schemas/ChatConversation' } } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/ChatConcealed' }
+  /chat/dialogues:
+    get:
+      tags: [Chat]
+      operationId: listDirectDialogues
+      description: One row per peer across visible direct and coaching threads. Group chats remain separate.
+      responses:
+        '200':
+          description: Most recent visible message and combined unread count for each peer
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, peer, sources, unread]
+                  properties:
+                    id: {type: string, format: uuid}
+                    peer: {type: string, format: uuid}
+                    socialId: {type: [string, 'null'], format: uuid}
+                    sources: {type: array, items: {type: string, format: uuid}}
+                    lastMessage: {type: [string, 'null']}
+                    lastMessageAt: {type: [string, 'null'], format: date-time}
+                    unread: {type: integer}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /chat/dialogues/{id}/messages:
+    get:
+      tags: [Chat]
+      operationId: listDialogueMessages
+      description: GET never marks messages READ. Reconnect always refetches this authoritative history. Supports keyset cursor (`conversationId|sentAt|messageId`).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 30 } }
+        - { name: cursor, in: query, schema: { type: string }, description: Optional keyset cursor (`conversationId|sentAt|messageId`) from previous nextCursor. }
+      responses:
+        '200':
+          description: Stable sentAt DESC, messageId DESC page
+          content: { application/json: { schema: { $ref: '#/components/schemas/DialogueMessagePage' } } }
+        '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/ChatConcealed' }
   /chat/conversations/{id}/messages:
@@ -1738,6 +1926,8 @@ paths:
         or SUBSCRIBE_INBOX for authorized first-message/inbox invalidation;
         server rechecks authority and sends CHAT_UPDATED with conversationId, SOCIAL_UPDATED,
         or INBOX_UPDATED after commit. No message body or notification content is sent.
+        MARKS_UPDATED is a private post-commit hint for inbox sessions of the same account only.
+        It contains no conversation ID or flags. Refresh GET /chat/marks on this hint and on SUBSCRIBED.
         Foreground clients also send PRESENCE every 15 seconds; the response is
         {type: PRESENCE, onlineUserIds: [UUID]}. The snapshot contains only currently accepted
         friends and counterparties from the first 50 authorized, send-allowed coaching conversations.
@@ -1770,6 +1960,18 @@ paths:
           description: Stable createdAt DESC, notificationId DESC page
           content: { application/json: { schema: { $ref: '#/components/schemas/InAppNotificationPage' } } }
         '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /notifications/me/read-all:
+    post:
+      tags: [In-App Notification]
+      operationId: markMyNotificationsRead
+      summary: Mark all visible notifications through the provided snapshot time as read
+      parameters:
+        - { name: through, in: query, required: true, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Number of newly read notifications, including pages outside the loaded list
+          content: { application/json: { schema: { type: integer, minimum: 0 } } }
         '401': { $ref: '#/components/responses/Unauthenticated' }
   /notifications/me/{id}/read:
     post:
@@ -1900,102 +2102,6 @@ paths:
         '200': { description: Current published revision and approved portion evidence, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionCatalogFood' } } } }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NutritionConcealed' }
-  /nutrition/food-analyses:
-    post:
-      tags: [Food Analysis]
-      operationId: createStudentFoodTextAnalysis
-      summary: Owning Student starts one text ESTIMATE; no Food Log is written
-      description: >-
-        Spring persists the actor-scoped command identity before calling AI. The same
-        commandKey and normalized request replay the same analysis; a different request
-        with that key conflicts. The caller can recover a lost response by commandKey.
-        Trainer and Admin cannot create or read a Student's private analysis.
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FoodTextAnalysisRequest' } } } }
-      responses:
-        '201': { description: Created analysis, including a durable draft ID, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisDraft' } } } }
-        '200': { description: Exact command replay, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisDraft' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/food-analyses/by-command-key/{commandKey}:
-    get:
-      tags: [Food Analysis]
-      operationId: recoverStudentFoodAnalysisByCommandKey
-      summary: Recover the owning Student's durable analysis after a lost generation response
-      parameters: [{ name: commandKey, in: path, required: true, schema: { type: string, minLength: 1, maxLength: 120 } }]
-      responses:
-        '200': { description: Current analysis detail, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisDraft' } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-  /nutrition/food-analyses/{draftId}:
-    get:
-      tags: [Food Analysis]
-      operationId: getStudentFoodAnalysisDraft
-      summary: Read the owning Student's private draft and latest preview
-      parameters: [{ name: draftId, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses:
-        '200': { description: Draft with ESTIMATE items and confirmation state, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisDraft' } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-  /nutrition/food-analyses/{draftId}/items/{itemId}:
-    put:
-      tags: [Food Analysis]
-      operationId: correctStudentFoodAnalysisItem
-      summary: Correct one unconfirmed estimate item without writing a Food Log
-      parameters:
-        - { name: draftId, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisItemCorrectionRequest' } } } }
-      responses:
-        '200': { description: Updated draft; previous preview is invalid, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisDraft' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/food-analyses/{draftId}/previews:
-    post:
-      tags: [Food Analysis]
-      operationId: previewStudentFoodAnalysisSelection
-      summary: Persist a server-calculated preview for a selected item group
-      description: >-
-        Catalog identity, current revision, approved conversion and nullable nutrients
-        are checked by Spring. A changed catalog or draft invalidates this preview.
-        Preview never writes confirmed intake or marks a day COMPLETE.
-      parameters: [{ name: draftId, in: path, required: true, schema: { type: string, format: uuid } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisPreviewRequest' } } } }
-      responses:
-        '200': { description: Exact command replay, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisPreview' } } } }
-        '201': { description: Immutable preview, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisPreview' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/food-analyses/{draftId}/confirmations:
-    post:
-      tags: [Food Analysis]
-      operationId: confirmStudentFoodAnalysisSelection
-      summary: Atomically confirm only the selected estimate items into Food Logs
-      description: >-
-        Student-only Nutrition command, not AI Recommendation Apply. Exact committed
-        intent replay returns its original receipt before expiry/current catalog guards,
-        after current read authority. A changed payload for the same commandKey returns
-        409. A new intent checks draft, preview, item and catalog revisions. One invalid
-        selected item rolls back the whole group; unselected items remain draft.
-      parameters: [{ name: draftId, in: path, required: true, schema: { type: string, format: uuid } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisConfirmRequest' } } } }
-      responses:
-        '200': { description: Exact command replay with saved nutrient snapshots, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisConfirmationReceipt' } } } }
-        '201': { description: Atomic confirmation receipt, content: { application/json: { schema: { $ref: '#/components/schemas/FoodAnalysisConfirmationReceipt' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
   /admin/nutrition/catalog/foods/page:
     get:
       tags: [Admin Nutrition Catalog]
@@ -2072,294 +2178,11 @@ paths:
         '403': { $ref: '#/components/responses/NutritionForbidden' }
         '404': { $ref: '#/components/responses/NutritionConcealed' }
         '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/days/{day}/catalog-items:
-    post:
-      tags: [Basic Nutrition]
-      operationId: logPublishedNutritionCatalogItem
-      summary: Student confirms one catalog item with explicit approved quantity evidence
-      description: >-
-        GRAM uses the per-100g source basis. SERVING needs approved gramsPerServing;
-        MILLILITRE needs separately evidenced gramsPerMl. No intermediate rounding or
-        silent conversion. A revision change or absent factor conflicts; meal nutrient
-        snapshots remain unchanged by later catalog revisions.
-      parameters: [{ name: day, in: path, required: true, schema: { type: string, format: date } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionCatalogItemRequest' } } } }
-      responses:
-        '201': { description: Day with real persisted item and actual nutrient facts, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionDay' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/strategy/goal-types:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: listNutritionGoalTypes
-      summary: Read active Goal types from the existing catalog
-      responses:
-        '200':
-          description: Catalog entries; an empty catalog does not authorize Mobile to invent types
-          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NutritionGoalType' } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-  /nutrition/strategy/target-nutrients:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: listNutritionTargetNutrients
-      summary: Read nutrient identities and their default dimension-correct unit presentation
-      description: Unit identities are catalog data, not client constants; the server validates any submitted unit dimension.
-      responses:
-        '200':
-          description: Available nutrient and default unit references
-          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NutritionTargetNutrient' } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-  /nutrition/strategy/me:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: getMyNutritionStrategy
-      summary: Read Student-owned current Goal, versions and proposals without changing targets
-      responses:
-        '200': { description: Strategy state, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyState' } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-  /nutrition/strategy/goals:
-    post:
-      tags: [Nutrition Strategy]
-      operationId: confirmStudentNutritionStrategyChange
-      summary: Student confirms NEW_GOAL or CHANGE_TARGET and publishes an immutable target version
-      description: >-
-        Uses actor-scoped commandKey and expectedGoalVersion/baseVersionId for changes. Same key/body replays
-        one effect; a changed body conflicts. A new Goal conflicts while another ACTIVE Goal exists.
-        First version may start today only if that day has no frozen target; later versions start tomorrow or later.
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyChangeRequest' } } } }
-      responses:
-        '200': { description: Published Goal and version, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyGoal' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/strategy/goals/{goalId}/transitions:
-    post:
-      tags: [Nutrition Strategy]
-      operationId: transitionStudentNutritionGoal
-      summary: Explicit Student PAUSE, RESUME or END of one Goal
-      parameters: [{ name: goalId, in: path, required: true, schema: { type: string, format: uuid } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionGoalTransitionRequest' } } } }
-      responses:
-        '200': { description: Updated Goal, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyGoal' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/strategy/days/{day}:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: previewStudentNutritionTargetDay
-      summary: Preview or read a frozen target separately from actual Food Log
-      description: GET never writes or freezes. A legacy Goal version without half-open semantics has no resolved target.
-      parameters:
-        - { name: day, in: path, required: true, schema: { type: string, format: date } }
-        - { name: timezone, in: query, required: true, schema: { type: string }, description: Explicit IANA target-calendar timezone }
-      responses:
-        '200': { description: Target preview or frozen snapshot, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionTargetDay' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/strategy/days/{day}/day-type:
-    post:
-      tags: [Nutrition Strategy]
-      operationId: chooseStudentNutritionDayType
-      summary: Explicitly mark REST_DAY or clear that choice on an unfrozen day
-      parameters: [{ name: day, in: path, required: true, schema: { type: string, format: date } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionDayTypeRequest' } } } }
-      responses:
-        '200': { description: Recomputed preview, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionTargetDay' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/strategy/days/{day}/overrides:
-    post:
-      tags: [Nutrition Strategy]
-      operationId: upsertStudentNutritionTargetOverride
-      summary: Student creates or corrects one version-bound nutrient/day override
-      parameters: [{ name: day, in: path, required: true, schema: { type: string, format: date } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionOverrideRequest' } } } }
-      responses:
-        '200': { description: Recomputed preview, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionTargetDay' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/strategy/days/{day}/frozen-target-corrections:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: listMyFrozenNutritionTargetCorrections
-      summary: Student reads append-only corrections to one frozen target day
-      parameters: [{ name: day, in: path, required: true, schema: { type: string, format: date } }]
-      responses:
-        '200': { description: Correction history, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NutritionFrozenTargetCorrection' } } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-    post:
-      tags: [Nutrition Strategy]
-      operationId: correctMyFrozenNutritionTarget
-      summary: Student corrects one nutrient of one frozen day without rewriting original target or actual intake
-      description: >-
-        expectedVersion is zero before the first correction and increments per day/nutrient.
-        Same actor commandKey and identical payload replay one effect. The original frozen target
-        and Food Log remain untouched; no fixed age window applies. A missing frozen provenance
-        or a stale token conflicts. Reason and before/after history are mandatory.
-      parameters: [{ name: day, in: path, required: true, schema: { type: string, format: date } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionFrozenTargetCorrectionRequest' } } } }
-      responses:
-        '200': { description: Target day with corrected current values and original values, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionTargetDay' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /students/{studentId}/nutrition/strategy/days/{day}/frozen-target-corrections:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: listTrainerVisibleFrozenNutritionTargetCorrections
-      summary: Current NUTRITION_GOAL VIEW Trainer reads correction history only
-      parameters:
-        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: day, in: path, required: true, schema: { type: string, format: date } }
-      responses:
-        '200': { description: Authorized history, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NutritionFrozenTargetCorrection' } } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-  /nutrition/strategy/proposals/me:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: listMyNutritionStrategyProposals
-      summary: Student reads own PENDING and terminal proposals, including after Coaching Period ends
-      responses:
-        '200': { description: Newest first, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NutritionStrategyProposal' } } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-  /nutrition/strategy/proposals/{proposalId}:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: getNutritionStrategyProposal
-      summary: Student or currently authorized proposing Trainer reads proposal detail
-      parameters: [{ name: proposalId, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses:
-        '200': { description: Proposal, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyProposal' } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-  /nutrition/strategy/proposals/{proposalId}/decisions:
-    post:
-      tags: [Nutrition Strategy]
-      operationId: decideStudentNutritionStrategyProposal
-      summary: Owning Student ACCEPTS or REJECTS a whole strategic proposal
-      description: >-
-        ACCEPT rechecks Trainer NUTRITION_GOAL CONTRIBUTE, Coaching Period and pinned base version.
-        A stale ACCEPT returns 409 while proposal stays PENDING. REJECT remains possible after authority loss.
-      parameters: [{ name: proposalId, in: path, required: true, schema: { type: string, format: uuid } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionProposalDecisionRequest' } } } }
-      responses:
-        '200': { description: Decided proposal, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyProposal' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /students/{studentId}/nutrition/strategy:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: getTrainerVisibleNutritionStrategy
-      summary: Current NUTRITION_GOAL VIEW Trainer read without mutation authority
-      parameters: [{ name: studentId, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses:
-        '200': { description: Visible strategy, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyState' } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-  /students/{studentId}/nutrition/strategy/proposals:
-    get:
-      tags: [Nutrition Strategy]
-      operationId: listTrainerNutritionStrategyProposals
-      summary: Currently authorized Trainer reads only own proposals for this Student
-      parameters: [{ name: studentId, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses:
-        '200': { description: Own proposals, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/NutritionStrategyProposal' } } } } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-    post:
-      tags: [Nutrition Strategy]
-      operationId: proposeTrainerNutritionStrategyChange
-      summary: Current NUTRITION_GOAL CONTRIBUTE Trainer creates a PENDING proposal only
-      parameters: [{ name: studentId, in: path, required: true, schema: { type: string, format: uuid } }]
-      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyChangeRequest' } } } }
-      responses:
-        '201': { description: Pending proposal; no target change, content: { application/json: { schema: { $ref: '#/components/schemas/NutritionStrategyProposal' } } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/private-foods:
-    get:
-      tags: [Basic Nutrition]
-      operationId: listStudentPrivateFoods
-      summary: List the authenticated Student's private user-reported foods
-      responses:
-        '200':
-          description: Private foods, newest first, at most 100
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/NutritionPrivateFood' } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-    post:
-      tags: [Basic Nutrition]
-      operationId: createStudentPrivateFood
-      summary: Create a private USER_REPORTED food
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NutritionFoodRequest' }
-      responses:
-        '201':
-          description: Created private food
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NutritionPrivateFood' }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/private-foods/{foodId}:
-    put:
-      tags: [Basic Nutrition]
-      operationId: updateStudentPrivateFood
-      summary: Update a private food without rewriting logged nutrient snapshots
-      parameters: [{ name: foodId, in: path, required: true, schema: { type: string, format: uuid } }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NutritionFoodUpdateRequest' }
-      responses:
-        '200':
-          description: Updated food
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NutritionPrivateFood' }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
   /nutrition/days/{day}:
     get:
       tags: [Basic Nutrition]
       operationId: getStudentNutritionDay
-      summary: Read one Student-owned local day
+      summary: Read historical intake for the owner’s energy chart
       description: The explicit IANA timezone identifies the local day; a different stored timezone returns 409.
       parameters:
         - { name: day, in: path, required: true, schema: { type: string, format: date } }
@@ -2374,105 +2197,6 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/NutritionForbidden' }
         '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/days/{day}/items:
-    post:
-      tags: [Basic Nutrition]
-      operationId: addStudentNutritionItem
-      summary: Add a private-food serving or an unquantified description
-      description: Mutation snapshots entered nutrients; description-only items contribute unknown, never zero.
-      parameters: [{ name: day, in: path, required: true, schema: { type: string, format: date } }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NutritionItemRequest' }
-      responses:
-        '201':
-          description: Updated day
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NutritionDay' }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/items/{itemId}/correct:
-    post:
-      tags: [Basic Nutrition]
-      operationId: correctStudentNutritionItem
-      summary: Versioned correction or soft removal with append-only history
-      parameters: [{ name: itemId, in: path, required: true, schema: { type: string, format: uuid } }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NutritionCorrectionRequest' }
-      responses:
-        '200':
-          description: Updated day
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NutritionDay' }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /nutrition/items/{itemId}/corrections:
-    get:
-      tags: [Basic Nutrition]
-      operationId: listStudentNutritionCorrections
-      parameters: [{ name: itemId, in: path, required: true, schema: { type: string, format: uuid } }]
-      responses:
-        '200':
-          description: Append-only correction history
-          content:
-            application/json:
-              schema: { type: array, items: { $ref: '#/components/schemas/NutritionCorrection' } }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
-  /nutrition/days/{day}/confirm:
-    post:
-      tags: [Basic Nutrition]
-      operationId: confirmStudentNutritionDay
-      summary: Explicitly complete a logged day or affirm no intake
-      parameters: [{ name: day, in: path, required: true, schema: { type: string, format: date } }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/NutritionConfirmRequest' }
-      responses:
-        '200':
-          description: Confirmed day
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NutritionDay' }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/NutritionForbidden' }
-        '409': { $ref: '#/components/responses/NutritionConflict' }
-  /students/{studentId}/nutrition/days/{day}:
-    get:
-      tags: [Basic Nutrition]
-      operationId: getTrainerVisibleNutritionDay
-      summary: Read a Student day with current NUTRITION_LOGS VIEW authority
-      description: Former Trainers and callers without current scope are concealed; no Trainer mutation authority.
-      parameters:
-        - { name: studentId, in: path, required: true, schema: { type: string, format: uuid } }
-        - { name: day, in: path, required: true, schema: { type: string, format: date } }
-        - { name: timezone, in: query, required: true, schema: { type: string } }
-      responses:
-        '200':
-          description: Visible day
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/NutritionDay' }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '404': { $ref: '#/components/responses/NutritionConcealed' }
   /coaching/trainers:
     get:
       tags: [Coaching Lifecycle]
@@ -2625,7 +2349,12 @@ paths:
         only currently visible pending, active, or paused relationships; former-Trainer terminal
         relationships remain concealed. A nonblank studentName limits the results to the eligible
         trainer's visible students by literal, case-insensitive display name before pagination.
+        With contacts=true, only active pairs with a matching effective period are listed, newest acceptance first.
+        Student name search ignores Vietnamese accents in this view. Only rows with periodId are chat candidates.
       parameters:
+        - name: contacts
+          in: query
+          schema: { type: boolean, default: false }
         - name: studentName
           in: query
           required: false
@@ -2904,8 +2633,8 @@ paths:
       operationId: grantOrReplaceCoachingSharingPermission
       summary: Student grants, denies, or replaces one scoped sharing decision
       description: >-
-        Only the Student owner may mutate sharing. Relationship and Coaching Period alone grant no data
-        authority. expectedPermissionVersion is omitted for the first effective decision and is required
+        Only the Student owner may mutate sharing. BODY_METRICS grants are rejected even for existing
+        relationships. expectedPermissionVersion is omitted for the first effective decision and is required
         when replacing one. Exact actor-scoped command-key replay returns the recorded result.
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CoachingSharingGrantRequest' } } } }
       responses:
@@ -2924,6 +2653,12 @@ paths:
       summary: Get the authoritative current sharing presentation for every supported scope
       description: >-
         The backend selects the latest decision and classifies replacement, revocation, and expiry.
+        For an active relationship with an effective human coaching period and no sharing history,
+        WORKOUT_PLAN defaults to CONTRIBUTE for schedule proposals. The student decides whether
+        to apply them. BODY_METRICS is always NOT_CONFIGURED, including for legacy grants.
+        Chat shares contain only the measurements selected by the sender and grant no live access.
+        Other default scopes remain read-only. Explicit restrictions, expiry and
+        revocation never fall back to this default.
         Relationship status remains a separate authority input. A former Trainer cannot read this
         summary after the relationship ends.
       responses:
@@ -4023,6 +3758,26 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
 
+  /trainer-applications/me/approval-impact:
+    get:
+      tags: [Trainer Application]
+      operationId: getMyTrainerApprovalImpact
+      summary: Check how approval affects my student coaching
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current relationship and outstanding invitations as a student
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hasCoach, hasPendingInvitations]
+                properties:
+                  hasCoach: { type: boolean }
+                  hasPendingInvitations: { type: boolean }
+        '401':
+          description: Authentication required
+
   /trainer-applications/me/current:
     get:
       tags: [Trainer Application]
@@ -4053,20 +3808,14 @@ paths:
     post:
       tags: [Trainer Application]
       operationId: uploadTrainerVerificationDocument
-      summary: Upload a verification document for trainer application
+      summary: Upload a professional certificate (PDF, JPEG or PNG, up to 10 MB)
       parameters:
         - name: documentType
           in: query
           required: false
           schema:
             type: string
-            enum: [VERIFICATION_DOCUMENT, ID_CARD_FRONT, ID_CARD_BACK, FACE_CAPTURE]
-        - name: collectionSessionId
-          in: query
-          required: false
-          schema:
-            type: string
-            maxLength: 64
+            enum: [VERIFICATION_DOCUMENT]
       requestBody:
         required: true
         content:
@@ -4130,7 +3879,7 @@ paths:
       summary: List trainer verification applications for administrative review
       description: >-
         Lists applications filtered by status (defaults to PENDING queue) with
-        deterministic sorting (submitted_at ASC, id ASC) and pagination.
+        deterministic sorting (submitted_at DESC, id DESC) and pagination.
       parameters:
         - name: q
           in: query
@@ -5536,6 +5285,54 @@ paths:
         '404': { $ref: '#/components/responses/WorkoutScheduleConcealed' }
         '409': { $ref: '#/components/responses/WorkoutScheduleConflict' }
 
+  /students/{studentId}/planned-workout-schedule-proposals/from-template:
+    post:
+      tags: [Workout Schedule]
+      operationId: proposePlannedWorkoutsFromTemplate
+      summary: Snapshot a trainer-owned template with validated calendar bounds
+      description: Dated bounds include initial and trailing rest days. The server checks the source version and rejects inconsistent dates with WORKOUT_SCHEDULE_INVALID_RANGE.
+      parameters:
+        - { $ref: '#/components/parameters/WorkoutScheduleStudentId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScheduleProposalFromTemplate' }
+      responses:
+        '201':
+          description: Pending proposal or matching receipt
+          content: { application/json: { schema: { $ref: '#/components/schemas/PlannedWorkoutScheduleProposalCommandResult' } } }
+        '400': { $ref: '#/components/responses/WorkoutScheduleValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/WorkoutScheduleForbidden' }
+        '404': { $ref: '#/components/responses/WorkoutScheduleConcealed' }
+        '409': { $ref: '#/components/responses/WorkoutScheduleConflict' }
+
+  /students/{studentId}/planned-workout-schedule-proposals/{proposalId}/revisions:
+    post:
+      tags: [Workout Schedule]
+      operationId: revisePlannedWorkoutScheduleProposal
+      summary: Replace a pending proposal using its locked source and version
+      description: Dated bounds include initial and trailing rest days. The server checks the source version and rejects inconsistent dates with WORKOUT_SCHEDULE_INVALID_RANGE.
+      parameters:
+        - { $ref: '#/components/parameters/WorkoutScheduleStudentId' }
+        - { $ref: '#/components/parameters/WorkoutScheduleProposalId' }
+        - { name: expectedVersion, in: query, required: true, schema: { type: integer, format: int64, minimum: 0 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ScheduleProposalRevision' }
+      responses:
+        '201':
+          description: Pending proposal or matching receipt
+          content: { application/json: { schema: { $ref: '#/components/schemas/PlannedWorkoutScheduleProposalCommandResult' } } }
+        '400': { $ref: '#/components/responses/WorkoutScheduleValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/WorkoutScheduleForbidden' }
+        '404': { $ref: '#/components/responses/WorkoutScheduleConcealed' }
+        '409': { $ref: '#/components/responses/WorkoutScheduleConflict' }
+
   /planned-workout-schedule-proposals/me:
     get:
       tags: [Workout Schedule]
@@ -5575,18 +5372,43 @@ paths:
         '403': { $ref: '#/components/responses/WorkoutScheduleForbidden' }
         '404': { $ref: '#/components/responses/WorkoutScheduleConcealed' }
 
+  /planned-workout-schedule-proposals/{proposalId}/acceptance-preview:
+    get:
+      tags: [Workout Schedule]
+      operationId: previewPlannedWorkoutScheduleAcceptance
+      summary: Preview the owning Student's private schedule changes without writing
+      description: >-
+        A workout log does not reserve the entire Student-local date. Existing executions and
+        protected occurrences are retained. A non-overlapping workout can be added on the same
+        date. DAY_LOCKED remains a compatibility code for a past range start, an ambiguous or
+        invalid local time, or inconsistent personal session references. Programs with libraryProgram=true
+        skip this preview and use the library apply-preview after receipt. For direct appointments ACCEPT rechecks the
+        schedule and any conflicts atomically, including requests without a preview token.
+      parameters:
+        - { $ref: '#/components/parameters/WorkoutScheduleProposalId' }
+        - { name: expectedProposalVersion, in: query, required: true, schema: { type: integer, format: int64, minimum: 0 } }
+      responses:
+        '200':
+          description: Student-local impact for this pending version only
+          content: { application/json: { schema: { $ref: '#/components/schemas/ScheduleAcceptancePreview' } } }
+        '400': { $ref: '#/components/responses/WorkoutScheduleValidationError' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/WorkoutScheduleForbidden' }
+        '404': { $ref: '#/components/responses/WorkoutScheduleConcealed' }
+        '409': { $ref: '#/components/responses/WorkoutScheduleConflict' }
+
   /planned-workout-schedule-proposals/{proposalId}/decisions:
     post:
       tags: [Workout Schedule]
       operationId: decidePlannedWorkoutScheduleProposal
       summary: Accept or reject a complete schedule proposal
       description: >-
-        Only the owning Student may decide a PENDING proposal. ACCEPT rechecks current Trainer proposal authority,
-        the Coaching Period, the plan aggregate, and the effective published source version before atomically creating
-        every occurrence. ACCEPT also revalidates every item, time boundary, duplicate, and overlap rule at the
-        authoritative confirmation time. A schedule-occupying occurrence with an unknown plannedEndAt rejects the
-        entire ACCEPT with WORKOUT_SCHEDULE_EXISTING_END_UNKNOWN (409); REJECT does not run this materialization
-        guard. A stale or otherwise invalid proposal is never remapped. REJECT creates no occurrence.
+        Only the owning Student may decide a PENDING proposal. ACCEPT rechecks Trainer proposal authority,
+        the Coaching Period, the plan aggregate and the effective source version. With libraryProgram=true,
+        ACCEPT creates a private dated template and returns savedTemplateId without creating any
+        occurrence or changing the calendar. Calendar overlap and previewToken are checked at apply-range.
+        REJECT creates neither a template nor an occurrence. The previous immediate scheduling contract
+        remains in effect for direct non-library proposals, including appointment and overlap checks.
       parameters:
         - { $ref: '#/components/parameters/WorkoutScheduleProposalId' }
       requestBody:
@@ -5988,60 +5810,6 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/WorkoutExecutionForbidden' }
         '404': { $ref: '#/components/responses/WorkoutExecutionConcealed' }
-        '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
-
-  /planned-workouts/{occurrenceId}/baseline-preview:
-    get:
-      tags: [Workout Execution]
-      operationId: previewPlannedWorkoutBaseline
-      summary: Preview resolved baseline prescriptions and adjustments for a scheduled occurrence without sealing
-      parameters: [{ $ref: '#/components/parameters/WorkoutExecutionOccurrenceId' }]
-      responses:
-        '200':
-          description: Resolved baseline preview
-          content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutBaselinePreviewResponse' } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/WorkoutExecutionForbidden' }
-        '404': { $ref: '#/components/responses/WorkoutExecutionConcealed' }
-        '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
-
-  /planned-workouts/{occurrenceId}/quick-complete:
-    post:
-      tags: [Workout Execution]
-      operationId: quickCompletePlannedWorkout
-      summary: Atomically record an actual workout from a valid scheduled occurrence as planned or modified
-      parameters: [{ $ref: '#/components/parameters/WorkoutExecutionOccurrenceId' }]
-      requestBody:
-        required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/QuickCompleteWorkoutRequest' } } }
-      responses:
-        '200':
-          description: Recorded terminal Workout Execution detail, or idempotent replay
-          content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutExecutionDetail' } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/WorkoutExecutionForbidden' }
-        '404': { $ref: '#/components/responses/WorkoutExecutionConcealed' }
-        '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
-
-  /workout-executions/unplanned:
-    post:
-      tags: [Workout Execution]
-      operationId: logUnplannedWorkoutExecution
-      summary: Log a completed actual workout directly without a plan or planned occurrence
-      requestBody:
-        required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/LogUnplannedWorkoutRequest' } } }
-      responses:
-        '201':
-          description: Unplanned workout execution persisted, or the same logical command replayed
-          headers:
-            Location: { schema: { type: string } }
-          content: { application/json: { schema: { $ref: '#/components/schemas/WorkoutExecutionDetail' } } }
-        '400': { $ref: '#/components/responses/ValidationError' }
-        '401': { $ref: '#/components/responses/Unauthenticated' }
-        '403': { $ref: '#/components/responses/WorkoutExecutionForbidden' }
         '409': { $ref: '#/components/responses/WorkoutExecutionConflict' }
 
   /workout-executions/current:
@@ -6901,6 +6669,7 @@ paths:
       tags: [Measurements]
       operationId: getMeasurementsHistory
       summary: Query paginated measurement time series with optional metric, date range, and sorting
+      description: Only the owner can query the series. Coaching status and earlier sharing decisions do not authorize reading another person's measurements.
       parameters:
         - name: studentId
           in: query
@@ -8184,6 +7953,24 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
   schemas:
+    WorkoutCheckinSession:
+      type: object
+      required: [sessionKey, day, time, start, exerciseCount, sourceVersion, revision, result, editable, source]
+      properties:
+        sessionKey: { type: string, format: uuid }
+        day: { type: string, format: date }
+        time: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: [string, 'null'], format: date-time }
+        name: { type: [string, 'null'] }
+        exerciseCount: { type: integer, minimum: 0 }
+        occurrenceId: { type: [string, 'null'], format: uuid }
+        sourceVersion: { type: integer, format: int64 }
+        revision: { type: integer, format: int64, minimum: 0 }
+        result: { type: string, enum: [DONE, SKIPPED, UNCONFIRMED] }
+        recordedAt: { type: [string, 'null'], format: date-time }
+        editable: { type: boolean }
+        source: { type: string, enum: [PERSONAL, SCHEDULE, EXECUTION] }
     AdminExerciseMedia:
       type: object
       required: [mediaId, variationId, variationName, contentType, scanStatus]
@@ -8588,6 +8375,7 @@ components:
       - readCount
       - recipientCount
       properties:
+        replyToMessageId: { type: [string, 'null'], format: uuid, description: Original message in this conversation. Unavailable targets are rejected on send. }
         contentKind:
           type:
           - string
@@ -8628,6 +8416,7 @@ components:
       - body
       - commandKey
       properties:
+        replyToMessageId: { type: [string, 'null'], format: uuid, description: Original message in this conversation. Unavailable targets are rejected on send. }
         body:
           type: string
           minLength: 1
@@ -9099,6 +8888,7 @@ components:
       additionalProperties: false
       required: [id, conversationId, senderId, body, status, sentAt, deliveredAt, readAt, attachmentId, attachmentName, attachmentContentType, attachmentSize, linkedResourceType, linkedResourceId, linkedResourceParentId, linkedResourceAvailable]
       properties:
+        replyToMessageId: { type: [string, 'null'], format: uuid, description: Original message in this conversation. Unavailable targets are rejected on send. }
         contentKind:
           type:
           - string
@@ -9148,11 +8938,20 @@ components:
         type: { type: string, enum: [WORKOUT_PLAN_VERSION, PLANNED_WORKOUT, APPOINTMENT] }
         resourceId: { type: string, format: uuid }
         parentId: { type: [string, 'null'], format: uuid }
+    ChatMarks:
+      type: object
+      additionalProperties: false
+      required: [conversationId, pinned, needsReply]
+      properties:
+        conversationId: { type: string, format: uuid }
+        pinned: { type: boolean }
+        needsReply: { type: boolean }
     ChatSendRequest:
       type: object
       additionalProperties: false
       required: [body, commandKey]
       properties:
+        replyToMessageId: { type: [string, 'null'], format: uuid, description: Original message in this conversation. Unavailable targets are rejected on send. }
         body: { type: string, minLength: 1, maxLength: 4000 }
         commandKey: { type: string, format: uuid }
         expectedCoachingPeriodId: { type: [string, 'null'], format: uuid, description: Optional recipient-context guard; mismatch with the locked current period returns 409 CHAT_CONTEXT_CHANGED before any write. Included in retry identity when supplied. }
@@ -9213,6 +9012,17 @@ components:
         size: { type: integer }
         hasMore: { type: boolean }
         nextCursor: { type: [string, 'null'] }
+    DialogueMessagePage:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, hasMore]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ChatMessage' } }
+        page: { type: integer }
+        size: { type: integer }
+        hasMore: { type: boolean }
+        nextCursor: { type: [string, 'null'] }
+        socialId: {type: [string, 'null'], format: uuid}
     ChatMessagePage:
       type: object
       additionalProperties: false
@@ -9259,199 +9069,6 @@ components:
         page: { type: integer }
         size: { type: integer }
         hasMore: { type: boolean }
-    NutritionGoalType:
-      type: object
-      additionalProperties: false
-      required: [id, code, name]
-      properties:
-        id: { type: integer }
-        code: { type: string }
-        name: { type: string }
-    NutritionTargetNutrient:
-      type: object
-      additionalProperties: false
-      required: [id, code, name, defaultUnitId, unitCode, unitSymbol, dimension]
-      properties:
-        id: { type: integer }
-        code: { type: string }
-        name: { type: string }
-        defaultUnitId: { type: integer }
-        unitCode: { type: string }
-        unitSymbol: { type: string }
-        dimension: { type: string }
-    NutritionTargetSpec:
-      type: object
-      additionalProperties: false
-      required: [nutrientId, unitId, dayType, targetAmount]
-      properties:
-        nutrientId: { type: integer }
-        unitId: { type: integer }
-        dayType: { type: string, enum: [DEFAULT, TRAINING_DAY, REST_DAY] }
-        targetAmount: { type: number, minimum: 0, description: Explicit amount in the supplied dimension-correct unit; omitted nutrients have no target. }
-    NutritionStrategyChangeRequest:
-      type: object
-      additionalProperties: false
-      required: [kind, title, goalTypeId, timezone, effectiveFrom, targets, confirmed, commandKey]
-      properties:
-        kind: { type: string, enum: [NEW_GOAL, CHANGE_TARGET] }
-        goalId: { type: [string, 'null'], format: uuid, description: Required for CHANGE_TARGET; absent for NEW_GOAL. }
-        expectedGoalVersion: { type: [integer, 'null'], format: int64, minimum: 0 }
-        baseVersionId: { type: [string, 'null'], format: uuid }
-        title: { type: string, minLength: 1, maxLength: 200 }
-        goalTypeId: { type: integer }
-        timezone: { type: string, description: Student-confirmed IANA target-calendar timezone, maxLength: 64 }
-        effectiveFrom: { type: string, format: date }
-        targets: { type: array, minItems: 1, items: { $ref: '#/components/schemas/NutritionTargetSpec' } }
-        reason: { type: [string, 'null'], description: Required for a Trainer-created proposal. }
-        confirmed: { type: boolean, description: Student direct change requires true; Trainer proposal requires false and does not publish. }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionTargetVersion:
-      type: object
-      additionalProperties: false
-      required: [id, versionNumber, effectiveFrom, effectiveUntil, dateSemantics, timezone, goalTypeId, targets]
-      properties:
-        id: { type: string, format: uuid }
-        versionNumber: { type: integer, minimum: 1 }
-        effectiveFrom: { type: string, format: date }
-        effectiveUntil: { type: [string, 'null'], format: date }
-        dateSemantics: { type: string, enum: [LEGACY, HALF_OPEN] }
-        timezone: { type: [string, 'null'] }
-        goalTypeId: { type: [integer, 'null'] }
-        targets: { type: array, items: { $ref: '#/components/schemas/NutritionTargetSpec' } }
-    NutritionStrategyGoal:
-      type: object
-      additionalProperties: false
-      required: [id, studentId, title, status, aggregateVersion, timezone, versions]
-      properties:
-        id: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        title: { type: string }
-        status: { type: string, enum: [DRAFT, ACTIVE, PAUSED, COMPLETED, ENDED, ABANDONED, REPLACED, ARCHIVED] }
-        aggregateVersion: { type: integer, format: int64 }
-        timezone: { type: [string, 'null'] }
-        versions: { type: array, items: { $ref: '#/components/schemas/NutritionTargetVersion' } }
-    NutritionStrategyState:
-      type: object
-      additionalProperties: false
-      required: [goal, proposals]
-      properties:
-        goal: { anyOf: [{ $ref: '#/components/schemas/NutritionStrategyGoal' }, { type: 'null' }] }
-        proposals: { type: array, items: { $ref: '#/components/schemas/NutritionStrategyProposal' } }
-    NutritionGoalTransitionRequest:
-      type: object
-      additionalProperties: false
-      required: [action, expectedGoalVersion, reason, commandKey]
-      properties:
-        action: { type: string, enum: [PAUSE, RESUME, END] }
-        expectedGoalVersion: { type: integer, format: int64, minimum: 0 }
-        reason: { type: string, minLength: 1, maxLength: 1000 }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionDayTypeRequest:
-      type: object
-      additionalProperties: false
-      required: [timezone, dayType, commandKey]
-      properties:
-        timezone: { type: string, description: Explicit IANA target-calendar timezone; REST_DAY choice retains this timezone and does not silently carry into a different target-calendar timezone. }
-        dayType: { type: string, enum: [REST_DAY, DEFAULT], description: DEFAULT clears an explicit REST_DAY choice. }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionOverrideRequest:
-      type: object
-      additionalProperties: false
-      required: [timezone, goalVersionId, nutrientId, unitId, targetAmount, reason, commandKey]
-      properties:
-        timezone: { type: string }
-        goalVersionId: { type: string, format: uuid }
-        nutrientId: { type: integer }
-        unitId: { type: integer }
-        targetAmount: { type: number, minimum: 0 }
-        reason: { type: string, minLength: 1, maxLength: 1000 }
-        expectedOverrideVersion: { type: [integer, 'null'], format: int64, minimum: 0, description: Null creates; a number corrects the same version-bound override. }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionFrozenTargetCorrectionRequest:
-      type: object
-      additionalProperties: false
-      required: [timezone, nutrientId, targetAmount, expectedVersion, reason, commandKey]
-      properties:
-        timezone: { type: string, description: Exact frozen IANA timezone, never inferred from device. }
-        nutrientId: { type: integer, minimum: 1 }
-        targetAmount: { type: number, minimum: 0, multipleOf: 0.000001 }
-        expectedVersion: { type: integer, format: int64, minimum: 0 }
-        reason: { type: string, minLength: 1, maxLength: 1000 }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionFrozenTargetCorrection:
-      type: object
-      additionalProperties: false
-      required: [id, date, nutrientId, unitId, version, originalAmount, beforeAmount, afterAmount, reason, actorId, correctedAt]
-      properties:
-        id: { type: string, format: uuid }
-        date: { type: string, format: date }
-        nutrientId: { type: integer }
-        unitId: { type: integer }
-        version: { type: integer, format: int64 }
-        originalAmount: { type: number }
-        beforeAmount: { type: number }
-        afterAmount: { type: number }
-        reason: { type: string }
-        actorId: { type: string, format: uuid }
-        correctedAt: { type: string, format: date-time }
-    NutritionResolvedTarget:
-      type: object
-      additionalProperties: false
-      required: [nutrientId, unitId, targetAmount, source, sourceTargetId, sourceOverrideId, overrideVersion, originalTargetAmount, correctionVersion]
-      properties:
-        nutrientId: { type: integer }
-        unitId: { type: integer }
-        targetAmount: { type: number }
-        source: { type: string, enum: [OVERRIDE, DAY_TYPE, DEFAULT, CORRECTED] }
-        sourceTargetId: { type: [string, 'null'], format: uuid }
-        sourceOverrideId: { type: [string, 'null'], format: uuid }
-        overrideVersion: { type: [integer, 'null'], format: int64, description: Current override token when source is OVERRIDE and day is not frozen; null for frozen/history or non-overrides. }
-        originalTargetAmount: { type: [number, 'null'], description: Immutable frozen amount; null before freezing. }
-        correctionVersion: { type: [integer, 'null'], format: int64, description: Zero for an uncorrected frozen target; null for an unfrozen preview. }
-    NutritionTargetDay:
-      type: object
-      additionalProperties: false
-      required: [date, timezone, frozen, dayType, goalVersionId, targets]
-      description: Target fact only; actual intake and completeness remain in Basic Nutrition.
-      properties:
-        date: { type: string, format: date }
-        timezone: { type: string }
-        frozen: { type: boolean }
-        dayType: { type: string, enum: [DEFAULT, TRAINING_DAY, REST_DAY] }
-        goalVersionId: { type: [string, 'null'], format: uuid }
-        targets: { type: array, items: { $ref: '#/components/schemas/NutritionResolvedTarget' } }
-    NutritionStrategyProposal:
-      type: object
-      additionalProperties: false
-      required: [id, studentId, trainerId, kind, status, proposalVersion, goalId, baseVersionId, baseGoalVersion, title, goalTypeId, timezone, effectiveFrom, reason, targets, createdAt, decidedAt, decidedGoalId, decidedGoalVersionId]
-      properties:
-        id: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        trainerId: { type: string, format: uuid }
-        kind: { type: string, enum: [NEW_GOAL, CHANGE_TARGET] }
-        status: { type: string, enum: [PENDING, ACCEPTED, REJECTED] }
-        proposalVersion: { type: integer, format: int64 }
-        goalId: { type: [string, 'null'], format: uuid }
-        baseVersionId: { type: [string, 'null'], format: uuid }
-        baseGoalVersion: { type: [integer, 'null'], format: int64 }
-        title: { type: string }
-        goalTypeId: { type: integer }
-        timezone: { type: string }
-        effectiveFrom: { type: string, format: date }
-        reason: { type: string }
-        targets: { type: array, items: { $ref: '#/components/schemas/NutritionTargetSpec' } }
-        createdAt: { type: string, format: date-time }
-        decidedAt: { type: [string, 'null'], format: date-time }
-        decidedGoalId: { type: [string, 'null'], format: uuid }
-        decidedGoalVersionId: { type: [string, 'null'], format: uuid }
-    NutritionProposalDecisionRequest:
-      type: object
-      additionalProperties: false
-      required: [decision, expectedProposalVersion, commandKey]
-      properties:
-        decision: { type: string, enum: [ACCEPT, REJECT] }
-        expectedProposalVersion: { type: integer, format: int64, minimum: 0 }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
     NutritionCatalogPortionInput:
       type: object
       additionalProperties: false
@@ -9537,273 +9154,6 @@ components:
         sourceRecordVersion: { type: string }
         sourceUrl: { type: string, format: uri }
         portions: { type: array, items: { $ref: '#/components/schemas/NutritionCatalogPortion' } }
-    NutritionCatalogItemRequest:
-      type: object
-      additionalProperties: false
-      required: [timezone, consumedAt, mealType, catalogFoodId, expectedRevisionId, portionId, quantityBasis, quantity, commandKey]
-      properties:
-        timezone: { type: string, description: Student-confirmed IANA timezone. }
-        consumedAt: { type: string, format: date-time }
-        mealType: { type: string, enum: [BREAKFAST, LUNCH, DINNER, SNACK, OTHER] }
-        catalogFoodId: { type: string, format: uuid }
-        expectedRevisionId: { type: string, format: uuid }
-        portionId: { type: [string, 'null'], format: uuid }
-        quantityBasis: { type: string, enum: [SERVING, GRAM, MILLILITRE] }
-        quantity: { type: number, exclusiveMinimum: 0 }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    FoodTextAnalysisRequest:
-      type: object
-      additionalProperties: false
-      required: [text, day, timezone, consumedAt, mealType, commandKey]
-      properties:
-        text: { type: string, minLength: 1, maxLength: 4000 }
-        day: { type: string, format: date }
-        timezone: { type: string, minLength: 1, description: Student-confirmed IANA timezone. }
-        consumedAt: { type: string, format: date-time }
-        mealType: { type: string, enum: [BREAKFAST, LUNCH, DINNER, SNACK, OTHER] }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    FoodAnalysisCandidate:
-      type: object
-      additionalProperties: false
-      required: [foodId, revisionId, name]
-      properties:
-        foodId: { type: string, format: uuid }
-        revisionId: { type: string, format: uuid }
-        name: { type: string }
-    FoodAnalysisItem:
-      type: object
-      additionalProperties: false
-      required: [itemId, itemRevision, detectedName, candidates, selectedFoodId, selectedRevisionId, quantity, quantityBasis, portionId, confidence, missingData, limitations, confirmedFoodLogItemId]
-      properties:
-        itemId: { type: string, format: uuid }
-        itemRevision: { type: integer, format: int64, minimum: 0 }
-        detectedName: { type: [string, 'null'] }
-        candidates: { type: array, items: { $ref: '#/components/schemas/FoodAnalysisCandidate' } }
-        selectedFoodId: { type: [string, 'null'], format: uuid }
-        selectedRevisionId: { type: [string, 'null'], format: uuid }
-        quantity: { type: [number, 'null'], exclusiveMinimum: 0 }
-        quantityBasis:
-          oneOf: [{ type: string, enum: [GRAM, SERVING, MILLILITRE] }, { type: 'null' }]
-        portionId: { type: [string, 'null'], format: uuid }
-        confidence: { type: [number, 'null'], minimum: 0, maximum: 1 }
-        missingData: { type: array, items: { type: string } }
-        limitations: { type: array, items: { type: string } }
-        confirmedFoodLogItemId: { type: [string, 'null'], format: uuid }
-    FoodAnalysisDraft:
-      type: object
-      additionalProperties: false
-      description: >-
-        Private Student-owned ESTIMATE, separate from confirmed Food Log. No Trainer
-        draft access follows from nutrition-log sharing. Unknown amounts remain null.
-      required: [draftId, studentId, commandKey, resultType, analysisStatus, confirmationStatus, draftRevision, day, timezone, consumedAt, mealType, runId, expiresAt, items, latestPreview, createdAt, updatedAt]
-      properties:
-        draftId: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        commandKey: { type: string }
-        resultType: { type: string, enum: [ESTIMATE] }
-        analysisStatus: { type: string, enum: [PROCESSING, READY, BLOCKED, FAILED] }
-        confirmationStatus: { type: string, enum: [DRAFT, PARTIALLY_CONFIRMED, CONFIRMED] }
-        draftRevision: { type: integer, format: int64, minimum: 0 }
-        day: { type: string, format: date }
-        timezone: { type: string }
-        consumedAt: { type: string, format: date-time }
-        mealType: { type: string, enum: [BREAKFAST, LUNCH, DINNER, SNACK, OTHER] }
-        runId: { type: [string, 'null'], format: uuid }
-        expiresAt: { type: [string, 'null'], format: date-time }
-        items: { type: array, items: { $ref: '#/components/schemas/FoodAnalysisItem' } }
-        latestPreview:
-          oneOf: [{ $ref: '#/components/schemas/FoodAnalysisPreview' }, { type: 'null' }]
-        createdAt: { type: string, format: date-time }
-        updatedAt: { type: string, format: date-time }
-    FoodAnalysisItemCorrectionRequest:
-      type: object
-      additionalProperties: false
-      description: >-
-        Nullable selection fields permit an unresolved item to remain draft. A fully
-        selected item must name a published food revision and explicit quantity basis;
-        Spring validates compatible portion/conversion evidence before preview.
-      required: [commandKey, expectedDraftRevision, expectedItemRevision, selectedFoodId, selectedRevisionId, quantity, quantityBasis, portionId]
-      properties:
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-        expectedDraftRevision: { type: integer, format: int64, minimum: 0 }
-        expectedItemRevision: { type: integer, format: int64, minimum: 0 }
-        selectedFoodId: { type: [string, 'null'], format: uuid }
-        selectedRevisionId: { type: [string, 'null'], format: uuid }
-        quantity: { type: [number, 'null'], exclusiveMinimum: 0 }
-        quantityBasis:
-          oneOf: [{ type: string, enum: [GRAM, SERVING, MILLILITRE] }, { type: 'null' }]
-        portionId: { type: [string, 'null'], format: uuid }
-    FoodAnalysisSelectedItem:
-      type: object
-      additionalProperties: false
-      required: [itemId, itemRevision, foodId, catalogRevisionId, quantity, quantityBasis, portionId]
-      properties:
-        itemId: { type: string, format: uuid }
-        itemRevision: { type: integer, format: int64, minimum: 0 }
-        foodId: { type: string, format: uuid }
-        catalogRevisionId: { type: string, format: uuid }
-        quantity: { type: number, exclusiveMinimum: 0 }
-        quantityBasis: { type: string, enum: [GRAM, SERVING, MILLILITRE] }
-        portionId: { type: [string, 'null'], format: uuid }
-    FoodAnalysisPreviewRequest:
-      type: object
-      additionalProperties: false
-      required: [commandKey, expectedDraftRevision, day, timezone, consumedAt, mealType, selectedItems]
-      properties:
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-        expectedDraftRevision: { type: integer, format: int64, minimum: 0 }
-        day: { type: string, format: date }
-        timezone: { type: string }
-        consumedAt: { type: string, format: date-time }
-        mealType: { type: string, enum: [BREAKFAST, LUNCH, DINNER, SNACK, OTHER] }
-        selectedItems: { type: array, minItems: 1, uniqueItems: true, items: { $ref: '#/components/schemas/FoodAnalysisSelectedItem' } }
-    FoodAnalysisNutrients:
-      type: object
-      additionalProperties: false
-      required: [energyKcal, proteinG, carbohydrateG, fatG]
-      properties:
-        energyKcal: { type: [number, 'null'], minimum: 0 }
-        proteinG: { type: [number, 'null'], minimum: 0 }
-        carbohydrateG: { type: [number, 'null'], minimum: 0 }
-        fatG: { type: [number, 'null'], minimum: 0 }
-    FoodAnalysisPreviewItem:
-      type: object
-      additionalProperties: false
-      required: [selection, nutrients, catalogSource]
-      properties:
-        selection: { $ref: '#/components/schemas/FoodAnalysisSelectedItem' }
-        nutrients: { $ref: '#/components/schemas/FoodAnalysisNutrients' }
-        catalogSource: { type: string, description: Pinned source record/version for provenance. }
-    FoodAnalysisPreview:
-      type: object
-      additionalProperties: false
-      required: [previewId, previewRevision, draftId, draftRevision, items, totalNutrients, createdAt]
-      properties:
-        previewId: { type: string, format: uuid }
-        previewRevision: { type: integer, format: int64, minimum: 1 }
-        draftId: { type: string, format: uuid }
-        draftRevision: { type: integer, format: int64, minimum: 0 }
-        items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/FoodAnalysisPreviewItem' } }
-        totalNutrients: { $ref: '#/components/schemas/FoodAnalysisNutrients' }
-        createdAt: { type: string, format: date-time }
-    FoodAnalysisConfirmRequest:
-      type: object
-      additionalProperties: false
-      required: [commandKey, expectedDraftRevision, previewId, expectedPreviewRevision, day, timezone, consumedAt, mealType, selectedItems]
-      properties:
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-        expectedDraftRevision: { type: integer, format: int64, minimum: 0 }
-        previewId: { type: string, format: uuid }
-        expectedPreviewRevision: { type: integer, format: int64, minimum: 1 }
-        day: { type: string, format: date }
-        timezone: { type: string }
-        consumedAt: { type: string, format: date-time }
-        mealType: { type: string, enum: [BREAKFAST, LUNCH, DINNER, SNACK, OTHER] }
-        selectedItems: { type: array, minItems: 1, uniqueItems: true, items: { $ref: '#/components/schemas/FoodAnalysisSelectedItem' } }
-    FoodAnalysisConfirmedItem:
-      type: object
-      additionalProperties: false
-      required: [itemId, itemRevision, foodLogItemId, mealId, foodId, catalogRevisionId, quantity, quantityBasis, portionId, nutrients, catalogSource]
-      properties:
-        itemId: { type: string, format: uuid }
-        itemRevision: { type: integer, format: int64, minimum: 0 }
-        foodLogItemId: { type: string, format: uuid }
-        mealId: { type: string, format: uuid }
-        foodId: { type: string, format: uuid }
-        catalogRevisionId: { type: string, format: uuid }
-        quantity: { type: number, exclusiveMinimum: 0 }
-        quantityBasis: { type: string, enum: [GRAM, SERVING, MILLILITRE] }
-        portionId: { type: [string, 'null'], format: uuid }
-        nutrients: { $ref: '#/components/schemas/FoodAnalysisNutrients' }
-        catalogSource: { type: string }
-    FoodAnalysisConfirmationReceipt:
-      type: object
-      additionalProperties: false
-      required: [receiptId, commandKey, draftId, committedAt, replayed, confirmedItems, resultingDraftRevision, remainingDraftItemIds]
-      properties:
-        receiptId: { type: string, format: uuid }
-        commandKey: { type: string }
-        draftId: { type: string, format: uuid }
-        committedAt: { type: string, format: date-time }
-        replayed: { type: boolean }
-        confirmedItems: { type: array, minItems: 1, items: { $ref: '#/components/schemas/FoodAnalysisConfirmedItem' } }
-        resultingDraftRevision: { type: integer, format: int64, minimum: 0 }
-        remainingDraftItemIds: { type: array, items: { type: string, format: uuid } }
-    NutritionFoodRequest:
-      type: object
-      additionalProperties: false
-      description: >-
-        Student-reported per-serving values. If all four nutrients are null or omitted,
-        the food remains DRAFT and cannot be used as a quantified serving until updated.
-        Explicit zero is a known value, not missing data.
-      required: [name, servingLabel, commandKey]
-      properties:
-        name: { type: string, minLength: 1 }
-        servingLabel: { type: string, minLength: 1 }
-        energyKcal: { type: [number, 'null'], minimum: 0 }
-        proteinG: { type: [number, 'null'], minimum: 0 }
-        carbohydrateG: { type: [number, 'null'], minimum: 0 }
-        fatG: { type: [number, 'null'], minimum: 0 }
-        expectedVersion: { type: [integer, 'null'], format: int64, minimum: 0 }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionFoodUpdateRequest:
-      allOf:
-        - { $ref: '#/components/schemas/NutritionFoodRequest' }
-        - { type: object, required: [expectedVersion] }
-    NutritionPrivateFood:
-      type: object
-      additionalProperties: false
-      required: [id, studentId, name, servingLabel, source, quantificationStatus, energyKcal, proteinG, carbohydrateG, fatG, version]
-      properties:
-        id: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        name: { type: string }
-        servingLabel: { type: string }
-        source: { type: string, enum: [USER_REPORTED] }
-        quantificationStatus:
-          type: string
-          enum: [DRAFT, LOGGABLE]
-          description: >-
-            DRAFT has no known per-serving nutrient and cannot be logged as a quantified
-            serving. LOGGABLE means at least one nutrient was self-reported; other nutrients
-            may remain unknown. Neither status implies verified catalog data.
-        energyKcal: { type: [number, 'null'] }
-        proteinG: { type: [number, 'null'] }
-        carbohydrateG: { type: [number, 'null'] }
-        fatG: { type: [number, 'null'] }
-        version: { type: integer, format: int64 }
-    NutritionItemRequest:
-      type: object
-      additionalProperties: false
-      required: [timezone, consumedAt, mealType, commandKey]
-      properties:
-        timezone: { type: string, description: Explicit Student-confirmed IANA timezone }
-        consumedAt: { type: string, format: date-time }
-        mealType: { type: string, enum: [BREAKFAST, LUNCH, DINNER, SNACK, OTHER] }
-        description: { type: [string, 'null'] }
-        privateFoodId: { type: [string, 'null'], format: uuid }
-        servings: { type: [number, 'null'], exclusiveMinimum: 0 }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionCorrectionRequest:
-      type: object
-      additionalProperties: false
-      required: [expectedVersion, remove, commandKey]
-      properties:
-        expectedVersion: { type: integer, format: int64, minimum: 0 }
-        description: { type: [string, 'null'] }
-        privateFoodId: { type: [string, 'null'], format: uuid }
-        servings: { type: [number, 'null'], exclusiveMinimum: 0 }
-        remove: { type: boolean }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
-    NutritionConfirmRequest:
-      type: object
-      additionalProperties: false
-      required: [timezone, expectedDayVersion, noIntakeConfirmed, commandKey]
-      properties:
-        timezone: { type: string, description: Explicit Student-confirmed IANA timezone. }
-        expectedDayVersion: { type: integer, format: int64, minimum: 0 }
-        noIntakeConfirmed: { type: boolean }
-        commandKey: { type: string, minLength: 1, maxLength: 120 }
     NutritionNutrient:
       type: object
       additionalProperties: false
@@ -9848,17 +9198,6 @@ components:
         noIntakeConfirmed: { type: boolean }
         nutrients: { type: array, items: { $ref: '#/components/schemas/NutritionNutrient' } }
         items: { type: array, items: { $ref: '#/components/schemas/NutritionItem' } }
-    NutritionCorrection:
-      type: object
-      additionalProperties: false
-      required: [id, fromVersion, toVersion, beforeJson, afterJson, correctedAt]
-      properties:
-        id: { type: string, format: uuid }
-        fromVersion: { type: integer, format: int64 }
-        toVersion: { type: integer, format: int64 }
-        beforeJson: { type: string }
-        afterJson: { type: string }
-        correctedAt: { type: string, format: date-time }
     WorkoutExecutionStatus:
       type: string
       enum: [IN_PROGRESS, COMPLETED, PARTIALLY_COMPLETED, ABORTED]
@@ -10093,122 +9432,6 @@ components:
         status: { type: string, enum: [SKIPPED] }
         occurrenceVersion: { type: integer, format: int64, minimum: 0 }
         replayed: { type: boolean }
-    ActualSetRequest:
-      type: object
-      additionalProperties: false
-      required: [setNumber]
-      properties:
-        setNumber: { type: integer, minimum: 1 }
-        setType:
-          oneOf:
-            - { $ref: '#/components/schemas/WorkoutExecutionSetType' }
-            - { type: 'null' }
-        completionStatus:
-          oneOf:
-            - { $ref: '#/components/schemas/WorkoutExecutionSetCompletionStatus' }
-            - { type: 'null' }
-        repetitions: { type: [integer, 'null'], minimum: 0 }
-        loadValue: { type: [number, 'null'], minimum: 0 }
-        loadUnitCode: { type: [string, 'null'], maxLength: 20 }
-        durationSeconds: { type: [integer, 'null'], minimum: 0 }
-        distanceValue: { type: [number, 'null'], minimum: 0 }
-        rpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
-        note: { type: [string, 'null'] }
-    UnplannedExerciseRequest:
-      type: object
-      additionalProperties: false
-      required: [exerciseVariationId, sets]
-      properties:
-        exerciseVariationId: { type: string, format: uuid }
-        note: { type: [string, 'null'] }
-        sets: { type: array, minItems: 1, items: { $ref: '#/components/schemas/ActualSetRequest' } }
-    LogUnplannedWorkoutRequest:
-      type: object
-      additionalProperties: false
-      required: [commandKey, performedDate, exercises]
-      properties:
-        commandKey: { $ref: '#/components/schemas/WorkoutExecutionCommandKey' }
-        performedDate: { type: string, format: date }
-        timezone: { type: [string, 'null'], maxLength: 64 }
-        durationMinutes: { type: [integer, 'null'], minimum: 1, maximum: 600 }
-        overallRpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
-        sessionNote: { type: [string, 'null'] }
-        exercises: { type: array, minItems: 1, items: { $ref: '#/components/schemas/UnplannedExerciseRequest' } }
-    QuickCompleteExerciseRequest:
-      type: object
-      additionalProperties: false
-      required: [sets]
-      properties:
-        sourcePrescriptionId: { type: [string, 'null'], format: uuid }
-        actualExerciseVariationId: { type: [string, 'null'], format: uuid }
-        substitutionReason: { type: [string, 'null'] }
-        note: { type: [string, 'null'] }
-        sets: { type: array, items: { $ref: '#/components/schemas/ActualSetRequest' } }
-    QuickCompleteWorkoutRequest:
-      type: object
-      additionalProperties: false
-      required: [expectedOccurrenceVersion, commandKey, mode]
-      properties:
-        expectedOccurrenceVersion: { type: integer, format: int64, minimum: 0 }
-        commandKey: { $ref: '#/components/schemas/WorkoutExecutionCommandKey' }
-        mode: { type: string, enum: [AS_PLANNED, MODIFIED] }
-        timezone: { type: [string, 'null'], maxLength: 64 }
-        overallRpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
-        sessionNote: { type: [string, 'null'] }
-        exercises: { type: array, items: { $ref: '#/components/schemas/QuickCompleteExerciseRequest' } }
-    WorkoutBaselinePreviewExercise:
-      type: object
-      additionalProperties: false
-      required: [sourcePrescriptionId, variationId, sequence, targetSets]
-      properties:
-        sourcePrescriptionId: { type: string, format: uuid }
-        variationId: { type: string, format: uuid }
-        variationPresentation:
-          oneOf:
-            - { $ref: '#/components/schemas/WorkoutExecutionExercisePresentation' }
-            - { type: 'null' }
-        sequence: { type: integer, minimum: 1 }
-        targetSets: { type: integer, minimum: 1 }
-        targetRepsMin: { type: [integer, 'null'], minimum: 0 }
-        targetRepsMax: { type: [integer, 'null'], minimum: 0 }
-        targetLoad: { type: [number, 'null'], minimum: 0 }
-        loadUnitId: { type: [integer, 'null'], format: int32 }
-        loadUnit:
-          oneOf:
-            - { $ref: '#/components/schemas/MeasurementUnitPresentation' }
-            - { type: 'null' }
-        targetRpe: { type: [number, 'null'], minimum: 1, maximum: 10 }
-        targetRir: { type: [number, 'null'], minimum: 0, maximum: 10 }
-        restSeconds: { type: [integer, 'null'], minimum: 0 }
-        tempo: { type: [string, 'null'] }
-        durationSeconds: { type: [integer, 'null'], minimum: 0 }
-        distanceValue: { type: [number, 'null'], minimum: 0 }
-        distanceUnitId: { type: [integer, 'null'], format: int32 }
-        distanceUnit:
-          oneOf:
-            - { $ref: '#/components/schemas/MeasurementUnitPresentation' }
-            - { type: 'null' }
-        instructions: { type: [string, 'null'] }
-        note: { type: [string, 'null'] }
-    WorkoutBaselinePreviewResponse:
-      type: object
-      additionalProperties: false
-      required: [occurrenceId, studentId, occurrenceVersion, status, startable, hasInProgressExecution, exercises]
-      properties:
-        occurrenceId: { type: string, format: uuid }
-        studentId: { type: string, format: uuid }
-        occurrenceVersion: { type: integer, format: int64, minimum: 0 }
-        status: { type: string }
-        plannedStartAt: { type: [string, 'null'], format: date-time }
-        plannedEndAt: { type: [string, 'null'], format: date-time }
-        supervisionRequirement:
-          oneOf:
-            - { $ref: '#/components/schemas/WorkoutExecutionSupervisionRequirement' }
-            - { type: 'null' }
-        startable: { type: boolean }
-        hasInProgressExecution: { type: boolean }
-        sessionNote: { type: [string, 'null'] }
-        exercises: { type: array, items: { $ref: '#/components/schemas/WorkoutBaselinePreviewExercise' } }
     WorkoutPlanStatus:
       type: string
       enum: [DRAFT, ACTIVE, PAUSED, COMPLETED, ARCHIVED]
@@ -10694,6 +9917,89 @@ components:
       description: >-
         Student direct-confirmation input. Every planned start must be in the future and no more than 90 days
         after the authoritative confirmation time. All items are validated and created atomically.
+    ScheduleProposalFromTemplate:
+      type: object
+      additionalProperties: false
+      required: [templateId, templateVersion, timezone, slots, commandKey]
+      dependentRequired:
+        rangeOrigin: [startDate, endExclusive]
+        startDate: [rangeOrigin, endExclusive]
+        endExclusive: [rangeOrigin, startDate]
+      properties:
+        templateId: { type: string, format: uuid }
+        templateVersion: { type: integer, format: int64, minimum: 1 }
+        timezone: { type: string }
+        commandKey: { $ref: '#/components/schemas/WorkoutScheduleCommandKey' }
+        rangeOrigin: { type: string, format: date, description: Trainer-selected start of a dated template including rest days. }
+        startDate: { type: string, format: date }
+        endExclusive: { type: string, format: date }
+        slots:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            additionalProperties: false
+            required: [day, localStart, localEnd, startUtcOffset, endUtcOffset]
+            properties:
+              day: { type: string }
+              sessionId: { type: string, pattern: "^[a-zA-Z0-9_:.~-]{1,128}$", description: Session on the source day. Omit only for ungrouped legacy exercises. }
+              localStart: { type: string }
+              localEnd: { type: string }
+              startUtcOffset: { type: string }
+              endUtcOffset: { type: string }
+    ScheduleProposalRevision:
+      type: object
+      additionalProperties: false
+      required: [planId, sourcePlanVersionId, expectedPlanAggregateVersion, weekAnchorDate, timezone, items, commandKey]
+      properties:
+        planId: { type: string, format: uuid }
+        sourcePlanVersionId: { type: string, format: uuid }
+        expectedPlanAggregateVersion: { type: integer, format: int64, minimum: 0 }
+        weekAnchorDate: { type: string, format: date }
+        timezone: { type: string }
+        items: { type: array, minItems: 1, items: { $ref: '#/components/schemas/WorkoutScheduleBatchItemInput' } }
+        commandKey: { $ref: '#/components/schemas/WorkoutScheduleCommandKey' }
+        startDate: { type: string, format: date }
+        endExclusive: { type: string, format: date }
+    ScheduleImpactSession:
+      type: object
+      required: [start]
+      properties:
+        name: { type: [string, 'null'] }
+        start: { type: string }
+        end: { type: [string, 'null'] }
+        clientItemId: { type: [string, 'null'], format: uuid, description: Resolves incoming session names in the authorized proposal. }
+    ScheduleAcceptancePreview:
+      type: object
+      required: [proposalId, proposalVersion, startDate, endExclusive, timezone, sessionCount, replacedDays, restDays, days, canSaveCopy, previewToken]
+      properties:
+        proposalId: { type: string, format: uuid }
+        proposalVersion: { type: integer, format: int64 }
+        startDate: { type: string, format: date }
+        endExclusive: { type: string, format: date }
+        timezone: { type: string }
+        sessionCount: { type: integer, minimum: 1 }
+        replacedDays: { type: integer, minimum: 0 }
+        restDays: { type: integer, minimum: 0 }
+        canSaveCopy: { type: boolean }
+        previewToken: { type: string, minLength: 1 }
+        blocker:
+          type: [object, 'null']
+          required: [date, code]
+          properties:
+            date: { type: string, format: date }
+            time: { type: string }
+            code: { type: string, enum: [OVERLAP, DUPLICATE, DAY_LOCKED, EXISTING_END_UNKNOWN] }
+        days:
+          type: array
+          items:
+            type: object
+            required: [date, current, incoming, retained]
+            properties:
+              date: { type: string, format: date }
+              current: { type: array, items: { $ref: '#/components/schemas/ScheduleImpactSession' } }
+              incoming: { type: array, items: { $ref: '#/components/schemas/ScheduleImpactSession' } }
+              retained: { type: array, items: { $ref: '#/components/schemas/ScheduleImpactSession' } }
     CreatePlannedWorkoutScheduleProposalRequest:
       allOf:
         - { $ref: '#/components/schemas/WorkoutScheduleBatchInput' }
@@ -10840,6 +10146,10 @@ components:
         - items
         - proposedAt
       properties:
+        startDate: { type: [string, 'null'], format: date }
+        endExclusive: { type: [string, 'null'], format: date }
+        libraryProgram: { type: boolean, description: Accepting saves a program to the private Student library. }
+        applied: { type: boolean, description: At least one batch was scheduled from this proposal. }
         proposalId: { type: string, format: uuid }
         proposalVersion: { type: integer, format: int64, minimum: 0 }
         status: { $ref: '#/components/schemas/PlannedWorkoutScheduleProposalStatus' }
@@ -10910,6 +10220,9 @@ components:
       additionalProperties: false
       required: [expectedProposalVersion, decision, commandKey]
       properties:
+        previewToken: { type: string, minLength: 1 }
+        replacementMode: { type: string, enum: [REPLACE_PERSONAL_RANGE] }
+        savePersonalCopy: { type: boolean }
         expectedProposalVersion: { type: integer, format: int64, minimum: 0 }
         decision: { type: string, enum: [ACCEPT, REJECT] }
         decisionNote: { type: [string, 'null'], maxLength: 1000 }
@@ -10919,9 +10232,10 @@ components:
       additionalProperties: false
       required: [proposal, confirmedBatch, replayed]
       properties:
+        savedTemplateId: { type: [string, 'null'], format: uuid, description: Private Student library ID returned on the original decision and receipt replay. }
         proposal: { $ref: '#/components/schemas/PlannedWorkoutScheduleProposal' }
         confirmedBatch:
-          description: Present for ACCEPT and null for REJECT.
+          description: Present for a directly scheduled proposal. Null for library receipt and rejection.
           oneOf:
             - { $ref: '#/components/schemas/ConfirmedPlannedWorkoutBatch' }
             - { type: 'null' }
@@ -11507,7 +10821,10 @@ components:
       dependentRequired:
         historyUntil: [historyFrom]
       properties:
-        dataScope: { $ref: '#/components/schemas/CoachingDataScope' }
+        dataScope:
+          allOf:
+            - { $ref: '#/components/schemas/CoachingDataScope' }
+            - not: { enum: [BODY_METRICS] }
         decision: { $ref: '#/components/schemas/CoachingSharingDecision' }
         accessLevel: { $ref: '#/components/schemas/CoachingDataAccessLevel' }
         historyFrom: { type: string, format: date-time }
@@ -11545,6 +10862,10 @@ components:
         startedAt: { type: [string, 'null'], format: date-time }
         endedAt: { type: [string, 'null'], format: date-time }
         version: { type: integer, format: int64, minimum: 0 }
+        periodId: { type: [string, 'null'], format: uuid, description: Effective matching HUMAN_COACH period for contacts and detail }
+        workoutAccess: { type: [string, 'null'], enum: [VIEW, CONTRIBUTE, MANAGE, null], description: Trainer-only hint. Recheck before opening the calendar. }
+        grantVersion: { type: [integer, 'null'], format: int64 }
+        canAccept: { type: [boolean, 'null'], description: True only for an eligible incoming pending request. }
     CoachingResumeRequest:
       type: object
       required: [id, relationshipId, requestedBy, status, version, requestedAt]
@@ -12005,6 +11326,7 @@ components:
 
     SubmitTrainerApplicationRequest:
       type: object
+      required: [documentMediaIds]
       additionalProperties: false
       properties:
         certificateIds:
@@ -12015,7 +11337,8 @@ components:
           type: array
           uniqueItems: true
           maxItems: 5
-          description: Optional identifiers of media uploaded through /trainer-applications/documents (up to 5).
+          minItems: 1
+          description: Private professional certificates uploaded through /trainer-applications/documents. Identity photos are excluded.
           items: { type: string, format: uuid }
         applicantNote: { type: [string, 'null'], maxLength: 2000 }
         fullName: { type: [string, 'null'], maxLength: 80 }
@@ -12029,10 +11352,6 @@ components:
         achievements: { type: [string, 'null'], maxLength: 2000 }
         certificateTitle: { type: [string, 'null'], maxLength: 300 }
         submissionKey: { type: [string, 'null'], maxLength: 64 }
-        idCardFrontMediaId: { type: [string, 'null'], format: uuid }
-        idCardBackMediaId: { type: [string, 'null'], format: uuid }
-        faceCaptureMediaId: { type: [string, 'null'], format: uuid }
-        collectionSessionId: { type: [string, 'null'], maxLength: 64 }
 
     TrainerApplicationResponse:
       type: object
@@ -12085,6 +11404,7 @@ components:
       type: object
       required: [id, trainerId, status, submittedAt, certificateIds, documentMediaIds, createdAt, updatedAt]
       properties:
+        hasCurrentCoach: { type: [boolean, 'null'], description: Current coaching relationship for a pending applicant on detail reads }
         trainerName: { type: string, nullable: true, description: Privacy-minimal display name from User directory }
         statusHistory:
           type: [array, 'null']

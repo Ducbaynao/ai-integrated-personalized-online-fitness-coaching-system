@@ -1,0 +1,22 @@
+{
+  "expected_model_space": "openai/text-embedding-3-small/1536",
+  "approved_document_codes": [
+    "WHO-PA-SB-2020-VI-01",
+    "WHO-PA-SB-2020-VI-02",
+    "WHO-PA-SB-2020-VI-03",
+    "WHO-PA-SB-2020-VI-05",
+    "WHO-PA-SB-2020-VI-06",
+    "NIDDK-WEIGHT-FACTORS-2023-VI-01",
+    "NIDDK-WEIGHT-FACTORS-2023-VI-02",
+    "NIDDK-WEIGHT-FACTORS-2023-VI-03",
+    "NIDDK-WEIGHT-FACTORS-2023-VI-04"
+  ],
+  "stats": {
+    "active_versions": 9,
+    "queued_or_running": 0,
+    "succeeded_runs": 9,
+    "failed_runs": 0,
+    "ready_chunks": 29,
+    "matching_vectors": 29
+  }
+}

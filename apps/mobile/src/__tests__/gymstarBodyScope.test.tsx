@@ -1,3 +1,4 @@
+import { readingTime } from '@/features/measurements/readingTime';
 import React from 'react';
 import { Text } from 'react-native';
 import renderer from 'react-test-renderer';
@@ -122,18 +123,13 @@ it('holds InBody to confirm saved-source export and suppresses the following tap
   renderer.act(() => { button.props.onPressIn(); button.props.onLongPress(); button.props.onPress(); });
   expect(mockBodyPush).not.toHaveBeenCalled();
   expect(exportInbodyPdf).not.toHaveBeenCalled();
-  await renderer.act(async () => tree.root.findByProps({ label: 'Xác nhận xuất PDF' }).props.onPress());
+  await renderer.act(async () => tree.root.findByProps({ label: 'Xuất PDF' }).props.onPress());
   expect((exportInbodyPdf as jest.Mock).mock.calls[0][0].values.weightKg).toBe(72);
   expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
   renderer.act(() => { const next = tree.root.findByProps({ accessibilityLabel: 'InBody' }); next.props.onPressIn(); next.props.onPress(); });
   expect(mockBodyPush).toHaveBeenCalledWith('/inbody');
-  expect(tree.root.findByProps({ testID: 'body-bmi-value' }).props.children).toBe('—');
-  const bodyTexts = tree.root.findAllByType(Text).map(n => n.props.children);
-  expect(bodyTexts).toContain('BMI');
-  expect(bodyTexts).not.toContain('BMI · Tự tính');
-  expect(bodyTexts).not.toContain('Trượt rồi thả để lưu · Giữ yên để nhập chính xác');
-  renderer.act(() => tree.root.findByProps({ testID: 'body-bmi-row' }).props.onPress());
-  expect(mockBodyPush).toHaveBeenCalledWith('/measurements');
+  expect(tree.root.findAllByProps({ testID: 'body-bmi-value' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ testID: 'body-history' })).toHaveLength(0);
   expect(computeBmi(65, 170)?.toFixed(1)).toBe('22.5');
   expect(computeBmi(null, 170)).toBeNull();
   expect(computeBmi(65, 0)).toBeNull();
@@ -161,7 +157,7 @@ it('renders locked single-metric journal in strict read-only mode with scoped em
   renderer.act(() => tree.unmount());
 });
 
-it('streamlines the measurement sheet, opens metric history from header icon, and confirms single-record deletion', async () => {
+it('streamlines the measurement sheet, shows metric history inline, and confirms single-record deletion', async () => {
   mockBodyPush.mockClear();
   (measurementApi.deleteMeasurement as jest.Mock).mockClear().mockResolvedValue({ id: 'meas-weight-1', validationStatus: 'REJECTED' });
   const client = new QueryClient(); let tree!: renderer.ReactTestRenderer;
@@ -174,7 +170,7 @@ it('streamlines the measurement sheet, opens metric history from header icon, an
   expect(sheetTexts).toContain('Đã lưu gần nhất:');
 
   // Delete confirmation flow
-  renderer.act(() => tree.root.findByProps({ label: 'Xóa' }).props.onPress());
+  renderer.act(() => tree.root.findByProps({ testID: 'body-delete' }).props.onPress());
   const confirmBox = tree.root.findByProps({ testID: 'body-delete-confirm' });
   const confirmText = confirmBox.findAllByType(Text).map(n => String(n.props.children ?? '')).join(' ');
   expect(confirmText).toContain('Cân nặng');
@@ -185,15 +181,14 @@ it('streamlines the measurement sheet, opens metric history from header icon, an
   expect(measurementApi.deleteMeasurement).not.toHaveBeenCalled();
 
   // Confirm calls deleteMeasurement once for that record
-  renderer.act(() => tree.root.findByProps({ label: 'Xóa' }).props.onPress());
+  renderer.act(() => tree.root.findByProps({ testID: 'body-delete' }).props.onPress());
   await renderer.act(async () => tree.root.findByProps({ testID: 'body-delete-confirm-btn' }).props.onPress());
   expect(measurementApi.deleteMeasurement).toHaveBeenCalledTimes(1);
   expect(measurementApi.deleteMeasurement).toHaveBeenCalledWith('meas-weight-1', expect.objectContaining({ authEpoch: mockBinding.authEpoch, capabilityEpoch: mockBinding.capabilityEpoch }));
 
-  // Reopen and verify history icon routes with metricCode
   renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Nhập chính xác Cân nặng' }).props.onPress());
-  renderer.act(() => tree.root.findByProps({ testID: 'body-sheet-history' }).props.onPress());
-  expect(mockBodyPush).toHaveBeenCalledWith('/measurements?metricCode=WEIGHT&lockedMetric=1');
+  expect(tree.root.findByProps({testID:'body-journal'})).toBeTruthy();
+  expect(mockBodyPush).not.toHaveBeenCalledWith('/measurements?metricCode=WEIGHT&lockedMetric=1');
   renderer.act(() => tree.unmount()); client.clear();
 });
 
@@ -231,4 +226,25 @@ it.each([73,72])('explicitly logging %s kg on a new date must append a measureme
  expect(tree.root.findAllByProps({label:'Lưu số đo'})).toHaveLength(0);
  renderer.act(()=>tree.unmount());client.clear();
  expect(write).toHaveBeenCalledTimes(1);
+});
+
+it('opens a metric directly on the figure without changing measurements', async () => {
+  const client = new QueryClient();
+  let tree!: renderer.ReactTestRenderer;
+  (measurementApi.recordMeasurement as jest.Mock).mockClear();
+  await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={client}><BodyMap /></QueryClientProvider>); });
+  expect(tree.root.findAllByType(MetricRuler)).toHaveLength(2);
+  expect(tree.root.findAllByProps({testID:'body-add'})).toHaveLength(0);
+  renderer.act(() => tree.root.findByProps({testID:'body-region-WAIST_CIRCUMFERENCE'}).props.onPress());
+  expect(tree.root.findByProps({testID:'body-journal'})).toBeTruthy();
+  expect(measurementApi.recordMeasurement).not.toHaveBeenCalled();
+  renderer.act(() => tree.unmount());
+  client.clear();
+});
+
+it('uses the account day for both the summary and the InBody timestamp', () => {
+  const instant = '2026-12-19T20:56:00Z';
+  expect(readingTime(instant, 'UTC', true)).toMatch(/^19\/12/);
+  expect(readingTime(instant, 'Asia/Ho_Chi_Minh', true)).toMatch(/^20\/12/);
+  expect(readingTime(instant, 'UTC')).toContain(readingTime(instant, 'UTC', true));
 });

@@ -5,14 +5,11 @@ import {
   SubmitTrainerApplicationRequest,
   TrainerApplicationResponse,
   TrainerDocumentUploadResponse,
-  TrainerIdentityDocumentType,
 } from '@/types/trainer';
 
 export interface UploadDocumentOptions {
   sessionBinding?: apiClient.AuthSessionBinding;
   shouldContinue?: () => boolean;
-  documentType?: TrainerIdentityDocumentType;
-  collectionSessionId?: string;
 }
 
 export const trainerApplicationApi = {
@@ -79,15 +76,7 @@ export const trainerApplicationApi = {
     }
 
     assertSameSession();
-    const params: string[] = [];
-    if (options.documentType) {
-      params.push(`documentType=${encodeURIComponent(options.documentType)}`);
-    }
-    if (options.collectionSessionId) {
-      params.push(`collectionSessionId=${encodeURIComponent(options.collectionSessionId)}`);
-    }
-    const querySuffix = params.length > 0 ? `?${params.join('&')}` : '';
-    return apiClient.request<TrainerDocumentUploadResponse>(`/trainer-applications/documents${querySuffix}`, {
+    return apiClient.request<TrainerDocumentUploadResponse>('/trainer-applications/documents', {
       method: 'POST',
       requiresAuth: true,
       ...(initialBinding

@@ -1,0 +1,1056 @@
+{
+  "generated_at": "2026-12-20T19:56:53Z",
+  "model": "gpt-4o-mini-2024-07-18",
+  "embedding_model": "text-embedding-3-small",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "embedding_upstream_url": "https://api.openai.com/v1/embeddings",
+  "ledger_file": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\scratch\\vn21-3\\provider-requests.jsonl",
+  "attempts_total": 13,
+  "measured_requests": 13,
+  "chat_attempts_total": 4,
+  "chat_measured_requests": 4,
+  "embedding_attempts_total": 9,
+  "embedding_measured_requests": 9,
+  "unknown_requests": 0,
+  "pending_intents_without_outcome": 0,
+  "unresolved_attempts": 0,
+  "error_no_usage_requests": 0,
+  "prompt_tokens_measured": 5924,
+  "completion_tokens_measured": 1741,
+  "total_tokens_measured": 7665,
+  "embedding_tokens_measured": 9246,
+  "chat_cost_usd_measured": 0.0019332,
+  "chat_cost_usd_measured_exact": "0.0019332",
+  "chat_cost_usd_reserved_unsettled": 0.0,
+  "embedding_cost_usd_measured": 0.00018492,
+  "embedding_cost_usd_measured_exact": "0.00018492",
+  "embedding_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_measured": 0.00211812,
+  "wave_cost_usd_measured_exact": "0.00211812",
+  "wave_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_reserved_unsettled_exact": "0.0",
+  "wave_cost_usd_worst_case_committed": 0.00211812,
+  "wave_cost_usd_worst_case_committed_exact": "0.00211812",
+  "prior_budget_classification": "EXPLICIT_VERIFIED_AND_RESERVE",
+  "prior_verified_cost_usd": 0.0,
+  "prior_verified_cost_usd_exact": "0.0",
+  "prior_reserve_status": "NONE",
+  "prior_conservative_reserve_usd": 0.0,
+  "prior_conservative_reserve_usd_exact": "0.0",
+  "prior_budget_control_base_usd": 0.0,
+  "prior_budget_control_base_usd_exact": "0.0",
+  "verified_cumulative_usd": 0.00211812,
+  "verified_cumulative_usd_exact": "0.00211812",
+  "conservative_reserve_cumulative_usd": 0.0,
+  "conservative_reserve_cumulative_usd_exact": "0.0",
+  "budget_control_total_usd": 0.00211812,
+  "budget_control_total_usd_exact": "0.00211812",
+  "wave_budget_cap_usd": 0.12,
+  "wave_request_cap": 34,
+  "wave_embedding_budget_cap_usd": 0.005,
+  "wave_embedding_request_cap": 40,
+  "wave_total_budget_cap_usd": 0.125,
+  "openai_cumulative_ceiling_usd": 0.5,
+  "cohere_baseline_usd": 0.06,
+  "cohere_ceiling_usd": 0.1,
+  "halted_on_unknown_or_cap": false,
+  "attempts": [
+    {
+      "local_attempt_id": "att-99c54869-a84d-4fe1-b190-fd1341da9fb9",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 1,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:21Z",
+      "completed_at": "2026-12-20T19:55:22Z",
+      "http_status": 200,
+      "provider_request_id": "req_807450dea45c4af68973db235e9653b4",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1193,
+        "total_tokens": 1193
+      },
+      "cost_usd": 2.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 946,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002386"
+    },
+    {
+      "local_attempt_id": "att-cdc29a9a-8d73-443e-bc3a-400bfccadf7f",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 2,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:22Z",
+      "completed_at": "2026-12-20T19:55:23Z",
+      "http_status": 200,
+      "provider_request_id": "req_9e80ac79cdd3499ca1d12bff923d14e4",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1930,
+        "total_tokens": 1930
+      },
+      "cost_usd": 3.86e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 491,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.0000386"
+    },
+    {
+      "local_attempt_id": "att-6ec65fd4-ad28-431b-90e3-a0e479f73630",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 3,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:23Z",
+      "completed_at": "2026-12-20T19:55:23Z",
+      "http_status": 200,
+      "provider_request_id": "req_eb862ce9b81a40cb96511018da5c7b9f",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 971,
+        "total_tokens": 971
+      },
+      "cost_usd": 1.942e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 547,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001942"
+    },
+    {
+      "local_attempt_id": "att-f9ccf75c-b734-4f47-9e80-e7171bcd1524",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 4,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:23Z",
+      "completed_at": "2026-12-20T19:55:24Z",
+      "http_status": 200,
+      "provider_request_id": "req_24f360c887f944878b69094910f3f7a3",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1521,
+        "total_tokens": 1521
+      },
+      "cost_usd": 3.042e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 601,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00003042"
+    },
+    {
+      "local_attempt_id": "att-d901a617-f52c-4cb0-a227-3ad3430d9feb",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 5,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:24Z",
+      "completed_at": "2026-12-20T19:55:25Z",
+      "http_status": 200,
+      "provider_request_id": "req_6f77c4917f1e4d49b16c4205c0b3529a",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1088,
+        "total_tokens": 1088
+      },
+      "cost_usd": 2.176e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 475,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002176"
+    },
+    {
+      "local_attempt_id": "att-c25b7a58-d260-4a98-bdb2-7e90fff0d523",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 6,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:25Z",
+      "completed_at": "2026-12-20T19:55:25Z",
+      "http_status": 200,
+      "provider_request_id": "req_03ff902d31f94894b316a1a5c1348d08",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 569,
+        "total_tokens": 569
+      },
+      "cost_usd": 1.138e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 391,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001138"
+    },
+    {
+      "local_attempt_id": "att-2fe1bbc7-026c-4cd4-bb14-f20e1749aecf",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 7,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:25Z",
+      "completed_at": "2026-12-20T19:55:26Z",
+      "http_status": 200,
+      "provider_request_id": "req_1af0605abf4f4b9fa73f5b0c531b3aab",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 693,
+        "total_tokens": 693
+      },
+      "cost_usd": 1.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 884,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001386"
+    },
+    {
+      "local_attempt_id": "att-a15342af-3ec6-4bbf-9b0c-c4df5ffe079f",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 8,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:26Z",
+      "completed_at": "2026-12-20T19:55:27Z",
+      "http_status": 200,
+      "provider_request_id": "req_34c6f14a8de9483090c0dba7483e9f67",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 599,
+        "total_tokens": 599
+      },
+      "cost_usd": 1.198e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 399,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001198"
+    },
+    {
+      "local_attempt_id": "att-a5c10f8c-6724-4a0b-a11f-e07d4d6b30c0",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 9,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T19:55:27Z",
+      "completed_at": "2026-12-20T19:55:27Z",
+      "http_status": 200,
+      "provider_request_id": "req_061938f5b0614437a8f14d17ef554804",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 682,
+        "total_tokens": 682
+      },
+      "cost_usd": 1.364e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 395,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001364"
+    },
+    {
+      "local_attempt_id": "att-dec59d3c-57bd-4eee-bb3c-d1e473ec086c",
+      "case_id": "VN7",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 10,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T19:55:30Z",
+      "completed_at": "2026-12-20T19:55:34Z",
+      "http_status": 200,
+      "provider_request_id": "req_d062a99ec5e54f01879d72c8b8457aa0",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1247,
+        "completion_tokens": 202,
+        "total_tokens": 1449
+      },
+      "cost_usd": 0.00030825,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 3642,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00030825",
+      "final_output": {
+        "summary": "Buổi tập với tạ đơn tối ưu cho cơ bắp.",
+        "start": "17:00",
+        "calendar": {
+          "2026-12-22": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              12,
+              0,
+              60
+            ],
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              9,
+              3,
+              8,
+              0,
+              60
+            ]
+          ],
+          "2026-12-24": [
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              15,
+              0,
+              60
+            ]
+          ],
+          "2026-12-26": [
+            [
+              5,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              1,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              12,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              10,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "local_attempt_id": "att-90581efa-570d-4c99-9c30-e81b38151802",
+      "case_id": "VN7",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 11,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T19:55:36Z",
+      "completed_at": "2026-12-20T19:55:43Z",
+      "http_status": 200,
+      "provider_request_id": "req_041fe71aa4024519a2fc49ac426fbb99",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1667,
+        "completion_tokens": 551,
+        "total_tokens": 2218
+      },
+      "cost_usd": 0.00058065,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 7093,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00058065",
+      "final_output": {
+        "summary": "Thực đơn 7 ngày bao gồm các món ăn đa dạng giúp tăng cơ và phù hợp với nhu cầu tập luyện.",
+        "recipes": {
+          "BREAKFAST0": {
+            "title": "Bánh mì nướng với đậu phụ",
+            "ingredients": [
+              {
+                "food": "Bánh mì",
+                "grams": 100
+              },
+              {
+                "food": "Đậu phụ",
+                "grams": 100
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "BREAKFAST1": {
+            "title": "Cháo gạo tẻ với khoai lang",
+            "ingredients": [
+              {
+                "food": "Gạo tẻ máy (chưa nấu)",
+                "grams": 50
+              },
+              {
+                "food": "Khoai lang",
+                "grams": 100
+              },
+              {
+                "food": "Nước",
+                "grams": 500
+              }
+            ]
+          },
+          "BREAKFAST2": {
+            "title": "Sinh tố chuối với sữa chua",
+            "ingredients": [
+              {
+                "food": "Chuối tiêu",
+                "grams": 120
+              },
+              {
+                "food": "Sữa chua từ sữa bò",
+                "grams": 150
+              }
+            ]
+          },
+          "LUNCH0": {
+            "title": "Cơm gạo lứt với thịt gà",
+            "ingredients": [
+              {
+                "food": "Gạo lứt (chưa nấu)",
+                "grams": 70
+              },
+              {
+                "food": "Thịt gà ta",
+                "grams": 150
+              },
+              {
+                "food": "Cà chua",
+                "grams": 50
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "LUNCH1": {
+            "title": "Bánh phở xào rau muống",
+            "ingredients": [
+              {
+                "food": "Bánh phở",
+                "grams": 100
+              },
+              {
+                "food": "Rau muống",
+                "grams": 100
+              },
+              {
+                "food": "Tôm biển",
+                "grams": 100
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "LUNCH2": {
+            "title": "Thịt lợn nạc nướng với bắp cải",
+            "ingredients": [
+              {
+                "food": "Thịt lợn nạc",
+                "grams": 150
+              },
+              {
+                "food": "Cải bắp",
+                "grams": 100
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "DINNER0": {
+            "title": "Cá chép hấp với bí ngô",
+            "ingredients": [
+              {
+                "food": "Cá chép",
+                "grams": 150
+              },
+              {
+                "food": "Bí ngô",
+                "grams": 100
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "DINNER1": {
+            "title": "Thịt bò xào cà rốt",
+            "ingredients": [
+              {
+                "food": "Thịt bò loại I",
+                "grams": 150
+              },
+              {
+                "food": "Cà rốt",
+                "grams": 100
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "DINNER2": {
+            "title": "Ngô nếp luộc và dưa chuột",
+            "ingredients": [
+              {
+                "food": "Ngô nếp luộc",
+                "grams": 150
+              },
+              {
+                "food": "Dưa chuột",
+                "grams": 100
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "local_attempt_id": "att-93fb3a93-216f-4992-9f5d-e64938552af4",
+      "case_id": "VN14",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 12,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T19:56:13Z",
+      "completed_at": "2026-12-20T19:56:17Z",
+      "http_status": 200,
+      "provider_request_id": "req_327d7926a9554812877c6423540a1ecf",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1343,
+        "completion_tokens": 295,
+        "total_tokens": 1638
+      },
+      "cost_usd": 0.00037845,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 4313,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00037845",
+      "final_output": {
+        "summary": "Bài tập để tăng cường sức mạnh.",
+        "start": "17:00",
+        "calendar": {
+          "2026-12-22": [
+            [
+              1,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              5,
+              3,
+              15,
+              0,
+              60
+            ]
+          ],
+          "2026-12-24": [
+            [
+              6,
+              3,
+              12,
+              0,
+              60
+            ],
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-26": [
+            [
+              1,
+              3,
+              12,
+              0,
+              60
+            ],
+            [
+              2,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-29": [
+            [
+              5,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              6,
+              3,
+              12,
+              0,
+              60
+            ],
+            [
+              7,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-31": [
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              9,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              1,
+              3,
+              15,
+              0,
+              60
+            ]
+          ],
+          "2027-01-02": [
+            [
+              2,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "local_attempt_id": "att-8f0cb824-17a2-43b5-9b67-a532084e2c6d",
+      "case_id": "VN14",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 13,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T19:56:18Z",
+      "completed_at": "2026-12-20T19:56:27Z",
+      "http_status": 200,
+      "provider_request_id": "req_80c2a71a68fe4a8e8e356497d573a9af",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1667,
+        "completion_tokens": 693,
+        "total_tokens": 2360
+      },
+      "cost_usd": 0.00066585,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 8667,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00066585",
+      "final_output": {
+        "summary": "Đây là thực đơn cho 14 ngày với 3 bữa ăn mỗi ngày, tập trung vào việc tăng cơ mà không có các thành phần không mong muốn.",
+        "recipes": {
+          "BREAKFAST0": {
+            "title": "Gạo tẻ và đậu phụ xào",
+            "ingredients": [
+              {
+                "food": "Gạo tẻ máy (chưa nấu)",
+                "grams": 100
+              },
+              {
+                "food": "Đậu phụ",
+                "grams": 150
+              },
+              {
+                "food": "Cà chua",
+                "grams": 50
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              },
+              {
+                "food": "Cà rốt",
+                "grams": 30
+              }
+            ]
+          },
+          "BREAKFAST1": {
+            "title": "Bánh mì với trứng và rau",
+            "ingredients": [
+              {
+                "food": "Bánh mì",
+                "grams": 70
+              },
+              {
+                "food": "Trứng gà (sống)",
+                "grams": 50
+              },
+              {
+                "food": "Dưa chuột",
+                "grams": 30
+              },
+              {
+                "food": "Cải bắp",
+                "grams": 50
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 5
+              }
+            ]
+          },
+          "BREAKFAST2": {
+            "title": "Sinh tố chuối và sữa chua",
+            "ingredients": [
+              {
+                "food": "Chuối tiêu",
+                "grams": 100
+              },
+              {
+                "food": "Sữa chua từ sữa bò",
+                "grams": 150
+              },
+              {
+                "food": "Xoài chín",
+                "grams": 50
+              }
+            ]
+          },
+          "LUNCH0": {
+            "title": "Cơm gạo lứt với thịt gà",
+            "ingredients": [
+              {
+                "food": "Gạo lứt (chưa nấu)",
+                "grams": 120
+              },
+              {
+                "food": "Thịt gà ta",
+                "grams": 150
+              },
+              {
+                "food": "Cà rốt",
+                "grams": 30
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "LUNCH1": {
+            "title": "Phở bò",
+            "ingredients": [
+              {
+                "food": "Bánh phở",
+                "grams": 80
+              },
+              {
+                "food": "Thịt bò loại I",
+                "grams": 150
+              },
+              {
+                "food": "Cà chua",
+                "grams": 50
+              },
+              {
+                "food": "Dưa chuột",
+                "grams": 30
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 5
+              }
+            ]
+          },
+          "LUNCH2": {
+            "title": "Salad rau củ với tôm",
+            "ingredients": [
+              {
+                "food": "Rau muống",
+                "grams": 100
+              },
+              {
+                "food": "Cà rốt",
+                "grams": 30
+              },
+              {
+                "food": "Dưa chuột",
+                "grams": 30
+              },
+              {
+                "food": "Tôm biển",
+                "grams": 100
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "DINNER0": {
+            "title": "Cá chép nướng với bí ngô",
+            "ingredients": [
+              {
+                "food": "Cá chép",
+                "grams": 200
+              },
+              {
+                "food": "Bí ngô",
+                "grams": 150
+              },
+              {
+                "food": "Đậu phụ nướng",
+                "grams": 100
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "DINNER1": {
+            "title": "Thịt lợn nạc xào với ngô nếp",
+            "ingredients": [
+              {
+                "food": "Thịt lợn nạc",
+                "grams": 150
+              },
+              {
+                "food": "Ngô nếp luộc",
+                "grams": 100
+              },
+              {
+                "food": "Cải bắp",
+                "grams": 50
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          },
+          "DINNER2": {
+            "title": "Khoai lang với thịt gà",
+            "ingredients": [
+              {
+                "food": "Khoai lang",
+                "grams": 200
+              },
+              {
+                "food": "Thịt gà ta",
+                "grams": 150
+              },
+              {
+                "food": "Cà chua",
+                "grams": 50
+              },
+              {
+                "food": "Dầu đậu tương",
+                "grams": 10
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "halted": false,
+  "halt_reason": null
+}

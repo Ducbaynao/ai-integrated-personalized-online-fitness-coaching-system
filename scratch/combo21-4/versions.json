@@ -1,0 +1,272 @@
+[
+  {
+    "draft": "654a5406-0a53-41e3-bf62-748d7005d0c0",
+    "rev": 1,
+    "payload": {
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true
+      },
+      "contextBuiltAt": "2026-12-20T19:05:02.477985400Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "UNKNOWN",
+        "preferredSessionMinutes": "UNKNOWN"
+      }
+    },
+    "missing": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ]
+  },
+  {
+    "draft": "654a5406-0a53-41e3-bf62-748d7005d0c0",
+    "rev": 2,
+    "payload": {
+      "days": {
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Goblet Squat",
+              "restSeconds": 60,
+              "variationName": "Goblet Squat Tiêu chuẩn",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "d708125b-63b8-4fe4-a43e-efa9f38fb2f5",
+              "catalogVariationId": "657d7e2a-de07-477d-bd55-994bc38bf65f"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Floor Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Floor Press",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "ba07108b-0787-4a4b-81d7-6026e6f06ea4",
+              "catalogVariationId": "e791d730-d1b7-44b4-bcdc-a405e7d50577"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Dumbbell Row",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Row Một tay",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "c9467cc7-6dca-421a-909d-30ed319d06b7",
+              "catalogVariationId": "30a281ab-6ec0-42fb-9799-910a5cd9bf3d"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "focus": "Muscle Gain",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:00",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Romanian Deadlift",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Romanian Deadlift",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "5a2db8fb-99a8-4a43-ac95-29b57a4afcee",
+              "catalogVariationId": "70eeae8b-1e45-459c-a592-f264655a771a"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:15",
+              "count": 12,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Lateral Raise",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Lateral Raise",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "ca0fe4dd-1e3b-4271-ba9a-19ebcf9fc08a",
+              "catalogVariationId": "930672ed-333c-4c71-a255-cd22b86342f9"
+            },
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "17:30",
+              "count": 10,
+              "itemId": "wf21-2026-12-23-3",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Shoulder Press",
+              "restSeconds": 60,
+              "variationName": "Dumbbell Shoulder Press",
+              "sequenceNumber": 3,
+              "catalogExerciseId": "359354b7-40e0-4c98-9620-ffb5396991aa",
+              "catalogVariationId": "1493904a-cea1-4710-a6bf-e4793d843052"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 45
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "exercises": [],
+          "isRestDay": true
+        }
+      },
+      "summary": "3-day workout plan focused on muscle gain with dumbbell exercises based on user preferences.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true,
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 45
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T19:05:04.281515600Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2026-12-22",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (3 ngày): kiểm tra phần lẻ 3 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái UNKNOWN_HISTORY; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:UNKNOWN_HISTORY"
+          }
+        ],
+        "planDigest": "b520b7ba2fb70d57d47b94c1f84f759692aed5b031abba0b04b7ef14ca0587e9",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T19:05:12.865759100Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "activePlanId": "6c3029d4-f587-4e3e-8c6e-e1642115efea",
+          "coachingMode": "SELF_DIRECTED",
+          "inbodyReportId": "NONE",
+          "continuityState": "UNKNOWN_HISTORY",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "activePlanVersion": 1,
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "scheduledWorkoutDates": [],
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_UNKNOWN_HISTORY"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "aafd3d691808b5d33254b5f3e8d665983351303155d62a5220341232988f053a",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 2,
+      "generationProvider": "OPENAI",
+      "pendingMealProfile": {
+        "allergies": [],
+        "allergySource": "REQUEST_PROVIDED",
+        "allergyStatus": "NONE_DECLARED_EXPLICITLY",
+        "foodRestrictions": [],
+        "preferenceSource": "REQUEST_PROVIDED",
+        "preferenceStatus": "DECLARED",
+        "dietaryPreferences": [
+          "Tạo lịch tập và thực đơn 3 ngày từ ngày mai, tăng cơ, có tạ đơn, không chấn",
+          "thương, không dị ứng, tập lúc 17h."
+        ]
+      },
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  }
+]

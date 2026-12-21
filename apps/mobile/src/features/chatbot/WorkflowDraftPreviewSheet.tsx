@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { queryClient } from '@/services/queryClient';
 import { useAuth } from '@/features/auth/AuthContext';
 import { aiAgentApi } from '@/services/aiAgentApi';
-import { rangeCommandError } from './rangeClarification';
+import { rangeCommandError, invalidGeneratedRange } from './rangeClarification';
 import { ApiError, getAuthSessionBinding } from '@/services/apiClient';
 import { createCommandKey } from '@/services/coachingApi';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -283,7 +283,6 @@ export function WorkflowDraftPreviewSheet({
   const [prefAllowBodyweight, setPrefAllowBodyweight] = useState(false);
   const [prefLimitationsText, setPrefLimitationsText] = useState('');
   const [prefNoLimitations, setPrefNoLimitations] = useState(false);
-  const [prefIncludeNutrition, setPrefIncludeNutrition] = useState(false);
   const [prefValidationError, setPrefValidationError] = useState<string | null>(null);
   const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
 
@@ -345,7 +344,6 @@ export function WorkflowDraftPreviewSheet({
     setPrefAllowBodyweight(false);
     setPrefLimitationsText('');
     setPrefNoLimitations(false);
-    setPrefIncludeNutrition(false);
     setPrefValidationError(null);
   }, [clearPollTimer]);
 
@@ -423,7 +421,6 @@ export function WorkflowDraftPreviewSheet({
         Array.isArray(prefs.limitations) ? prefs.limitations.map(String).join(', ') : '',
       );
       setPrefNoLimitations(prefs.noLimitations === true);
-      setPrefIncludeNutrition(prefs.includeNutrition === true);
       setPrefValidationError(null);
 
       setDirty(false);
@@ -725,6 +722,12 @@ export function WorkflowDraftPreviewSheet({
         applyCommandResponse(resp);
       } catch (err) {
         if (controller.signal.aborted || requestSeqRef.current !== reqId) return;
+        if (draft.workflowType === 'PLAN_RANGE_CREATE' && err instanceof ApiError &&
+            invalidGeneratedRange(err.errorResponse?.errorCode)) {
+          pendingCommandRef.current = null;
+          setError(rangeCommandError(err.errorResponse?.errorCode));
+          return;
+        }
         const mapped = mapWorkflowApiError(err);
         if (mapped.isConflict) {
           // Do NOT auto-overwrite revision or clear dirty local edits
@@ -783,8 +786,6 @@ export function WorkflowDraftPreviewSheet({
       ? payload.validationStatus
       : validationReport?.status ?? null;
   const wf22ValidationPending = Boolean(payload.wf22ValidationPending);
-  const mealPlanTotalsComplete = Boolean(payload.totalsComplete);
-  const mealPlanFullyValidated = Boolean(payload.fullyValidated);
   const mealPlanValidationPending = Boolean(payload.mealPlanValidationPending);
   const mealPlanFindings = useMemo(
     () =>
@@ -1030,15 +1031,6 @@ export function WorkflowDraftPreviewSheet({
               >
                 <Text style={styles.caption}>Không có hạn chế</Text>
               </Pressable>
-              <Pressable
-                testID="wf-pref-include-nutrition"
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: prefIncludeNutrition }}
-                onPress={() => { setPrefIncludeNutrition((prev) => !prev); setDirty(true); setPrefValidationError(null); }}
-                style={[styles.dayTab, prefIncludeNutrition && styles.dayTabActive]}
-              >
-                <Text style={styles.caption}>Kèm ngữ cảnh dinh dưỡng</Text>
-              </Pressable>
             </View>
 
             {prefValidationError ? (
@@ -1089,7 +1081,6 @@ export function WorkflowDraftPreviewSheet({
                 if (prefAllowBodyweight) selection.allowBodyweight = true;
                 if (limList.length > 0) selection.limitations = limList;
                 if (prefNoLimitations) selection.noLimitations = true;
-                if (prefIncludeNutrition) selection.includeNutrition = true;
 
                 if (Object.keys(selection).length === 0) {
                   setPrefValidationError('Vui lòng nhập hoặc chọn ít nhất một thông tin trước khi gửi.');
@@ -1495,10 +1486,9 @@ export function WorkflowDraftPreviewSheet({
                         Múi giờ: {displayOrMissing(draft.timeContext?.timezone)} · Nguồn tính:{' '}
                         {displayOrMissing(payload.calculationAuthority)} ({displayOrMissing(payload.calculationRounding)})
                       </Text>
-                      <Text style={styles.caption}>
-                        Nutrition Goal: v{displayOrMissing(payload.nutritionGoalVersion)} · Target Version: v
-                        {displayOrMissing(payload.nutritionTargetVersion)}
-                      </Text>
+                      {typeof payload.mealGoal === 'string' ? (
+                        <Text style={styles.caption}>Mục tiêu trong cuộc trò chuyện · {payload.mealGoal}</Text>
+                      ) : null}
                       {Array.isArray(payload.usedData) && payload.usedData.length > 0 ? (
                         <Text style={styles.caption}>
                           Dữ liệu sử dụng: {(payload.usedData as string[]).join(', ')}
@@ -1562,29 +1552,13 @@ export function WorkflowDraftPreviewSheet({
 
                 {isNutritionMealPlan ? (
                   <View testID="wf-meal-plan-validation-card" style={styles.card}>
-                    <Text style={styles.sectionTitle}>Trạng thái tính toán & kiểm chứng thực đơn</Text>
-                    <Text testID="wf-meal-totals-complete-status" style={styles.label}>
-                      Tính dinh dưỡng từ Food DB:{' '}
-                      {mealPlanTotalsComplete
-                        ? 'Đủ dữ liệu để tính tổng (totalsComplete = true)'
-                        : 'Chưa đủ dữ liệu để tính đầy đủ (totalsComplete = false)'}
-                    </Text>
+                    <Text style={styles.sectionTitle}>Thực đơn gợi ý</Text>
                     <Text testID="wf-meal-validation-status" style={styles.label}>
-                      Xác minh điều kiện & an toàn:{' '}
-                      {mealPlanFullyValidated && validationStatus === 'VALIDATED'
-                        ? 'Đã xác minh đầy đủ (fullyValidated = true)'
-                        : validationStatus === 'UNVERIFIED'
-                          ? 'UNVERIFIED — Chưa đủ bằng chứng xác minh đầy đủ (totalsComplete không đồng nghĩa đã xác minh)'
-                          : validationStatus === 'CONFLICT_DETECTED'
-                            ? 'CONFLICT_DETECTED — Phát hiện xung đột dị ứng hoặc hạn chế ăn uống'
-                            : validationStatus === 'ACTION_REQUIRED'
-                              ? 'ACTION_REQUIRED — Cần đối chiếu/chỉnh sửa các mục còn thiếu'
-                              : mealPlanValidationPending
-                                ? 'NOT_VALIDATED — Đã chỉnh sửa, cần bấm Tính & kiểm chứng lại'
-                                : displayOrMissing(validationStatus)}
-                    </Text>
-                    <Text testID="wf-meal-generic-confirm-note" style={styles.caption}>
-                      Lưu ý: Xác nhận chung của người dùng không tự nâng trạng thái UNVERIFIED thành đã xác minh.
+                      {validationStatus === 'CONFLICT_DETECTED'
+                        ? 'Có món xung đột với dị ứng hoặc hạn chế ăn uống.'
+                        : mealPlanValidationPending || validationStatus === 'ACTION_REQUIRED'
+                          ? 'Bạn cần kiểm tra lại thực đơn sau khi chỉnh sửa.'
+                          : 'Hãy kiểm tra thành phần và khẩu phần trước khi dùng.'}
                     </Text>
                     {!isTerminal ? (
                       <Pressable accessibilityRole="button" onPress={onClose} style={styles.secondaryBtn}>
@@ -1981,11 +1955,11 @@ export function WorkflowDraftPreviewSheet({
                         Đã lưu giáo án: {savedMealPlanInfo?.title || templateNameInput.trim() || 'Giáo án mới'}.
                       </Text>
                       <Text style={styles.caption}>
-                        Đây là bản tham khảo độc lập; chưa ghi vào Food Log, chưa đổi Nutrition Target và chưa đặt làm thực đơn đang áp dụng.
+                        Đã lưu bản tham khảo. Lịch hiện tại được giữ nguyên.
                       </Text>
                       {(savedMealPlanInfo?.validationStatus ?? validationStatus) === 'UNVERIFIED' ? (
                         <Text testID="wf-meal-plan-saved-unverified-note" style={styles.warningText}>
-                          Cảnh báo: Bản lưu vẫn giữ nguyên trạng thái UNVERIFIED (chưa xác minh đầy đủ dị ứng/nguồn thực phẩm).
+                          Hãy kiểm tra thành phần món ăn nếu bạn có dị ứng.
                         </Text>
                       ) : null}
                       
@@ -1997,9 +1971,9 @@ export function WorkflowDraftPreviewSheet({
                       <View testID="wf-meal-plan-save-panel" style={{ gap: spacing.xs }}>
                         <View testID="wf-meal-plan-reference-disclaimer" style={styles.noticeBox}>
                           <Text style={styles.caption}>
-                            Lưu thành giáo án tham khảo độc lập (có thể lưu nhiều bản chồng ngày). Thao tác này không ghi Food Log, không sửa Nutrition Target và không tự áp dụng.
+                            Bạn có thể lưu nhiều bản tham khảo trùng ngày. Lịch hiện tại được giữ nguyên.
                             {validationStatus === 'UNVERIFIED'
-                              ? ' Cảnh báo UNVERIFIED và các findings sẽ được giữ nguyên trên bản lưu.'
+                              ? ' Bản lưu sẽ giữ các ghi chú về thành phần món ăn.'
                               : ''}
                           </Text>
                         </View>
@@ -2016,7 +1990,7 @@ export function WorkflowDraftPreviewSheet({
                         />
                         {dirty ? (
                           <Text testID="wf-meal-plan-dirty-warning" style={styles.warningText}>
-                            Bạn có chỉnh sửa chưa lưu vào bản nháp. Hãy bấm &quot;Cập nhật bản nháp&quot; và &quot;Tính &amp; kiểm chứng lại&quot; trước khi lưu bản tham khảo.
+                            Bạn có chỉnh sửa chưa lưu vào bản nháp. Hãy bấm &quot;Cập nhật bản nháp&quot; và &quot;Kiểm tra lại thực đơn&quot; trước khi lưu bản tham khảo.
                           </Text>
                         ) : null}
                         {(() => {
@@ -2063,10 +2037,10 @@ export function WorkflowDraftPreviewSheet({
                               {!mealPlanSaveableStatus ? (
                                 <Text testID="wf-meal-plan-save-blocked-caption" style={styles.caption}>
                                   {mealPlanValidationPending
-                                    ? 'Bản nháp đã chỉnh sửa; cần bấm "Tính & kiểm chứng lại" trước khi lưu bản tham khảo.'
+                                    ? 'Bản nháp đã chỉnh sửa; cần bấm "Kiểm tra lại thực đơn" trước khi lưu bản tham khảo.'
                                     : validationStatus === 'CONFLICT_DETECTED' || validationStatus === 'BLOCKED' || validationStatus === 'ERROR'
                                       ? `Không thể lưu khi đang có xung đột/lỗi (${validationStatus}). Hãy xử lý trước.`
-                                      : 'Thực đơn cần ở trạng thái VALIDATED hoặc UNVERIFIED (đã kiểm chứng) để lưu bản tham khảo.'}
+                                      : 'Hãy kiểm tra lại thực đơn trước khi lưu.'}
                                 </Text>
                               ) : null}
                             </>
@@ -2076,7 +2050,7 @@ export function WorkflowDraftPreviewSheet({
                     ) : (
                       <View testID="wf-meal-plan-save-boundary-notice" style={styles.noticeBox}>
                         <Text style={styles.caption}>
-                          Bản nháp thực đơn đang ở chế độ xem trước &amp; chỉnh sửa (nutritionMealPlanSaveEnabled = false). Chức năng lưu thực đơn chính thức độc lập chưa được mở; các chỉnh sửa chỉ lưu trên bản nháp và không ghi vào Food Log, Nutrition Target hoặc Kho giáo án.
+                          Bạn có thể xem và chỉnh bản nháp. Chức năng lưu vào Kho giáo án chưa được mở.
                         </Text>
                       </View>
                     )

@@ -5,6 +5,12 @@ import { iconSize } from '../tokens/spacing';
 import { colors } from '../tokens/colors';
 
 const symbols = {
+  settings: {ios:'gearshape', android:'settings', web:'settings'},
+  plannerLock: {ios:'lock.fill', android:'lock', web:'lock'},
+  bookmark: {ios:'bookmark', android:'bookmark', web:'bookmark'},
+  inbox: {ios:'tray', android:'move_to_inbox', web:'move_to_inbox'},
+  plane: {ios:'paperplane', android:'send', web:'send'},
+  tick: {ios:'checkmark', android:'check', web:'check'},
   filter: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' },
   more: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
   menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
@@ -20,6 +26,8 @@ const symbols = {
   search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   up: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
   down: { ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' },
+  unfriend: { ios:'person.badge.minus', android:'person_remove', web:'person_remove' },
+  block: { ios:'nosign', android:'block', web:'block' },
   trash: { ios: 'trash', android: 'delete', web: 'delete' },
   calendar: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
   calendarAdd: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
@@ -32,6 +40,9 @@ const symbols = {
   plus: { ios: 'plus', android: 'add', web: 'add' },
   info: { ios: 'info.circle', android: 'info', web: 'info' },
   error: { ios: 'exclamationmark.circle', android: 'error_outline', web: 'error_outline' },
+  morning: { ios: 'sunrise', android: 'wb_twilight', web: 'wb_twilight' },
+  daylight: { ios: 'sun.max', android: 'light_mode', web: 'light_mode' },
+  evening: { ios: 'moon', android: 'dark_mode', web: 'dark_mode' },
   history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
   shield: { ios: 'checkmark.shield', android: 'verified_user', web: 'verified_user' },
   pause: { ios: 'pause', android: 'pause', web: 'pause' },

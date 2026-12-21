@@ -178,7 +178,14 @@ class CoachingQrIntegrationTest {
         var pending = lifecycle.initiate(trainer, student, trainer, UUID.randomUUID()).relationship();
         UUID id = pending.id();
         checkPair(student, trainerCode, trainer, social, id);
+        identifyQr(student, trainerCode).andExpect(jsonPath("$.connection.status").value("PENDING"))
+                .andExpect(jsonPath("$.connection.direction").value("INCOMING"))
+                .andExpect(jsonPath("$.connection.version").value(pending.version()));
+        identifyQr(trainer, social).andExpect(jsonPath("$.connection.direction").value("OUTGOING"));
         var active = lifecycle.relationshipAction(student, id, "ACCEPT", pending.version(), null, UUID.randomUUID()).relationship();
+        identifyQr(other, social).andExpect(status().isOk())
+                .andExpect(jsonPath("$.connection.status").value("UNAVAILABLE"))
+                .andExpect(jsonPath("$.relationshipId").isEmpty());
         grantTrainerCapability(student);
         jdbc.update("UPDATE fitness.trainer_profiles SET verification_status='NOT_SUBMITTED' WHERE user_id=?", student);
         checkPair(student, trainerCode, trainer, social, id);

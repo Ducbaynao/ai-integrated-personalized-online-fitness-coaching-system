@@ -144,6 +144,58 @@ class AuthSessionIntegrationTest {
     }
 
     @Test
+    void concurrentLoginsCreateIndependentRefreshableSessions() throws Exception {
+        String email = "multi.device@example.com";
+        String password = "StrongPassword123!";
+        UUID userId = registerAndConfirm(email, password);
+        assignRole(userId, "STUDENT");
+
+        // Hold both requests at the account UPDATE. With the old lock upgrade,
+        // each request also held FOR SHARE and neither writer could proceed.
+        try (ExecutorService workers = Executors.newFixedThreadPool(2)) {
+            List<Future<Map<String,Object>>> requests = new ArrayList<>();
+            try (Connection gate = jdbcTemplate.getDataSource().getConnection();
+                 var lock = gate.prepareStatement("SELECT id FROM fitness.users WHERE id=? FOR SHARE")) {
+                gate.setAutoCommit(false);
+                try {
+                    lock.setObject(1, userId);
+                    lock.executeQuery().close();
+                    for (String device : List.of("Phone", "Tablet")) {
+                        requests.add(workers.submit(() -> login(email, password, device)));
+                    }
+                    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+                    int waiting;
+                    do {
+                        waiting = jdbcTemplate.queryForObject("""
+                                SELECT count(*) FROM pg_stat_activity
+                                WHERE datname=current_database() AND wait_event_type='Lock'
+                                AND query ILIKE '%UPDATE fitness.users SET last_login_at%'
+                                """, Integer.class);
+                        if (waiting == 2) break;
+                        Thread.sleep(25);
+                    } while (System.nanoTime() < deadline);
+                    assertThat(waiting).isEqualTo(2);
+                } finally {
+                    gate.rollback();
+                }
+            }
+            for (var request : requests) {
+                var session = request.get(15, TimeUnit.SECONDS);
+                assertThat(jwtDecoder.decode((String) session.get("accessToken")).getSubject())
+                        .isEqualTo(userId.toString());
+                mockMvc.perform(post("/api/v1/auth/token-refreshes")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(
+                                        new RefreshTokenRequest((String) session.get("refreshToken"), null))))
+                        .andExpect(status().isOk());
+            }
+            assertThat(jdbcTemplate.queryForList("""
+                    SELECT device_name FROM fitness.refresh_tokens WHERE user_id=? AND revoked_at IS NULL
+                    """, String.class, userId)).containsExactlyInAnyOrder("Phone", "Tablet");
+        }
+    }
+
+    @Test
     @DisplayName("M1B: Verified user logs in, receives signed access token with active roles and hashed refresh token")
     void testLoginIssuesSignedAccessAndHashedRefreshToken() throws Exception {
         String email = "athlete.login@example.com";

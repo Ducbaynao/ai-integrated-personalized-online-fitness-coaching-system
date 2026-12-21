@@ -387,7 +387,7 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         var planOut = gatewayService.getCurrentPlan(
                 new AgentToolGatewayService.ToolCallInput(runId, STUDENT_1, "STUDENT", STUDENT_1, Map.of())
         );
-        assertThat(planOut.status()).isEqualTo("NOT_FOUND");
+        assertThat(planOut.status()).isEqualTo("OK");
         assertThat(planOut.data()).containsEntry("activePlan", false);
 
         var progOut = gatewayService.getProgressSummary(
@@ -396,9 +396,8 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         assertThat(progOut.status()).isEqualTo("OK");
         assertThat(progOut.data()).containsEntry("timezone", "Asia/Ho_Chi_Minh");
         assertThat(progOut.data()).containsEntry("windowDays", 14);
-        assertThat(progOut.data()).containsKey("daysSinceLastWorkout");
-        assertThat(progOut.data().get("daysSinceLastWorkout")).isNull();
-        assertThat(progOut.data().get("continuityState")).isIn("UNKNOWN_HISTORY", "CONFIRMED_NEW");
+        assertThat(progOut.data()).containsEntry("confirmedDays", 0);
+        assertThat(progOut.data()).doesNotContainKeys("continuityState", "daysSinceLastWorkout", "measurement");
 
         var availOut = gatewayService.getAvailability(
                 new AgentToolGatewayService.ToolCallInput(runId, STUDENT_1, "STUDENT", STUDENT_1, Map.of("days", 7))
@@ -412,15 +411,15 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         assertThat(availOut.data()).containsKey("localUntil");
     }
 
-    @Test
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     @org.junit.jupiter.api.Order(10)
     @DisplayName("AG-M3: Subject timezone overrides actor timezone across UTC boundary, fallback defaults to Asia/Ho_Chi_Minh, and missing WORKOUT_PLAN denies 403 instead of NOT_FOUND")
-    void subjectTimezoneFallbackInclusiveWindowAndMissingWorkoutPlanScopeDenied() throws Exception {
+    void subjectTimezoneFallbackInclusiveWindowAndMissingWorkoutPlanScopeDenied(boolean historyGranted) throws Exception {
         // 1. Fixed clock at 2026-11-28T18:30:00Z = 2026-11-29T01:30:00+07:00 (crosses UTC day boundary)
         var fixedClock = java.time.Clock.fixed(Instant.parse("2026-11-28T18:30:00Z"), java.time.ZoneOffset.UTC);
         var runRepo = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.ai.application.port.out.AiRunRepository.class);
         var userQuery = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery.class);
-        var progQuery = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.class);
         var runIdFixed = UUID.randomUUID();
         var sFixed = UUID.randomUUID();
         org.mockito.Mockito.when(runRepo.findById(runIdFixed)).thenReturn(java.util.Optional.of(
@@ -438,33 +437,16 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                         null, Instant.now(), null, List.of("STUDENT"), List.of(), null, null
                 )
         ));
-        org.mockito.Mockito.when(progQuery.query(
-                org.mockito.ArgumentMatchers.eq(sFixed),
-                org.mockito.ArgumentMatchers.eq(sFixed),
-                org.mockito.ArgumentMatchers.eq(java.time.LocalDate.of(2026, 11, 16)),
-                org.mockito.ArgumentMatchers.eq(java.time.LocalDate.of(2026, 11, 29)),
-                org.mockito.ArgumentMatchers.eq(java.time.ZoneId.of("Asia/Ho_Chi_Minh")),
-                org.mockito.ArgumentMatchers.eq(Instant.parse("2026-11-28T18:30:00Z"))
-        )).thenReturn(new com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ProgressSnapshot(
-                sFixed, sFixed,
-                java.time.LocalDate.of(2026, 11, 16),
-                java.time.LocalDate.of(2026, 11, 29),
-                java.time.ZoneId.of("Asia/Ho_Chi_Minh"),
-                Instant.parse("2026-11-28T18:30:00Z"),
-                com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.WorkoutProgressSection.restricted("No workout history permission"),
-                null, null, null, "wm-restricted"
-        ));
-
         var factory = new org.springframework.beans.factory.support.StaticListableBeanFactory();
         factory.addBean("userQuery", userQuery);
-        factory.addBean("progQuery", progQuery);
         var isolatedGw = new AgentToolGatewayService(
                 runRepo,
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiRunF01UseCase.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery.class),
-                factory.getBeanProvider(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutPlanQueryUseCase.class),
-                factory.getBeanProvider(com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.class),
-                factory.getBeanProvider(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleCalendarQuery.class),
+                (actor, subject, from, count) -> List.of(
+                        new com.fitnesscoaching.platform.modules.workout.application.port.in.PlannerActivityQuery.ActivityDay(
+                                from, true, List.of())),
+                org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerReadPort.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiWorkoutAdjustmentUseCase.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiWorkoutRescheduleUseCase.class),
@@ -479,6 +461,8 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         assertThat(fixedOut.data()).containsEntry("fromDate", "2026-11-16");
         assertThat(fixedOut.data()).containsEntry("toDate", "2026-11-29");
         assertThat(fixedOut.data()).doesNotContainKey("adherence");
+        assertThat(fixedOut.data()).containsEntry("confirmedDays", 1);
+        assertThat(fixedOut.data()).containsEntry("checkinDates", List.of("2026-11-16"));
 
         // 2. DB end-to-end: UTC Trainer querying Asia/Ho_Chi_Minh Student with WORKOUT_HISTORY only (no WORKOUT_PLAN)
         UUID sIso = UUID.randomUUID();
@@ -509,9 +493,15 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                 """, UUID.randomUUID(), sIso, relId, tIso, tIso);
         jdbcTemplate.update("""
                 INSERT INTO fitness.data_sharing_permissions
-                (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
-                VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?)
-                """, UUID.randomUUID(), relId, sIso, tIso, sIso);
+                (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by, history_from)
+                VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?,
+                        CASE WHEN ? THEN clock_timestamp() - interval '2 days' ELSE NULL END)
+                """, UUID.randomUUID(), relId, sIso, tIso, sIso, historyGranted);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.daily_workout_checkins(student_id, local_day, revision, command_id, result, recorded_at)
+                SELECT ?, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - n, 1, gen_random_uuid(), 'DONE', now() - n * interval '1 day'
+                FROM (VALUES (1), (4)) a(n)
+                """, sIso);
 
         UUID runId = UUID.randomUUID();
         jdbcTemplate.update("""
@@ -519,16 +509,23 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                 VALUES (?, ?, ?, 'F01_GENERAL_KNOWLEDGE', 'RUNNING', ?, '{}'::jsonb)
                 """, runId, tIso, sIso, UUID.randomUUID());
 
-        // History scope allowed -> 200 OK with subject's timezone (Asia/Ho_Chi_Minh), never actor's UTC
-        MvcResult progRes = mockMvc.perform(post("/internal/v1/agent/tools/progress-summary")
+        // A current grant without history_from cannot authorize historical check-ins.
+        var progress = mockMvc.perform(post("/internal/v1/agent/tools/progress-summary")
                         .header("X-Internal-Service-Key", INTERNAL_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"runId\":\"" + runId + "\",\"actorId\":\"" + tIso + "\",\"actorRole\":\"TRAINER\",\"subjectId\":\"" + sIso + "\",\"arguments\":{\"windowDays\":14}}"))
-                .andExpect(status().isOk())
-                .andReturn();
-        JsonNode progData = objectMapper.readTree(progRes.getResponse().getContentAsString()).get("data");
-        assertThat(progData.get("timezone").asText()).isEqualTo("Asia/Ho_Chi_Minh");
-        assertThat(progData.get("timezoneSource").asText()).isEqualTo("USER_PROFILE");
+                        .content("{\"runId\":\"" + runId + "\",\"actorId\":\"" + tIso + "\",\"actorRole\":\"TRAINER\",\"subjectId\":\"" + sIso + "\",\"arguments\":{\"windowDays\":14}}"));
+        if (historyGranted) {
+            var response = progress.andExpect(status().isOk()).andReturn().getResponse();
+            JsonNode data = objectMapper.readTree(response.getContentAsString()).get("data");
+            assertThat(data.has("measurementAvailability")).isFalse();
+            assertThat(data.has("measurement")).isFalse();
+            assertThat(data.get("timezone").asText()).isEqualTo("Asia/Ho_Chi_Minh");
+            assertThat(data.get("timezoneSource").asText()).isEqualTo("USER_PROFILE");
+            assertThat(data.get("confirmedDays").asInt()).isEqualTo(1);
+            assertThat(data.get("checkinDates").size()).isEqualTo(1);
+        } else {
+            progress.andExpect(status().isForbidden());
+        }
 
         // Missing WORKOUT_PLAN permission MUST deny 403 (never disguise as NOT_FOUND)
         mockMvc.perform(post("/internal/v1/agent/tools/current-plan")

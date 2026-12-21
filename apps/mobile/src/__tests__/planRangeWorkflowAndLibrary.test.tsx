@@ -9,6 +9,7 @@ import { rangeDraftMessage } from '@/features/chatbot/rangeClarification';
 import { turnPresentation } from '@/features/chatbot/chatbotPresentation';
 import { WorkflowDraftPreviewSheet } from '@/features/chatbot/WorkflowDraftPreviewSheet';
 import { LibraryFooter, PlannerLibrary, PlannerLibraryContent, usePlannerLibrary } from '@/features/daily-diary/components/PlannerLibrary';
+import { PlannerDayEditor } from '@/features/daily-diary/components/PlannerDayEditor';
 import {
   getDatedDropStatus,
   moveDatedDayPlan,
@@ -607,13 +608,25 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Bổ sung Lat pulldown (2026-12-09)' }).props.onPress();
     });
+    // The read-only timeline owns the full prescription. The editor uses compact rows.
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress(); });
+    const preview = allText(tree);
+    expect(preview).toContain('Lat pulldown · Wide Grip');
+    expect(preview).toContain('Bài ngoài thư viện');
+    expect(preview).toContain('Hướng dẫn chọn tải: Chọn mức tạ vừa sức (RIR 2–3)');
+    expect(preview).toContain('Nghỉ 90 giây');
+    expect(preview).toContain('50 kg');
+    expect(preview).toContain('Nghỉ 120 giây');
     await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await flush(10);
 
-    // Same editor as normal templates: editable Name input + calendar + Lưu giáo án + Apply (FROM_TODAY since 2026-12-09..11 still includes 2026-12-10)
+    // A saved range can be extended but its start and existing days are protected.
     expect(tree.root.findByProps({ testID: 'planner-dated-calendar' })).toBeTruthy();
-    expect(tree.root.findByProps({ label: 'Từ 09/12/2026' }).props.disabled).toBe(true);
-    expect(tree.root.findByProps({ label: 'Đến 10/12/2026' }).props.disabled).toBe(false);
+    await act(async () => { tree.root.findByProps({ label: '09/12/2026 → 10/12/2026 · 2 ngày' }).props.onPress(); });
+    expect(tree.root.findByProps({ testID: 'range-2026-12-09' }).props.disabled).toBe(true);
+    expect(tree.root.findByProps({ testID: 'range-2026-12-10' }).props.disabled).toBe(false);
+    expect(tree.root.findByProps({ testID: 'range-2026-12-11' }).props.disabled).toBe(false);
+    await act(async () => { tree.root.findByProps({ label: 'Xong' }).props.onPress(); });
     expect(tree.root.findAllByProps({ testID: 'template-detail-apply-tpl-dated-preserve' })).toHaveLength(0);
     expect(allText(tree)).not.toContain('WF-24');
 
@@ -629,14 +642,9 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress();
     });
     await flush(10);
-    const editorText = allText(tree);
-    expect(editorText).toContain('Ngày 09/12/2026');
-    expect(editorText).toContain('Lat pulldown (Wide Grip)');
-    expect(editorText).toContain('Bài ngoài thư viện');
-    expect(editorText).toContain('Hướng dẫn chọn tải: Chọn mức tạ vừa sức (RIR 2–3)');
-    expect(editorText).toContain('Nghỉ 90 giây');
-    expect(editorText).toContain('50 kg');
-    expect(editorText).toContain('Nghỉ 120 giây');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2026-12-09');
+    expect(allText(tree)).toContain('Thứ tư, 09/12');
+    expect(allText(tree)).toContain('Lat pulldown');
 
     // Edit Lat pulldown restSeconds from 90 -> 105 in the shared exercise form
     await act(async () => {
@@ -648,7 +656,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'confirm-item-form' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Nghỉ 105 giây');
+    expect(tree.root.findByType(PlannerDayEditor).props.draft.exercises[0].restSeconds).toBe(105);
 
     // Close PlannerDayEditor back to calendar grid & Save template -> sends full DATED_RANGE metadata
     await act(async () => {
@@ -685,11 +693,13 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án đẩy kéo đã sửa' }).props.onPress();
     });
-    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress();
     });
     expect(allText(tree)).toContain('Nghỉ 105 giây');
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress(); });
+    expect(tree.root.findByType(PlannerDayEditor).props.draft.exercises[0].restSeconds).toBe(105);
 
     await act(async () => {
       tree.unmount();
@@ -945,16 +955,20 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Nhịp độ năm nhuận 2028' }).props.onPress();
     });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2028-02-29' }).props.onPress(); });
+    expect(allText(tree)).toContain('29/02/2028');
+    expect(allText(tree)).toContain('Nghỉ 75 giây');
     await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await flush(10);
     expect(tree.root.findByProps({ testID: 'planner-dated-day-2028-02-25' }).props.disabled).toBe(true);
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2028-02-29' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Ngày 29/02/2028');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2028-02-29');
+    expect(allText(tree)).toContain('Thứ ba, 29/02');
     expect(allText(tree)).toContain('Goblet Squat');
     expect(allText(tree)).toContain('Bữa sáng');
-    expect(allText(tree)).toContain('Nghỉ 75 giây');
+    expect(tree.root.findByType(PlannerDayEditor).props.draft.exercises[0].restSeconds).toBe(75);
     await act(async () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
     });
@@ -984,7 +998,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2027-01-31' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Ngày 31/01/2027');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2027-01-31');
+    expect(allText(tree)).toContain('Chủ nhật, 31/01');
     expect(allText(tree)).toContain('Romanian Deadlift');
     await act(async () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
@@ -996,7 +1011,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2027-02-28' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Ngày 28/02/2027');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2027-02-28');
+    expect(allText(tree)).toContain('Chủ nhật, 28/02');
     expect(allText(tree)).toContain('Plank');
     await act(async () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
@@ -1020,7 +1036,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       tree.root.findByProps({ testID: 'template-day-1' }).props.onPress();
     });
     await flush(10);
-    expect(allText(tree)).toContain('Ngày 1');
+    expect(allText(tree)).toContain('Ngày thứ 1 / 30');
     expect(allText(tree)).toContain('Push-up');
 
     await act(async () => {
@@ -1030,6 +1046,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
   });
 
   it('applies DATED_RANGE plan B replacing A with confirmation sheet, multi-month versions, CUSTOM params, and keeps prior state on error', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-24T03:00:00Z'), advanceTimers: true });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const tplA = {
       id: 'tpl-a',

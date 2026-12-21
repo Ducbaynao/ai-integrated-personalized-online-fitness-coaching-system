@@ -29,7 +29,9 @@ import {
 } from './exerciseMessages';
 
 interface ExerciseDetailScreenProps {
+  closeDetail?:()=>void;
   exerciseId: unknown;
+  plannerAction?: (detail:ExerciseDetail)=>React.ReactNode;
   contentBottomInset?: number;
   libraryPresentation?: boolean;
 }
@@ -146,7 +148,7 @@ function Section({
   );
 }
 
-export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libraryPresentation = false }: ExerciseDetailScreenProps) {
+export function ExerciseDetailScreen({ closeDetail, plannerAction, exerciseId, contentBottomInset = 0, libraryPresentation = false }: ExerciseDetailScreenProps) {
   const router = useRouter();
   const dark = useColorScheme() === 'dark';
   const colors = getSemanticColors(libraryPresentation ? false : dark);
@@ -165,6 +167,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
   );
 
   const handleBack = () => {
+    if(closeDetail)return closeDetail();
     if (router.canGoBack()) {
       router.back();
       return;
@@ -252,6 +255,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
             tintColor={colors.primary}
           />
         }>
+        {!detailQuery.isRefetchError && plannerAction?.(detail)}
         {detailQuery.isRefetchError && isTransientDetailError && (
           <View
             testID="exercise-detail-background-error"

@@ -1,5 +1,21 @@
 # GymStar — nguồn visual hiện hành
 
+### Tin nhắn · 19/12/2026
+
+#### Tiện ích hội thoại P2
+
+- Dấu ba chấm hoặc nhấn giữ dòng hội thoại để ghim, bỏ ghim và bật tắt Cần phản hồi. Dấu riêng theo thành viên hội thoại đồng bộ qua /chat/marks khi mở hộp thư, khi WebSocket xác nhận đăng ký và ngay khi nhận MARKS_UPDATED. Chỉ kiểm tra lại mỗi 5 giây khi mất kết nối hoặc gặp lỗi đồng bộ. Dấu cũ trên máy chỉ khởi tạo những cờ tài khoản chưa từng đặt. Không lưu nội dung tin nhắn vào dấu. HLV hiện tại vẫn nằm trước các dòng ghim thủ công. Lọc và sắp xếp áp dụng trên các trang đã tải.
+- Chạm bong bóng để hiện Trả lời, sau đó soạn văn bản. Hủy trả lời vẫn giữ bản nháp. API lưu replyToMessageId riêng và giữ đủ 4.000 ký tự cho nội dung. Mã tham chiếu chỉ dùng để tìm tin gốc trong các tin còn quyền đọc thuộc chính hội thoại này. Không sao chép nội dung thu hồi vào tin mới.
+- Kính lúp tìm theo nội dung tin nhắn không phân biệt dấu. Tìm tiếp trong tin cũ dùng phân trang hiện có. Chọn kết quả để quay lại vị trí tin nhắn. Chỉ hiển thị kết quả tìm kiếm hoặc trích dẫn không làm tin gốc chuyển sang đã đọc.
+- Gợi ý trong hội thoại trống chỉ điền vào ô soạn. Người dùng tự xác nhận gửi.
+
+#### Hộp thư và chia sẻ P0–P1
+
+- Hộp thư dùng danh sách gọn, không lặp dải avatar. Bộ lọc Chưa đọc áp dụng cho cả kênh huấn luyện và xã hội trên các trang đã tải. Giữ Tải thêm khi còn trang. Ghim HLV của bạn theo quan hệ và kỳ hiện tại. Phân biệt kênh bạn bè và huấn luyện dù trùng người.
+- Nút lịch trong tiêu đề hội thoại huấn luyện mở lịch cá nhân của học viên hoặc lịch của đúng học viên theo quyền của HLV. Giữ quyền kiểm tra lại khi mở nội dung liên kết.
+- Khi ô soạn có tiêu điểm, thu gọn máy ảnh và album vào dấu cộng. Ưu tiên Buổi tập và Giáo án với HLV, Số đo của tôi với học viên. Lần đo gần nhất chỉ điều hướng tới ngày có số đo hợp lệ. Người dùng chọn và xem trước trước khi gửi.
+- Trong kênh huấn luyện, tự xác nhận đã đọc khi phần cuối của tin đến đủ quyền nằm trong vùng nhìn thấy ổn định 400 ms. Tạm dừng khi chuyển màn hình, chạy nền, tìm kiếm hoặc mở thông tin hội thoại. Dấu Cần phản hồi vẫn do người dùng quản lý. Sử dụng mã lệnh cũ khi thử gửi lại. Trạng thái tin đã gửi lấy từ máy chủ.
+
 ### Trang chủ và thông báo · 15/12/2026
 
 Chủ dự án chọn phương án **Xu hướng 7 ngày** cho học viên và HLV. Hai chỉ số dùng chung một biểu đồ tương tác. Chuông ở góc phải thay lối tắt Học viên của tôi trên Trang chủ. Giữ thanh chọn ngày và Lịch ăn & tập hiện hành. Quyết định này thay mẫu hai biểu đồ riêng bên dưới. Xem [đặc tả thành phần](../component-specifications.md).
@@ -103,6 +119,7 @@ Liên quan: [nguyên tắc](../design-principles.md), [tokens](../design-tokens.
 - Voice là pill inline, play/pause trái và tiến trình/thời lượng từ playback engine; không sheet chọn Phát/Tải âm thanh và không download voice. Không tự phát tin nhận, chỉ một player; retry chỉ GET, recheck quyền khi resume/replay, hủy request/resource/listener khi đổi thread/session. Bản ghi nháp vẫn nghe trước/gửi/hủy, không tự gửi sau dừng.
 - Composer giữ +/camera/album/mic/field có emoji/like hoặc send trên một hàng, vùng chạm44px. Empty trở40px sau multiline/clear/send/code; tăng tới104px rồi cuộn bên trong. Kiểm CSS360/390/430, focus/disabled/draft/emoji.
 - Shared snapshot vẫn read-only theo Home, giữ unknown/time/count/revoke. Riêng tên bữa14px/700; không đổi font PDF.
+- Trong Tin nhắn → Bạn bè, học viên có thể kết bạn với nhiều HLV. Hai bên có thể tìm tên hoặc quét QR và chọn kết bạn. Chỉ mở trò chuyện riêng sau khi được chấp nhận. Kênh bạn bè tách khỏi kênh huấn luyện. Mỗi học viên chỉ có một HLV chính thức, kể cả khi tạm dừng.
 - ⓘ mở “Chi tiết cuộc trò chuyện”: danh tính/quan hệ thật, profile chỉ khi route/quyền hiện có, nhóm có thành viên. Bốn danh mục Ảnh/Tin nhắn thoại/Lịch ăn & tập/Chỉ số cơ thể dùng metadata keyset20mục từ GET /chat-content/{channel}/{thread}/items, không tải lịch sử/binary để lọc. Chọn mục recheck quyền qua viewer/player/snapshot. Error che dữ liệu cũ; có empty/loading/retry/tải thêm; không suy count toàn bộ.
 Implementation và test source không phải Browser/native acceptance. Native và các ca lịch sử NOT RUN chỉ đổi trạng thái khi có evidence mới.
 
@@ -134,7 +151,7 @@ Từ hồ sơ học viên, giữ tên người nhận ở bước xác nhận. K
 
 ## GymStar v5.11 · Phạm vi huấn luyện
 
-Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch và Kho giáo án cá nhân. Từ 19/12/2026 đã gỡ hai màn nhật ký và API ghi tay. Đã gỡ ước tính bữa ăn và quản lý mục tiêu dinh dưỡng. Chatbot hỏi mục tiêu cho từng thực đơn. Giữ dữ liệu lịch sử, biểu đồ năng lượng và thực hiện buổi tập.
 
 HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.
 
@@ -166,3 +183,12 @@ Kho giáo án dùng dấu cộng trên thanh tiêu đề và thẻ mở chi ti�
 ## GymStar v5.17
 
 Tách ngày khỏi tên học viên trong tiêu đề. Ưu tiên hiển thị tên bài tập khi thiếu ảnh. Với giáo án đã bắt đầu, phân biệt giữ lịch còn lại và dời lịch. Thước cân chỉ xem trước đến khi bấm Lưu số đo.
+
+
+### Quyết định giao diện ngày 17/12/2026
+
+Mẫu được duyệt **Lịch ngày và thư viện** (`lich-ngay-va-thu-vien.html`, bản `01a2793e-d883-7a40-8bed-2e47c4383665`) thay thế bố cục Cá nhân hóa trước đó. Hai khung minh họa hai ngữ cảnh tài khoản, mỗi phiên chỉ hiển thị một ngữ cảnh. Dùng thành phần React Native. Dữ liệu, múi giờ, quyền và thao tác ghi tuân theo hợp đồng hiện hành. Xem [đặc tả thành phần](../component-specifications.md).
+
+## QR hai chiều · 18/12/2026
+
+Mẫu `gymstar-loi-moi-qr.html` ngày 15/12 quyết định bố cục Sau quét → Đã gửi → Đã kết nối. Đảo vai trò cho chiều học viên chủ động. Cả hai có nút QR, Đã nhận và Đã gửi. Dữ liệu ví dụ, đồng hồ và bộ chuyển trạng thái của bản mẫu chỉ phục vụ đối chiếu. Dùng lịch Cá nhân hóa đầy đủ tại đích. [Quyết định tích hợp](../../07-development/gymstar-qr-connections.md).

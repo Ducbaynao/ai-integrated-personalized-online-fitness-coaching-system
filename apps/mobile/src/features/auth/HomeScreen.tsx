@@ -99,8 +99,6 @@ export function HomeScreen() {
 
               <View style={styles.section}>
                 {heading('Theo dõi mỗi ngày')}
-                <NavigationAction testID="view-nutrition-button" title="Nhật ký dinh dưỡng" icon="nutrition"
-                  accessibilityLabel="Mở nhật ký dinh dưỡng" onPress={() => router.push('/nutrition' as any)} />
                 <View style={styles.tileGrid}>
                   <NavigationAction testID="view-progress-dashboard-button" title="Bảng điều khiển tiến độ" icon="progress" tile
                     accessibilityLabel="Xem bảng điều khiển tiến độ" onPress={() => router.push('/progress' as any)} />

@@ -24,7 +24,9 @@ import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.PersonalScheduleReplacementUseCase;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
@@ -32,6 +34,7 @@ import java.util.UUID;
 
 @Service
 public class ScheduleProposalService implements ScheduleProposalUseCase {
+    private final PersonalScheduleReplacementUseCase replacements;
     private final ScheduleProposalStore store;
     private final WorkoutScheduleBatchUseCase workout;
     private final CoachingAuthorityQuery coaching;
@@ -44,7 +47,8 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
     public ScheduleProposalService(ScheduleProposalStore store, WorkoutScheduleBatchUseCase workout,
                                    CoachingAuthorityQuery coaching, StudentCapabilityQuery students,
                                    UserAccountStatusQuery accounts, AuditService audit, ObjectMapper mapper,
-                                   LifecycleNotificationWriter notifications) {
+                                   LifecycleNotificationWriter notifications, PersonalScheduleReplacementUseCase replacements) {
+        this.replacements = replacements;
         this.store = store; this.workout = workout; this.coaching = coaching; this.students = students;
         this.accounts = accounts; this.audit = audit; this.mapper = mapper; this.notifications = notifications;
     }
@@ -65,14 +69,21 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
         key(input.commandKey());
         workout.lockStudentAndActor(input.studentId(), input.trainerId());
         var authority = trainerAuthority(input.trainerId(), input.studentId(), DataAccessLevel.CONTRIBUTE, false);
-        String fingerprint = hash("TEMPLATE", input);
+        // Keep the exact pre-range receipt layout for retries from older apps.
+        record Legacy(UUID trainerId, UUID studentId, UUID templateId, long templateVersion, String timezone,
+                      List<WorkoutScheduleBatchUseCase.TemplateSlot> slots, String commandKey) {}
+        String fingerprint = input.rangeOrigin() == null && input.startDate() == null && input.endExclusive() == null
+                ? hash("TEMPLATE", new Legacy(input.trainerId(), input.studentId(), input.templateId(),
+                    input.templateVersion(), input.timezone(), input.slots(), input.commandKey()))
+                : hash("TEMPLATE", input);
         var prior = store.lockReceipt(input.trainerId(), input.commandKey());
         if (prior.isPresent()) return replay(prior.get(), "PROPOSE", fingerprint, CommandResult.class).asReplay();
         var source = workout.snapshot(input.trainerId(), input.studentId(), authority.periodId(), input.templateId(),
-                input.templateVersion(), input.timezone(), input.slots(), input.commandKey());
+                input.templateVersion(), input.timezone(), input.slots(), input.commandKey(),
+                input.rangeOrigin(), input.startDate(), input.endExclusive());
         return submit(new Create(input.trainerId(), input.studentId(), source.planId(), source.sourcePlanVersionId(),
                 source.expectedPlanAggregateVersion(), source.weekAnchorDate(), input.timezone(), source.items(),
-                input.commandKey()), null, -1, fingerprint);
+                input.commandKey(), input.startDate(), input.endExclusive()), null, -1, fingerprint);
     }
 
     private CommandResult submit(Create c, UUID previousId, long expectedVersion, String fingerprint) {
@@ -86,6 +97,8 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
         AuthorityDecision authority = trainerAuthority(c.trainerId(), c.studentId(), DataAccessLevel.CONTRIBUTE, false);
         String hash = fingerprint != null ? fingerprint : hash("PROPOSE", c.studentId(), c.planId(), c.sourcePlanVersionId(),
                 c.expectedPlanAggregateVersion(), c.weekAnchorDate(), c.timezone(), c.items());
+        if (fingerprint == null && (c.startDate() != null || c.endExclusive() != null))
+            hash = hash("RANGE", hash, c.startDate(), c.endExclusive());
         if (previousId != null) hash = hash("REVISE", previousId, expectedVersion, hash);
         var prior = store.lockReceipt(c.trainerId(), c.commandKey());
         if (prior.isPresent()) return replay(prior.get(), "PROPOSE", hash, CommandResult.class).asReplay();
@@ -99,13 +112,31 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
         ConfirmBatch source = new ConfirmBatch(c.trainerId(), c.planId(), c.sourcePlanVersionId(),
                 c.expectedPlanAggregateVersion(), c.weekAnchorDate(), c.timezone(), c.items(), c.commandKey());
         var inspected = workout.inspectProposalSource(source);
+        LocalDate start = c.startDate(), end = c.endExclusive();
+        if (previous != null && previous.startDate() != null) {
+            LocalDate first = previous.startDate(), until = previous.endExclusive();
+            for (var item : c.items()) {
+                LocalDate day = item.localStart().toLocalDate();
+                if (day.isBefore(first)) first = day;
+                if (!day.isBefore(until)) until = day.plusDays(1);
+            }
+            if ((start != null || end != null) && (!first.equals(start) || !until.equals(end)))
+                throw fail("WORKOUT_SCHEDULE_INVALID_RANGE", 400);
+            start = first;
+            end = until;
+        } else if (fingerprint == null && (start != null || end != null)) {
+            throw fail("WORKOUT_SCHEDULE_INVALID_RANGE", 400);
+        }
         Instant at = store.databaseNow();
+        if (start != null && (start.isBefore(at.atZone(java.time.ZoneId.of(c.timezone())).toLocalDate())
+                || !start.isBefore(end) || end.isAfter(start.plusDays(90))))
+            throw fail("WORKOUT_SCHEDULE_INVALID_RANGE", 400);
         Proposal proposal = new Proposal(UUID.randomUUID(), 0, "PENDING", c.studentId(), c.trainerId(),
                 authority.periodId(), c.planId(), inspected.planVersionId(), inspected.planVersionNumber(),
                 c.expectedPlanAggregateVersion(), c.weekAnchorDate(), c.timezone(),
                 c.items().stream().map(item -> ProposalItem.fromWorkout(item,
                         inspected.observedAppointmentVersions().get(item.clientItemId()))).toList(), at,
-                null, null, null, null, null);
+                null, null, null, null, null, start, end);
         if (previous != null) {
             Proposal retired = transitioned(previous, "WITHDRAWN", null, null, null, at, c.trainerId());
             store.transition(retired, "PENDING", c.trainerId(), c.commandKey(), at, null);
@@ -180,6 +211,30 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
     }
 
     @Override @Transactional(isolation = Isolation.READ_COMMITTED)
+    public PersonalScheduleReplacementUseCase.Preview preview(UUID studentId, UUID proposalId, long expectedVersion) {
+        var observed = store.find(proposalId).orElseThrow(ScheduleProposalService::notFound);
+        if (!observed.studentId().equals(studentId)) throw notFound();
+        workout.lockStudentAndActor(studentId, studentId);
+        requireStudent(studentId);
+        var proposal = store.lock(proposalId).orElseThrow(ScheduleProposalService::notFound);
+        if (!proposal.studentId().equals(studentId)) throw notFound();
+        checkPendingVersion(proposal, expectedVersion);
+        return replacements.preview(acceptance(proposal, "preview"));
+    }
+
+    private PersonalScheduleReplacementUseCase.Request acceptance(Proposal p, String key) {
+        AuthorityDecision authority = coaching.evaluateCurrent(new AuthorityRequest(p.trainerId(),
+                p.studentId(), DataScope.WORKOUT_PLAN, DataAccessLevel.CONTRIBUTE));
+        if (!authority.allowed() || !p.coachingPeriodId().equals(authority.periodId()))
+            throw fail("WORKOUT_SCHEDULE_PROPOSAL_INVALIDATED", 409);
+        var source = new ConfirmBatch(p.studentId(), p.planId(), p.sourcePlanVersionId(),
+                p.observedPlanAggregateVersion(), p.weekAnchorDate(), p.timezone(),
+                p.items().stream().map(ProposalItem::asWorkoutItem).toList(), key);
+        return new PersonalScheduleReplacementUseCase.Request(p.proposalId(), p.proposalVersion(), p.trainerId(),
+                p.startDate(), p.endExclusive(), source);
+    }
+
+    @Override @Transactional(isolation = Isolation.READ_COMMITTED)
     public DecisionResult decide(Decide c) {
         if (c == null || c.studentId() == null || c.proposalId() == null || c.expectedProposalVersion() < 0
                 || !List.of("ACCEPT", "REJECT").contains(c.decision())
@@ -191,31 +246,35 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
         workout.lockStudentAndActor(c.studentId(), c.studentId());
         requireStudent(c.studentId());
         String hash = hash("DECIDE", c.proposalId(), c.expectedProposalVersion(), c.decision(), c.decisionNote());
+        if (c.previewToken() != null || c.replacementMode() != null || c.savePersonalCopy() != null) {
+            if (!"ACCEPT".equals(c.decision())) throw fail("WORKOUT_SCHEDULE_VALIDATION_FAILED", 400);
+            hash = hash("ACCEPT", hash, c.previewToken(), c.replacementMode(), c.savePersonalCopy());
+        }
         var prior = store.lockReceipt(c.studentId(), c.commandKey());
         if (prior.isPresent()) return replay(prior.get(), "DECIDE", hash, DecisionResult.class).asReplay();
         Proposal locked = store.lock(c.proposalId()).orElseThrow(ScheduleProposalService::notFound);
         if (!locked.studentId().equals(c.studentId())) throw notFound();
         checkPendingVersion(locked, c.expectedProposalVersion());
         WorkoutScheduleBatchUseCase.ConfirmedBatch batch = null;
+        UUID savedTemplateId = null;
         if ("ACCEPT".equals(c.decision())) {
-            AuthorityDecision authority = coaching.evaluateCurrent(new AuthorityRequest(locked.trainerId(),
-                    locked.studentId(), DataScope.WORKOUT_PLAN, DataAccessLevel.CONTRIBUTE));
-            if (!authority.allowed() || !locked.coachingPeriodId().equals(authority.periodId()))
-                throw fail("WORKOUT_SCHEDULE_PROPOSAL_INVALIDATED", 409);
-            ConfirmBatch source = new ConfirmBatch(c.studentId(), locked.planId(), locked.sourcePlanVersionId(),
-                    locked.observedPlanAggregateVersion(), locked.weekAnchorDate(), locked.timezone(),
-                    locked.items().stream().map(ProposalItem::asWorkoutItem).toList(), c.commandKey());
-            batch = workout.confirmProposal(source, locked.proposalId(), locked.trainerId());
+            var request = acceptance(locked, c.commandKey());
+            savedTemplateId = replacements.receiveProgram(request);
+            if (savedTemplateId == null) {
+                // Legacy direct session / appointment proposals retain their appointment contract.
+                savedTemplateId = replacements.replace(request, c.previewToken(), c.replacementMode(), c.savePersonalCopy());
+                batch = workout.confirmProposal(request.batch(), locked.proposalId(), locked.trainerId());
+            }
         }
         Instant at = batch == null ? store.databaseNow() : batch.confirmedAt();
         Proposal changed = transitioned(locked, "ACCEPT".equals(c.decision()) ? "ACCEPTED" : "REJECTED",
                 at, c.studentId(), c.decisionNote(), null, null);
         store.transition(changed, "PENDING", c.studentId(), c.commandKey(), at,
-                batch == null ? null : batch.batchId());
+                batch == null ? null : batch.batchId(), batch == null ? savedTemplateId : null);
         recordAudit(c.studentId(), "STUDENT", "WORKOUT_SCHEDULE_PROPOSAL_" + changed.status(),
                 locked.proposalId(), at);
         notice(changed, changed.status(), c.studentId(), changed.trainerId());
-        DecisionResult result = new DecisionResult(changed, batch, false);
+        DecisionResult result = new DecisionResult(changed, batch, false, savedTemplateId);
         store.saveReceipt(c.studentId(), c.commandKey(), "DECIDE", hash, locked.proposalId(),
                 batch == null ? null : batch.batchId(), json(result), at);
         return result;
@@ -251,7 +310,7 @@ public class ScheduleProposalService implements ScheduleProposalUseCase {
         return new Proposal(p.proposalId(), p.proposalVersion() + 1, status, p.studentId(), p.trainerId(),
                 p.coachingPeriodId(), p.planId(), p.sourcePlanVersionId(), p.sourcePlanVersionNumber(),
                 p.observedPlanAggregateVersion(), p.weekAnchorDate(), p.timezone(), p.items(), p.proposedAt(),
-                decidedAt, decidedBy, note, withdrawnAt, withdrawnBy);
+                decidedAt, decidedBy, note, withdrawnAt, withdrawnBy, p.startDate(), p.endExclusive());
     }
     private void recordAudit(UUID actor, String role, String action, UUID target, Instant at) {
         audit.recordAudit(AuditRecord.builder().actorUserId(actor).actorRole(role).action(action)

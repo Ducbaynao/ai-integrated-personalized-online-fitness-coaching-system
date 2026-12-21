@@ -1,0 +1,548 @@
+{
+  "generated_at": "2026-12-20T22:40:04Z",
+  "model": "gpt-4o-mini-2024-07-18",
+  "embedding_model": "text-embedding-3-small",
+  "upstream_url": "https://api.openai.com/v1/chat/completions",
+  "embedding_upstream_url": "https://api.openai.com/v1/embeddings",
+  "ledger_file": "D:\\Projects\\ai-integrated-personalized-online-fitness-coaching-system\\scratch\\review19-3\\provider-requests.jsonl",
+  "attempts_total": 10,
+  "measured_requests": 10,
+  "chat_attempts_total": 1,
+  "chat_measured_requests": 1,
+  "embedding_attempts_total": 9,
+  "embedding_measured_requests": 9,
+  "unknown_requests": 0,
+  "pending_intents_without_outcome": 0,
+  "unresolved_attempts": 0,
+  "error_no_usage_requests": 0,
+  "prompt_tokens_measured": 2045,
+  "completion_tokens_measured": 461,
+  "total_tokens_measured": 2506,
+  "embedding_tokens_measured": 9246,
+  "chat_cost_usd_measured": 0.00058335,
+  "chat_cost_usd_measured_exact": "0.00058335",
+  "chat_cost_usd_reserved_unsettled": 0.0,
+  "embedding_cost_usd_measured": 0.00018492,
+  "embedding_cost_usd_measured_exact": "0.00018492",
+  "embedding_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_measured": 0.00076827,
+  "wave_cost_usd_measured_exact": "0.00076827",
+  "wave_cost_usd_reserved_unsettled": 0.0,
+  "wave_cost_usd_reserved_unsettled_exact": "0.0",
+  "wave_cost_usd_worst_case_committed": 0.00076827,
+  "wave_cost_usd_worst_case_committed_exact": "0.00076827",
+  "prior_budget_classification": "EXPLICIT_VERIFIED_AND_RESERVE",
+  "prior_verified_cost_usd": 0.0,
+  "prior_verified_cost_usd_exact": "0.0",
+  "prior_reserve_status": "NONE",
+  "prior_conservative_reserve_usd": 0.0,
+  "prior_conservative_reserve_usd_exact": "0.0",
+  "prior_budget_control_base_usd": 0.0,
+  "prior_budget_control_base_usd_exact": "0.0",
+  "verified_cumulative_usd": 0.00076827,
+  "verified_cumulative_usd_exact": "0.00076827",
+  "conservative_reserve_cumulative_usd": 0.0,
+  "conservative_reserve_cumulative_usd_exact": "0.0",
+  "budget_control_total_usd": 0.00076827,
+  "budget_control_total_usd_exact": "0.00076827",
+  "wave_budget_cap_usd": 0.12,
+  "wave_request_cap": 34,
+  "wave_embedding_budget_cap_usd": 0.005,
+  "wave_embedding_request_cap": 40,
+  "wave_total_budget_cap_usd": 0.125,
+  "openai_cumulative_ceiling_usd": 0.5,
+  "cohere_baseline_usd": 0.06,
+  "cohere_ceiling_usd": 0.1,
+  "halted_on_unknown_or_cap": false,
+  "attempts": [
+    {
+      "local_attempt_id": "att-c47e751d-7b1f-43e3-9673-55c82c28072f",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 1,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:46Z",
+      "completed_at": "2026-12-20T22:39:47Z",
+      "http_status": 200,
+      "provider_request_id": "req_54bda7b6df17453a80afd2735ab9f1c1",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1193,
+        "total_tokens": 1193
+      },
+      "cost_usd": 2.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 700,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002386"
+    },
+    {
+      "local_attempt_id": "att-3c771a24-a13d-47b6-a27b-3d1da2722db8",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 2,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:47Z",
+      "completed_at": "2026-12-20T22:39:48Z",
+      "http_status": 200,
+      "provider_request_id": "req_cbcdd32160f24c67aec1fabd4a38b0d8",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1930,
+        "total_tokens": 1930
+      },
+      "cost_usd": 3.86e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 744,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.0000386"
+    },
+    {
+      "local_attempt_id": "att-af16e266-be85-4b27-8b0b-d830df03ca65",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 3,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:48Z",
+      "completed_at": "2026-12-20T22:39:48Z",
+      "http_status": 200,
+      "provider_request_id": "req_e73072f77e4840d0a3e7a2e30d0fb38c",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 971,
+        "total_tokens": 971
+      },
+      "cost_usd": 1.942e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 516,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001942"
+    },
+    {
+      "local_attempt_id": "att-edda3840-3605-4f80-80f9-7de3f6760e7f",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 4,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:48Z",
+      "completed_at": "2026-12-20T22:39:49Z",
+      "http_status": 200,
+      "provider_request_id": "req_5e75f474393f4a85a5b90b8c2fa053f5",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1521,
+        "total_tokens": 1521
+      },
+      "cost_usd": 3.042e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 730,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00003042"
+    },
+    {
+      "local_attempt_id": "att-bce912fb-f3ac-462e-8c2f-054586dc954b",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 5,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:49Z",
+      "completed_at": "2026-12-20T22:39:50Z",
+      "http_status": 200,
+      "provider_request_id": "req_b09e6618c7034be287ba66566ce189dc",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 1088,
+        "total_tokens": 1088
+      },
+      "cost_usd": 2.176e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 499,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00002176"
+    },
+    {
+      "local_attempt_id": "att-b139fd26-43fc-44c1-abb2-5efdee5e3ef8",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 6,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:50Z",
+      "completed_at": "2026-12-20T22:39:50Z",
+      "http_status": 200,
+      "provider_request_id": "req_30bf9f1bc9ea43619f8f0484c1c1e716",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 569,
+        "total_tokens": 569
+      },
+      "cost_usd": 1.138e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 473,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001138"
+    },
+    {
+      "local_attempt_id": "att-cfa3e1d9-e3c2-43d1-a4fb-3eebf69b1407",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 7,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:50Z",
+      "completed_at": "2026-12-20T22:39:51Z",
+      "http_status": 200,
+      "provider_request_id": "req_3ce2fe56ab2947ddb5ecdb43ac831b65",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 693,
+        "total_tokens": 693
+      },
+      "cost_usd": 1.386e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 436,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001386"
+    },
+    {
+      "local_attempt_id": "att-75b133d9-90a0-44f5-b8a6-9c00d8235951",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 8,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:51Z",
+      "completed_at": "2026-12-20T22:39:51Z",
+      "http_status": 200,
+      "provider_request_id": "req_9bf54f0d73384fc2adc7f341486713e6",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 599,
+        "total_tokens": 599
+      },
+      "cost_usd": 1.198e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 388,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001198"
+    },
+    {
+      "local_attempt_id": "att-1b01d150-9b11-45e1-811e-abb3339fb3a8",
+      "case_id": "CORPUS_INGEST_9DOCS",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 9,
+      "requested_model": "text-embedding-3-small",
+      "dispatched_at": "2026-12-20T22:39:52Z",
+      "completed_at": "2026-12-20T22:39:53Z",
+      "http_status": 200,
+      "provider_request_id": "req_89da159573024f4a8c5a1ecc8009a6e5",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 682,
+        "total_tokens": 682
+      },
+      "cost_usd": 1.364e-05,
+      "evaluable": true,
+      "error_type": null,
+      "finish_reason": null,
+      "request_type": "embedding",
+      "latency_ms": 350,
+      "response_model": "text-embedding-3-small",
+      "cost_usd_exact": "0.00001364"
+    },
+    {
+      "local_attempt_id": "att-393ed7ca-316c-4d85-a4be-d7dd73e6a3d8",
+      "case_id": "REVIEW19",
+      "turn_id": null,
+      "run_id": null,
+      "request_index": 10,
+      "requested_model": "gpt-4o-mini-2024-07-18",
+      "dispatched_at": "2026-12-20T22:39:58Z",
+      "completed_at": "2026-12-20T22:40:04Z",
+      "http_status": 200,
+      "provider_request_id": "req_f604229d04c94bd98732dc57a3b01192",
+      "usage_status": "MEASURED",
+      "reserved_cost_usd": 0.0,
+      "usage": {
+        "prompt_tokens": 2045,
+        "completion_tokens": 461,
+        "total_tokens": 2506
+      },
+      "cost_usd": 0.00058335,
+      "evaluable": false,
+      "error_type": null,
+      "finish_reason": "stop",
+      "request_type": "chat",
+      "latency_ms": 6033,
+      "response_model": "gpt-4o-mini-2024-07-18",
+      "cost_usd_exact": "0.00058335",
+      "final_output": {
+        "summary": "Lịch tập cho 19 ngày với các phiên tập phục hồi và tập luyện định kỳ.",
+        "start": "06:00",
+        "calendar": {
+          "2026-12-21": [
+            [
+              1,
+              3,
+              0,
+              30,
+              60
+            ],
+            [
+              4,
+              3,
+              0,
+              30,
+              60
+            ]
+          ],
+          "2026-12-22": [
+            [
+              3,
+              3,
+              20,
+              0,
+              45
+            ]
+          ],
+          "2026-12-23": [
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-24": [
+            [
+              5,
+              3,
+              0,
+              30,
+              60
+            ],
+            [
+              8,
+              3,
+              0,
+              30,
+              60
+            ]
+          ],
+          "2026-12-25": [
+            [
+              6,
+              3,
+              12,
+              0,
+              60
+            ]
+          ],
+          "2026-12-26": [
+            [
+              4,
+              3,
+              10,
+              0,
+              60
+            ],
+            [
+              7,
+              3,
+              0,
+              30,
+              60
+            ]
+          ],
+          "2026-12-27": [
+            [
+              2,
+              3,
+              15,
+              0,
+              60
+            ]
+          ],
+          "2026-12-28": [
+            [
+              1,
+              2,
+              0,
+              30,
+              45
+            ],
+            [
+              9,
+              2,
+              12,
+              0,
+              30
+            ]
+          ],
+          "2026-12-29": [
+            [
+              3,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2026-12-30": [
+            [
+              10,
+              3,
+              0,
+              30,
+              60
+            ]
+          ],
+          "2026-12-31": [
+            [
+              5,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              4,
+              3,
+              12,
+              0,
+              30
+            ]
+          ],
+          "2027-01-01": [
+            [
+              2,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-02": [
+            [
+              3,
+              2,
+              12,
+              0,
+              30
+            ],
+            [
+              6,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2027-01-03": [
+            [
+              8,
+              3,
+              10,
+              0,
+              60
+            ]
+          ],
+          "2027-01-04": [
+            [
+              9,
+              3,
+              0,
+              30,
+              60
+            ]
+          ],
+          "2027-01-05": [
+            [
+              4,
+              3,
+              15,
+              0,
+              60
+            ],
+            [
+              7,
+              3,
+              0,
+              30,
+              60
+            ]
+          ],
+          "2027-01-06": [
+            [
+              1,
+              2,
+              20,
+              0,
+              30
+            ]
+          ],
+          "2027-01-07": [
+            [
+              3,
+              2,
+              0,
+              30,
+              45
+            ]
+          ],
+          "2027-01-08": [
+            [
+              10,
+              3,
+              15,
+              0,
+              60
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "halted": false,
+  "halt_reason": null
+}

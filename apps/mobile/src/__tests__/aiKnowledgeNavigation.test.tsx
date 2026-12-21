@@ -5,7 +5,7 @@ const app = resolve(__dirname, '../app/(app)');
 const layout = readFileSync(resolve(app, '_layout.tsx'), 'utf8');
 
 it.each([
-  'ai-knowledge/index', 'ai-knowledge/conversation', 'attention/index',
+  'diary', 'nutrition/index', 'nutrition/food-analysis', 'nutrition/strategy', 'ai-knowledge/index', 'ai-knowledge/conversation', 'attention/index',
   'appointments/index', 'appointments/new', 'progress-summary/index',
   ...['program', 'nutrition', 'nutrition-strategy', 'goal', 'attention', 'ai-knowledge',
     'progress-summary', 'workout-history/index', 'planned-workout-series/new', 'change-proposals/index']
@@ -15,7 +15,7 @@ it.each([
   expect(layout).not.toContain('name="' + route + '"');
 });
 
-it.each(['workouts/history', 'nutrition/index', 'nutrition/strategy', 'chat/index',
+it.each(['workouts/history', 'chat/index',
   'coaching/[relationshipId]/progress', 'coaching/[relationshipId]/schedule-proposals/new'])
 ('keeps supported route %s', route => {
   expect(existsSync(resolve(app, route + '.tsx'))).toBe(true);

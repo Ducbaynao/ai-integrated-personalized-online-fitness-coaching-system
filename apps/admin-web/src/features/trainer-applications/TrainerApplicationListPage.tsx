@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { StatePanel } from '../../components/StatePanel.tsx'
@@ -10,13 +10,32 @@ import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
 const PAGE_SIZE = 15
 
 export function TrainerApplicationListPage() {
-  const [urlParams] = useSearchParams()
-  const [statusFilter, setStatusFilter] = useState<string>(() => urlParams.get('status') ?? 'ALL')
-  const [page, setPage] = useState(0)
-  const [searchInput, setSearchInput] = useState('')
-  const [search, setSearch] = useState('')
+  const [urlParams, setParams] = useSearchParams()
+  const statusFilter = urlParams.get('status') || 'ALL'
+  const page = Math.max(0, Number.parseInt(urlParams.get('page') || '0', 10) || 0)
+  const search = urlParams.get('q')?.trim() || ''
+  const [searchInput, setSearchInput] = useState(search)
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
+  function apply(q: string, status = statusFilter, offset = 0) {
+    const params = new URLSearchParams()
+    if (q.trim()) params.set('q', q.trim())
+    if (status !== 'ALL') params.set('status', status)
+    if (offset) params.set('page', String(offset))
+    setParams(params, { replace: true })
+  }
+
+  useEffect(() => {
+    if (searchInput.trim() === search) return
+    const timer = window.setTimeout(() => apply(searchInput), 400)
+    return () => window.clearTimeout(timer)
+  }, [searchInput, search, statusFilter])
+
+  function clearFilters() {
+    setSearchInput('')
+    apply('', 'ALL')
+  }
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
     queryKey: ['admin-trainer-applications', page, statusFilter, search],
     queryFn: ({ signal }) =>
       trainerApplicationApi.getApplications({
@@ -34,15 +53,19 @@ export function TrainerApplicationListPage() {
         <div>
           <h1 className="page-title">Hồ sơ xác minh Huấn luyện viên</h1>
           <p className="page-subtitle">
-            Kiểm tra thông tin, ảnh xác minh và tài liệu bổ sung trước khi xét duyệt hồ sơ.
+            Hồ sơ mới nộp hiển thị trước.
           </p>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <form className="toolbar" aria-label="Bộ lọc hồ sơ HLV" onSubmit={e => { e.preventDefault(); setSearch(searchInput.trim()); setSearchInput(searchInput.trim()); setPage(0) }}>
+      <form className="toolbar" aria-label="Bộ lọc hồ sơ HLV" onSubmit={e => { e.preventDefault(); apply(searchInput) }}>
         <label className="form-field toolbar-group">Tên hoặc email người nộp
-          <input type="search" maxLength={200} value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Nhập tên hoặc email" />
+          <input type="search" maxLength={200} value={searchInput} onChange={e => {
+            const value = e.target.value
+            if (!value.trim()) clearFilters()
+            else setSearchInput(value)
+          }} placeholder="Nhập tên hoặc email" />
         </label>
         <div className="toolbar-group">
           <label htmlFor="status-filter" className="field-label">
@@ -52,10 +75,7 @@ export function TrainerApplicationListPage() {
             id="status-filter"
             aria-label="Lọc theo trạng thái"
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value)
-              setPage(0)
-            }}
+            onChange={e => apply(searchInput, e.target.value)}
             className="select-input"
           >
             <option value="ALL">Tất cả trạng thái</option>
@@ -66,7 +86,11 @@ export function TrainerApplicationListPage() {
           </select>
         </div>
         <button type="submit">Tìm kiếm</button>
-        <button type="button" className="button-secondary" onClick={() => { setSearchInput(''); setSearch(''); setStatusFilter('ALL'); setPage(0) }}>Đặt lại bộ lọc</button>
+        <button type="button" className="button-secondary" onClick={clearFilters}>Đặt lại bộ lọc</button>
+        <button type="button" className="button-secondary" disabled={isFetching} onClick={() => {
+          if (page) apply(searchInput)
+          else void refetch()
+        }}>{isFetching ? 'Đang tải…' : 'Làm mới'}</button>
       </form>
 
       {/* Content States */}
@@ -130,6 +154,7 @@ export function TrainerApplicationListPage() {
                     <td>
                       <Link
                         to={`/trainer-applications/${app.id}`}
+                        state={{ filters: urlParams.toString() }}
                         className="button-link"
                         aria-label={`Xem chi tiết hồ sơ ${app.fullName || app.trainerName || 'chưa có tên'}`}
                       >
@@ -148,7 +173,7 @@ export function TrainerApplicationListPage() {
               <button
                 className="button-secondary"
                 disabled={page === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
+                onClick={() => apply(search, statusFilter, page - 1)}
               >
                 Trang trước
               </button>
@@ -158,7 +183,7 @@ export function TrainerApplicationListPage() {
               <button
                 className="button-secondary"
                 disabled={page >= data.totalPages - 1}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => apply(search, statusFilter, page + 1)}
               >
                 Trang sau
               </button>

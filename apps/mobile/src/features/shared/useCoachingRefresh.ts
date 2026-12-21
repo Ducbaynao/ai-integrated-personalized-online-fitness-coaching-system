@@ -10,7 +10,6 @@ export function refreshOnRoute(path: string, key: readonly unknown[]) {
   const root = String(key[0]);
   if (root === 'daily-diary' && key[1] === 'month-schedule') return path === '/' || path === '/personalize';
   if (schedules.has(root)) return path === '/' || /series|schedule|workouts|coaching|calendar|planner|personalize|change-proposals/.test(path);
-  if (root === 'nutrition-strategy') return !key.includes('catalog') && /nutrition|personalize/.test(path);
   if (root === 'workout-plans') return /workout|program/.test(path) && !key.includes('versions');
   return root === 'coaching' && ['relationship', 'relationships', 'sharing'].includes(String(key[1])) &&
     !key.includes('history') && /coaching/.test(path);

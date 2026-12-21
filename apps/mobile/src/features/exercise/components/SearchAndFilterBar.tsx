@@ -12,6 +12,7 @@ interface ActiveFilterChip {
 }
 
 interface SearchAndFilterBarProps {
+  inputRef?:React.Ref<React.ComponentRef<typeof TextInput>>;
   value: string;
   onChangeText: (value: string) => void;
   onOpenFilters: () => void;
@@ -23,7 +24,7 @@ interface SearchAndFilterBarProps {
 }
 
 export function SearchAndFilterBar({
-  value,
+  value, inputRef,
   onChangeText,
   onOpenFilters,
   filtersExpanded,
@@ -35,11 +36,11 @@ export function SearchAndFilterBar({
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <TextInput
+        <TextInput ref={inputRef}
           testID="exercise-search-input"
           accessibilityLabel="Tìm kiếm bài tập"
           accessibilityHint="Nhập tên hoặc từ khóa bài tập"
-          placeholder="Tìm bài tập"
+          placeholder="Tìm bài tập hoặc nhóm cơ"
           placeholderTextColor={colors.textSecondary}
           value={value}
           onChangeText={onChangeText}

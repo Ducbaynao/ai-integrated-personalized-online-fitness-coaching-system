@@ -1,0 +1,36 @@
+[
+  {
+    "draft": "69059a05-a4f0-4206-b4e5-a736c057016f",
+    "rev": 1,
+    "payload": {
+      "preferences": {
+        "equipment": [
+          "DUMBBELL"
+        ],
+        "noLimitations": true,
+        "preferredTime": "17:00",
+        "temporaryGoal": "MUSCLE_GAIN",
+        "bodyweightOnly": false,
+        "noAllergiesReported": true
+      },
+      "contextBuiltAt": "2026-12-20T18:57:41.676322200Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "combinedRequested": true,
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "preferredTime": "REQUEST_PROVIDED",
+        "temporaryGoal": "REQUEST_PROVIDED",
+        "noAllergiesReported": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "UNKNOWN",
+        "preferredSessionMinutes": "UNKNOWN"
+      }
+    },
+    "missing": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ]
+  }
+]

@@ -7,6 +7,7 @@ import com.fitnesscoaching.platform.modules.coaching.application.port.out.Coachi
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.*;
 import com.fitnesscoaching.platform.modules.coaching.domain.SharingDecision;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
+import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
 import com.fitnesscoaching.platform.modules.trainer.application.port.in.TrainerCoachingEligibilityQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserAccountStatusQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserRoleQuery;
@@ -74,15 +75,20 @@ public class CoachingAuthorityService implements CoachingAuthorityQuery {
                     context.relationshipId(), context.relationshipVersion(), null,
                     null, -1, null, null, null);
         }
+        // Only the student can publish a selected snapshot through chat. Legacy
+        // grants must never authorize a live measurement, report or history query.
+        if (request.dataScope() == DataScope.BODY_METRICS) {
+            return AuthorityDecision.denied(AuthorityReason.PERMISSION_NOT_GRANTED);
+        }
         Permission permission = context.permission();
         // Never fall back to relationship access after an explicit denial, expiry or revocation.
-        if (permission == null && request.requiredLevel() == DataAccessLevel.VIEW
-                && request.dataScope().visibleDuringCoaching()
+        DataAccessLevel defaultLevel = request.dataScope().defaultCoachingAccess();
+        if (permission == null && defaultLevel != null && defaultLevel.satisfies(request.requiredLevel())
                 && !store.hasPermissionHistoryAt(context.relationshipId(), at)) {
             Instant start = store.activePeriodStart(context.relationshipId(), at).orElse(null);
             if (start != null) {
                 return new AuthorityDecision(true, AuthorityReason.ALLOWED, context.relationshipId(),
-                        context.relationshipVersion(), context.periodId(), null, -1, DataAccessLevel.VIEW,
+                        context.relationshipVersion(), context.periodId(), null, -1, defaultLevel,
                         start, null);
             }
         }

@@ -264,7 +264,7 @@ describe('Chat and notifications are independent of the device timezone', () => 
     await settle();
   }
   const visibleLabels = (tree: renderer.ReactTestRenderer) => tree.root
-    .findAll((n) => n.type === ActionRow && typeof n.props.label === 'string' && /^Gửi lịch/.test(n.props.label))
+    .findAll((n) => n.type === ActionRow && typeof n.props.label === 'string' && /^Buổi tập · /.test(n.props.label))
     .map((n) => n.props.label as string);
 
   async function linkLabels(tree: renderer.ReactTestRenderer) {
@@ -301,8 +301,8 @@ describe('Chat and notifications are independent of the device timezone', () => 
     const labels = JSON.parse(expectIdenticalAcrossDevices(rendered)) as string[];
     expect(labels).toHaveLength(3);
     const [winter, summer, legacy] = labels;
-    expect(winter).toMatch(/^Gửi lịch tập: .*10:00.*\(UTC-05:00\)$/);
-    expect(summer).toMatch(/^Gửi lịch tập: .*11:00.*\(UTC-04:00\)$/);
+    expect(winter).toMatch(/^Buổi tập · .*10:00.*\(UTC-05:00\)$/);
+    expect(summer).toMatch(/^Buổi tập · .*11:00.*\(UTC-04:00\)$/);
     expect(legacy).toContain('17:30 26 thg 11, 2026 UTC · Thiếu múi giờ gốc');
     expect(legacy.match(/UTC/g)).toHaveLength(1);
     expect(appointmentApi.appointments).not.toHaveBeenCalled();
@@ -319,7 +319,7 @@ describe('Chat and notifications are independent of the device timezone', () => 
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await openLinks(tree);
     expect(await linkLabels(tree)).toEqual([
-      `Gửi lịch tập: ${UNKNOWN}`, `Gửi lịch tập: ${UNKNOWN}`,
+      `Buổi tập · ${UNKNOWN}`, `Buổi tập · ${UNKNOWN}`,
     ]);
   });
 

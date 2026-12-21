@@ -82,7 +82,7 @@ export function StudentLogoutAction({ isDark: _isDark = false }: { isDark?: bool
               Bạn muốn đăng xuất?
             </Text>
             <Text style={styles.modalBody}>
-              Bạn sẽ thoát khỏi phiên hiện tại và trở về màn hình đăng nhập. Hồ sơ và nhật ký trên máy chủ vẫn được giữ lại.
+              Bạn sẽ thoát khỏi phiên hiện tại và trở về màn hình đăng nhập. Hồ sơ và lịch sử trên máy chủ vẫn được giữ lại.
             </Text>
             <View style={styles.modalActions}>
               <Pressable
@@ -128,13 +128,10 @@ const styles = StyleSheet.create({
     gap: 9,
     width: '100%',
     minHeight: 50,
-    marginTop: 26,
+    marginTop: 2,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: '#EFC6CC',
     borderRadius: 14,
-    backgroundColor: '#FFF1F3',
   },
   logoutButtonPressed: {
     backgroundColor: '#FFE4E9',

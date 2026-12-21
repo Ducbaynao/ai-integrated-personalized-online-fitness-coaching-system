@@ -32,6 +32,15 @@ export const workoutScheduleProposalDetailOptions = (studentId: string, proposal
     staleTime: 5_000,
   });
 
+export function useAcceptancePreview(student:string, id:string, version:number, enabled:boolean,
+  scope:{authEpoch:number;capabilityEpoch:number}) {
+  return useQuery({
+    queryKey:['proposal-acceptance-preview',student,scope.authEpoch,scope.capabilityEpoch,id,version],
+    queryFn:()=>workoutScheduleProposalApi.preview(id,version,scope),
+    enabled:!!student && !!id && enabled, gcTime:0, retry:false, refetchOnWindowFocus:false,
+  });
+}
+
 export const useWorkoutScheduleProposals = (studentId: string, enabled = true) =>
   useInfiniteQuery(workoutScheduleProposalsOptions(studentId, enabled));
 

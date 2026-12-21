@@ -18,6 +18,11 @@ export default function AuthLayout() {
       return <Redirect href={home as any} />;
     }
     const pendingQr = getPendingCoachingQrIntent();
+    if (pendingQr?.channel === 'SOCIAL') {
+      return <Redirect href={{pathname:'/(app)/(tabs)/messages', params:{
+        qr:'1', code:pendingQr.publicCode,
+      }} as never}/>;
+    }
     if (pendingQr) {
       return (
         <Redirect

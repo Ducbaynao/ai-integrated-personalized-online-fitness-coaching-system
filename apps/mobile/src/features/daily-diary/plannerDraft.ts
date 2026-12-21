@@ -1,3 +1,5 @@
+import {sessionProblem} from './plannerSessions';
+import {hashKey} from '@tanstack/react-query';
 /** Ephemeral design only. No storage or domain write is performed by this module. */
 export type PlannerExerciseSource = 'CATALOG' | 'CUSTOM';
 export type PlannerExercise = {
@@ -20,7 +22,11 @@ export type PlannerExercise = {
   sessionId?: string | null;
   parameterSources?: Record<string, string> | null;
 };
+export type WorkoutSession = {id:string;start:string;durationMinutes:number};
+export type PlannerFood = {id:string;name:string;quantity:string;unit:string};
 export type PlannerMeal = {
+  items?: PlannerFood[];
+  mealType?: 'BREAKFAST'|'LUNCH'|'DINNER'|'SNACK';
   suggestedTime?: string;
   name: string;
   food: string;
@@ -29,7 +35,7 @@ export type PlannerMeal = {
   itemId?: string;
   order?: number;
 };
-export type PlannerDayDraft = { title: string; workoutTime: string; exercises: PlannerExercise[]; meals: PlannerMeal[]; nutritionDay?: import('@/types/aiAgent').NutritionMealPlanDay };
+export type PlannerDayDraft = { workoutSessions?:WorkoutSession[]; title: string; workoutTime: string; exercises: PlannerExercise[]; meals: PlannerMeal[]; nutritionDay?: import('@/types/aiAgent').NutritionMealPlanDay };
 
 /** Called on explicit edits; joins before sorting, never by slot or display position. */
 export function withPlannerMealTimes(day: PlannerDayDraft): PlannerDayDraft {
@@ -56,10 +62,23 @@ export function withPlannerMealTimes(day: PlannerDayDraft): PlannerDayDraft {
 const invalidatedTotals = { totals: null, totalsComplete: false, targetComparison: null, fullyValidated: false, validationStatus: 'UNVERIFIED' };
 
 export type FoodEdit = { itemId: string; name: string; quantity: string; unit: string };
+function legacyUnit(item: {basis: string; portionLabel?: string | null}) {
+  const unit = 'unit' in item && typeof item.unit === 'string' ? item.unit.trim() : '';
+  return item.portionLabel || unit;
+}
+
+// Some old snapshots contain a quantity but no basis. Adapt only the view, never the saved items.
+export function displayPlannerMeal(day: PlannerDayDraft, itemId?: string) {
+  const meal = richPlannerMeal(day, itemId);
+  if (!meal) return;
+  return {...meal, items: meal.items.map(item => item.basis || item.quantity == null ? item :
+    {...item, basis: legacyUnit(item) || 'chưa rõ đơn vị'})};
+}
+
 export function editFoodFields(item: import('@/types/aiAgent').NutritionMealPlanItem): FoodEdit {
   return { itemId: item.itemId, name: item.catalogFoodName || item.foodName || item.foodNameQuery || '',
     quantity: item.quantity == null ? '' : String(item.quantity),
-    unit: item.portionLabel || ({ GRAM: 'g', MILLILITRE: 'ml' } as Record<string,string>)[item.basis] || item.basis || '' };
+    unit: item.portionLabel || ({ GRAM: 'g', MILLILITRE: 'ml' } as Record<string,string>)[item.basis] || item.basis || legacyUnit(item) };
 }
 
 export function editMealFoods(day: PlannerDayDraft, id: string, fields: FoodEdit[]): PlannerDayDraft {
@@ -137,13 +156,14 @@ export function normalizeTemplateDay(
   }));
   const baseOrder = exercises.reduce((max, row) => Math.max(max, row.order ?? 0), -1) + 1;
   const meals = (day.meals ?? [])
-    .filter(meal => Boolean(meal.food.trim() || meal.time || meal.kcal))
+    .filter(meal => Boolean(meal.items || meal.food.trim() || meal.time || meal.kcal))
     .map((meal, index) => ({
       ...meal,
       itemId: meal.itemId && meal.itemId.trim() ? meal.itemId : day.nutritionDay ? `meal-${index}` : generateId(),
       order: typeof meal.order === 'number' && meal.order >= 0 ? meal.order : baseOrder + index,
     }));
   return {
+    ...(day.workoutSessions?.length ? {workoutSessions:day.workoutSessions} : {}),
     title: day.title ?? '',
     ...(day.nutritionDay ? { nutritionDay: day.nutritionDay } : {}),
     workoutTime: day.workoutTime ?? '',
@@ -159,18 +179,23 @@ export function nextPlannerOrder(day: PlannerDayDraft): number {
 }
 
 export type TemplateTimelineEntry =
-  | { kind: 'exercise'; itemId: string; order: number; time: string; exercise: PlannerExercise }
+  | { kind: 'exercise'; itemId: string; order: number; time: string; exercise: PlannerExercise; session?:WorkoutSession; exercises?:PlannerExercise[] }
   | { kind: 'meal'; itemId: string; order: number; time: string; meal: PlannerMeal };
 
 export function buildTemplateTimeline(day: PlannerDayDraft): TemplateTimelineEntry[] {
   const entries: TemplateTimelineEntry[] = [
-    ...day.exercises.map((exercise, index) => ({
+    ...day.exercises.flatMap((exercise, index) => {
+      const session=day.workoutSessions?.find(s=>s.id===exercise.sessionId);
+      const rows=session ? day.exercises.filter(e=>e.sessionId===session.id) : undefined;
+      if (rows && rows[0]!==exercise) return [];
+      return [{
       kind: 'exercise' as const,
       itemId: exercise.itemId || `exercise-${index}`,
       order: typeof exercise.order === 'number' ? exercise.order : index,
       time: (exercise.time ?? '').trim(),
       exercise,
-    })),
+      ...(session ? {session,exercises:rows?.sort((a,b)=>(a.order??0)-(b.order??0))} : {}),
+    }];}),
     ...day.meals.map((meal, index) => ({
       kind: 'meal' as const,
       itemId: meal.itemId || `meal-${index}`,
@@ -193,7 +218,7 @@ export function compareTimelineEntries(a: { time: string; order: number }, b: { 
 /** Display-only clocks must never enter the editor or the save payload. */
 export function readOnlyTimeline(day: PlannerDayDraft): TemplateTimelineEntry[] {
   return buildTemplateTimeline(day)
-    .filter(item => item.kind === 'exercise' || item.meal.food || item.time || item.meal.kcal || richPlannerMeal(day, item.itemId))
+    .filter(item => item.kind === 'exercise' || item.meal.items?.length || item.meal.food || item.time || item.meal.kcal || richPlannerMeal(day, item.itemId))
     .map(item => ({ ...item, time: item.time || (item.kind === 'exercise'
       ? day.workoutTime : richPlannerMeal(day, item.itemId)?.suggestedTime || item.meal.suggestedTime) || '' }))
     .sort(compareTimelineEntries);
@@ -205,12 +230,14 @@ export function plannerDraftKey(actor: string, capability: string, authEpoch: nu
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const POSITIVE_INT_PATTERN = /^[1-9]\d{0,3}$/;
-const NUMBER_PATTERN = /^\d+(?:[.,]\d+)?$/;
+const NUMBER_PATTERN = /^\d{1,7}(?:[.,]\d{1,3})?$/;
 
 export function validatePlannerExercise(row: PlannerExercise): string | null {
   const source: PlannerExerciseSource = row.source ?? (row.id ? 'CATALOG' : 'CUSTOM');
   if (source === 'CATALOG' && !row.id) return 'Chọn bài từ thư viện.';
   if (source === 'CUSTOM' && row.id) return 'Bài tự nhập không được gắn mã danh mục.';
+  if (row.name.length>160 || (row.notes?.length??0)>300 || (row.variantLabel?.length??0)>120 ||
+      (row.loadUnit?.length??0)>20) return 'Thông số bài tập quá dài.';
   if (!row.name.trim()) return 'Nhập tên bài tập.';
   const time = (row.time ?? '').trim();
   if (time && !TIME_PATTERN.test(time)) return 'Giờ tập cần có dạng HH:mm.';
@@ -238,10 +265,10 @@ export function formatPlannedKcal(value: string) {
   return value.replace('.', ',');
 }
 
-export function formatTemplateExerciseMeta(exercise: PlannerExercise): string {
-  const sets = exercise.sets.trim();
-  const count = exercise.count.trim();
-  const load = exercise.load.trim();
+export function templateExerciseStats(exercise: PlannerExercise): string[] {
+  const sets = exercise.sets?.trim();
+  const count = exercise.count?.trim();
+  const load = exercise.load?.trim();
   const unit = exercise.kind === 'seconds' ? 'giây' : 'lần';
   const parts: string[] = [];
   if (sets && count) {
@@ -259,7 +286,11 @@ export function formatTemplateExerciseMeta(exercise: PlannerExercise): string {
   if (typeof exercise.restSeconds === 'number') {
     parts.push(`Nghỉ ${exercise.restSeconds} giây`);
   }
-  return parts.length ? parts.join(' · ') : 'Chưa nhập thông số';
+  return parts;
+}
+
+export function formatTemplateExerciseMeta(exercise: PlannerExercise): string {
+  return templateExerciseStats(exercise).join(' · ') || 'Chưa nhập thông số';
 }
 
 export function workflowDayToPlannerDayDraft(rawDay: Record<string, unknown> | null | undefined): PlannerDayDraft {
@@ -295,11 +326,14 @@ export function workflowDayToPlannerDayDraft(rawDay: Record<string, unknown> | n
       loadUnit: typeof ex.loadUnit === 'string' ? ex.loadUnit : null,
       loadGuidance: typeof ex.loadGuidance === 'string' ? ex.loadGuidance : null,
       restSeconds: typeof ex.restSeconds === 'number' ? ex.restSeconds : null,
+      parameterSources: ex.parameterSources as PlannerExercise['parameterSources'],
       notes: typeof ex.notes === 'string' ? ex.notes : null,
     };
   });
   const rawMeals = Array.isArray(rawDay.meals) ? (rawDay.meals as Record<string, unknown>[]) : [];
   const meals: PlannerMeal[] = rawMeals.map((m, idx) => ({
+    ...(Array.isArray(m.items) ? {items:m.items as PlannerFood[]} : {}),
+    ...(m.mealType ? {mealType:m.mealType as PlannerMeal['mealType']} : {}),
     name: String(m.name ?? `Bữa ${idx + 1}`),
     food: typeof m.food === 'string' ? m.food : '',
     time: typeof m.time === 'string' ? m.time : '',
@@ -316,13 +350,14 @@ export function workflowDayToPlannerDayDraft(rawDay: Record<string, unknown> | n
   return {
     title,
     workoutTime: typeof rawDay.workoutTime === 'string' ? rawDay.workoutTime : '',
+    ...(!rawDay.isRestDay && Array.isArray(rawDay.workoutSessions) ? {workoutSessions:rawDay.workoutSessions as WorkoutSession[]} : {}),
     exercises: rawDay.isRestDay ? [] : exercises,
     ...(nutritionDay ? { nutritionDay } : {}),
-    meals: nutritionDay ? nutritionDay.meals.map((meal, index) => ({
+    meals: nutritionDay ? [...meals.filter(m=>!nutritionDay.meals.some((source,i)=>(source.mealId||'meal-'+i)===m.itemId)),...nutritionDay.meals.map((meal, index) => ({
       itemId: meal.mealId || `meal-${index}`, name: meal.title || meal.mealSlot,
       food: meal.items.map(item => item.catalogFoodName || item.foodName || item.foodNameQuery || 'Món ăn').join(', '),
       time: meal.time || '', kcal: meal.totalsComplete && meal.totals?.energyKcal != null ? String(meal.totals.energyKcal) : '',
-    })) : meals,
+    }))] : meals,
   };
 }
 
@@ -371,6 +406,11 @@ export type TemplateDayValidationErrors = {
 };
 
 export function validatePlannerMeal(meal: PlannerMeal): string | null {
+  if (meal.name.length>60 || meal.food.length>1000) return 'Tên bữa hoặc mô tả quá dài.';
+  if (meal.items && (!meal.items.length || !meal.food.trim() || new Set(meal.items.map(i=>i.id)).size!==meal.items.length ||
+      meal.items.some(i=>!i.id.trim() || i.id.length>60 || !i.name.trim() || i.name.length>160 || !i.unit.trim() ||
+        i.unit.length>30 || !/^\d{1,7}([.,]\d{1,3})?$/.test(i.quantity) || Number(i.quantity.replace(',','.'))<=0)))
+    return 'Nhập tên món, số lượng dương và đơn vị.';
   if (!meal.name.trim()) return 'Nhập tên hoặc chọn loại bữa ăn.';
   if (meal.time && !TIME_PATTERN.test(meal.time)) return 'Giờ ăn cần có dạng HH:mm.';
   if (meal.kcal && (!NUMBER_PATTERN.test(meal.kcal) || !Number.isFinite(Number(meal.kcal.replace(',', '.'))))) {
@@ -389,7 +429,7 @@ export function validateTemplateDayDetails(day: PlannerDayDraft, allowUntimedMea
   const items: Record<string, string> = {};
   const exercises: Record<number, string> = {};
   const meals: Record<number, string> = {};
-  let firstMessage: string | null = null;
+  let firstMessage: string | null = sessionProblem(day);
 
   const exerciseIndexById = new Map<string, number>();
   day.exercises.forEach((row, index) => {
@@ -481,4 +521,21 @@ export function rebasePlannerPreview(days: Record<string, PlannerDayDraft>, dest
   if (!dates.length) return {};
   const origin = dayNumber(dates[0]);
   return Object.fromEntries(dates.map(date => [new Date((target + dayNumber(date) - origin) * 86400000).toISOString().slice(0, 10), JSON.parse(JSON.stringify(days[date])) as PlannerDayDraft]));
+}
+
+// Sort object keys only. Arrays, ordering, variations, prescription and nutrition
+// fields remain significant. Generated UI row keys are not part of a prescription.
+export function plannerEditSignature(day?:PlannerDayDraft) {
+  const normalized=normalizeTemplateDay(day,()=> '');
+  return hashKey([{
+    ...normalized,
+    exercises: normalized.exercises.map(row=>({
+      ...row, itemId:undefined,
+      catalogVariationId:row.catalogVariationId??null,variantLabel:row.variantLabel??null,
+      restSeconds:row.restSeconds??null,loadUnit:row.loadUnit??(row.load?'kg':null),
+      loadGuidance:row.loadGuidance??null,notes:row.notes??null,
+      sessionId:row.sessionId??null,parameterSources:row.parameterSources??null,
+    })),
+    meals: normalized.meals.map(row=>({...row,itemId:normalized.nutritionDay?row.itemId:undefined})),
+  }]);
 }

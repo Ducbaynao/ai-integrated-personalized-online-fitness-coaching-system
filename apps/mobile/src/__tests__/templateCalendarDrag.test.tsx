@@ -21,6 +21,7 @@ import type { PlannerDayDraft } from '@/features/daily-diary/plannerDraft';
 jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 jest.mock('expo-router', () => ({
+  useLocalSearchParams:()=>({}),
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   usePreventRemove: jest.fn(),
 }));

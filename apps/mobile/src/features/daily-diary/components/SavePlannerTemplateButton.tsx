@@ -1,3 +1,5 @@
+import {PlannerButton,s as ui} from './PlannerUi';
+import {plannerColors as c} from './plannerColors';
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,6 +17,8 @@ import { monthlyPlannerErrorMessage } from '../monthlyPlannerErrors';
 import { useDiaryScope } from '../useDiaryScope';
 import { GymStarSheet } from './GymStarSheet';
 import { PlannerField } from './PlannerDayEditor';
+import {plannerLibraryApi} from '@/services/plannerLibraryApi';
+import {checkFailed, duplicateName, TemplateNameWarning, type NameConflict} from './TemplateNameWarning';
 import { ReadOnlyScheduleCalendar } from './ReadOnlyScheduleCalendar';
 
 type ViewRef = React.RefObject<React.ComponentRef<typeof View> | null>;
@@ -30,7 +34,8 @@ function measure(ref: ViewRef): Promise<{ x: number; y: number; width: number; h
   });
 }
 
-export function SavePlannerTemplateButton({ days, month, disabled, dimmed = false, calendar, calendarRef, libraryRef, containerRef, onFlightChange }: {
+export function SavePlannerTemplateButton({ days, month, disabled, updated, feedback, onSaved, dimmed = false, calendar, calendarRef, libraryRef, containerRef, onFlightChange }: {
+  updated?: boolean; feedback?:string; onSaved?:()=>void;
   days: PlannerDays; month: string; disabled: boolean; calendar: CalendarProps;
   calendarRef: ViewRef; libraryRef: ViewRef; containerRef: ViewRef; onFlightChange: (active: boolean) => void;
   dimmed?: boolean;
@@ -41,6 +46,7 @@ export function SavePlannerTemplateButton({ days, month, disabled, dimmed = fals
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
+  const [warning, warn] = useState<NameConflict | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(false);
@@ -51,6 +57,11 @@ export function SavePlannerTemplateButton({ days, month, disabled, dimmed = fals
   const lock = useRef(false);
   useEffect(() => () => { progress.stopAnimation(); onFlightChange(false); }, [progress, onFlightChange]);
 
+  useEffect(()=>{
+    if(open || !message) return;
+    const timer=setTimeout(()=>setMessage(null),2600);
+    return ()=>clearTimeout(timer);
+  },[message,open]);
   const animateSaved = async (savedCalendar: CalendarProps) => {
     const reduced = await AccessibilityInfo.isReduceMotionEnabled().catch(() => true);
     if (!live() || reduced) return;
@@ -66,11 +77,23 @@ export function SavePlannerTemplateButton({ days, month, disabled, dimmed = fals
       setFlight(null); onFlightChange(false);
     });
   };
-  const save = async () => {
+  const save = async (keepName = false) => {
     if (lock.current || !live() || activeCapability !== 'STUDENT' || !snapshot.current) return;
     if (!intent.current) {
       const error = plannerTemplateDaysError(snapshot.current.days);
       if (!name.trim() || error) { setMessage(error ?? 'Nhập tên giáo án.'); return; }
+      if (!keepName) {
+        lock.current = true; setBusy(true); setMessage(null);
+        try {
+          const library = await plannerLibraryApi.list(binding, true);
+          if (!live()) return;
+          const conflict = duplicateName(library, name);
+          if (conflict) { warn(conflict); return; }
+        } catch {
+          if (live()) setMessage(checkFailed);
+          return;
+        } finally { lock.current = false; if (live()) setBusy(false); }
+      }
       intent.current = { id: createCommandKey(), body: { name: name.trim(), days: snapshot.current.days, expectedVersion: 0, commandKey: createCommandKey() } };
     }
     const operation = intent.current;
@@ -79,28 +102,41 @@ export function SavePlannerTemplateButton({ days, month, disabled, dimmed = fals
     try {
       await monthlyPlannerApi.saveTemplate(operation.id, operation.body);
       if (!live()) return;
-      intent.current = null; setPending(false); setOpen(false); setMessage('Đã lưu vào Kho giáo án.');
+      intent.current = null; setPending(false); setOpen(false); setMessage('Đã lưu vào Kho giáo án.'); onSaved?.();
       void client.invalidateQueries({ queryKey: ['monthly-planner-templates', user?.id, binding.authEpoch, binding.capabilityEpoch] });
       await animateSaved(savedCalendar).catch(() => {});
     } catch (error) {
       if (!live()) return;
-      if (error instanceof ApiError && error.status >= 400 && error.status < 500) { intent.current = null; setPending(false); }
+      if (error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 408) { intent.current = null; setPending(false); }
       else setPending(true);
       setMessage(error instanceof ApiError ? monthlyPlannerErrorMessage(error) : 'Chưa xác định đã lưu. Bấm Thử lại để kiểm tra cùng thao tác.');
     } finally { lock.current = false; if (live()) setBusy(false); }
   };
-  const canSave = Object.entries(days).some(([day, value]) => Number(day) <= 30 && hasPlannerContent(value));
+  const end=Math.min(30,new Date(calendar.year,calendar.monthIndex+1,0).getDate());
+  const rangeLabel='Lưu 1–'+end+'/'+month.slice(-2);
+  const excluded=!!days[31] && hasPlannerContent(days[31]);
+  const canSave = Object.entries(days).some(([day, value]) => Number(day) >= 1 && Number(day) <= end && hasPlannerContent(value));
   return <>
-    <AppButton label="Lưu vào kho" icon="knowledge" variant="secondary" style={dimmed ? styles.dimmed : undefined} disabled={disabled || busy || Boolean(flight) || !canSave}
+    <View style={[ui.foot,dimmed && styles.dimmed]}>
+      <View style={ui.grow} accessibilityLiveRegion="polite">
+        <Text style={[ui.status,(updated || (!!message && !open)) && {color:c.success}]}>
+          {updated?'Đã cập nhật lịch':message && !open?'Đã lưu vào kho':'Lịch cá nhân'}
+        </Text>
+        <Text style={ui.secondary}>{feedback || (excluded?'Ngày 31 có nội dung ngoài phạm vi lưu':rangeLabel)}</Text>
+      </View>
+      <PlannerButton label="Lưu vào kho" icon="bookmark" soft={!updated} disabled={disabled || busy || Boolean(flight) || !canSave}
       onPress={() => {
         if (!live() || disabled || lock.current) return;
-        snapshot.current = { days: Object.fromEntries(Object.entries(days).filter(([day, value]) => Number(day) <= 30 && hasPlannerContent(value))
+        snapshot.current = { days: Object.fromEntries(Object.entries(days).filter(([day, value]) => Number(day) >= 1 && Number(day) <= end && hasPlannerContent(value))
           .map(([day, value]) => [day, normalizeTemplateDay(JSON.parse(JSON.stringify(value)), createCommandKey)])),
           calendar: { ...calendar, drag: undefined, buckets: JSON.parse(JSON.stringify(calendar.buckets)) } };
         intent.current = null; setPending(false); setName(''); setMessage(null); setOpen(true);
       }} />
-    {!open && message ? <Text accessibilityLiveRegion="polite" style={[styles.note, dimmed && styles.dimmed]}>{message}</Text> : null}
-    {open ? <GymStarSheet title="Lưu vào kho" onClose={() => { if (!lock.current && !pending) setOpen(false); }}>
+    </View>
+    {open && warning ? <TemplateNameWarning conflict={warning} editing={false} cancel={()=>warn(null)}
+      rename={value=>{warn(null);setName(value);}} keep={()=>{warn(null);void save(true);}}/>
+    : open ? <GymStarSheet bottom title="Lưu vào kho" onClose={() => { if (!lock.current && !pending) {setMessage(null);setOpen(false);} }}>
+      <Text style={styles.note}>{rangeLabel} từ lịch đã lưu. Bỏ qua bản nháp.{excluded?' Ngày 31 có nội dung và sẽ không được lưu.':''}</Text>
       <PlannerField label="Tên giáo án" value={name} placeholder="Nhập tên giáo án" onChange={setName} editable={!busy && !pending} />
       {message ? <Text accessibilityRole="alert" style={styles.note}>{message}</Text> : null}
       <AppButton label={pending ? 'Thử lại' : 'Xác nhận lưu'} loading={busy} onPress={() => void save()} />

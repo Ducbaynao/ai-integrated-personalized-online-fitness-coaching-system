@@ -1,3 +1,4 @@
+import {weekOf} from '@/features/daily-diary/plannerDates';
 import { StyleSheet } from 'react-native';
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
@@ -160,4 +161,96 @@ it('keeps the trash above the grid when the calendar sits low on the screen', ()
   act(() => gesture(8).onStart(point(8)));
   const trash = tree.root.findByProps({ testID: 'personal-planner-trash' });
   expect(StyleSheet.flatten(trash.props.style).bottom).toBe('100%');
+});
+
+// Register the seven rendered cells, including cells belonging to the neighbouring month.
+function weekDrag(from:string,to:string,selected:string,today:string,occupied=false,hasHistory=false,trash=false){
+  const dates=weekOf(selected);
+  const months=[...new Set(dates.map(d=>d.slice(0,7)))].map((month,index):PlannerMonth=>({
+    month,version:7+index,replacesMonth:false,days:{
+      ...(month===from.slice(0,7)?{[Number(from.slice(-2))]:plan('A')}:{}),
+      ...(occupied && month===to.slice(0,7)?{[Number(to.slice(-2))]:plan('B')}:{}),
+    },
+  }));
+  const current=months.find(m=>selected.startsWith(m.month))!;
+  const neighbour=months.find(m=>m!==current);
+  const buckets=Object.fromEntries(dates.map(date=>[date,{dateKey:date,hasPlanned:date===from || (occupied && date===to),
+    plannedOccurrences:[],actualExecutions:hasHistory && date===to?[{executionId:'done'}]:[],hasLoggedWorkout:hasHistory && date===to}]));
+  const props={adjacentMonth:neighbour};
+  act(()=>tree.update(<PersonalPlannerCalendar {...props} month={current} disabled={false} onCommit={commit} onDraggingChange={dragging}
+    calendar={{year:Number(current.month.slice(0,4)),monthIndex:Number(current.month.slice(5))-1,week:true,planner:true,
+      selected,today,buckets:buckets as never,loading:false,error:false,onRetry:jest.fn(),onMonth:navigate,onSelect:select}}/>));
+  const cells=tree.root.findAllByType(ScheduleDayCell);
+  expect(cells).toHaveLength(7);
+  cells.forEach((cell,index)=>{
+    const x=index*44;
+    cell.props.cellRef({measureInWindow:(cb:(...args:number[])=>void)=>cb(x,80,44,46)});
+    cell.props.onCellLayout({nativeEvent:{layout:{x,y:80,width:44,height:46}}});
+  });
+  const held=gesture(0);
+  act(()=>held.onBegin(point(1+dates.indexOf(from))));
+  act(()=>held.onStart(point(1+dates.indexOf(from))));
+  if(trash){
+    const bin=tree.root.findByProps({testID:'personal-planner-trash'});
+    bin.instance.measureInWindow=(cb:(...args:number[])=>void)=>cb(0,400,308,72);
+    act(()=>bin.props.onLayout());
+    act(()=>held.onEnd({absoluteX:100,absoluteY:430},true));
+  }else act(()=>held.onEnd(point(1+dates.indexOf(to)),true));
+  return months;
+}
+it.each([
+  ['2026-12-31','2027-01-01','2026-12-31','2026-12-28'],
+  ['2027-01-01','2026-12-31','2026-12-31','2026-12-28'],
+  ['2026-12-31','2027-01-01','2027-01-01','2026-12-28'],
+  ['2027-01-01','2026-12-31','2027-01-01','2026-12-28'],
+  ['2028-02-29','2028-03-01','2028-02-29','2028-02-28'],
+  ['2028-03-01','2028-02-29','2028-03-01','2028-02-28'],
+  ['2026-04-30','2026-05-01','2026-04-30','2026-04-27'],
+  ['2026-05-01','2026-04-30','2026-04-30','2026-04-27'],
+])('moves %s to %s directly in the week of %s',(from,to,selected,today)=>{
+  const months=weekDrag(from,to,selected,today);
+  expect(commit).toHaveBeenCalledTimes(1);
+  const changes=commit.mock.calls[0][0];
+  expect(changes).toHaveLength(2);
+  expect(changes[0]).toMatchObject({month:from.slice(0,7),expectedVersion:months.find(m=>from.startsWith(m.month))!.version});
+  expect(changes[1]).toMatchObject({month:to.slice(0,7),expectedVersion:months.find(m=>to.startsWith(m.month))!.version});
+  expect(hasPlannerContent(changes[0].days[Number(from.slice(-2))])).toBe(false);
+  expect(changes[1].days[Number(to.slice(-2))]).toEqual(plan('A'));
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+it.each(['Giữ lại','Đổi lịch'])('confirms or cancels a cross-year swap via %s',label=>{
+  weekDrag('2027-01-01','2026-12-31','2026-12-31','2026-12-28',true);
+  expect(commit).not.toHaveBeenCalled();
+  act(()=>tree.root.findByProps({label}).props.onPress());
+  expect(commit).toHaveBeenCalledTimes(label==='Giữ lại'?0:1);
+  if(label==='Đổi lịch')expect(commit.mock.calls[0][0]).toMatchObject([
+    {month:'2027-01',expectedVersion:8,days:{1:plan('B')}},
+    {month:'2026-12',expectedVersion:7,days:{31:plan('A')}}]);
+});
+it('copies a past day across the year without changing the original',()=>{
+  weekDrag('2026-12-31','2027-01-01','2027-01-01','2027-01-01',true);
+  expect(commit).not.toHaveBeenCalled();
+  act(()=>tree.root.findByProps({label:'Sao chép và thay thế'}).props.onPress());
+  expect(commit.mock.calls[0][0]).toEqual([{month:'2027-01',expectedVersion:8,days:{1:plan('A')}}]);
+});
+it('moves a personal plan onto a day with a completed workout',()=>{
+  weekDrag('2027-01-02','2026-12-31','2027-01-02','2026-12-31',false,true);
+  expect(commit).toHaveBeenCalledTimes(1);
+  expect(commit.mock.calls[0][0][1].days[31]).toEqual(plan('A'));
+});
+it.each(['self','past'])('prevents week drop onto %s',cause=>{
+  weekDrag('2027-01-02',cause==='self'?'2027-01-02':'2026-12-31','2027-01-02',cause==='past'?'2027-01-01':'2026-12-31');
+  expect(commit).not.toHaveBeenCalled();
+});
+
+it('deletes only the adjacent lifted day after confirmation',()=>{
+  weekDrag('2027-01-01','2026-12-31','2026-12-31','2026-12-28',true,false,true);
+  expect(commit).not.toHaveBeenCalled();
+  act(()=>tree.root.findByProps({testID:'confirm-clear-day'}).props.onPress());
+  const [changes,,check]=commit.mock.calls[0];
+  expect(changes).toHaveLength(1);
+  expect(changes[0]).toMatchObject({month:'2027-01',expectedVersion:8});
+  expect(hasPlannerContent(changes[0].days[1])).toBe(false);
+  expect(check.source.date).toBe('2027-01-01');
 });

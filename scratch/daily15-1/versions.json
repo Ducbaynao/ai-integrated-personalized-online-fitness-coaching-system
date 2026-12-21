@@ -1,0 +1,1233 @@
+[
+  {
+    "draft": "9ed7cf93-81c3-4124-8ed4-0a6f10435e55",
+    "rev": 1,
+    "payload": {
+      "preferences": {},
+      "contextBuiltAt": "2026-12-20T21:37:44.644807700Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "preferredDaysPerWeek": "UNKNOWN",
+        "preferredSessionMinutes": "UNKNOWN"
+      }
+    },
+    "missing": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes",
+      "equipment"
+    ]
+  },
+  {
+    "draft": "9ed7cf93-81c3-4124-8ed4-0a6f10435e55",
+    "rev": 2,
+    "payload": {
+      "preferences": {
+        "preferredDaysPerWeek": 7
+      },
+      "contextBuiltAt": "2026-12-20T21:37:46.147599Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "UNKNOWN"
+      }
+    },
+    "missing": [
+      "preferredSessionMinutes",
+      "equipment"
+    ]
+  },
+  {
+    "draft": "9ed7cf93-81c3-4124-8ed4-0a6f10435e55",
+    "rev": 3,
+    "payload": {
+      "preferences": {
+        "preferredDaysPerWeek": 7,
+        "preferredSessionMinutes": 60
+      },
+      "contextBuiltAt": "2026-12-20T21:37:47.711379500Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "contextReadiness": "NEEDS_INPUT",
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      }
+    },
+    "missing": [
+      "equipment"
+    ]
+  },
+  {
+    "draft": "9ed7cf93-81c3-4124-8ed4-0a6f10435e55",
+    "rev": 4,
+    "payload": {
+      "days": {
+        "2026-12-21": {
+          "date": "2026-12-21",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2026-12-21-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-21",
+              "displayName": "Air Squat",
+              "restSeconds": 60,
+              "variationName": "Air Squat",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "f950f0ae-058e-410a-b32c-063cd3fb52c0",
+              "catalogVariationId": "a8a478d0-d2f4-4bd0-97ef-f4b9a7b1dabd"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 60,
+              "itemId": "wf21-2026-12-21-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-21",
+              "displayName": "Glute Bridge",
+              "restSeconds": 60,
+              "variationName": "Glute Bridge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "fd770249-9e4a-4477-97bf-19a930dc1b35",
+              "catalogVariationId": "df3104cc-0042-4d87-ab85-282db777cba4"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "07:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Bird Dog",
+              "restSeconds": 60,
+              "variationName": "Bird Dog",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "6e629780-bd5a-4308-9362-e67778d9e298",
+              "catalogVariationId": "70b4dcdb-ed55-4ab6-892a-f44d82e1659f"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-22-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Dead Bug",
+              "restSeconds": 60,
+              "variationName": "Dead Bug",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "8a3d3f5e-1c7b-43a6-9a22-4263f19061e6",
+              "catalogVariationId": "cce3c4b6-814e-47ac-bdfb-b9e4dbf6131c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Air Squat",
+              "restSeconds": 60,
+              "variationName": "Air Squat",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "f950f0ae-058e-410a-b32c-063cd3fb52c0",
+              "catalogVariationId": "a8a478d0-d2f4-4bd0-97ef-f4b9a7b1dabd"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 3,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Mountain Climber",
+              "restSeconds": 30,
+              "variationName": "Mountain Climber",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "1bfb12db-7da0-4e05-8209-5ddb837d2803",
+              "catalogVariationId": "6db23abd-35f4-487b-a678-1e8da209e20c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Jumping Jack",
+              "restSeconds": 60,
+              "variationName": "Jumping Jack",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "748c396a-576e-436a-a712-917682dba311",
+              "catalogVariationId": "76526539-7992-4bc8-a963-b2a17a1f13e1"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-24-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Plank",
+              "restSeconds": 60,
+              "variationName": "Plank",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "a7460f74-e50b-4f39-8874-b53863c40891",
+              "catalogVariationId": "3fce5c17-4f1e-4b14-a3fe-75972692534b"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-25": {
+          "date": "2026-12-25",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-25-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-25",
+              "displayName": "Side Plank",
+              "restSeconds": 60,
+              "variationName": "Side Plank",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "e0e4da80-be7b-4536-bde0-62705fc4bd5e",
+              "catalogVariationId": "b78f4c29-a78d-4794-8f9c-f32cb15b5505"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-25-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-25",
+              "displayName": "Step Back Lunge",
+              "restSeconds": 30,
+              "variationName": "Step Back Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "7b6213a8-fec1-4e0f-9c7a-9dac96fc899c",
+              "catalogVariationId": "40ed3670-720c-45f4-9915-1b7f7e9373b3"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-26": {
+          "date": "2026-12-26",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2026-12-26-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-26",
+              "displayName": "Bird Dog",
+              "restSeconds": 60,
+              "variationName": "Bird Dog",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "6e629780-bd5a-4308-9362-e67778d9e298",
+              "catalogVariationId": "70b4dcdb-ed55-4ab6-892a-f44d82e1659f"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-26-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-26",
+              "displayName": "Dead Bug",
+              "restSeconds": 60,
+              "variationName": "Dead Bug",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "8a3d3f5e-1c7b-43a6-9a22-4263f19061e6",
+              "catalogVariationId": "cce3c4b6-814e-47ac-bdfb-b9e4dbf6131c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-27": {
+          "date": "2026-12-27",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-27-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-27",
+              "displayName": "Air Squat",
+              "restSeconds": 60,
+              "variationName": "Air Squat",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "f950f0ae-058e-410a-b32c-063cd3fb52c0",
+              "catalogVariationId": "a8a478d0-d2f4-4bd0-97ef-f4b9a7b1dabd"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-27-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-27",
+              "displayName": "Glute Bridge",
+              "restSeconds": 30,
+              "variationName": "Glute Bridge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "fd770249-9e4a-4477-97bf-19a930dc1b35",
+              "catalogVariationId": "df3104cc-0042-4d87-ab85-282db777cba4"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-28": {
+          "date": "2026-12-28",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2026-12-28-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-28",
+              "displayName": "Mountain Climber",
+              "restSeconds": 60,
+              "variationName": "Mountain Climber",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "1bfb12db-7da0-4e05-8209-5ddb837d2803",
+              "catalogVariationId": "6db23abd-35f4-487b-a678-1e8da209e20c"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-28-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-28",
+              "displayName": "Push Up",
+              "restSeconds": 30,
+              "variationName": "Push Up",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "573e2f3b-2bda-40ae-a979-415a4118e921",
+              "catalogVariationId": "5030df20-5813-4b70-91a9-1c9b064c789a"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-29": {
+          "date": "2026-12-29",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "07:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-29-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-29",
+              "displayName": "Jumping Jack",
+              "restSeconds": 60,
+              "variationName": "Jumping Jack",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "748c396a-576e-436a-a712-917682dba311",
+              "catalogVariationId": "76526539-7992-4bc8-a963-b2a17a1f13e1"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-29-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-29",
+              "displayName": "Plank",
+              "restSeconds": 30,
+              "variationName": "Plank",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "a7460f74-e50b-4f39-8874-b53863c40891",
+              "catalogVariationId": "3fce5c17-4f1e-4b14-a3fe-75972692534b"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-30": {
+          "date": "2026-12-30",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2026-12-30-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-30",
+              "displayName": "Bird Dog",
+              "restSeconds": 60,
+              "variationName": "Bird Dog",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "6e629780-bd5a-4308-9362-e67778d9e298",
+              "catalogVariationId": "70b4dcdb-ed55-4ab6-892a-f44d82e1659f"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-30-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-30",
+              "displayName": "Step Back Lunge",
+              "restSeconds": 60,
+              "variationName": "Step Back Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "7b6213a8-fec1-4e0f-9c7a-9dac96fc899c",
+              "catalogVariationId": "40ed3670-720c-45f4-9915-1b7f7e9373b3"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-31": {
+          "date": "2026-12-31",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-31-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-31",
+              "displayName": "Air Squat",
+              "restSeconds": 60,
+              "variationName": "Air Squat",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "f950f0ae-058e-410a-b32c-063cd3fb52c0",
+              "catalogVariationId": "a8a478d0-d2f4-4bd0-97ef-f4b9a7b1dabd"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-31-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-31",
+              "displayName": "Glute Bridge",
+              "restSeconds": 30,
+              "variationName": "Glute Bridge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "fd770249-9e4a-4477-97bf-19a930dc1b35",
+              "catalogVariationId": "df3104cc-0042-4d87-ab85-282db777cba4"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-01": {
+          "date": "2027-01-01",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2027-01-01-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-01",
+              "displayName": "Side Plank",
+              "restSeconds": 60,
+              "variationName": "Side Plank",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "e0e4da80-be7b-4536-bde0-62705fc4bd5e",
+              "catalogVariationId": "b78f4c29-a78d-4794-8f9c-f32cb15b5505"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2027-01-01-2",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-01",
+              "displayName": "Mountain Climber",
+              "restSeconds": 60,
+              "variationName": "Mountain Climber",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "1bfb12db-7da0-4e05-8209-5ddb837d2803",
+              "catalogVariationId": "6db23abd-35f4-487b-a678-1e8da209e20c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-02": {
+          "date": "2027-01-02",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 10,
+              "itemId": "wf21-2027-01-02-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-02",
+              "displayName": "Dead Bug",
+              "restSeconds": 60,
+              "variationName": "Dead Bug",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "8a3d3f5e-1c7b-43a6-9a22-4263f19061e6",
+              "catalogVariationId": "cce3c4b6-814e-47ac-bdfb-b9e4dbf6131c"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2027-01-02-2",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-02",
+              "displayName": "Plank",
+              "restSeconds": 60,
+              "variationName": "Plank",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "a7460f74-e50b-4f39-8874-b53863c40891",
+              "catalogVariationId": "3fce5c17-4f1e-4b14-a3fe-75972692534b"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-03": {
+          "date": "2027-01-03",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "07:00",
+              "count": 15,
+              "itemId": "wf21-2027-01-03-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-03",
+              "displayName": "Jumping Jack",
+              "restSeconds": 60,
+              "variationName": "Jumping Jack",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "748c396a-576e-436a-a712-917682dba311",
+              "catalogVariationId": "76526539-7992-4bc8-a963-b2a17a1f13e1"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2027-01-03-2",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-03",
+              "displayName": "Bird Dog",
+              "restSeconds": 30,
+              "variationName": "Bird Dog",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "6e629780-bd5a-4308-9362-e67778d9e298",
+              "catalogVariationId": "70b4dcdb-ed55-4ab6-892a-f44d82e1659f"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-04": {
+          "date": "2027-01-04",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "07:00",
+              "count": 10,
+              "itemId": "wf21-2027-01-04-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-04",
+              "displayName": "Glute Bridge",
+              "restSeconds": 60,
+              "variationName": "Glute Bridge",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "fd770249-9e4a-4477-97bf-19a930dc1b35",
+              "catalogVariationId": "df3104cc-0042-4d87-ab85-282db777cba4"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "07:30",
+              "count": 30,
+              "itemId": "wf21-2027-01-04-2",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-04",
+              "displayName": "Push Up",
+              "restSeconds": 30,
+              "variationName": "Push Up",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "573e2f3b-2bda-40ae-a979-415a4118e921",
+              "catalogVariationId": "5030df20-5813-4b70-91a9-1c9b064c789a"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        }
+      },
+      "summary": "Lịch trình tập luyện cho 15 ngày tiếp theo với sự xen kẽ giữa các bài tập phục hồi và bài tập thông thường.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [],
+        "noLimitations": true,
+        "bodyweightOnly": true,
+        "allowBodyweight": true,
+        "preferredDaysPerWeek": 7,
+        "preferredSessionMinutes": 60
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T21:37:49.113642400Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2027-01-04",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (15 ngày): kiểm tra phần lẻ 1 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái null; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:null"
+          }
+        ],
+        "planDigest": "d31ba8d9dcee0733f018358c3102ad569832d4365690d66eaf62efa806de1d2f",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T21:37:57.487603100Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "coachingMode": "SELF_DIRECTED",
+          "plannerDates": [],
+          "inbodyReportId": "NONE",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_null"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "a1bbaf28d3ba13c4f6d8f90dbcbae8b70b530b83b8097a17ea571ab214026cf2",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "preferenceSources": {
+        "equipment": "UNKNOWN",
+        "limitations": "UNKNOWN",
+        "noLimitations": "REQUEST_PROVIDED",
+        "bodyweightOnly": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 4,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  },
+  {
+    "draft": "75291052-1aab-4243-938e-ebaf939d1e38",
+    "rev": 1,
+    "payload": {
+      "days": {
+        "2026-12-21": {
+          "date": "2026-12-21",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-21-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-21",
+              "displayName": "Air Squat",
+              "restSeconds": 60,
+              "variationName": "Air Squat",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "f950f0ae-058e-410a-b32c-063cd3fb52c0",
+              "catalogVariationId": "a8a478d0-d2f4-4bd0-97ef-f4b9a7b1dabd"
+            },
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-21-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-21",
+              "displayName": "Bird Dog",
+              "restSeconds": 30,
+              "variationName": "Bird Dog",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "6e629780-bd5a-4308-9362-e67778d9e298",
+              "catalogVariationId": "70b4dcdb-ed55-4ab6-892a-f44d82e1659f"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-22": {
+          "date": "2026-12-22",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-22-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-22",
+              "displayName": "Glute Bridge",
+              "restSeconds": 60,
+              "variationName": "Glute Bridge",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "fd770249-9e4a-4477-97bf-19a930dc1b35",
+              "catalogVariationId": "df3104cc-0042-4d87-ab85-282db777cba4"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-23": {
+          "date": "2026-12-23",
+          "exercises": [
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:00",
+              "count": 30,
+              "itemId": "wf21-2026-12-23-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Jumping Jack",
+              "restSeconds": 30,
+              "variationName": "Jumping Jack",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "748c396a-576e-436a-a712-917682dba311",
+              "catalogVariationId": "76526539-7992-4bc8-a963-b2a17a1f13e1"
+            },
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "08:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-23-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-23",
+              "displayName": "Mountain Climber",
+              "restSeconds": 30,
+              "variationName": "Mountain Climber",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "1bfb12db-7da0-4e05-8209-5ddb837d2803",
+              "catalogVariationId": "6db23abd-35f4-487b-a678-1e8da209e20c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-24": {
+          "date": "2026-12-24",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-24-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-24",
+              "displayName": "Plank",
+              "restSeconds": 60,
+              "variationName": "Plank",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "a7460f74-e50b-4f39-8874-b53863c40891",
+              "catalogVariationId": "3fce5c17-4f1e-4b14-a3fe-75972692534b"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-25": {
+          "date": "2026-12-25",
+          "exercises": [
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:00",
+              "count": 30,
+              "itemId": "wf21-2026-12-25-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-25",
+              "displayName": "Dead Bug",
+              "restSeconds": 30,
+              "variationName": "Dead Bug",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "8a3d3f5e-1c7b-43a6-9a22-4263f19061e6",
+              "catalogVariationId": "cce3c4b6-814e-47ac-bdfb-b9e4dbf6131c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-26": {
+          "date": "2026-12-26",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-26-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-26",
+              "displayName": "Push Up",
+              "restSeconds": 60,
+              "variationName": "Push Up",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "573e2f3b-2bda-40ae-a979-415a4118e921",
+              "catalogVariationId": "5030df20-5813-4b70-91a9-1c9b064c789a"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-27": {
+          "date": "2026-12-27",
+          "exercises": [
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:00",
+              "count": 30,
+              "itemId": "wf21-2026-12-27-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-27",
+              "displayName": "Side Plank",
+              "restSeconds": 30,
+              "variationName": "Side Plank",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "e0e4da80-be7b-4536-bde0-62705fc4bd5e",
+              "catalogVariationId": "b78f4c29-a78d-4794-8f9c-f32cb15b5505"
+            },
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "08:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-27-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-27",
+              "displayName": "Step Back Lunge",
+              "restSeconds": 30,
+              "variationName": "Step Back Lunge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "7b6213a8-fec1-4e0f-9c7a-9dac96fc899c",
+              "catalogVariationId": "40ed3670-720c-45f4-9915-1b7f7e9373b3"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-28": {
+          "date": "2026-12-28",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-28-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-28",
+              "displayName": "Air Squat",
+              "restSeconds": 60,
+              "variationName": "Air Squat",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "f950f0ae-058e-410a-b32c-063cd3fb52c0",
+              "catalogVariationId": "a8a478d0-d2f4-4bd0-97ef-f4b9a7b1dabd"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-29": {
+          "date": "2026-12-29",
+          "exercises": [
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:00",
+              "count": 30,
+              "itemId": "wf21-2026-12-29-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-29",
+              "displayName": "Bird Dog",
+              "restSeconds": 30,
+              "variationName": "Bird Dog",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "6e629780-bd5a-4308-9362-e67778d9e298",
+              "catalogVariationId": "70b4dcdb-ed55-4ab6-892a-f44d82e1659f"
+            },
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "08:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-29-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-29",
+              "displayName": "Glute Bridge",
+              "restSeconds": 30,
+              "variationName": "Glute Bridge",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "fd770249-9e4a-4477-97bf-19a930dc1b35",
+              "catalogVariationId": "df3104cc-0042-4d87-ab85-282db777cba4"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-30": {
+          "date": "2026-12-30",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2026-12-30-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-30",
+              "displayName": "Jumping Jack",
+              "restSeconds": 60,
+              "variationName": "Jumping Jack",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "748c396a-576e-436a-a712-917682dba311",
+              "catalogVariationId": "76526539-7992-4bc8-a963-b2a17a1f13e1"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2026-12-31": {
+          "date": "2026-12-31",
+          "exercises": [
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:00",
+              "count": 30,
+              "itemId": "wf21-2026-12-31-1",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-31",
+              "displayName": "Mountain Climber",
+              "restSeconds": 30,
+              "variationName": "Mountain Climber",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "1bfb12db-7da0-4e05-8209-5ddb837d2803",
+              "catalogVariationId": "6db23abd-35f4-487b-a678-1e8da209e20c"
+            },
+            {
+              "kind": "REPS",
+              "sets": 2,
+              "time": "08:30",
+              "count": 30,
+              "itemId": "wf21-2026-12-31-2",
+              "source": "CATALOG",
+              "sessionId": "range-2026-12-31",
+              "displayName": "Plank",
+              "restSeconds": 30,
+              "variationName": "Plank",
+              "sequenceNumber": 2,
+              "catalogExerciseId": "a7460f74-e50b-4f39-8874-b53863c40891",
+              "catalogVariationId": "3fce5c17-4f1e-4b14-a3fe-75972692534b"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-01": {
+          "date": "2027-01-01",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2027-01-01-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-01",
+              "displayName": "Push Up",
+              "restSeconds": 60,
+              "variationName": "Push Up",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "573e2f3b-2bda-40ae-a979-415a4118e921",
+              "catalogVariationId": "5030df20-5813-4b70-91a9-1c9b064c789a"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-02": {
+          "date": "2027-01-02",
+          "exercises": [
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:00",
+              "count": 30,
+              "itemId": "wf21-2027-01-02-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-02",
+              "displayName": "Dead Bug",
+              "restSeconds": 30,
+              "variationName": "Dead Bug",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "8a3d3f5e-1c7b-43a6-9a22-4263f19061e6",
+              "catalogVariationId": "cce3c4b6-814e-47ac-bdfb-b9e4dbf6131c"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-03": {
+          "date": "2027-01-03",
+          "exercises": [
+            {
+              "kind": "REPS",
+              "sets": 3,
+              "time": "08:00",
+              "count": 10,
+              "itemId": "wf21-2027-01-03-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-03",
+              "displayName": "Side Plank",
+              "restSeconds": 60,
+              "variationName": "Side Plank",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "e0e4da80-be7b-4536-bde0-62705fc4bd5e",
+              "catalogVariationId": "b78f4c29-a78d-4794-8f9c-f32cb15b5505"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        },
+        "2027-01-04": {
+          "date": "2027-01-04",
+          "exercises": [
+            {
+              "kind": "DURATION",
+              "sets": 2,
+              "time": "08:00",
+              "count": 30,
+              "itemId": "wf21-2027-01-04-1",
+              "source": "CATALOG",
+              "sessionId": "range-2027-01-04",
+              "displayName": "Step Back Lunge",
+              "restSeconds": 30,
+              "variationName": "Step Back Lunge",
+              "sequenceNumber": 1,
+              "catalogExerciseId": "7b6213a8-fec1-4e0f-9c7a-9dac96fc899c",
+              "catalogVariationId": "40ed3670-720c-45f4-9915-1b7f7e9373b3"
+            }
+          ],
+          "isRestDay": false,
+          "estimatedDurationMinutes": 60
+        }
+      },
+      "summary": "Kế hoạch tập luyện cơ bản kết hợp giữa phục hồi và tập luyện chính.",
+      "usedData": [],
+      "reasoning": [],
+      "assumptions": [],
+      "limitations": [],
+      "missingData": [],
+      "preferences": {
+        "equipment": [],
+        "noLimitations": true,
+        "bodyweightOnly": true,
+        "allowBodyweight": true,
+        "preferredDaysPerWeek": 7,
+        "preferredSessionMinutes": 60
+      },
+      "promptVersion": "wf21-plan-range-v1",
+      "contextBuiltAt": "2026-12-20T21:37:59.121424300Z",
+      "consistencyNote": "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC",
+      "generationModel": "gpt-4o-mini-2024-07-18",
+      "validationLevel": "WF22_DOMAIN_VALIDATED",
+      "contextReadiness": "READY",
+      "validationReport": {
+        "passed": true,
+        "status": "PASSED",
+        "findings": [
+          {
+            "date": "2027-01-04",
+            "ruleId": "WF22-RANGE-004",
+            "message": "Khoảng ngày không tròn tuần (15 ngày): kiểm tra phần lẻ 1 ngày theo giới hạn không vượt min(ngày lẻ, preferredDaysPerWeek) thay vì ép thành tuần đủ.",
+            "severity": "INFO",
+            "reasonCode": "WF22_PARTIAL_WEEK_PROPORTIONAL_CHECK",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": "partialWeek",
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "requestedPeriod"
+          },
+          {
+            "date": null,
+            "ruleId": "WF22-CONT-002",
+            "message": "Lịch sử luyện tập ở trạng thái null; không mặc định người dùng đã tập đều đặn trước đó.",
+            "severity": "INFO",
+            "reasonCode": "WF22_TRAINING_HISTORY_NOT_ASSUMED_ACTIVE",
+            "ruleVersion": "2026.12.09-v1",
+            "sessionSlot": null,
+            "itemSequence": null,
+            "requiredAction": null,
+            "sourceReference": "trainingContinuity:null"
+          }
+        ],
+        "planDigest": "f4b97a8ed56cb83ace35a262a734828d03ec2907f0453ab38da66963eda71e3c",
+        "ruleVersion": "2026.12.09-v1",
+        "validatedAt": "2026-12-20T21:38:05.770612600Z",
+        "checkedChecks": [
+          "AUTHORITY_AND_SOURCE_DRIFT",
+          "RANGE_COVERAGE_AND_DAY_STRUCTURE",
+          "SCHEDULE_AND_APPOINTMENT_BOUNDARY",
+          "DURATION_AND_SESSION_LIMITS",
+          "WEEKLY_FREQUENCY_AND_PARTIAL_WEEKS",
+          "CONTINUITY_AND_PROLONGED_INACTIVITY",
+          "LIMITATIONS_REVIEW",
+          "IMAGE_EXERCISE_CONSTRAINTS",
+          "CATALOG_EQUIPMENT_DIFFICULTY_SUPERVISION"
+        ],
+        "sourceVersions": {
+          "coachingMode": "SELF_DIRECTED",
+          "plannerDates": [],
+          "inbodyReportId": "NONE",
+          "inbodyWatermark": "NONE",
+          "coachingPeriodId": "NONE",
+          "inbodyMeasuredAt": "NONE",
+          "inbodyReportVersion": "NONE",
+          "measurementWatermark": "a9be47242436f8fcc8059829c156a15645734661f17f1d24c863d253c1c7c4f0",
+          "measurementObservationIds": []
+        },
+        "validationScope": "STRUCTURAL_AND_DETERMINISTIC_DOMAIN_RULES",
+        "unverifiedChecks": [
+          "TRAINING_HISTORY_null"
+        ],
+        "validatorVersion": "wf22-domain-validator-v1",
+        "catalogMetadataDigest": "a1bbaf28d3ba13c4f6d8f90dbcbae8b70b530b83b8097a17ea571ab214026cf2",
+        "medicalClearanceDisclaimer": "Deterministic validation checks structural and sourced domain rules only; it is NOT medical clearance or professional coaching quality certification."
+      },
+      "validationStatus": "PASSED",
+      "preferenceSources": {
+        "equipment": "REQUEST_PROVIDED",
+        "limitations": "REQUEST_PROVIDED",
+        "noLimitations": "REQUEST_PROVIDED",
+        "bodyweightOnly": "REQUEST_PROVIDED",
+        "preferredDaysPerWeek": "REQUEST_PROVIDED",
+        "preferredSessionMinutes": "REQUEST_PROVIDED"
+      },
+      "validatedRevision": 1,
+      "generationProvider": "OPENAI",
+      "wf22ValidationPending": false
+    },
+    "missing": []
+  }
+]

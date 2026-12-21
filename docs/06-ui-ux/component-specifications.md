@@ -1,8 +1,45 @@
 # Component Specifications
 
-## Trang chủ và thông báo · 15/12/2026
+## Kho giáo án · Tên trùng
 
-Trên nền tím, chọn Cân nặng hoặc Đã nạp để xem đường cân nặng hoặc cột kcal thực tế trong 7 ngày kết thúc ở ngày đang xem. Chạm cột, điểm hoặc nhãn ngày để đọc số liệu tại chỗ. Thao tác này giữ nguyên ngày của lịch. Ghi rõ ngày cân gần nhất khi khác ngày đã chọn. Để trống khoảng thiếu số đo và ghi chú lượng nạp tạm tính. Hồ sơ HLV chưa có nhật ký cá nhân chỉ hiện trạng thái trống và lời nhắc hoàn thiện hồ sơ.
+Khi tạo, lưu lịch vào kho hoặc đổi tên, kiểm tra danh sách mới nhất của tài khoản đang đăng nhập. So sánh tên đã chuẩn hóa Unicode, bỏ khoảng trắng thừa và không phân biệt chữ hoa thường. Giữ dấu tiếng Việt. Loại trừ chính giáo án đang sửa. Giữ nguyên tên khi chỉ sửa nội dung.
+
+- Đổi tên điền gợi ý còn trống như “Tăng cơ (2)” để chỉnh tiếp. Người dùng bấm lưu để xác nhận.
+- Vẫn lưu giữ tên đã nhập. Khi tạo mới, lưu bản riêng. Khi đổi tên, cập nhật đúng mã và phiên bản của giáo án đang sửa.
+- Hai nút Vẫn lưu và Đổi tên nằm cạnh nhau dưới thẻ gợi ý. Chạm dấu × hoặc vuốt tiêu đề xuống để đóng và giữ bản nháp. Nếu không đọc được kho, cho thử lại trước khi ghi. Thử lại lệnh đã gửi dùng lại mã lệnh ban đầu.
+
+Đây là cảnh báo trên ứng dụng. Hệ thống vẫn cho phép trùng tên.
+
+## Cá nhân hóa và Kho giáo án · Tự nhập bài tập và món ăn
+
+- Học viên và HLV mở thẻ thời gian để sửa giờ, thời lượng hoặc loại bữa. Giữ nút đóng và xác nhận bỏ bản nháp khi có thay đổi.
+- Thêm bài mở hai thẻ Thư viện và Tự nhập. Có thể chọn nhiều bài và thêm chung với bài tự nhập. Giữ mã nguồn bài trong thư viện. Khi không có kết quả, cho phép dùng tên đã tìm để nhập tay.
+- Bữa ăn mở ngay trường tên món, số lượng và đơn vị. Chỉ gợi ý món đã dùng phù hợp khi đang gõ. Thêm vào bữa đưa món về bản nháp, sau đó có thể thêm món tiếp hoặc đưa bữa vào ngày.
+- Chạm dòng để sửa, nhấn giữ và kéo để đổi thứ tự, vuốt trái để bỏ mục. Có nút lên, xuống, bỏ mục và hoàn tác. Bản nháp ngày vẫn cần lưu riêng.
+
+## Trang chủ và thông báo · 19/12/2026
+
+Trong khối trắng dưới tiêu đề tím, HomeMetricCards mặc định chọn Tập luyện. Hai thẻ Cân nặng và Tập luyện rộng bằng nhau. Tiến độ tuần hiển thị tỷ lệ hoàn thành từ thứ hai đến chủ nhật theo múi giờ tài khoản. Thanh liền mạch chuyển xanh khi hoàn thành cả tuần. Chạm thanh hoặc Chi tiết để chọn đúng buổi. Vuốt ngang đổi tuần, mũi tên đổi ngày. Chọn điểm cân nặng đổi cả ngày của lịch. Giữ khoảng trống ở ngày thiếu số đo và ghi ngày cân gần nhất.
+
+Chỉ đếm phiên bản hiện hành của từng occurrenceId từ lịch chính chủ, loại CANCELLED và RESCHEDULED. Tử số chỉ gồm COMPLETED. Khi thiếu dữ liệu một tháng, chờ tải đủ trước khi hiển thị tỷ lệ. Trong Chi tiết tuần, chỉ cho bắt đầu hôm nay nếu máy chủ cấp START hoặc tiếp tục đúng lượt đang tập. Vai HLV không đọc số đo và lịch học viên tại đây.
+
+Giữ bộ chọn ngày ở giữa hai mũi tên và khung **Lịch ăn & tập** chỉ đọc bên dưới. Sắp bữa, buổi tự soạn và buổi theo giáo án chung một trục giờ theo múi giờ tài khoản. Hiển thị trực tiếp các bài và món trong từng mốc. Ngày hôm nay có lịch thì đặt vạch **Hiện tại** trước các mục trùng giờ và chưa đặt giờ. Ngày trống chỉ ghi **Chưa có lịch ăn & tập**.
+
+### Hiệp theo giáo án trong buổi đang tập · 19/12/2026
+
+Khi học viên mở buổi đang tập theo giáo án, mỗi bài hiện đủ các hiệp đã lên kế hoạch, kể cả khi máy chủ chưa trả về bản ghi hiệp nào. Mở sẵn hiệp tiếp theo chưa thực hiện. Học viên có thể mở từng hiệp, nhập kết quả và lưu theo thứ tự bất kỳ. Lưu một hiệp giữ nguyên dữ liệu đang nhập ở hiệp khác. **Thêm hiệp bổ sung** ghi riêng kết quả ngoài giáo án.
+
+Chỉ tính hiệp theo giáo án đã được máy chủ xác nhận **Hoàn thành**. Khi chưa có hiệp nào đạt, cho phép hủy buổi và hướng dẫn lưu hiệp. Khi đã có ít nhất một hiệp đạt, khóa hủy và hiển thị số hiệp đạt trên tổng số hiệp. Nếu chưa đủ, **Kết thúc một phần** không tăng tiến độ tuần. Hộp xác nhận cảnh báo khi còn thay đổi chưa lưu.
+
+### Cá nhân hóa, Kho giáo án và đề xuất · 19/12/2026
+
+Chọn Tháng hoặc Tuần, chọn ngày rồi bấm + Buổi tập hoặc + Bữa ăn. Mỗi buổi có một giờ bắt đầu, thời lượng và các bài có thứ tự. Mỗi bữa tự soạn giữ từng món, lượng và đơn vị. Xong trong bảng giờ chỉ cập nhật form. Sau khi xóa có thể hoàn tác. Lưu ngày gửi thay đổi lịch cá nhân. Với Mẫu 30 ngày và Theo ngày cụ thể, Xong ngày chỉ trở về bản nháp. Lưu giáo án mới ghi vào Kho. Ngày cuối được chọn nằm trong phạm vi, API dùng endExclusive. Khi nhân bản buổi, xem trước hoạt động giữ lại và xử lý trùng giờ trước khi thêm.
+
+Khi HLV chọn học viên đã kết nối, nút **Đề xuất giáo án** trên lịch và trong chi tiết ngày luôn dẫn đến bước chọn giáo án sau khi xác minh quyền. Nút giữ nguyên nhãn khi tải danh sách đề xuất hoặc ngày đã có lịch chờ. Với quyền chỉ xem, nút bị vô hiệu hóa và có chú thích. Biểu tượng lịch sử mở các đề xuất đã xử lý.
+
+**Đang chờ phản hồi (N)** hiện riêng khi còn đề xuất chờ. Trên lịch, N là số đề xuất riêng biệt của học viên trong kỳ huấn luyện hiện tại, kể cả các tháng khác. Một đề xuất mở thẳng chi tiết, nhiều đề xuất mở danh sách chờ. Trong chi tiết ngày, mục này chỉ liệt kê các đề xuất của ngày đó. Gửi mới giữ nguyên các đề xuất đang chờ. Để thay một bản cụ thể, HLV mở bản đó, chọn **Chỉnh sửa** rồi gửi bản sửa.
+
+Thẻ giáo án ghi số buổi và bài. Mỗi buổi có khóa ngày mẫu và sessionId, có thể bỏ hoặc chỉnh riêng. Các bài cũ chưa có thông tin nhóm tiếp tục đi chung một khung giờ. Chỉ gửi lịch tập. Học viên xem phần lịch bị thay, chọn lưu bản sao nếu có rồi xác nhận.
 
 Chuông mở /notifications cho cả hai vai trò. Huy hiệu hiển thị tổng chưa đọc theo quyền hiện tại, tối đa 99+ trên màn hình. Danh sách mặc định Tất cả, có bộ lọc Chưa đọc và phân nhóm theo ngày Việt Nam. Mở một dòng để đánh dấu đã đọc và xem thao tác liên quan. Chỉ cập nhật trạng thái sau phản hồi thành công. Giữ thông báo trong ứng dụng độc lập với tùy chọn nhận thông báo đẩy.
 
@@ -23,6 +60,8 @@ Trong chat trực tiếp, sheet chỉ nhắc lại đích gửi khi cần phân 
 - Chi tiết HLV dẫn bằng danh tính; chứng chỉ/tài liệu/ghi chú/lịch sử tách rõ. Lịch sử lấy từ bản ghi persisted dưới `TRAINER_VERIFY`, batch tên người thực hiện qua User directory, không suy lịch sử từ trạng thái cuối. Blob xem/tải đi qua endpoint được xác thực và audit; không dùng URL công khai. Ca kiểm tra và giới hạn ở `docs/admin-ux-progress.md`.
 
 ## GymStar 3.10 / V310-01 — 01/12/2026
+
+> Mô tả Trang chủ trong mục này và bản ngày 05/12 là lịch sử. Áp dụng đặc tả ngày 19/12 ở đầu tài liệu.
 
 - Shared five-tab shell: Home, Cá nhân hóa, Chatbot, Tin nhắn, Cá nhân; same session/capability model for Student and Trainer. Retains UI19-006 `routeNames` order, active route/content ownership, queued taps and Web swipe-click suppression. Old catalog/coach routes remain in Stack. Modal/input locks yield the pager.
 - `HomeMetricCards` has two equal-width native charts in one row; weight teal, kcal orange. Same source points in `HomeMetricDetail` via `GymStarSheet`. Unknown is a dash; missing dates have no invented points. Current kcal is actual Food Log with completeness in accessibility text and popup; planned meal data is unavailable. No energy-out graphic. UI font follows the current canonical system stack; embedded PDF fonts remain separate.
@@ -162,11 +201,9 @@ Hiển thị target, action, impact, required reason, permission, step-up requir
 - `DateInputField` + `DatePickerModal` là thành phần chọn ngày chuẩn cross-platform (Android & Web) thay thế nhập chuỗi `YYYY-MM-DD`: hiển thị ngày tiếng Việt `DD/MM/YYYY`, giữ payload nội bộ `YYYY-MM-DD` không convert qua UTC, không tự điền ngày mặc định khi field đang rỗng, hỗ trợ chọn năm xa/tháng/ngày không áp trần giả trước 1920, xử lý minh bạch ngày không tồn tại khi đổi tháng/năm (không clamp âm thầm), hủy không đổi giá trị, nút xóa cho field tùy chọn, giới hạn `minDate`/`maxDate`/`mondayOnly`, layout responsive theo `useWindowDimensions` bảo đảm chạm tối thiểu `44 × 44` ngay cả ở màn hình `360px` không tràn ngang, `SafeAreaView` và cô lập callback theo operation ID bất biến từng lần mở + unmount/disabled/`sessionKey`.
 - `LocalDateTimeInputField` ghép `DateInputField` cho phần ngày với ô giờ `HH:mm` riêng cho các màn lịch hẹn/lịch tập địa phương, mặc định `Asia/Ho_Chi_Minh` (`Giờ Việt Nam`) cho bản ghi mới khi phù hợp và giữ nguyên múi giờ phi Việt Nam/lịch sử cùng phân giải DST UTC offset tường minh.
 
-## MealTypeSelector
+## Thực đơn trong Chatbot
 
-- Bộ chọn bữa ăn dùng chung cho Nhật ký dinh dưỡng (`NutritionScreen`) và Phân tích bữa ăn từ mô tả (`FoodAnalysisScreen`), giữ nguyên 5 giá trị enum nghiệp vụ (`BREAKFAST`, `LUNCH`, `DINNER`, `SNACK`, `OTHER`) và nhãn tiếng Việt tương ứng (`Bữa sáng`, `Bữa trưa`, `Bữa tối`, `Bữa phụ`, `Khác`).
-- Không tự suy đoán hay tự chuyển bữa ăn theo giờ đồng hồ thiết bị.
-- Bảo đảm `accessibilityRole="radiogroup"` / `"radio"`, trạng thái `checked`/`selected`/`disabled`, vùng chạm tối thiểu `44 × 44` (`flexWrap: 'wrap'`, `flexShrink: 1` không cắt chữ khi nhãn dài ở chiều rộng `360px`), và dấu hiệu chọn kép (nền nhấn mạnh, viền `2px` và dấu `✓`) không phụ thuộc duy nhất vào màu sắc hoặc ký tự tròn nhỏ.
+Nếu thiếu mục tiêu của thực đơn, hỏi ngay trong cuộc trò chuyện. Giữ mục tiêu trong bản nháp, hỏi riêng về dị ứng khi chưa rõ và giữ nguyên phần tập đã soạn. Chỉ lưu giáo án sau xác nhận. Hiển thị kết quả dinh dưỡng từ danh mục khi đủ dữ liệu, không tự suy ra chỉ tiêu kcal hoặc xác nhận đạt chỉ tiêu.
 
 ## Hiển thị thời điểm không phụ thuộc múi giờ thiết bị
 
@@ -243,7 +280,7 @@ Timeline Trang chủ phân biệt lịch tập bằng thẻ tím hiện có, l�
 
 Thẻ calo vẫn đọc Actual Food Log và giữ trạng thái thiếu dữ liệu/partial; kcal của bữa ăn trong lịch có nhãn dự kiến và không tự cộng thành lượng ăn thực tế. Trang chủ chỉ xem lịch, không có thao tác ghi/xóa. Giữ luồng popup biểu đồ, chọn ngày, khóa vuốt và tự phân giao diện theo capability. Không thay giao diện Trang chủ HLV trong lượt này. Đã kiểm tra mã nguồn tham chiếu; so sánh ảnh trực tiếp chưa chạy do browser access host không khả dụng với Opera/Chrome.
 
-Lịch tháng Cá nhân hóa giữ nguyên bố cục `ReadOnlyScheduleCalendar`, nhận thêm gesture từ `PersonalPlannerCalendar`. Timeline soạn ngày dùng chung với Kho giáo án qua `PlannerDayEditor` (timeline mode); lịch thật có nút Lưu kế hoạch. Popup xóa dùng chung `TemplateDayDeleteConfirmation`. Nhấc sau 400 ms, giữ mép 700 ms chuyển tháng, thả ngày đã có lịch yêu cầu xác nhận đổi chỗ; thùng rác chỉ xóa sau xác nhận. Ngày đã qua tối lại khi kéo và không nhận lịch thả vào; nhấc từ quá khứ chỉ sao chép sang hôm nay/tương lai, không xóa hoặc đổi chỗ ngày gốc. Thao tác qua hai tháng ghi atomically và giữ nguyên actual logs.
+Lịch Cá nhân hóa dùng chế độ riêng của `ReadOnlyScheduleCalendar` và nhận cử chỉ từ `PersonalPlannerCalendar` khi xem lịch của mình. Timeline soạn ngày dùng chung với Kho giáo án qua `PlannerDayEditor` (timeline mode); lịch thật có nút Lưu kế hoạch. Popup xóa dùng chung `TemplateDayDeleteConfirmation`. Nhấc sau 400 ms, giữ mép 700 ms chuyển tháng, thả ngày đã có lịch yêu cầu xác nhận đổi chỗ; thùng rác chỉ xóa sau xác nhận. Ngày đã qua tối lại khi kéo và không nhận lịch thả vào; nhấc từ quá khứ chỉ sao chép sang hôm nay/tương lai, không xóa hoặc đổi chỗ ngày gốc. Thao tác qua hai tháng ghi atomically và giữ nguyên actual logs.
 
 `SavePlannerTemplateButton` cho lưu nhanh ngày 1–30 của tháng đang xem thành giáo án mới với tên và xác nhận. Sau thành công, bản sao lịch thu nhỏ rồi bay vào icon Kho giáo án; bản gốc không bị xóa. Giảm chuyển động theo cài đặt hệ thống; không phát hiệu ứng khi lưu lỗi. Intent/ID được giữ khi thử lại kết quả chưa xác định. Native visual acceptance chưa được kiểm tra trên điện thoại.
 
@@ -320,7 +357,7 @@ Mọi giáo án cá nhân dùng cùng thẻ và hộp thoại xác nhận. Chọ
 Đây là extension theo yêu cầu trực tiếp, không phải xác nhận parity ảnh/prototype hay Device UAT. Báo cáo: `reports/planner-meal-apply-20261212/handoff.md`.
 # Planner Apply runtime correction — 12/12/2026
 
-Apply preview and command failures must render inside the active detail/confirmation sheet. A missing route reports that Backend needs updating; connection/uncertain responses offer retry with the same command identity; version conflicts refresh preview and require confirmation again. No success is emitted before commit. After committed Apply, PlannerSession displays the committed month and a brief “Đã áp dụng giáo án” toast. Only a day tap opens its detail sheet. Meals-only replacement preserves executable workout occurrences using `replacedWorkoutDays`; null/absent keeps legacy behavior. Device verification is separate from automated component tests; see `reports/planner-apply-runtime-20261212/handoff.md`.
+Apply preview and command failures must render inside the active detail/confirmation sheet. A missing route reports that Backend needs updating; connection/uncertain responses offer retry with the same command identity; version conflicts refresh preview and require confirmation again. No success is emitted before commit. After committed Apply, PlannerSession focuses the first applicable date and shows “Đã áp dụng giáo án” without opening a sheet. One date tap shows meals, editable workouts and confirmed sessions together in chronological order. Tap a personal card to edit or a confirmed session to open its details. Only a day tap opens its detail sheet. Meals-only replacement preserves executable workout occurrences using `replacedWorkoutDays`; null/absent keeps legacy behavior. Device verification is separate from automated component tests; see `reports/planner-apply-runtime-20261212/handoff.md`.
 
 ## Explicit meal hours in the shared library — 12/12/2026
 
@@ -329,5 +366,43 @@ Apply preview and command failures must render inside the active detail/confirma
 ## Lịch cá nhân và Kho giáo án · 12/12/2026
 
 - Dashboard dùng chung trục giờ cho tập và ăn. Hàng giờ hiện tại chỉ thuộc hôm nay, đứng trước các mục trùng giờ và mục chưa có giờ. Màu thời gian không biểu thị hoàn thành.
-- Lịch Cá nhân hóa phân biệt ngày đã qua bằng nền trung tính hoặc đỏ nhạt nếu có lịch. Hôm nay màu tím, ngày chọn có gạch dưới. Lịch mẫu giữ số ngày tương đối.
+- Lịch Cá nhân hóa dùng chữ mờ cho ngày đã qua, viền tím cho hôm nay và nền tím cho ngày đang chọn. Lịch mẫu giữ số ngày tương đối.
 - Chi tiết giáo án có một tên và một thao tác Chỉnh sửa theo quyền. Back đóng lớp trên cùng. Với giáo án có sẵn, sau khi lưu hoặc bỏ thay đổi, trở lại chi tiết và giữ ngày đã chọn nếu còn hợp lệ.
+
+
+### Cá nhân hóa · Lịch ngày và thư viện · 17/12/2026
+
+- Đầu trang có vai trò, tiêu đề và hai vùng bấm Bài tập, Kho giáo án. Thẻ lịch chứa chủ lịch, điều hướng, lưới T2–CN, chú thích, Thu gọn hoặc Cả tháng và một hành động chính. Ngay dưới thẻ là hàng đề xuất. Nội dung từng ngày chỉ xuất hiện trong bảng ngày.
+- Ngày hiện tại theo múi giờ hồ sơ. Tuần bắt đầu thứ hai và có thể qua tháng hoặc năm. Ngày chọn độc lập với bảng đang mở. Trên lịch tháng và tuần, chỉ ngày có lịch mới hiện chấm. Đề xuất đang chờ vẫn có trong mục đề xuất, chi tiết ngày và nhãn trợ năng của ngày. Ngày có buổi đã xác nhận, đang tập hoặc đã tập vẫn cho phép thêm, sửa, di chuyển lịch cá nhân từ hôm nay. Không hiện ổ khóa. Khi lưu, chỉ báo trùng giờ với buổi cần giữ. Sửa kế hoạch không hủy buổi riêng hoặc thay đổi kết quả tập. Khi nhận đề xuất hoặc áp dụng giáo án, kiểm tra từng buổi và giữ lịch sử. Giữ nháp khi đổi ngày và tránh kéo thả đè lên nháp. Dấu × chỉ dùng khi kéo tới đích không hợp lệ.
+- Học viên thấy lịch của mình và Đề xuất từ HLV. Chỉ đếm buổi khi nhận diện được từng buổi. Ở chế độ HLV, Tôi cần hồ sơ cá nhân. Chạm hoặc vuốt ngang từ 35 dp trên dải avatar để chọn người. Mỗi lần vuốt đổi tối đa một vị trí theo thứ tự ổn định, không phát sinh chạm khi nhả. Thẻ tên mở trong 200 ms, tắt hiệu ứng khi giảm chuyển động. Giữ người đang chọn và tối đa ba học viên gần đây. Tìm kiếm trong thẻ hỗ trợ bỏ dấu, phân trang và mã phân biệt trùng tên. Chỉ đọc lịch tập đúng người, đúng kỳ và quyền WORKOUT_PLAN. HLV chọn Tôi xem đề xuất đã gửi cho các học viên được phép.
+- Bảng ngày bám đáy, có tên chủ lịch và số mục được phép xem. Tách số buổi đã xác nhận khỏi số bài tự lập. Ở chế độ sửa, chỉ danh sách hoạt động cuộn. Giờ còn thiếu có nhãn trung tính, nút lưu khóa đến khi hợp lệ. Chạm hàng để sửa, vùng xóa ở bên phải. Đổi ngày và Xóa lịch ngày nằm sát nút lưu. Thêm nhiều bài từ danh mục giữ ID nguồn, tạo ID từng mục và yêu cầu chọn giờ. Có thể nhập tay hoặc thêm bữa ăn. Lưu kế hoạch ghi riêng ngày đang sửa. Khi đóng có thể tiếp tục sửa, giữ nháp trong phiên hoặc bỏ. Phản hồi chưa xác định phải thử lại đúng mã lệnh. Đổi ngày và sao chép dùng chung quy tắc chuyển lịch với kéo thả.
+- Lưu vào kho chụp phần đã lưu từ ngày 1 đến tối đa ngày 30 trong tháng đang xem, tạo giáo án mới. Ngày 31 và nháp nằm ngoài thao tác này. Giáo án theo khoảng ngày dùng luồng riêng trong kho. Chỉ chạy hiệu ứng sau xác nhận lưu. Dòng Đã cập nhật lịch kèm ngày và thao tác chỉ hiện sau phản hồi thành công, theo tài khoản và tháng.
+- Danh sách đề xuất hợp nhất lịch mới, thay đổi hoặc hủy và chuỗi lịch. Hàng tóm tắt chỉ hiện số dương sau khi tải đủ, bỏ bản bị thay thế. Một ngày có thể mở nhiều đề xuất, mỗi bản giữ đường dẫn riêng. Đề xuất đã gửi của HLV mặc định hiện tất cả trạng thái theo ngày gửi mới nhất, có bộ lọc Chờ phản hồi, Đã nhận và Từ chối. Mỗi thẻ có giờ gửi, nhãn kèm biểu tượng và viền cam khi chờ, xanh khi nhận, đỏ khi từ chối, xám khi rút. Chỉ danh sách chung hiện tên học viên. Đổi học viên ở lịch, không đổi trong bảng. Mở chi tiết để xử lý. Chỉ học viên quyết định. HLV soạn từ giáo án đã lưu và kiểm tra lại kỳ, quyền và phiên bản trước khi gửi.
+
+## GymStar · Kết nối từ Tin nhắn · 18/12/2026
+
+Thanh tím có nút Lời mời và Quét QR ở cả hai vai trò. Sau nhận diện, bảng trượt chỉ hiện đối phương, vai trò, trạng thái và hành động phù hợp. Một thẻ dưới bộ lọc ưu tiên yêu cầu đến có thể xử lý. Chấp nhận → Xác nhận nêu phạm vi chia sẻ. Thẻ chờ màu hổ phách, tích xanh thu gọn sau kết nối. Danh bạ hiển thị Bắt đầu trò chuyện tới khi có tin thật đúng kỳ. HLV có Xem lịch khi đủ quyền. Tab Cá nhân hóa giữ người và nháp, gắn nhãn Mới cho học viên vừa kết nối, hỗ trợ tìm không dấu và phân biệt tên trùng.
+
+Xem [quyết định tích hợp B03/B08](../07-development/gymstar-qr-connections.md).
+
+## GymStar · Học viên nhận đề xuất lịch tập
+
+Khi ứng dụng đang mở, đề xuất mới còn chờ phản hồi hiện một lần trên thẻ trượt từ trên xuống. Thẻ và chuông dùng mẫu “{Tên HLV} vừa đề xuất lịch tập {Tên lịch}” khi xác minh được người gửi, kỳ kết nối và đề xuất. Thẻ tự ẩn sau 4 giây. Đóng thẻ giữ nguyên trạng thái chưa đọc. Chạm thẻ mở chi tiết và đánh dấu đã đọc, học viên vẫn tự quyết định có nhận lịch hay không.
+
+Cá nhân hóa tự cập nhật số chờ và danh sách đang mở khi nhận sự kiện, khi kết nối lại và qua lần kiểm tra định kỳ. Giữ nguyên ngày đang xem và bản nháp. Tên lịch và tên HLV chỉ lấy từ dữ liệu có quyền xem trong ứng dụng, không thêm vào nội dung push hệ thống.
+
+### GymStar · Gửi, chỉnh sửa và nhận lịch
+
+Sau khi chọn học viên ở Cá nhân hóa, HLV bấm Đề xuất giáo án, chọn giáo án rồi bấm Gửi. Kho hiển thị số buổi, thời lượng và bảy ngày đầu theo mốc của từng giáo án. Ngày 1 có thể là ngày nghỉ. Mặc định là ngày mai theo múi giờ đề xuất. Giữ ngày tương lai đã chọn hoặc hôm nay nếu HLV chủ động chọn và tất cả buổi còn ở tương lai. Màn soạn đặt tên học viên cạnh Đổi giáo án. Lịch hiển thị tối đa ba tuần liên tiếp, chuyển sang danh sách theo tuần vẫn giữ ngày chọn. Một buổi hiện trực tiếp. Ngày trống chỉ nói về giáo án. Mỗi buổi trong ngày có giờ, yêu cầu giám sát và bài tập riêng.
+
+Khi tạo mới, ngay trên lịch có ba ô Hôm nay, Ngày mai và Chọn ngày. Ô đang chọn có dấu tích. Chọn mốc có hiệu lực ngay sau khi bấm ô hoặc xác nhận trong lịch ngày. Hủy giữ nguyên nháp. Khoảng ngày chỉ để đọc. Nếu hôm nay đã qua giờ tập, khóa ô đó và dùng ngày mai khi mở giáo án. Nếu giờ tập vừa trôi qua trong lúc soạn, giữ nháp và hiện “Dời cả giáo án sang ngày mai”. HLV xem lại rồi tự bấm Gửi. Dời giữ khoảng cách ngày, giờ địa phương, buổi đã bỏ và các chỉnh sửa riêng. HLV lưu thay đổi từng buổi trong bảng Sửa, xác nhận khi bỏ buổi hoặc bỏ nháp để đổi giáo án. Nút gửi ghi một lần sau kiểm tra quyền và phiên bản. Chỉ báo đã gửi sau phản hồi máy chủ. Bản đang chờ cho phép chỉnh sửa đúng nguồn khóa hoặc xác nhận rút khi đủ quyền. Nếu lịch sử giáo án bị giới hạn, chỉ hiện lịch được phép đọc và “Chi tiết bài tập chưa được chia sẻ.” Bản thay thế cần học viên xác nhận lại.
+
+Học viên mở chi tiết từ thông báo hoặc thẻ trong Cá nhân hóa. Khoảng ngày gồm cả ngày nghỉ đầu và cuối theo phiên bản đã gửi. Khi thiếu biên, dùng ngày bắt đầu buổi sớm nhất đến hết ngày bắt đầu buổi cuối theo múi giờ học viên. Ô đệm ngoài khoảng không được chọn.
+
+Với giáo án từ Kho, ngày HLV gửi là gợi ý. **Nhận vào kho** lưu đúng một bản riêng kèm tên HLV, kể cả khi trùng giờ. Lịch và tiến độ giữ nguyên. **Từ chối** không tạo giáo án. Khi nhận thành công, **Để sau** quay về Cá nhân hóa, **Áp dụng ngay** mở xem trước. HLV thấy “Đã nhận giáo án” hoặc “Đã áp dụng” tùy kết quả.
+
+Giáo án HLV có bài để trống số hiệp hoặc số lần vẫn nhận, áp dụng và sao lưu được. Kho giữ nguyên thông số đã gửi. Khi bắt đầu tập, nếu HLV chưa đặt số hiệp thì màn tập cho phép ghi một hiệp. Hệ thống không tự điền kết quả. Buổi tự soạn mới vẫn cần đủ thông số. Nếu dữ liệu gốc không hợp lệ, đề xuất tiếp tục chờ và ứng dụng hướng dẫn học viên nhờ HLV kiểm tra.
+
+Trong Kho giáo án của học viên và HLV, chi tiết ngày dùng một dòng thời gian theo giờ. Thẻ cam hiển thị bữa ăn. Thẻ tím hiển thị bài lẻ hoặc trọn buổi tập theo giờ bắt đầu, đánh số từng bài và chỉ hiện thông số đã đặt. Không lặp danh sách bên dưới. Thanh thao tác cố định có một hàng. Áp dụng dùng nền tím đậm, Chia sẻ có biểu tượng gửi và nền tím nhạt nếu đứng cạnh Áp dụng. Chỉ hiện các thao tác được phép. Chia sẻ mở Tin nhắn để người dùng chọn nơi gửi.
+
+Học viên có thể mở lại từ Kho giáo án. Muốn chỉnh sửa thì tạo bản sao. Khi áp dụng, chọn ngày bắt đầu để dời nguyên cụm, giữ giờ và khoảng nghỉ. Mở từ Kho luôn dùng chung màn chi tiết của học viên và HLV. Giáo án theo ngày dùng lịch tháng, mẫu 30 ngày dùng ngày tương đối. Mặc định chọn ngày đầu có hoạt động. Chạm từng ngày để xem dòng thời gian hoặc ngày nghỉ. Mở xem không kiểm tra ghi đè. Giáo án nhận từ HLV cho phép tạo bản sao để sửa. Nút Áp dụng vẫn hiển thị khi giáo án đang dùng. Với giáo án nhận từ HLV, chọn sẵn ngày đang áp dụng nếu chưa qua. Cùng ngày hiện “Áp dụng lại 4 buổi”, ngày khác hiện “Áp dụng 4 buổi”, với số buổi theo bản xem trước. Đổi ngày chỉ cần xác nhận một lần. Áp dụng lại khôi phục lịch gốc trong khoảng đã chọn, không nhân đôi buổi tập. Chọn Áp dụng hoặc Áp dụng ngay mới mở bước kiểm tra lịch. Dải 5 ngày chỉ dành cho bước xem trước khi áp dụng giáo án nhận. Đổi ngày bắt đầu giữ vị trí tương đối và kiểm tra lại lịch. Hủy để quay lại chi tiết. Mở Xem để kiểm tra các buổi tập và bữa ăn bị thay, kể cả ngày chuyển sang nghỉ. Chỉ khi có lịch bị thay mới hiện **Lưu lịch cũ vào kho**, mặc định bật. Thiếu dữ liệu sao lưu thì yêu cầu học viên quyết định. Khi lịch đổi phải xem lại. Áp dụng từ kho ghi đè toàn bộ lịch tập và bữa ăn trong khoảng đã chọn, kể cả ngày nghỉ và giáo án chỉ có bài tập. Buổi đang tập và đã tập rời lịch. Dữ liệu thực tế vẫn nằm trong lịch sử. Gỡ các lượt áp dụng cũ trên mọi tháng, kể cả khi dời cùng một giáo án. Giữ lịch cá nhân độc lập ngoài khoảng mới và lịch hẹn riêng. Bản sao chỉ gồm lịch bị thay trong khoảng mới. Xác nhận áp dụng tạo các buổi có thể bắt đầu và hoàn thành. Đề xuất hẹn trực tiếp có giám sát vẫn dùng bảng xác nhận lịch riêng. HLV không nhận dữ liệu so sánh hay mã bản sao.

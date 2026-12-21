@@ -46,7 +46,7 @@ public class UserAccountPersistenceAdapter implements UserAccountPort {
     @Override
     public Optional<AccountStatus> lockStatusForSessionIssue(UUID id) {
         // JDBC avoids returning a previously hydrated JPA entity after waiting for a concurrent status writer.
-        // The caller's transaction holds this shared lock through refresh rotation / login issuance.
+        // The caller's transaction holds this shared lock through refresh rotation.
         return jdbc.query("SELECT status FROM fitness.users WHERE id = ? FOR SHARE",
                 (rs, row) -> AccountStatus.valueOf(rs.getString(1)), id).stream().findFirst();
     }
@@ -57,8 +57,8 @@ public class UserAccountPersistenceAdapter implements UserAccountPort {
     }
 
     @Override
-    public int updateLastLogin(UUID userId, Instant now) {
-        return repository.updateLastLogin(userId, now);
+    public int updateLastLoginIfActive(UUID userId, Instant now) {
+        return repository.updateLastLoginIfActive(userId, now);
     }
 
     private UserAccountRecord toRecord(UserAccountEntity entity) {

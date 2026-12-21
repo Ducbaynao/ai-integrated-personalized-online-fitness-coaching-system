@@ -611,6 +611,19 @@ public class AiWorkflowDraftService {
         return conv;
     }
 
+    // Older drafts may retain private source references even when the current
+    // context builder no longer queries them. Combined plans nest meal sources.
+    private static boolean hasPrivateBodySources(Map<?, ?> sources) {
+        if (sources == null) return false;
+        if (sources.get("measurementObservationIds") instanceof List<?> ids && !ids.isEmpty()) return true;
+        for (String key : List.of("measurementWatermark", "inbodyReportId", "inbodyReportVersion",
+                "inbodyMeasuredAt", "inbodyWatermark", "inbodyPriorReport")) {
+            Object value = sources.get(key);
+            if (value != null && !"NONE".equals(value)) return true;
+        }
+        return sources.get("nutritionSources") instanceof Map<?, ?> nested && hasPrivateBodySources(nested);
+    }
+
     AuthorityResolution resolveAndVerifyAuthority(
             UUID actorId,
             String actorRole,
@@ -650,15 +663,17 @@ public class AiWorkflowDraftService {
             if (!"TRAINER".equals(actorRole)) {
                 throw new AiRunAccessDeniedException("Cross-account workflow access requires TRAINER role.");
             }
+            if (workflowType == WorkflowType.INBODY_EXTRACT || hasPrivateBodySources(sourceVersions)) {
+                throw new AiRunAccessDeniedException("Body measurement sources are private to their owner.");
+            }
             CoachingAuthorityQuery authorityQuery = coachingAuthorityQueryProvider != null
                     ? coachingAuthorityQueryProvider.getIfAvailable()
                     : null;
             if (authorityQuery == null) {
                 throw new AiRunAccessDeniedException("Coaching authority verification unavailable.");
             }
-            DataScope scope = workflowType == WorkflowType.INBODY_EXTRACT ? DataScope.BODY_METRICS : DataScope.WORKOUT_PLAN;
             AuthorityDecision decision = authorityQuery.evaluateCurrent(
-                    new AuthorityRequest(actorId, subjectId, scope, DataAccessLevel.VIEW));
+                    new AuthorityRequest(actorId, subjectId, DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW));
             if (!decision.allowed()) {
                 throw new AiRunAccessDeniedException("Coaching authority denied for target subject.");
             }
