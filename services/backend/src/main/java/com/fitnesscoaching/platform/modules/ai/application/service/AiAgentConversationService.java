@@ -1327,8 +1327,9 @@ public class AiAgentConversationService {
                         List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
             }
             boolean scopePending=continuation!=null && "SCOPE".equals(continuation.content());
-            if (continuedDraftOutcome==null && workflowDraftService!=null && input!=null && plannerWrites.range() && (scopePending ||
-                    intent.action()==PlanIntent.Action.CREATE && intent.domain()==AgentWorkflowRouter.PlanContent.BOTH)) {
+            if (continuedDraftOutcome==null && workflowDraftService!=null && input!=null && (scopePending ||
+                    intent.action()==PlanIntent.Action.CREATE && intent.domain()==AgentWorkflowRouter.PlanContent.BOTH)
+                    && plannerWrites.range()) {
                 boolean foodEnabled=mealPlansEnabled;
                 if (scopePending || !foodEnabled || continuation==null && !wording.matches(".*(?:tập và ăn|ăn uống|bữa ăn|thực đơn|dinh dưỡng).*")) {
                     String question=foodEnabled ? "Bạn muốn chỉ tập hay tập kèm thực đơn?"
