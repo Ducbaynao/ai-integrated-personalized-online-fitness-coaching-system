@@ -1,6 +1,8 @@
 import datetime as dt
 from types import SimpleNamespace
+
 import pytest
+
 from app.agent_v2.task_v32 import augment, route
 
 
@@ -14,14 +16,14 @@ def run(message, action, selection="NAME", ref="T7", step="SELECT", repeat=False
         memory={},
     )
     if step:
-        q.memory["imageTask"] = dict(step=step, ref="T7", date="2026-12-26", repeated=repeat)
+        q.memory["imageTask"] = {"step": step, "ref": "T7", "date": "2026-12-26", "repeated": repeat}
     data = augment(
-        q, dict(entities={"T7": "squat", "T5": "kéo xô ngồi"}, workoutDates=["2026-12-26"])
+        q, {"entities": {"T7": "squat", "T5": "kéo xô ngồi"}, "workoutDates": ["2026-12-26"]}
     )
     return route(
         q,
         data,
-        dict(action=action, ref=ref, evidence=message, selection=selection, equipment=False),
+        {"action": action, "ref": ref, "evidence": message, "selection": selection, "equipment": False},
     )
 
 
@@ -50,20 +52,23 @@ def test_stop_loop():
 
 @pytest.mark.parametrize("text,kind", [("ảnh squat", "NAME"), ("ảnh gần nhất", "LATEST")])
 def test_graph_reflect_and_resume(text, kind, monkeypatch):
-    import json, asyncio
-    from app.agent_v2 import entity_v30 as e
+    import asyncio
+    import json
+
     from test_semantic_v7 import request
+
+    from app.agent_v2 import entity_v30 as e
     from app.agent_v2.edit_graph import Usage
 
     monkeypatch.setenv("AI_AGENT_V32_ENABLED", "true")
     monkeypatch.delenv("AI_V30_TRACE_DIR", raising=False)
-    memory = dict(
-        images={"T5": "kéo xô ngồi", "T10": "squat"},
-        draftRevision=7,
-        imageTask=dict(step="SELECT", date="2026-12-26"),
-        workoutDates=["2026-12-26"],
-        maxCalls=2,
-    )
+    memory = {
+        "images": {"T5": "kéo xô ngồi", "T10": "squat"},
+        "draftRevision": 7,
+        "imageTask": {"step": "SELECT", "date": "2026-12-26"},
+        "workoutDates": ["2026-12-26"],
+        "maxCalls": 2,
+    }
     q = request(
         context="BOTH",
         message=text,
@@ -80,14 +85,14 @@ def test_graph_reflect_and_resume(text, kind, monkeypatch):
         body = json.loads(payload["messages"][1]["content"])
         seen.append(body)
         assert body["memory"]["focus"] == "T10"
-        result = dict(
-            action="ASK" if len(seen) == 1 else "RESUME",
-            selection="UNRESOLVED" if len(seen) == 1 else kind,
-            evidence=text,
-            specific=True,
-            equipment=False,
-            ref="T10",
-        )
+        result = {
+            "action": "ASK" if len(seen) == 1 else "RESUME",
+            "selection": "UNRESOLVED" if len(seen) == 1 else kind,
+            "evidence": text,
+            "specific": True,
+            "equipment": False,
+            "ref": "T10",
+        }
         return {"choices": [{"message": {"content": json.dumps(result)}}]}
 
     monkeypatch.setattr(e.provider, "_post", post)
@@ -121,9 +126,9 @@ def test_original_request(message, kind, ref):
     entities = {"T5": "kéo xô ngồi"}
     if ref != "T5":
         entities[ref] = "squat"
-    data = augment(q, dict(entities=entities, workoutDates=["2026-12-26"]))
+    data = augment(q, {"entities": entities, "workoutDates": ["2026-12-26"]})
     decision = route(
-        q, data, dict(action="ADD", ref=ref, evidence=message, selection=kind, equipment=False)
+        q, data, {"action": "ADD", "ref": ref, "evidence": message, "selection": kind, "equipment": False}
     )
     assert decision.operations[0].exercise == ref
     assert str(decision.operations[0].date) == "2026-12-26"
@@ -145,8 +150,9 @@ def test_defer_and_ordinal():
 
 
 def test_calendar_selection_is_not_monday(monkeypatch):
-    from app.agent_v2 import calendar_v23
     from test_semantic_v7 import request
+
+    from app.agent_v2 import calendar_v23
 
     for v in [23, 32]:
         monkeypatch.setenv(f"AI_AGENT_V{v}_ENABLED", "true")

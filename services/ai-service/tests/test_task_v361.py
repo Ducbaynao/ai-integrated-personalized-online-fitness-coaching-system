@@ -13,18 +13,18 @@ def q(monkeypatch):
     return SimpleNamespace(
         role="STUDENT", media="NONE", context="BOTH", collecting=False,
         message="có", today=dt.date(2026,12,25), startDate=dt.date(2026,12,26), durationDays=7,
-        memory=dict(draftRevision=8, workoutDates=["2026-12-26"],
-                    exercisePreview=dict(receipt="abc",items=[
-                        dict(date="2026-12-27",name="Push Up",ref="T7")]),
-                    images={"T7":"Push Up"}, restDays={"2026-12-27":True}))
+        memory={"draftRevision": 8, "workoutDates": ["2026-12-26"],
+                    "exercisePreview": {"receipt": "abc","items": [
+                        {"date": "2026-12-27","name": "Push Up","ref": "T7"}]},
+                    "images": {"T7":"Push Up"}, "restDays": {"2026-12-27":True}})
 
 
 def decide(q, act="CONFIRM", quote=None):
     state=agent.recall({"query":q})
     if "decision" in state:
         return state["decision"]
-    return agent.check(q,state["data"],dict(dialogueAct=act, scope="WHOLE",
-                                          consent=quote or q.message))
+    return agent.check(q,state["data"],{"dialogueAct": act, "scope": "WHOLE",
+                                          "consent": quote or q.message})
 
 
 def test_new_session_on_skipped_day(q):
@@ -67,7 +67,7 @@ def test_no_untrusted_history_or_receipts(q):
 
 
 def test_competing_tasks(q):
-    q.memory["waitingExercise"]=dict(missing="REST_CONFIRM",date="2026-12-26")
+    q.memory["waitingExercise"]={"missing": "REST_CONFIRM","date": "2026-12-26"}
     assert decide(q).action=="ASK"
 
 
@@ -121,7 +121,7 @@ def test_checked_add_graph(monkeypatch, q, message, act, expected):
     async def fake(state, **kwargs):
         state["usage"].calls += 1
         choices = kwargs["fields_spec"]["consent"]["enum"]
-        return {"proposal":dict(dialogueAct=act, scope="WHOLE", consent=choices[-1])}
+        return {"proposal":{"dialogueAct": act, "scope": "WHOLE", "consent": choices[-1]}}
     monkeypatch.setattr(agent.base,"propose",fake)
     usage = SimpleNamespace(calls=0)
     result=asyncio.run(agent.compiled.ainvoke({"query":q,"usage":usage}))["decision"]

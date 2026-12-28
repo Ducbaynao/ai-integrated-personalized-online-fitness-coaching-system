@@ -1,8 +1,8 @@
 import pytest
+from test_semantic_v7 import request
 
 from app.agent_v2 import dialogue_v7 as d
 from app.agent_v2 import semantic_v7 as sem
-from test_semantic_v7 import request
 
 
 @pytest.mark.parametrize("intent,tasks", [

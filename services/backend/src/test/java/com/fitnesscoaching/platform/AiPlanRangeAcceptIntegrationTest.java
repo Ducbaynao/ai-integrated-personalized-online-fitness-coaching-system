@@ -985,8 +985,8 @@ class AiPlanRangeAcceptIntegrationTest {
         UUID owner=seedStudent();
         var chat=conversationService.createConversation(owner,"STUDENT",owner,"chat").conversationId();
         var form=conversationService.createConversation(owner,"STUDENT",owner,"form").conversationId();
-        UUID first=conversationService.sendTurn(owner,chat,"Tạo lịch tập 7 ngày, 3 buổi/tuần, 45 phút",null,"start-chat").workflowDraftSummary().draftId();
-        UUID second=conversationService.sendTurn(owner,form,"Tạo lịch tập 7 ngày, 3 buổi/tuần, 45 phút",null,"start-form").workflowDraftSummary().draftId();
+        UUID first=conversationService.sendTurn(owner,chat,"Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút",null,"start-chat").workflowDraftSummary().draftId();
+        UUID second=conversationService.sendTurn(owner,form,"Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút",null,"start-form").workflowDraftSummary().draftId();
         var input=new ClarifyWorkflowDraftRequest(1,"form-input","PROVIDE_RANGE_PREFERENCES",Map.of("equipment",List.of("DUMBBELL")));
         var accepted=workflowCommandService.clarifyDraft(owner,second,input);
         conversationService.sendTurn(owner,chat,"Tôi có tạ đơn",null,"chat-input");
@@ -994,8 +994,9 @@ class AiPlanRangeAcceptIntegrationTest {
         assertThat(typed.payload().get("preferences")).isEqualTo(accepted.payload().get("preferences"));
         assertThat(typed.status()).isEqualTo(accepted.status());
         assertThat(typed.revision()).isEqualTo(accepted.revision());
-        var fail=new ClarifyWorkflowDraftRequest(typed.revision(),"fail-generation","PROVIDE_RANGE_PREFERENCES",Map.of("noLimitations",true));
-        emptyDays.set(true);
+        var fail=new ClarifyWorkflowDraftRequest(typed.revision(),"fail-generation","PROVIDE_RANGE_PREFERENCES",
+                Map.of("equipment",List.of("DUMBBELL"),"allowBodyweight",true,"bodyweightOnly",false,"noLimitations",true));
+        failNextGeneration.set(true);
         try {
             assertThatThrownBy(()->workflowCommandService.clarifyDraft(owner,first,fail)).isInstanceOf(AiWorkflowException.class);
             int before=generationRequests.get();
@@ -1008,7 +1009,7 @@ class AiPlanRangeAcceptIntegrationTest {
             assertThat(conversationService.sendTurn(owner,chat,"Thử lại",null,"retry").turnId()).isEqualTo(recovered.turnId());
             assertThat(generationRequests.get()).isEqualTo(before+1);
         } finally {
-            emptyDays.set(false);
+            failNextGeneration.set(false);
         }
     }
 
@@ -2434,35 +2435,46 @@ class AiPlanRangeAcceptIntegrationTest {
         }
     }
 
-    @Test void templateSessionRoundTrip(@Autowired java.time.Clock clock) {
-        String currentMonth = java.time.YearMonth.now(clock.withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))).toString();
-        var api=newApi("session");
-        var path="planner/templates/"+UUID.randomUUID();
-        var names=List.of("Squat","Bench Press","Deadlift");
-        var exercises=new ArrayList<MonthlyPlannerService.Exercise>();
-        for(int i=0;i<3;i++) exercises.add(new MonthlyPlannerService.Exercise("",names.get(i),"3","reps","10","",
-                "18:"+List.of("00","15","30").get(i),"CUSTOM","row-"+i,i,null,null,null,null,null,null,null,"same"));
-        var day=new MonthlyPlannerService.Day("Training","18:00",exercises,List.of());
-        api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",0,Map.of("20",day),"create"),0);
-        var opened=api.get("planner/templates?includeDated=true").get(0);
-        var edited=new ArrayList<MonthlyPlannerService.Exercise>();
-        for(int i=0;i<3;i++) {
-            var ex=opened.at("/days/20/exercises/"+i);
-            assertThat(ex.path("sessionId").asString()).isEqualTo("same");
-            assertThat(ex.path("name").asString()).isEqualTo(names.get(i));
-            var moved=java.time.LocalTime.parse(ex.path("time").asString()).plusHours(1);
-            edited.add(new MonthlyPlannerService.Exercise("",ex.path("name").asString(),"3","reps","10","",moved.toString(),
-                    "CUSTOM",ex.path("itemId").asString(),i,null,null,null,null,null,null,null,ex.path("sessionId").asString()));
+    // Legacy templates cover days 1-30 and never replace days before today.
+    @org.junit.jupiter.api.Nested
+    class SessionRoundTrip {
+        @org.springframework.test.context.bean.override.convention.TestBean
+        private java.time.Clock clock;
+
+        static java.time.Clock clock() {
+            return java.time.Clock.fixed(java.time.Instant.parse("2026-12-12T05:00:00Z"), java.time.ZoneOffset.UTC);
         }
-        var updated=api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",opened.path("version").asLong(),
-                Map.of("20",new MonthlyPlannerService.Day("Training","19:00",edited,List.of())),"edit"),0);
-        api.post(path+"/apply",new MonthlyPlannerService.Apply(0,updated.path("version").asLong(),currentMonth,"Asia/Ho_Chi_Minh","apply"));
-        var result=api.get("planner/months/"+currentMonth).at("/days/20/exercises");
-        assertThat(result.size()).isEqualTo(3);
-        for(int i=0;i<3;i++){
-            assertThat(result.get(i).path("name").asString()).isEqualTo(names.get(i));
-            assertThat(result.get(i).path("sessionId").asString()).isEqualTo("same");
-            assertThat(result.get(i).path("time").asString()).isEqualTo(List.of("19:00","19:15","19:30").get(i));
+
+        @Test void templateSessionRoundTrip(@Autowired java.time.Clock clock) {
+            String currentMonth = java.time.YearMonth.now(clock.withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))).toString();
+            var api=newApi("session");
+            var path="planner/templates/"+UUID.randomUUID();
+            var names=List.of("Squat","Bench Press","Deadlift");
+            var exercises=new ArrayList<MonthlyPlannerService.Exercise>();
+            for(int i=0;i<3;i++) exercises.add(new MonthlyPlannerService.Exercise("",names.get(i),"3","reps","10","",
+                    "18:"+List.of("00","15","30").get(i),"CUSTOM","row-"+i,i,null,null,null,null,null,null,null,"same"));
+            var day=new MonthlyPlannerService.Day("Training","18:00",exercises,List.of());
+            api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",0,Map.of("20",day),"create"),0);
+            var opened=api.get("planner/templates?includeDated=true").get(0);
+            var edited=new ArrayList<MonthlyPlannerService.Exercise>();
+            for(int i=0;i<3;i++) {
+                var ex=opened.at("/days/20/exercises/"+i);
+                assertThat(ex.path("sessionId").asString()).isEqualTo("same");
+                assertThat(ex.path("name").asString()).isEqualTo(names.get(i));
+                var moved=java.time.LocalTime.parse(ex.path("time").asString()).plusHours(1);
+                edited.add(new MonthlyPlannerService.Exercise("",ex.path("name").asString(),"3","reps","10","",moved.toString(),
+                        "CUSTOM",ex.path("itemId").asString(),i,null,null,null,null,null,null,null,ex.path("sessionId").asString()));
+            }
+            var updated=api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",opened.path("version").asLong(),
+                    Map.of("20",new MonthlyPlannerService.Day("Training","19:00",edited,List.of())),"edit"),0);
+            api.post(path+"/apply",new MonthlyPlannerService.Apply(0,updated.path("version").asLong(),currentMonth,"Asia/Ho_Chi_Minh","apply"));
+            var result=api.get("planner/months/"+currentMonth).at("/days/20/exercises");
+            assertThat(result.size()).isEqualTo(3);
+            for(int i=0;i<3;i++){
+                assertThat(result.get(i).path("name").asString()).isEqualTo(names.get(i));
+                assertThat(result.get(i).path("sessionId").asString()).isEqualTo("same");
+                assertThat(result.get(i).path("time").asString()).isEqualTo(List.of("19:00","19:15","19:30").get(i));
+            }
         }
     }
 

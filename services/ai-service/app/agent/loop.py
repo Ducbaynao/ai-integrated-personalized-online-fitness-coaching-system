@@ -12,8 +12,8 @@ from typing import Any
 import httpx
 
 from app.agent.model_adapter import AgentModelAdapter, SimulatedAgentModelAdapter
-from app.agent.prompts import AGENT_PROMPT_VERSION
 from app.agent.population_policy import supported
+from app.agent.prompts import AGENT_PROMPT_VERSION
 from app.agent.read_plan import document_code, evidence_excerpt, topic_supported
 from app.agent.schemas import (
     AgentStepTrace,
@@ -279,7 +279,7 @@ class BoundedAgentRunner:
                 )
                 citations = self._build_verified_citations(decision.cited_chunk_keys, chunk_index, decision.answer or "")
                 required_code = document_code(request.message)
-                if required_code and re.search(r"chỉ (?:dựa|dùng|theo|sử dụng)", request.message, re.I):
+                if required_code and re.search(r"chỉ (?:dựa|dùng|theo|sử dụng)", request.message, re.IGNORECASE):
                     citations = [c for c in citations if c.documentId.upper() == required_code]
                 if len(citations) != len(set(decision.cited_chunk_keys)):
                     return self._timeout_response(request, steps, usage_acc).model_copy(update={

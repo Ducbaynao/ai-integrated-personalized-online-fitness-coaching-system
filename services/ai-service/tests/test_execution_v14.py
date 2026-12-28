@@ -223,10 +223,11 @@ def test_v15_duration_matches_final_checker(duration, expected):
 
 def test_v15_only_repairs_short_days_when_enabled():
     from types import SimpleNamespace as NS
+
     from app.services.compact_plans import incomplete_sessions
 
     candidates = [NS(candidateKey=str(i), exerciseName=str(i)) for i in range(5)]
-    rows = [dict(key=c.candidateKey, sets=3, count=12, rest=75, kind="REPS") for c in candidates]
+    rows = [{"key": c.candidateKey, "sets": 3, "count": 12, "rest": 75, "kind": "REPS"} for c in candidates]
     plan = {"calendar": {"2026-01-01": rows[:3], "2026-01-03": rows}}
     assert not incomplete_sessions(plan, 30, candidates, False)
     assert list(incomplete_sessions(plan, 30, candidates, False, minimum=24)) == ["2026-01-01"]
@@ -234,15 +235,16 @@ def test_v15_only_repairs_short_days_when_enabled():
 
 def test_v15_timed_choices_match_calculated_duration():
     from types import SimpleNamespace as NS
+
     from app.services.compact_plans import _workout_offsets
-    from app.services.training_v4 import TIMED_OPTIONS, prescription_format, decode_prescriptions
+    from app.services.training_v4 import TIMED_OPTIONS, decode_prescriptions, prescription_format
     from app.services.workout_quality import can_optimize
 
     candidates = [NS(candidateKey=str(i), exerciseName=str(i)) for i in range(5)]
     fmt = prescription_format(["2026-01-01"], candidates, timed=True)
     for dose in TIMED_OPTIONS[1:]:
-        raw = dict(start="08:00", summary="Test", doses={str(i): dose for i in range(1, 6)},
-                   calendar={"2026-01-01": [1, 2, 3, 4, 5]}, recovery=[])
+        raw = {"start": "08:00", "summary": "Test", "doses": {str(i): dose for i in range(1, 6)},
+                   "calendar": {"2026-01-01": [1, 2, 3, 4, 5]}, "recovery": []}
         _, rows, _ = decode_prescriptions(raw, fmt, candidates)
         assert 24 <= _workout_offsets(rows, 30, candidates, False)[1] <= 30
     prefs = {"preferences": {"limitationsStatus": "NONE_REPORTED"}}
@@ -285,7 +287,7 @@ def test_v15_rejects_low_full_day_without_assuming_unknown_is_zero():
 
 
 def test_v15_estimated_rotation_materializes_all_components():
-    from app.services.compact_plans import full_meal_format, unpack_full_meals, expand_rotation
+    from app.services.compact_plans import expand_rotation, full_meal_format, unpack_full_meals
 
     fmt = full_meal_format()
     recipes = {}
@@ -308,7 +310,7 @@ def test_v15_compact_wire_and_citation_recovery(provider):
     replies.append(response(mealsAfterWorkout=False, evidence="Bua an toi chuyen van dong!",
                             durationDays="14", startDate="2026-12-27",
                             facts=[{"key": "preferredDaysPerWeek", "value": 3, "quote": "3 buổi"}]))
-    result, h = turn()
+    result, _h = turn()
     assert result.scope == "BOTH" and result.durationDays == 14
     assert result.startDate == request().today and result.slots["preferredDaysPerWeek"] == 3
     assert len(sent) == 1
@@ -318,19 +320,20 @@ def test_v15_invalid_date_repair_category(provider):
     sent, replies = provider
     replies.extend([response(mealsAfterWorkout=False, startDate="2026-02-30"),
                     response(mealsAfterWorkout=False)])
-    result, h = turn(memory={"maxCalls": 2})
+    result, _h = turn(memory={"maxCalls": 2})
     assert result.scope == "BOTH" and len(sent) == 2
     assert "INVALID_DATE" in sent[1]["messages"][0]["content"]
 
 
 def test_v15_timed_moves_cannot_lose_a_dose():
     from types import SimpleNamespace as NS
+
     from app.services.training_v4 import decode_timed, timed_format
     candidates = [NS(candidateKey=str(i)) for i in range(5)]
     day = "2027-01-01"
     fmt = timed_format([day], candidates)
     entries = [f"{i}:3x10r/75" for i in range(1, 6)]
-    raw = dict(start="07:00", summary="Test", calendar={day: entries})
+    raw = {"start": "07:00", "summary": "Test", "calendar": {day: entries}}
     plan, _, _ = decode_timed(raw, fmt, candidates)
     assert len(plan["calendar"][day]) == 5
     with pytest.raises(ValueError, match="volume"):

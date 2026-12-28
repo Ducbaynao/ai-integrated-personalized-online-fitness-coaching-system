@@ -586,9 +586,11 @@ def _arguments(result, qa, confirm=False, planned=False, compact=False, read_onl
                 decoded["durationDays"] = int(decoded["durationDays"])
             if isinstance(decoded.get("facts"), list):
                 for fact in decoded["facts"]:
-                    if isinstance(fact, dict) and fact.get("key") in (*_RANGE, "weightPerDumbbellKg"):
-                        if type(fact.get("value")) in (int, float):
-                            fact["value"] = str(fact["value"])
+                    if (
+                        isinstance(fact, dict) and fact.get("key") in (*_RANGE, "weightPerDumbbellKg")
+                        and type(fact.get("value")) in (int, float)
+                    ):
+                        fact["value"] = str(fact["value"])
         if read_only and isinstance(decoded, dict):
             if "operations" in decoded or "swap" in decoded:
                 raise _Rejected("unexpected edit")
@@ -792,14 +794,13 @@ async def plan(q: DialogueRequest, memory: dict, usage: Usage) -> Proposal | Non
                             raise repair.Issue("INVALID_CALENDAR", reason, "operations.date")
                         if loop:
                             repair.validate_candidate(q, args)
-                        if compact and args.intent == "CREATE" and args.startDate and q.context == "EMPTY":
-                            # A bare duration, frequency or session length is not a starting date.
-                            if not re.search(
-                                r"\d{1,4}[-/]\d{1,2}|\b(?:mai|hom nay|bat dau|ngay kia|ngay mot|tuan sau|"
-                                r"tuan toi|thu [a-z0-9]+|chu nhat|tu ngay|tomorrow|today|next|from|start)\b",
-                                fold(q.message),
-                            ):
-                                proposal = proposal.model_copy(update={"startDate": None})
+                        # A bare duration, frequency or session length is not a starting date.
+                        if compact and args.intent == "CREATE" and args.startDate and q.context == "EMPTY" and not re.search(
+                            r"\d{1,4}[-/]\d{1,2}|\b(?:mai|hom nay|bat dau|ngay kia|ngay mot|tuan sau|"
+                            r"tuan toi|thu [a-z0-9]+|chu nhat|tu ngay|tomorrow|today|next|from|start)\b",
+                            fold(q.message),
+                        ):
+                            proposal = proposal.model_copy(update={"startDate": None})
                         if compact and proposal.evidence != args.evidence:
                             # Compact steps share one citation. Use the actual source span resolved by _decode.
                             args = args.model_copy(update={"plan": [

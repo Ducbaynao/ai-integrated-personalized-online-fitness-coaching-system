@@ -1,6 +1,8 @@
 import asyncio
+
 import pytest
 from test_semantic_v7 import request
+
 from app.agent_v2 import exercise_v29 as rest
 from app.agent_v2.exercise_v28 import validate
 
@@ -20,7 +22,7 @@ def enable(monkeypatch):
 def test_resume(monkeypatch,text):
     async def extract(q,usage):
         assert "chủ nhật" in q.message
-        return validate(q,None,dict(kind="ADD_EXERCISE",exercise="nhảy dây"))
+        return validate(q,None,{"kind": "ADD_EXERCISE","exercise": "nhảy dây"})
     monkeypatch.setattr(rest,"plan",extract)
     assert str(asyncio.run(rest.resume(query(text),None)).operations[0].date)=="2026-12-27"
     assert asyncio.run(rest.resume(query(text,"REST"),None)).action=="ASK"

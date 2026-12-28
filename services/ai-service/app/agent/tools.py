@@ -520,6 +520,17 @@ class ToolGateway:
                 status_val: Literal["OK", "DENIED", "NOT_FOUND", "UNKNOWN_DATA", "ERROR"] = body.get(
                     "status", "OK"
                 )
+                # A successful calendar read can still report no active plan. Preserve
+                # library and meal information when the user has unscheduled content.
+                data = body.get("data") or {}
+                if (
+                    tool_name == "get_current_plan"
+                    and status_val == "OK"
+                    and data.get("activePlan") is False
+                    and data.get("scheduledCount") == 0
+                    and not any(data.get(key) for key in ("libraryCount", "todayMeals", "todayExercises"))
+                ):
+                    status_val = "NOT_FOUND"
                 draft_raw = body.get("proposalDraft")
                 draft = ProposedActionDraft.model_validate(draft_raw) if draft_raw else None
                 obs = ToolObservation(

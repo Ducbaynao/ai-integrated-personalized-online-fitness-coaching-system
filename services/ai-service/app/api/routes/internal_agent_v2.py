@@ -134,8 +134,12 @@ async def dialogue_turn(request: DialogueRequest, response: Response) -> Dialogu
                 # Spring negotiates the V14 wire contract independently of planner implementation.
                 response.headers["X-Plan-Version"] = "14"
                 if enabled(trace):
-                    from app.agent_v2 import memory_v18, planner_v17, reliability_v19
-                    from app.agent_v2 import reflection_v20
+                    from app.agent_v2 import (
+                        memory_v18,
+                        planner_v17,
+                        reflection_v20,
+                        reliability_v19,
+                    )
                     response.headers["X-Agent-Revision"] = "20" if reflection_v20.enabled(trace) else "19" if reliability_v19.enabled(trace) else "18" if memory_v18.enabled(trace) else "17" if planner_v17.enabled(trace) else "16"
             decision, usage = await dialogue_v7.dialogue(request, usage=trace)
             response.headers["X-Plan-Mode"] = trace.mode

@@ -231,7 +231,7 @@ def expand_workout(raw, fmt, minutes, dates, preferred_time=None, *, v2_candidat
             exercises.append({"sequenceNumber": n + 1, "candidateKey": e["key"], "sets": e["sets"], "kind": e["kind"],
                                   "count": e["count"], "restSeconds": e["rest"], "time": slot})
         if phases and exercises:
-            from app.services.session_time import WARM, COOL
+            from app.services.session_time import COOL, WARM
             exercises[0]["notes"] = WARM
             exercises[-1]["notes"] = COOL
         days.append({"date": date, "isRestDay": not rows, "exercises": exercises,

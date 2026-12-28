@@ -1,5 +1,5 @@
 import pytest
-from test_task_v34 import query, check, plan, agent
+from test_task_v34 import agent, check, plan, query
 
 
 @pytest.fixture(autouse=True)

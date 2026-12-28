@@ -1,3 +1,4 @@
+import { panY } from '@/design-system/webTouch';
 import { Pressable, Text, TextInput, View, AnimatedView } from '@/design-system/surfaces';
 import React, {useEffect, useRef, useState} from 'react';
 import { Animated, Easing, Platform, StyleSheet, useWindowDimensions } from 'react-native';
@@ -131,7 +132,7 @@ export function PlannerOwners({account,trainer,hasSelf,selected,target,people,ro
   const matching=people.filter(row=>foldName(row.counterparty.displayName||'').includes(foldName(term)));
   const single=space<292 || fontScale>1.2;
   return <>
-    <View testID="planner-owner-rail" style={[styles.bar,Platform.OS==='web' && {touchAction:'pan-y'}]}
+    <View testID="planner-owner-rail" style={[styles.bar,panY]}
       onLayout={e=>measure(e.nativeEvent.layout.width)}
       onTouchStart={e=>{if(Platform.OS!=='web')begin(e.nativeEvent.pageX,e.nativeEvent.pageY);}}
       onTouchMove={e=>{if(Platform.OS!=='web')move(e.nativeEvent.pageX,e.nativeEvent.pageY);}}

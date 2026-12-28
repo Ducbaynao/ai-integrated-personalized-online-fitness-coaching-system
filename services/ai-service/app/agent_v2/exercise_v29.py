@@ -1,11 +1,11 @@
 """Replay only the last draft-scoped edit. Spring independently verifies the displayed choice."""
 import os
 import re
-from .exercise_v28 import DATE, resolve
+
 from .contracts_v6 import DialogueDecision
-from .edit_contracts import EditOperation
 from .draft import fold
-from .exercise_v28 import plan, ask
+from .edit_contracts import EditOperation
+from .exercise_v28 import DATE, ask, plan, resolve
 
 CANCEL = {"huy", "giu ngay nghi", "thoi", "khong"}
 CHOICES = {"1","2","chi tap bai moi","chi nhay day","chi tap nhay day","chi them nhay day",

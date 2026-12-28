@@ -5,7 +5,6 @@ import re
 
 from app.services.compact_plans import _TEXT, _array, _obj, dose_fields, validate
 
-
 # Each option accounts for 240-300 seconds including inter-set rest.
 # Five choices and four transitions therefore fit 24-29 minutes.
 TIMED_OPTIONS = ["-", "3x8r/90", "3x10r/75", "3x12r/75", "3x15r/60",
@@ -76,14 +75,14 @@ def decode_timed(raw, fmt, candidates, *, check_duplicates=False, recovery_count
             refs.append(int(index))
         if len(refs) not in (5, 6):
             raise ValueError("Invalid workout volume")
-        data = dict(start=raw["start"], summary=raw["summary"], doses=doses, calendar={day: refs}, recovery=[])
+        data = {"start": raw["start"], "summary": raw["summary"], "doses": doses, "calendar": {day: refs}, "recovery": []}
         decoded, _, _ = decode_prescriptions(data, prescription_format([day], candidates), candidates)
         if check_duplicates:
             by_key = {row["key"]: row for row in decoded["calendar"][day]}
             calendar[day] = [by_key[candidates[i-1].candidateKey] for i in refs]
         else:
             calendar.update(decoded["calendar"])
-    return dict(summary=raw["summary"], start=raw["start"], calendar=calendar), [], set()
+    return {"summary": raw["summary"], "start": raw["start"], "calendar": calendar}, [], set()
 
 
 def prescription_format(dates, candidates, *, timed=False):

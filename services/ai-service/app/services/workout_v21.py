@@ -3,11 +3,11 @@
 import json
 import logging
 import os
-from app.services import session_time
 from datetime import date
 from itertools import combinations
 from uuid import uuid4
 
+from app.services import session_time
 from app.services.workout_quality import ACCESSORIES, RESISTANCE, _reusable, can_optimize
 
 LOG = logging.getLogger(__name__)

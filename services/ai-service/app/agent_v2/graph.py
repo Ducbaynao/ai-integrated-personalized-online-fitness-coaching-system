@@ -3,12 +3,11 @@
 import os
 from typing import NotRequired, TypedDict
 
-from app.agent_v2 import working_v22
-
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, Send, interrupt
 
+from app.agent_v2 import working_v22
 from app.agent_v2.contracts import Action, PlanDecision, PlanEvent, TaskStatus
 from app.agent_v2.questions import question
 

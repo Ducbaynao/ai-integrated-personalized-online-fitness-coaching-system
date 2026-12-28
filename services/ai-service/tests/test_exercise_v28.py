@@ -1,7 +1,9 @@
 import asyncio
+
 import pytest
 from test_semantic_v7 import request
-from app.agent_v2.exercise_v28 import applies, plan, validate, pending_for
+
+from app.agent_v2.exercise_v28 import applies, pending_for, plan, validate
 
 
 @pytest.fixture(autouse=True)
@@ -16,8 +18,8 @@ def query(msg, pending=None):
 
 
 def proposal(**kwargs):
-    return dict(kind="ADD_EXERCISE",date="thứ 6",exercise="nhảy dây",sets=None,
-                time=None,amount=None,unit=None) | kwargs
+    return {"kind": "ADD_EXERCISE","date": "thứ 6","exercise": "nhảy dây","sets": None,
+                "time": None,"amount": None,"unit": None} | kwargs
 
 
 def test_suffix():
@@ -58,5 +60,5 @@ def test_pending():
     "Bổ sung nhảy dây 2 hiệp x 20 giây vào 11:00 ngày 25/12/2026"])
 def test_clock_and_dose(msg):
     q=query(msg)
-    op=validate(q,None,dict(kind="ADD_EXERCISE",exercise="nhảy dây")).operations[0]
+    op=validate(q,None,{"kind": "ADD_EXERCISE","exercise": "nhảy dây"}).operations[0]
     assert (op.kind,op.time,op.sets,op.amount,op.unit)==("ADD_SESSION","11:00",2,20,"DURATION")

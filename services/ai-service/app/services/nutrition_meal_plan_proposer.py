@@ -27,9 +27,9 @@ from app.services.compact_plans import (
     expand_meals,
     expand_rotation,
     full_meal_format,
-    unpack_full_meals,
     meal_format,
     rotation_format,
+    unpack_full_meals,
     use_rotation,
 )
 from app.services.exercise_image_vision import _parse_retry_after

@@ -4,8 +4,8 @@ import os
 import re
 
 from .contracts_v6 import DialogueDecision
-from .edit_contracts import EditOperation
 from .draft import fold
+from .edit_contracts import EditOperation
 
 DAY = r"(?:ngay )?(?:\d{1,2}/\d{1,2}/\d{4}|(?:thu (?:[2-7]|hai|ba|tu|nam|sau|bay)|chu nhat)(?: tuan (?:nay|sau))?)"
 PREFIX = r"(?:hay |vui long )?(hoan doi|doi cho|chuyen|doi|doi lich|doi ngay|doi buoi|doi tu|dich|doi cho hai|doi lai) (?:(?:lich tap|buoi tap|lich|tap) )?(?:(?:cua|tu) )?"

@@ -11,10 +11,10 @@ def request(message="có", session=False):
     return SimpleNamespace(
         message=message, context="BOTH", today=agent.dt.date(2026, 12, 25),
         startDate=agent.dt.date(2026, 12, 26), durationDays=7,
-        memory=dict(draftRevision=7, workoutDates=["2026-12-26", day], maxCalls=3,
-                    sessionStarts={day: ["10:00", "17:00"]},
-                    waitingExercise=dict(date=day, attempts=0, refs=["10:00"] if session else [],
-                                         missing="SESSION_CONFIRM" if session else "REST_CONFIRM")))
+        memory={"draftRevision": 7, "workoutDates": ["2026-12-26", day], "maxCalls": 3,
+                    "sessionStarts": {day: ["10:00", "17:00"]},
+                    "waitingExercise": {"date": day, "attempts": 0, "refs": ["10:00"] if session else [],
+                                         "missing": "SESSION_CONFIRM" if session else "REST_CONFIRM"}})
 
 
 def run(monkeypatch, q, acts):
@@ -25,11 +25,11 @@ def run(monkeypatch, q, acts):
         calls.append(state.get("feedback"))
         state["usage"].calls += 1
         act = acts[len(calls)-1]
-        return {"proposal": dict(dialogueAct="CONFIRM" if act == "BAD" else act, scope="WHOLE",
-                                 consent="invented" if act == "BAD" else q.message)}
+        return {"proposal": {"dialogueAct": "CONFIRM" if act == "BAD" else act, "scope": "WHOLE",
+                                 "consent": "invented" if act == "BAD" else q.message}}
 
     monkeypatch.setattr(agent.base, "propose", mock)
-    result = asyncio.run(agent.compiled.ainvoke(dict(query=q, usage=SimpleNamespace(calls=0))))
+    result = asyncio.run(agent.compiled.ainvoke({"query": q, "usage": SimpleNamespace(calls=0)}))
     return result["decision"], calls
 
 

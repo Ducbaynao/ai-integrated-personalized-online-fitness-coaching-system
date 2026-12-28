@@ -120,6 +120,33 @@ def _binding(allowed_actions: list[str] | None = None, sources: list[str] | None
     )
 
 
+def test_current_plan_distinguishes_empty_calendar_from_library_and_denied_access(monkeypatch):
+    gateway = ToolGateway()
+    binding = _binding(allowed_actions=["get_current_plan"])
+    data = {"activePlan": False, "scheduledCount": 0, "libraryCount": 0}
+    response = {"status": "OK", "data": data}
+
+    async def post(self, url, **kwargs):
+        return httpx.Response(200, json=response)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+
+    def status():
+        return asyncio.run(gateway.execute("get_current_plan", {}, binding))[0].status
+
+    assert status() == "NOT_FOUND"
+    data["libraryCount"] = 1
+    assert status() == "OK"
+    data["libraryCount"] = 0
+    data["todayMeals"] = ["Lunch"]
+    assert status() == "OK"
+    data.clear()
+    assert status() == "OK"
+    data.update(activePlan=False, scheduledCount=0)
+    response["status"] = "DENIED"
+    assert status() == "DENIED"
+
+
 def test_tool_gateway_rejects_disallowed_and_forged_fields():
     gateway = ToolGateway()
     binding = _binding(allowed_actions=["search_knowledge"])

@@ -106,7 +106,12 @@ class AiPlanDayPatchIntegrationTest {
     @Autowired private ObjectProvider<CoachingAuthorityQuery> coachingAuthorityQueryProvider;
     @Autowired private KnowledgeRetrievalUseCase retrievalUseCase;
     @Autowired private ObjectMapper objectMapper;
-    @Autowired private Clock clock;
+    @org.springframework.test.context.bean.override.convention.TestBean
+    private java.time.Clock clock;
+
+    static java.time.Clock clock() {
+        return java.time.Clock.fixed(java.time.Instant.parse("2026-12-12T05:00:00Z"), java.time.ZoneOffset.UTC);
+    }
     @Autowired private PlatformTransactionManager transactionManager;
     @Autowired private F01RunEvidenceTracker evidenceTracker;
     @Autowired private AgentCitationValidator citationValidator;

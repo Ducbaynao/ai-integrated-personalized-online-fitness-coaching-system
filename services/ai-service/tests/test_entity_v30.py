@@ -1,16 +1,17 @@
 import pytest
 from test_semantic_v7 import request
+
 from app.agent_v2 import entity_v30 as e
 
 
 def data():
-    return dict(images={"T2":"Kéo xà đơn (pull-up)"},draftRevision=5,workoutDates=["2026-12-26"],
-                imageQuestion="Xác nhận ảnh (bản 5) T2 • 2026-12-26 • Pull Up ngoài thư viện")
+    return {"images": {"T2":"Kéo xà đơn (pull-up)"},"draftRevision": 5,"workoutDates": ["2026-12-26"],
+                "imageQuestion": "Xác nhận ảnh (bản 5) T2 • 2026-12-26 • Pull Up ngoài thư viện"}
 
 
 def run(msg,action="ADD",memory=None,**fields):
     q=request(context="WORKOUT",message=msg,today="2026-12-25",startDate="2026-12-25",durationDays=7,memory=memory or data())
-    return e.check(q,e.read_memory(q),dict(action=action,ref="T2",specific=False,equipment=True,evidence=msg)|fields)
+    return e.check(q,e.read_memory(q),{"action": action,"ref": "T2","specific": False,"equipment": True,"evidence": msg}|fields)
 
 
 def test_deictic():
@@ -49,7 +50,7 @@ def test_repair_budget():
     from types import SimpleNamespace
     q=request(context="WORKOUT",message="Thêm vào thứ 7",today="2026-12-25",startDate="2026-12-25",
               durationDays=7,memory=data()|{"maxCalls":2})
-    state=dict(query=q,data=e.read_memory(q),proposal=dict(action="ADD",ref="T999"),usage=SimpleNamespace(calls=1))
+    state={"query": q,"data": e.read_memory(q),"proposal": {"action": "ADD","ref": "T999"},"usage": SimpleNamespace(calls=1)}
     state.update(e.evaluate(state))
     assert state["feedback"]=="UNKNOWN_REFERENCE"
     state.update(e.reflect(state))

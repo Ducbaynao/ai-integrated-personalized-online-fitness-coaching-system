@@ -14,18 +14,18 @@ def query(text, waiting=None):
         today=dt.date(2026, 12, 25),
         startDate=dt.date(2026, 12, 25),
         durationDays=7,
-        memory=dict(
-            draftRevision=7,
-            images={"T5": "hít đất (push-up)"},
-            maxCalls=2,
-            waitingExercise=waiting,
-            workoutDates=["2026-12-26", "2026-12-27"],
-        ),
+        memory={
+            "draftRevision": 7,
+            "images": {"T5": "hít đất (push-up)"},
+            "maxCalls": 2,
+            "waitingExercise": waiting,
+            "workoutDates": ["2026-12-26", "2026-12-27"],
+        },
     )
 
 
 def plan(action="ASK", items=None):
-    return dict(action=action, items=items or [], missing="", consent="", equipment="")
+    return {"action": action, "items": items or [], "missing": "", "consent": "", "equipment": ""}
 
 
 def check(q, p):
@@ -33,7 +33,7 @@ def check(q, p):
 
 
 def add(day=""):
-    return plan("ADD", [dict(source="T5", day=day, text="bài này")])
+    return plan("ADD", [{"source": "T5", "day": day, "text": "bài này"}])
 
 
 @pytest.mark.parametrize("answer", ["thứ 7", "ngày 26", "26/12", "26/12/2026"])

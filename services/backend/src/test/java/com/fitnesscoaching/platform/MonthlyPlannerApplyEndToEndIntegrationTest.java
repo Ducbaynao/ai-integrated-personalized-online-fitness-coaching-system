@@ -50,6 +50,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "ai.workflow.dated-planner-apply-enabled=true"
 })
 class MonthlyPlannerApplyEndToEndIntegrationTest {
+    @org.springframework.test.context.bean.override.convention.TestBean
+    private java.time.Clock clock;
+
+    static java.time.Clock clock() {
+        return java.time.Clock.fixed(Instant.parse("2026-12-12T05:00:00Z"), java.time.ZoneOffset.UTC);
+    }
 
     @SuppressWarnings("resource")
     static final PostgreSQLContainer<?> pg = new PostgreSQLContainer<>(
@@ -84,7 +90,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
     void checkinHttpRoundTripIsOwnerOnlyRetryableAndIndependentOfDetailedLogs() throws Exception {
         var owner = seedStudent("checkin");
         var other = seedStudent("other-checkin");
-        var today = LocalDate.now(VN);
+        var today = LocalDate.now(clock.withZone(VN));
         var localDay = today.toString();
         var plan = Map.of("title","Morning","workoutTime","07:00","meals",List.of(),
                 "exercises",List.of(Map.of("name","Plank","time","07:00","kind","seconds","count","30","source","CUSTOM")));
@@ -203,7 +209,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
         UUID catalogEx = seedPublishedExercise();
 
         // Apply LEGACY_30_DAY to currentMonth (required by domain invariant), then DATED_RANGE B [today+1, today+5)
-        LocalDate today = LocalDate.now(VN);
+        LocalDate today = LocalDate.now(clock.withZone(VN));
         YearMonth currentMonth = YearMonth.from(today);
         LocalDate start = today.plusDays(1);
         LocalDate endExclusive = today.plusDays(5); // 4-day range starting tomorrow
@@ -224,7 +230,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
         String outsideDayStr = String.valueOf(outsideDay);
 
         // Seed completed workout log from 2 days ago (not in nextMonth scope), plus actual entities that must survive
-        Instant pastAt = Instant.now().minusSeconds(86400L * 2);
+        Instant pastAt = Instant.now(clock).minusSeconds(86400L * 2);
         UUID actualPlannedId = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO fitness.planned_workouts
@@ -681,7 +687,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
     @Test
     void midMonthAgentTemplateWithPastStartRejectsFullRangeAndSupportsExplicitFromTodayScope() throws Exception {
         UUID student = seedStudent("e2e-from-today");
-        LocalDate today = LocalDate.now(VN);
+        LocalDate today = LocalDate.now(clock.withZone(VN));
         YearMonth currentMonth = YearMonth.from(today);
         LocalDate pastStart = today.getDayOfMonth() > 1 ? currentMonth.atDay(1) : today.minusDays(5);
         LocalDate tomorrow = today.plusDays(1);
@@ -904,7 +910,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
     @org.junit.jupiter.params.provider.ValueSource(booleans = {true,false})
     void actualDayStillAcceptsPersonalPlanHttp(boolean batch) throws Exception {
         UUID actor = seedStudent("locked");
-        LocalDate today = LocalDate.now(VN);
+        LocalDate today = LocalDate.now(clock.withZone(VN));
         String month = YearMonth.from(today).toString();
         String path = batch ? "calendars" : "months/" + month;
         for (int v=0; v<2; v++) {
@@ -931,7 +937,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
     @org.junit.jupiter.params.provider.ValueSource(strings = {"actual-first", "calendar-first", "actual-rollback"})
     void actualAndPlannerSerialize(String order) throws Exception {
         UUID actor = seedStudent("race");
-        LocalDate date = LocalDate.now(VN);
+        LocalDate date = LocalDate.now(clock.withZone(VN));
         var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
         tx.setTimeout(25);
         boolean plannerFirst = order.equals("calendar-first");
@@ -986,7 +992,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
     @org.junit.jupiter.params.provider.ValueSource(booleans = {true,false})
     void changingTwoMonthsKeepsIndependentScheduledAndCompletedWorkouts(boolean reverse) throws Exception {
         UUID actor = seedStudent("atomic");
-        LocalDate first = LocalDate.now(VN).plusMonths(1).withDayOfMonth(1);
+        LocalDate first = LocalDate.now(clock.withZone(VN)).plusMonths(1).withDayOfMonth(1);
         LocalDate second = first.plusMonths(1);
         Instant slot = first.atTime(9,0).atZone(VN).toInstant();
         UUID id = UUID.randomUUID();
@@ -1008,7 +1014,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
 
     @Test void linkedOvernightOnlyBlocksOverlapAndLeavesWorkoutAndFoodLogsAlone() throws Exception {
         UUID actor = seedStudent("overnight");
-        var date = LocalDate.now(VN).plusMonths(1).withDayOfMonth(10);
+        var date = LocalDate.now(clock.withZone(VN)).plusMonths(1).withDayOfMonth(10);
         var start = Timestamp.from(date.atTime(23,55).atZone(VN).toInstant());
         var end = Timestamp.from(date.plusDays(1).atTime(0,15).atZone(VN).toInstant());
         UUID slot = UUID.randomUUID();

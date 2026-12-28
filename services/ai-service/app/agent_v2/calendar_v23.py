@@ -5,7 +5,7 @@ import os
 import re
 
 from .draft import fold
-from .edit_parser import _SESSION, _ORDINALS, _DAY_NUMBER, _WEEK, _WEEKDAY
+from .edit_parser import _DAY_NUMBER, _ORDINALS, _SESSION, _WEEK, _WEEKDAY
 
 NAMES = ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY")
 

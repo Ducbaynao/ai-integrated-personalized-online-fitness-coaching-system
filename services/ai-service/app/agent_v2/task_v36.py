@@ -6,7 +6,8 @@ import re
 
 from langgraph.graph import END, START, StateGraph
 
-from . import task_v33 as base, task_v34 as tasks
+from . import task_v33 as base
+from . import task_v34 as tasks
 from .contracts_v6 import DialogueDecision
 from .draft import fold
 from .edit_contracts import EditOperation
@@ -101,9 +102,9 @@ def recall(state):
         names = ", ".join(x["name"] + " (" + x["date"] + ")" for x in items)
         required = [GEAR[n][0] for n in sorted({x["name"] for x in items} & GEAR.keys())]
         tail = " và có " + " và ".join(required) if required else ""
-        return {"data": dict(images={}, draftRevision=q.memory["draftRevision"], requiredGear=required,
-                             pendingTask="ADD_CONFIRM", editable=["listed exercises"],
-                             unchanged=["meals"], lastQuestion=f"Bạn đồng ý thêm {names}{tail} chứ?")}
+        return {"data": {"images": {}, "draftRevision": q.memory["draftRevision"], "requiredGear": required,
+                             "pendingTask": "ADD_CONFIRM", "editable": ["listed exercises"],
+                             "unchanged": ["meals"], "lastQuestion": f"Bạn đồng ý thêm {names}{tail} chứ?"}}
     task = q.memory["waitingExercise"]
     day = task["date"]
     session = task["missing"] == "SESSION_CONFIRM"
@@ -115,11 +116,11 @@ def recall(state):
             or (not session and refs)):
         return {"decision": tasks.pending(q, "CLEAR", "Lịch đã thay đổi. Hãy chọn lại buổi tập.")}
     target = f"hủy riêng buổi {refs[0]}" if session else "nghỉ toàn bộ buổi tập"
-    return {"data": dict(images={}, draftRevision=q.memory["draftRevision"],
-            pendingTask="CANCEL_SESSION" if session else "REST_DAY", date=day,
-            editable=["workouts"], unchanged=["meals"],
-            time=refs[0] if session else None,
-            lastQuestion=f"Bạn xác nhận {target} ngày {day}, giữ nguyên thực đơn chứ?")}
+    return {"data": {"images": {}, "draftRevision": q.memory["draftRevision"],
+            "pendingTask": "CANCEL_SESSION" if session else "REST_DAY", "date": day,
+            "editable": ["workouts"], "unchanged": ["meals"],
+            "time": refs[0] if session else None,
+            "lastQuestion": f"Bạn xác nhận {target} ngày {day}, giữ nguyên thực đơn chứ?"}}
 
 
 async def propose(state):

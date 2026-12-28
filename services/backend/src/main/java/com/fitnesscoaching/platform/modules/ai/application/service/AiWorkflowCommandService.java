@@ -3764,7 +3764,7 @@ public class AiWorkflowCommandService {
                     .map(day -> day.date().toString()).toList();
             if (!actual.equals(expected)) {
                 throw new AiWorkflowException(HttpStatus.CONFLICT, "WF_SOURCE_VERSION_DRIFT",
-                        "Lịch cá nhân hóa đã thay đổi. Hãy kiểm tra lại bản nháp.");
+                        "Lịch tập cá nhân hóa đã thay đổi. Hãy kiểm tra lại bản nháp.");
             }
         }
         var calendarQuery = scheduleCalendarQueryProvider != null

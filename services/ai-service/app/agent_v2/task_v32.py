@@ -3,10 +3,11 @@
 import datetime as dt
 import os
 import re
-from .draft import fold
-from .exercise_v28 import DATE, TIME, resolve, ask
+
 from .contracts_v6 import DialogueDecision
+from .draft import fold
 from .edit_contracts import EditOperation
+from .exercise_v28 import DATE, TIME, ask, resolve
 
 
 def enabled():
@@ -172,13 +173,12 @@ def route(q, data, p):
                 ref = found[0]
             elif len(found) > 1:
                 return choice(data, day, selecting)
-        elif mode == "POSITION":
-            # Numeric choices are evaluated against exactly the order shown by choice().
-            if selecting and text.strip().isdigit():
-                index = int(text.strip()) - 1
-                if not 0 <= index < len(order):
-                    return choice(data, day, True)
-                ref = order[index]
+        # Numeric choices are evaluated against exactly the order shown by choice().
+        elif mode == "POSITION" and selecting and text.strip().isdigit():
+            index = int(text.strip()) - 1
+            if not 0 <= index < len(order):
+                return choice(data, day, True)
+            ref = order[index]
         if ref not in order:
             raise ValueError("UNKNOWN_REFERENCE")
     if str(day) not in data["workoutDates"] or day < q.today:

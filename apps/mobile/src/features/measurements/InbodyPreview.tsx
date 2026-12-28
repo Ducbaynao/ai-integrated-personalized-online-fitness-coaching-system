@@ -1,3 +1,4 @@
+import { noTouch } from '@/design-system/webTouch';
 import { ActivityIndicator, Pressable, Text, View } from '@/design-system/surfaces';
 import React, { memo, useState } from 'react';
 import { Modal } from '@/design-system/FeedbackModal';
@@ -205,7 +206,7 @@ const s = StyleSheet.create({
   badge: { width: 40, height: 42, backgroundColor: palette.brandSoft, borderRadius: 13,
     alignItems: 'center', justifyContent: 'center', marginRight: 5 },
   close: { backgroundColor: palette.canvas, borderRadius: 24 },
-  viewport: { flex: 1, backgroundColor: '#EEEDF5', overflow: 'hidden', touchAction: 'none', userSelect: 'none' },
+  viewport: { flex: 1, backgroundColor: '#EEEDF5', overflow: 'hidden', ...noTouch, userSelect: 'none' },
   center: { alignItems: 'center', justifyContent: 'center', gap: 12 },
   paper: { position: 'absolute', backgroundColor: '#FFFFFF', boxShadow: '0 3px 12px #18102724' },
   tools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#EEEDF5', padding: 7 },

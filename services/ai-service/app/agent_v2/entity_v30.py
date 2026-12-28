@@ -7,13 +7,14 @@ import re
 from typing import TypedDict
 
 import httpx
-from langgraph.graph import START, END, StateGraph
+from langgraph.graph import END, START, StateGraph
+
 from . import semantic_v7 as provider
-from .draft import fold
 from . import task_v32
-from .edit_contracts import EditOperation
 from .contracts_v6 import DialogueDecision
-from .exercise_v28 import DATE, TIME, resolve, ask
+from .draft import fold
+from .edit_contracts import EditOperation
+from .exercise_v28 import DATE, TIME, ask, resolve
 from .worker_v14 import choose
 
 
@@ -25,9 +26,9 @@ def enabled(q):
 
 def read_memory(q):
     m=q.memory
-    return dict(entities=m["images"], focus=next(iter(m["images"])), revision=m["draftRevision"],
-                pending=m.get("imageQuestion"),history=m.get("recentTurns",[])[-3:],
-                workoutDates=m.get("workoutDates",[]),restDays=m.get("restDays",{}))
+    return {"entities": m["images"], "focus": next(iter(m["images"])), "revision": m["draftRevision"],
+                "pending": m.get("imageQuestion"),"history": m.get("recentTurns",[])[-3:],
+                "workoutDates": m.get("workoutDates",[]),"restDays": m.get("restDays",{})}
 
 
 class State(TypedDict,total=False):
@@ -116,23 +117,23 @@ CANCEL for refusal of pending task. ASK for ambiguity, negative, incompatible or
 READ_WORKOUT or READ_MEAL only for explicit list queries about one date in the draft.
 INFO for exercise knowledge questions. OTHER for unrelated tasks including explicitly named non-image edits.
 For CONFIRM use pending ref. Never invent a ref. Evidence always denotes the current user turn, never a previous prompt. Leave other unused fields empty/false."""
-FIELDS=dict(action=dict(type="string",enum=["ADD","CONFIRM","ASK","INFO","CANCEL","OTHER","READ_MEAL","READ_WORKOUT"]),
-            ref=dict(type="string"),evidence=dict(type="string"),equipment=dict(type="boolean"),specific=dict(type="boolean"))
+FIELDS={"action": {"type": "string","enum": ["ADD","CONFIRM","ASK","INFO","CANCEL","OTHER","READ_MEAL","READ_WORKOUT"]},
+            "ref": {"type": "string"},"evidence": {"type": "string"},"equipment": {"type": "boolean"},"specific": {"type": "boolean"}}
 
 
 async def propose(state):
     q,u=state["query"],state["usage"]
     cfg=provider.settings
     model=choose(cfg,"PLANNER",cfg.openai_model)
-    body=dict(message=q.message,memory=state["data"],feedback=state.get("feedback"),previous=state.get("proposal"))
-    fields=FIELDS | {"evidence":dict(type="string",enum=[q.message]), "ref":dict(type="string",enum=list(state["data"]["entities"])+[""])}
+    body={"message": q.message,"memory": state["data"],"feedback": state.get("feedback"),"previous": state.get("proposal")}
+    fields=FIELDS | {"evidence":{"type": "string","enum": [q.message]}, "ref":{"type": "string","enum": list(state["data"]["entities"])+[""]}}
     if task_v32.enabled():
-        fields["action"]=dict(type="string",enum=FIELDS["action"]["enum"]+["RESUME"])
-        fields["selection"]=dict(type="string",enum=["LATEST","FIRST","FOCUS","NAME","POSITION","UNRESOLVED"])
-    payload=dict(model=model,store=False,max_completion_tokens=160,
-        messages=[dict(role="system",content=task_v32.PROMPT if task_v32.enabled() else SYSTEM),dict(role="user",content=json.dumps(body,ensure_ascii=False))],
-        response_format=dict(type="json_schema",json_schema=dict(name="resolve_reference",strict=True,
-            schema=dict(type="object",properties=fields,required=list(fields),additionalProperties=False))))
+        fields["action"]={"type": "string","enum": FIELDS["action"]["enum"]+["RESUME"]}
+        fields["selection"]={"type": "string","enum": ["LATEST","FIRST","FOCUS","NAME","POSITION","UNRESOLVED"]}
+    payload={"model": model,"store": False,"max_completion_tokens": 160,
+        "messages": [{"role": "system","content": task_v32.PROMPT if task_v32.enabled() else SYSTEM},{"role": "user","content": json.dumps(body,ensure_ascii=False)}],
+        "response_format": {"type": "json_schema","json_schema": {"name": "resolve_reference","strict": True,
+            "schema": {"type": "object","properties": fields,"required": list(fields),"additionalProperties": False}}}}
     u.calls+=1
     u.model,u.mode=model,"ROUTE"
     async with httpx.AsyncClient(trust_env=False) as client:
@@ -142,7 +143,7 @@ async def propose(state):
         from uuid import uuid4
         directory=Path(folder)
         directory.mkdir(parents=True,exist_ok=True)
-        (directory/(uuid4().hex+".json")).write_text(json.dumps(dict(input=body,output=raw),ensure_ascii=False),encoding="utf8")
+        (directory/(uuid4().hex+".json")).write_text(json.dumps({"input": body,"output": raw},ensure_ascii=False),encoding="utf8")
     provider._account(raw,u,160)
     return {"proposal":json.loads(raw["choices"][0]["message"]["content"])}
 
@@ -173,9 +174,9 @@ def reflect(state):
     if code=="NO_PROGRESS":
         return {"data":{**state["data"],"repair":True},"feedback":{"code":code,
             "lesson":"Check if the new reply selects by name or position. Keep the pending date. Use RESUME if unique, ASK if undecided."}}
-    return {"feedback":dict(code=code,previous=state["proposal"]["ref"],
-        lesson="Only select an existing key from entities. Use ASK when the intended key cannot be uniquely identified.",
-        allowed=list(state["data"]["entities"]))}
+    return {"feedback":{"code": code,"previous": state["proposal"]["ref"],
+        "lesson": "Only select an existing key from entities. Use ASK when the intended key cannot be uniquely identified.",
+        "allowed": list(state["data"]["entities"])}}
 
 
 graph=StateGraph(State)

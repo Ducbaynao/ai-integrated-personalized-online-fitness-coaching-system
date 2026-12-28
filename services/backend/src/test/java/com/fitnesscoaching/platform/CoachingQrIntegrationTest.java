@@ -113,7 +113,10 @@ class CoachingQrIntegrationTest {
         mvc.perform(get(profile).with(jwtFor(a))).andExpect(status().isNotFound());
         mvc.perform(post(path).with(jwtFor(a)).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(java.util.Map.of("userId",trainer,"commandKey",UUID.randomUUID()))))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk());
+        // A cross-role friend request grants no access to the private profile.
+        mvc.perform(get("/api/v1/social-chat/friends/" + trainer).with(jwtFor(a)))
+                .andExpect(status().isNotFound());
         var pending = mvc.perform(post(path).with(jwtFor(a)).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(java.util.Map.of("userId",b,"commandKey",UUID.randomUUID()))))
                 .andExpect(status().is2xxSuccessful()).andReturn();

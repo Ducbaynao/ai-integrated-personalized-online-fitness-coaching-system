@@ -1,3 +1,4 @@
+import { panY } from '@/design-system/webTouch';
 import { Pressable, Text, View, AnimatedView } from '@/design-system/surfaces';
 import {useSwipeReply} from './SwipeReply';
 import {Reveal,useChatMotion} from './ChatMotion';
@@ -76,7 +77,7 @@ export function MessageBubble({ onReply, grouped, arrive, id, style, children, d
       {expanded && !duplicateClock ? <Text testID={`message-time-${id}`} style={s.clock}>{presentation.time?.clock ?? 'Chưa rõ thời điểm'}</Text> : null}
     </AnimatedView>
     <MessageSelectionContext.Provider value={expanded}><MessageTimeContext.Provider value={{toggle,reply:onReply,menu:swipe.open}}>
-      <View {...swipe.handlers} style={{justifyContent:'center',touchAction:'pan-y'}}>
+      <View {...swipe.handlers} style={{justifyContent:'center',...panY}}>
         {swipe.hint}
       <AnimatedView style={{transform:swipe.transform}}><Reveal run={!!arrive} y={mine?12:7} x={mine?4:-4} scale={0.985} style={[s.line, { justifyContent: mine ? 'flex-end' : 'flex-start' }]}>
         {mine && swipe.trigger}

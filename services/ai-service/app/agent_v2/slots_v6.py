@@ -437,11 +437,10 @@ def _safety(raw, text, missing, slots, errors):
             text[m.end() :],
         )
         value = raw[m.end() : m.end() + end.start() if end else None]
-        if allergy:
-            if os.getenv("AI_AGENT_V17_ENABLED","").lower()=="true":
-                boundary = re.search(r"\bnen (?:can|nho|hay|xin|muon|ban|toi|minh)\b",fold(value))
-                if boundary:
-                    value = value.strip()[:boundary.start()]
+        if allergy and os.getenv("AI_AGENT_V17_ENABLED","").lower()=="true":
+            boundary = re.search(r"\bnen (?:can|nho|hay|xin|muon|ban|toi|minh)\b",fold(value))
+            if boundary:
+                value = value.strip()[:boundary.start()]
         foods = _food_names(value)
         if allergy:
             allergies.extend(foods)

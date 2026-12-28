@@ -26,7 +26,7 @@ def test_invalid_daily_workout_retries_only_with_remaining_budget():
     dates = ["2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03"]
 
     def response(row):
-        output = dict(summary="test", start="17:00", calendar={d: [row] for d in dates})
+        output = {"summary": "test", "start": "17:00", "calendar": {d: [row] for d in dates}}
         return httpx.Response(200, json={"usage": {"prompt_tokens": 150, "completion_tokens": 300},
             "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(output)}}]})
 

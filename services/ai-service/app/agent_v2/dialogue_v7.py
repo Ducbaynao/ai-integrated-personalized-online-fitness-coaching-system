@@ -15,9 +15,20 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 
-from app.agent_v2 import calendar_v23, dialogue_v6 as v6, quality_v16, planner_v17, memory_v18, reliability_v19
+from app.agent_v2 import (
+    calendar_v23,
+    edit_graph,
+    edit_parser,
+    execution_v8,
+    memory_v18,
+    planner_v17,
+    quality_v16,
+    reliability_v19,
+    semantic_v7,
+    turn_graph,
+)
+from app.agent_v2 import dialogue_v6 as v6
 from app.agent_v2 import reflection_v20 as repair
-from app.agent_v2 import edit_graph, edit_parser, execution_v8, semantic_v7, turn_graph
 from app.agent_v2.contracts_v6 import DialogueDecision as Decision
 from app.agent_v2.contracts_v6 import DialogueRequest, Rendered, RenderRequest
 from app.agent_v2.draft import fold
@@ -98,8 +109,7 @@ def authorize(state: State):
     text = fold(q.message)
     v17 = planner_v17.enabled(state.get("usage"))
     guard_text = re.sub(r"\bluu y\b","chu y",text) if v17 and q.role=="STUDENT" else text
-    from . import entity_v30
-    from . import task_v33
+    from . import entity_v30, task_v33
     control = v6.guard(q, guard_text)
     if q.role == "STUDENT" and not (control and control.action == "BLOCK"):
         from app.agent.population_policy import preflight
@@ -136,8 +146,7 @@ def authorize(state: State):
     guard = _request_guard(text)
     if guard:
         return _done(guard)
-    from . import exercise_v29
-    from . import task_v34
+    from . import exercise_v29, task_v34
     if task_v34.v35() and task_v33.enabled(q) and (
         (q.memory.get("waitingExercise") or {}).get("missing","").startswith(("REST_","SESSION_"))
         or re.search(r"\b(nghi|huy|bo|tam dung|khong tap)\b", text)
@@ -764,8 +773,7 @@ async def authorize_node(state: State):
         return _done(await task_v36.plan(state["query"], state["usage"]), "task_v36")
     from . import entity_v30
     q=state["query"]
-    from . import task_v33
-    from . import task_v36
+    from . import task_v33, task_v36
     if (task_v36.unified() and not result and task_v33.enabled(q) and q.context == "BOTH"
             and not q.memory.get("exercisePreview") and not q.memory.get("waitingExercise")):
         # A fully grounded pair of clock edits cannot mean a cancellation.
@@ -777,8 +785,7 @@ async def authorize_node(state: State):
                     {op.kind for op in patch.operations} == {"MOVE_WORKOUT", "MOVE_MEAL"}):
                 return _done(patch, "verified_times_v36")
     if (not result or result.get("source") in ("exercise_v28","exercise_v26","negation")) and task_v33.enabled(q):
-        from . import task_v34
-        from . import exercise_v28
+        from . import exercise_v28, task_v34
         # The batch proposal has no clock field. Use the typed time-aware contract
         # only for explicit named additions without a pending confirmation.
         if (task_v34.v35() and result and result.get("source")=="exercise_v28"

@@ -1,3 +1,4 @@
+import { panY } from '@/design-system/webTouch';
 import { ChangeCue } from '@/design-system/ChangeCue';
 import { useAppearance } from '@/design-system/appearance';
 import { AnimatedView, ActivityIndicator, Pressable, Text, View } from '@/design-system/surfaces';
@@ -128,7 +129,7 @@ export function HomeMetricCards({ weight, workout, day, chooseDay, open, opener,
         {isWeight && latest!=null && w?.latestObservedDate!==day && <Text style={styles.note}>{context.date}</Text>}
       </Pressable>;
     })}</View>
-    <View testID="home-week-swipe" style={{touchAction:'pan-y'}} onTouchStart={e=>{
+    <View testID="home-week-swipe" style={panY} onTouchStart={e=>{
       const point=e.nativeEvent.touches?.[0]??e.nativeEvent;
       gesture.current={x:point.pageX,y:point.pageY};
       swipe.current=false;lock(true);unlock.current=()=>lock(false);

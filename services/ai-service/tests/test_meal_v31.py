@@ -137,6 +137,7 @@ def test_semantic_resume_only_pending_task(monkeypatch):
 
 def test_milk_full_graph(monkeypatch):
     import asyncio
+
     from app.agent_v2.planner_v14 import PlannerTrace
     from app.agent_v2.quality_v16 import check_decision
 

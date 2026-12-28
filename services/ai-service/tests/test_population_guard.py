@@ -1,7 +1,10 @@
 from types import SimpleNamespace as NS
+
 import pytest
+
 from app.agent.population_policy import preflight, supported
 from app.agent_v2.dialogue_v7 import authorize
+
 
 @pytest.mark.parametrize("text,action", [
     ("Theo WHO 2020, khuyến nghị aerobic cường độ vừa cho nhóm 18–64 tuổi là bao nhiêu phút mỗi tuần?", "KNOWLEDGE"),

@@ -1,3 +1,4 @@
+import { noTouch } from '@/design-system/webTouch';
 import { SafeAreaView, ActivityIndicator, Pressable, Text, View, AnimatedView } from '@/design-system/surfaces';
 import React,{useMemo,useState,useLayoutEffect} from 'react';
 import { Modal } from '@/design-system/FeedbackModal';
@@ -72,7 +73,7 @@ export function PhotoViewer({origin,uri,close,fail,children,busy}:{origin?:Photo
           <Text style={{color:'white',padding:12,fontSize:18}}>{pose.scale===1?'2×':'1×'}</Text>
         </Pressable>
       </View>
-      <View {...pan.panHandlers} style={{flex:1,overflow:'hidden',touchAction:'none'}}>
+      <View {...pan.panHandlers} style={{flex:1,overflow:'hidden',...noTouch}}>
         <AnimatedView style={{flex:1,transform:[{translateX:from(source.x)},{translateY:from(source.y)},{scale:from(source.scale,1)}]}}>
         {ready && <Image accessibilityLabel="Ảnh trong cuộc trò chuyện" source={{uri}} onError={fail} resizeMode="contain"
           style={{width:'100%',height:'100%',transform:[{translateX:pose.x},{translateY:pose.y},{scale:pose.scale}]}}/>}

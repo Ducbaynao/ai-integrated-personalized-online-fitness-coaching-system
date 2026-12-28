@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import json
 import logging
 import os
@@ -32,7 +33,12 @@ from app.services.compact_plans import (
     workout_guidance,
 )
 from app.services.training_v4 import (
-    decode_prescriptions, prescription_format, prescription_prompt, timed_format, timed_prompt, decode_timed,
+    decode_prescriptions,
+    decode_timed,
+    prescription_format,
+    prescription_prompt,
+    timed_format,
+    timed_prompt,
 )
 from app.services.workout_quality import optimize_calendar
 
@@ -543,7 +549,7 @@ class OpenAiPlanRangeGenerator:
                     or (minutes == 40 and len(request.candidates) >= 6
                         and os.getenv("AI_AGENT_V17_ENABLED","").lower() == "true"))
                     and can_optimize(request.modelContext)
-                    and not any(a in sessions and b in sessions for a, b in zip(dates, dates[1:]))
+                    and not any(a in sessions and b in sessions for a, b in itertools.pairwise(dates))
                 )
                 if timed:
                     fmt = timed_format(template_dates, request.candidates, minutes)

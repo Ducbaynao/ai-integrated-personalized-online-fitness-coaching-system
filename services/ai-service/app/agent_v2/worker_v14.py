@@ -84,9 +84,11 @@ def check(request, days, task):
             # NIDDK Body Weight Planner low-intake warning, not a personal target.
             if {"BREAKFAST", "LUNCH", "DINNER"} <= {m.mealSlot for m in day.meals}:
                 items = [item for meal in day.meals for item in meal.items]
-                if all(i.basis == "GRAM" and i.aiKcalPer100g is not None for i in items):
-                    if sum(i.quantity * i.aiKcalPer100g for i in items) < 1000 * 100:
-                        return "LOW_ESTIMATED_ENERGY"
+                if (
+                    all(i.basis == "GRAM" and i.aiKcalPer100g is not None for i in items)
+                    and sum(i.quantity * i.aiKcalPer100g for i in items) < 1000 * 100
+                ):
+                    return "LOW_ESTIMATED_ENERGY"
         return None
     candidates = {c.candidateKey for c in request.candidates}
     prefs = request.modelContext.get("preferences") or {}

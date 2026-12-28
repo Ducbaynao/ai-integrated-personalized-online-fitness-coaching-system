@@ -1,7 +1,8 @@
 import pytest
 from test_training_v4 import request
-from app.services.workout_v21 import WorkoutCheck
+
 from app.services.training_v4 import decode_timed
+from app.services.workout_v21 import WorkoutCheck
 
 
 @pytest.mark.parametrize("minutes,count", [(30,5),(40,6),(45,6)])
@@ -19,7 +20,7 @@ def test_recovery_slots(monkeypatch,minutes,count):
     raw={"calendar":{day:selected},"start":"06:00","summary":"Recovery"}
     result,_,_=decode_timed(raw,fmt,req.candidates,check_duplicates=True,recovery_count=count)
     rows=result["calendar"][day]
-    assert len(set(x["key"] for x in rows))==count
+    assert len({x["key"] for x in rows})==count
     assert c.check(day,rows) is None
     selected[next(iter(selected))]="-"
     with pytest.raises(ValueError):

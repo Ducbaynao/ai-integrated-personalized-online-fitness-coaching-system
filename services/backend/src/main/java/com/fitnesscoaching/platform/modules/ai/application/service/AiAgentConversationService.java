@@ -1055,6 +1055,7 @@ public class AiAgentConversationService {
                 }
             }
             if (!delegated && (decision5==null || budget.usedModelCalls()==0) && dialogue==null && !resolvedMealFollowUp && draftQuestion==null && !privateMetrics && intent!=null && workflowDraftService!=null && draftInterpreter!=null
+                    && !ACUTE_MEDICAL_RED_FLAG_PATTERN.matcher(trimmed).find()
                     && draftInterpreter.eligible(intent,task) && budget.hasBudgetForModelCall(false)
                     && budget.remainingDeadlineMs()>=500 && hybridPlan==null) {
                 var ids = loadOpenDraftIds(conversationId,actorId);
@@ -1326,7 +1327,7 @@ public class AiAgentConversationService {
                         List.of(),null,buildRouterSteps(budget),"SUCCEEDED");
             }
             boolean scopePending=continuation!=null && "SCOPE".equals(continuation.content());
-            if (continuedDraftOutcome==null && workflowDraftService!=null && input!=null && (scopePending ||
+            if (continuedDraftOutcome==null && workflowDraftService!=null && input!=null && plannerWrites.range() && (scopePending ||
                     intent.action()==PlanIntent.Action.CREATE && intent.domain()==AgentWorkflowRouter.PlanContent.BOTH)) {
                 boolean foodEnabled=mealPlansEnabled;
                 if (scopePending || !foodEnabled || continuation==null && !wording.matches(".*(?:tập và ăn|ăn uống|bữa ăn|thực đơn|dinh dưỡng).*")) {

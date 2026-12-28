@@ -69,6 +69,8 @@ public class WorkflowRangeContextBuilder {
     @org.springframework.beans.factory.annotation.Value("${ai.agent.v4.enabled:false}")
     private boolean v4Enabled;
     private final PlannerActivityQuery plannerActivity;
+    @org.springframework.beans.factory.annotation.Autowired
+    private ObjectProvider<ProgressEngineQuery> progressEngine;
 
 
     public static final String CONSISTENCY_NOTE = "MULTI_SNAPSHOT_READ_NOT_GLOBALLY_ATOMIC";
@@ -190,6 +192,9 @@ public class WorkflowRangeContextBuilder {
 
         TrainingContinuitySection continuity = loadTrainingContinuitySection(
                 actorId, studentId, timezone, asOf, warnings, errors, sourceWatermarks);
+        if (continuity.continuityState() != null) {
+            sourceVersions.put("continuityState", continuity.continuityState());
+        }
         // A saved template has no calendar effects. Resolve conflicts only at application.
         FutureScheduleSection futureSchedule = "PLAN_RANGE_CREATE".equals(purpose)
                 && Boolean.parseBoolean(System.getenv("AI_AGENT_V27_ENABLED"))
@@ -771,10 +776,16 @@ public class WorkflowRangeContextBuilder {
             var days = plannerActivity.days(actorId, studentId, today.minusDays(BOUNDED_HISTORY_DAYS - 1), BOUNDED_HISTORY_DAYS);
             var last = days.stream().filter(PlannerActivityQuery.ActivityDay::confirmed)
                     .map(PlannerActivityQuery.ActivityDay::date).max(LocalDate::compareTo);
+            // Use the same verified state as the transactional acceptance guard.
+            var progress = actorId.equals(studentId) && progressEngine != null ? progressEngine.getIfAvailable() : null;
+            var snapshot = progress == null ? null : progress.query(
+                    actorId, studentId, today.minusDays(27), today, timezone, asOf);
+            String state = snapshot != null && snapshot.continuity() != null && snapshot.continuity().state() != null
+                    ? snapshot.continuity().state().name() : null;
             // A day check-in cannot establish how many individual sessions were completed.
             return new TrainingContinuitySection(
                     last.isPresent() ? SectionAvailability.AVAILABLE : SectionAvailability.UNAVAILABLE,
-                    null, last.map(d -> (int) java.time.temporal.ChronoUnit.DAYS.between(d,today)).orElse(null),
+                    state, last.map(d -> (int) java.time.temporal.ChronoUnit.DAYS.between(d,today)).orElse(null),
                     null, null, 0, days.stream().mapToInt(d -> d.sessions().size()).sum(), 0, 0, null,
                     List.of(), null, last.isPresent() ? "DAY_CHECKIN" : "NO_CONFIRMED_DAY");
         } catch (org.springframework.web.server.ResponseStatusException denied) {

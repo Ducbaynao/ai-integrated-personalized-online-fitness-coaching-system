@@ -1,12 +1,13 @@
 import pytest
 from test_semantic_v7 import request
+
 from app.agent_v2.exercise_v26 import grounded
 from app.agent_v2.patch_render_v6 import render_patch
 
 
 def check(message, **overrides):
     q = request(context="BOTH", message=message, startDate="2026-12-24", durationDays=7)
-    return grounded(q, dict(kind="ADD_SESSION", date="thứ 6", exercise="nhảy dây", sets=None, time="10:00") | overrides)
+    return grounded(q, {"kind": "ADD_SESSION", "date": "thứ 6", "exercise": "nhảy dây", "sets": None, "time": "10:00"} | overrides)
 
 
 def test_separate():
