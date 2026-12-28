@@ -3,9 +3,9 @@ import { validMetricValue } from './bodyMetricData';
 import { inbodyFields, type InbodyField } from './inbodySchema';
 import type { SavedInbodyReport } from '@/services/inbodyReportApi';
 
-export type SavedInbodyData = { name: string; values: Record<string, number | string | null>; sources: { label: string; measuredAt: string; method: string }[] };
+export type SavedInbodyData = { name: string; history?: SavedInbodyReport['history']; values: Record<string, number | string | null>; sources: { label: string; measuredAt: string; method: string }[] };
 // The report API includes these two header fields in addition to the form schema.
-const reportFields: InbodyField[] = [...inbodyFields,
+export const reportFields: InbodyField[] = [...inbodyFields,
   { key: 'weightKg', group: 'meta', label: 'Cân nặng', type: 'number', unit: 'kg', positive: true },
   { key: 'heightCm', group: 'meta', label: 'Chiều cao', type: 'number', unit: 'cm', positive: true },
 ];
@@ -29,7 +29,10 @@ export function savedInbodyData(name: string, rows: Record<string, Measurement |
       }
       sources.push({ label: field.label, measuredAt: report.fields.measuredAt || '', method: 'Phiếu InBody đã xác nhận' });
     }
-    return { name, values, sources };
+    if (!sources.length && report.history.length) {
+      sources.push({label: 'Lịch sử thành phần cơ thể', measuredAt: '', method: 'Phiếu InBody đã xác nhận'});
+    }
+    return { name, values, sources, history: report.history };
   }
   const mapping = [
     ['weightKg', 'WEIGHT', 'KG', 'Cân nặng'], ['heightCm', 'HEIGHT', 'CM', 'Chiều cao'],
@@ -43,6 +46,21 @@ export function savedInbodyData(name: string, rows: Record<string, Measurement |
   }
   return { name, values, sources };
 }
+// Metadata, reference ranges, activity estimates and ratings are not body measurements.
+export function hasExportableMeasurement(data: SavedInbodyData): boolean {
+  if (!data.sources.length) return false;
+  if (reportFields.some(field => {
+    if (field.type !== 'number' || field.group === 'references' || field.group === 'exercise') return false;
+    const value = data.values[field.key];
+    return typeof value === 'number' && Number.isFinite(value) &&
+      !validateInbodyDraft({ [field.key]: String(value) });
+  })) return true;
+  return data.history?.some(({ at, weightKg = '', smmKg = '', pbf = '' }) =>
+    !!(weightKg.trim() || smmKg.trim() || pbf.trim()) &&
+    !historyIssue([{ at, weightKg, smmKg, pbf }])
+  ) ?? false;
+}
+
 type Issue = { group: string; key: string; message: string };
 
 export function validateInbodyDraft(values: Record<string, string>): string | null {
@@ -50,7 +68,7 @@ export function validateInbodyDraft(values: Record<string, string>): string | nu
 }
 
 function fieldIssue(values: Record<string, string>): Issue | null {
-  for (const field of inbodyFields) {
+  for (const field of reportFields) {
     const issue = (message: string) => ({ group: field.group, key: field.key, message });
     const value = values[field.key]?.trim();
     if (!value) continue;
@@ -69,7 +87,7 @@ function fieldIssue(values: Record<string, string>): Issue | null {
 }
 
 export type InbodyHistoryDraft = { at: string; weightKg: string; smmKg: string; pbf: string };
-/** Draft-only history validation; these rows never become saved measurement provenance. */
+/** Report history stays separate from the individual measurement journal. */
 export function validateInbodyHistory(rows: InbodyHistoryDraft[]): string | null {
   return historyIssue(rows)?.message ?? null;
 }
@@ -89,12 +107,12 @@ function historyIssue(rows: InbodyHistoryDraft[]): Issue | null {
   return null;
 }
 
-export function checkInbodyInput(draft: Record<string, string>, history: InbodyHistoryDraft[]) {
-  const issue = fieldIssue(draft) ?? historyIssue(history);
+export function checkInbodyInput(fields: Record<string, string>, history: InbodyHistoryDraft[]): Issue | null {
+  const issue = fieldIssue(fields) ?? historyIssue(history);
   if (issue) return issue;
-  const entered = Object.values(draft).some(value => value.trim()) ||
-    history.some(row => Object.values(row).some(value => value.trim()));
-  return { group: '', key: '', message: entered
-    ? 'Thông tin nhập hợp lệ. Chưa hỗ trợ lưu toàn phiếu.'
-    : 'Hãy nhập thông tin hoặc thêm lần đo để kiểm tra.' };
+  if (!Object.values(fields).some(value => value.trim()) &&
+      !history.some(row => Object.values(row).some(value => value.trim()))) {
+    return { group: '', key: '', message: 'Nhập ít nhất một thông tin trước khi lưu.' };
+  }
+  return null;
 }

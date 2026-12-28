@@ -203,6 +203,7 @@ Milestone M8 / A05 implements administrative account lifecycle governance, role 
 3. **Restoration Safety**:
    - Transitioning an account from `SUSPENDED` back to `ACTIVE` logs a session revocation event (`RESTORE_FRESH_LOGIN_REQUIRED`). No stale token issued prior to the suspension can resurrect or authenticate.
 4. **Concurrency and Serialization**:
+   - After password verification, login updates the active account's last login timestamp before issuing a session. The conditional update holds the row lock until commit, serializing concurrent logins for that account. A failed session write rolls back the timestamp. Each device receives its own refresh token.
    - Administrative actions acquire PostgreSQL row locks (`SELECT id FROM fitness.users WHERE id = :userId FOR NO KEY UPDATE`), preventing race conditions with concurrent refresh token rotation (`SELECT ... FOR SHARE`) or concurrent logins within the tested transactional boundaries.
    - Admin role revocation and suspension/disable checks acquire row locks on `fitness.user_roles WHERE role = 'ADMIN' FOR UPDATE` to serialize concurrent operations affecting administrator quotas.
 5. **Governance Safety Rules**:

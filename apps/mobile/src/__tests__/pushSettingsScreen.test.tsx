@@ -5,7 +5,8 @@ import PushSettingsScreen from '@/features/chat/PushSettingsScreen';
 import { useAuth } from '@/features/auth/AuthContext';
 import { pushApi, reminderApi } from '@/services/pushApi';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn() }) }));
+const mockReplace = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ canGoBack: () => false, replace: mockReplace }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/workout-schedule-proposals/proposalTime', () => ({
   proposalTimezones: () => ['Asia/Ho_Chi_Minh'],
@@ -21,7 +22,7 @@ describe('B08 push settings screen', () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { id: 'student-1' }, activeCapability: 'STUDENT' });
     (pushApi.list as jest.Mock).mockResolvedValue([]);
     (reminderApi.list as jest.Mock).mockResolvedValue([]);
-    (reminderApi.set as jest.Mock).mockResolvedValue({ type: 'APPOINTMENT_REMINDER', enabled: true });
+    (reminderApi.set as jest.Mock).mockResolvedValue({ type: 'WORKOUT_REMINDER', enabled: true });
     (pushApi.set as jest.Mock).mockResolvedValue({ eventType: 'CHAT', enabled: true });
     const cache = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 }, mutations: { gcTime: 0 } } });
     let tree!: renderer.ReactTestRenderer;
@@ -29,21 +30,22 @@ describe('B08 push settings screen', () => {
       tree = renderer.create(<QueryClientProvider client={cache}><PushSettingsScreen /></QueryClientProvider>);
     });
     await renderer.act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
-    expect(JSON.stringify(tree.toJSON())).toContain('Đang tắt');
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Lịch hẹn');
     await renderer.act(async () => {
-      tree.root.findByProps({ accessibilityLabel: 'Bật nhắc lịch hẹn trong ứng dụng' }).props.onPress();
-      await new Promise(resolve => setTimeout(resolve, 20));
+      tree.root.findByProps({accessibilityLabel:'Nhắc buổi tập trong ứng dụng'}).props.onValueChange(true);
+      await new Promise(resolve=>setTimeout(resolve,20));
     });
-    expect(reminderApi.set).toHaveBeenCalledWith('APPOINTMENT_REMINDER', true);
+    expect(reminderApi.set).toHaveBeenCalledWith('WORKOUT_REMINDER',true);
+    renderer.act(()=>tree.root.findByProps({testID:'push-target-category-CHAT'}).props.onPress());
     expect(pushApi.set).not.toHaveBeenCalled();
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Bật thông báo đẩy Tin nhắn' }).props.onPress());
-    expect(pushApi.set).not.toHaveBeenCalled();
-    renderer.act(() => tree.root.findByProps({ testID: 'push-confirm-timezone-button' }).props.onPress());
-    expect(JSON.stringify(tree.toJSON())).toContain('Đã xác nhận Giờ Việt Nam');
-    expect(tree.root.findAllByProps({ accessibilityLabel: 'Tìm múi giờ IANA' })).toHaveLength(0);
-    expect(pushApi.set).not.toHaveBeenCalled();
-    await cache.cancelQueries();
-    renderer.act(() => tree.unmount());
+    await renderer.act(async()=>{
+      await tree.root.findByProps({testID:'push-confirm-timezone-button'}).props.onPress();
+      await new Promise(resolve=>setTimeout(resolve,20));
+    });
+    expect(pushApi.set).toHaveBeenCalledWith('CHAT',expect.objectContaining({enabled:true,timezone:expect.any(String)}));
+    renderer.act(() => tree.root.findByProps({accessibilityLabel:'Quay lại cài đặt'}).props.onPress());
+    expect(mockReplace).toHaveBeenCalledWith('/settings');
+    renderer.act(()=>tree.unmount());
     cache.clear();
   });
 });

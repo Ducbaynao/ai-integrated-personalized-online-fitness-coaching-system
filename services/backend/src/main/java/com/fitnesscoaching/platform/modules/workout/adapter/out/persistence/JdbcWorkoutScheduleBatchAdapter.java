@@ -46,21 +46,21 @@ public class JdbcWorkoutScheduleBatchAdapter implements WorkoutScheduleBatchPers
     @Override public boolean hasScheduledUnknownEnd(UUID studentId) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM fitness.planned_workouts
-                WHERE student_id=? AND status='SCHEDULED' AND planned_end_at IS NULL)
+                WHERE student_id=? AND planner_replaced_at IS NULL AND status='SCHEDULED' AND planned_end_at IS NULL)
                 """, Boolean.class, studentId));
     }
 
     @Override public boolean hasSourceInstant(UUID studentId, UUID sessionId, Instant start) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM fitness.planned_workouts
-                WHERE student_id=? AND workout_plan_session_id=? AND planned_start_at=?)
+                WHERE student_id=? AND planner_replaced_at IS NULL AND workout_plan_session_id=? AND planned_start_at=?)
                 """, Boolean.class, studentId, sessionId, ts(start)));
     }
 
     @Override public boolean hasScheduledOverlap(UUID studentId, Instant start, Instant end) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM fitness.planned_workouts
-                WHERE student_id=? AND status='SCHEDULED' AND planned_end_at IS NOT NULL
+                WHERE student_id=? AND planner_replaced_at IS NULL AND status='SCHEDULED' AND planned_end_at IS NOT NULL
                   AND planned_start_at<? AND planned_end_at>?)
                 """, Boolean.class, studentId, ts(end), ts(start)));
     }

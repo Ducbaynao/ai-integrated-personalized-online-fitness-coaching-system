@@ -84,6 +84,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "account.erasure.request-enabled=true",
         "ai.workflow.dated-planner-enabled=true",
         "ai.workflow.plan-range-generate-enabled=true",
+        "ai.agent.v4.enabled=true",
         "app.scheduling.enabled=false"
 })
 class AiWorkflowCommandIntegrationTest {
@@ -237,6 +238,76 @@ class AiWorkflowCommandIntegrationTest {
                 Map.of(),
                 null
         ));
+    }
+
+    @Test
+    void v4ChatCommandsRequirePendingTurnAndRunningRunButCompletedReceiptsRemainReplayable() {
+        UUID actor = createStudent("wf-v4-run@fit.local");
+        createSelfDirectedPeriod(actor);
+        UUID conv = conversationService.createConversation(actor, "STUDENT", actor, "V4 command").conversationId();
+        var draft = createPlanPatchDraft(actor, conv, "v4-run-draft");
+        for (int index = 1; index <= 3; index++) {
+            UUID turn = UUID.randomUUID();
+            AiRun run = aiRunUseCase.createF01Run(actor, new CreateF01AiRunCommand(
+                    "Update draft", "vi", null, UUID.randomUUID(), actor, false));
+            aiRunUseCase.transitionRunStatus(run.id(), AiRunStatus.QUEUED, AiRunStatus.RUNNING, Instant.now(), null);
+            String key = index == 3 ? null : "operation-" + index;
+            jdbcTemplate.update("""
+                    INSERT INTO fitness.ai_conversation_turns
+                        (id,conversation_id,turn_index,operation_key,ai_run_id,user_message,status)
+                    VALUES (?,?,?,?,?,'Update draft',?)
+                    """, turn, conv, index, key, run.id(), index == 1 ? "CANCELLED" : "PENDING");
+            if (index == 2) aiRunRepository.transitionStatus(
+                    run.id(), AiRunStatus.RUNNING, AiRunStatus.CANCELLED, null, Instant.now());
+            var request = new PatchWorkflowDraftRequest(1, "chat:" + (key == null ? turn : key),
+                    "EDIT", Map.of("targetDayKey", "9"));
+            if (index < 3) {
+                assertThatThrownBy(() -> commandService.patchDraft(actor, draft.draftId(), request))
+                        .isInstanceOf(AiWorkflowException.class)
+                        .extracting("errorCode").isEqualTo("WF_LATE_COMPLETION_DISCARDED");
+                assertThat(draftService.getDraft(actor, draft.draftId(), null).revision()).isEqualTo(1);
+            } else {
+                assertThat(commandService.patchDraft(actor, draft.draftId(), request).revision()).isEqualTo(2);
+                assertThat(jdbcTemplate.queryForObject("""
+                        SELECT ai_run_id FROM fitness.ai_workflow_command_receipts
+                        WHERE actor_id = ? AND command_key = ?
+                        """, UUID.class, actor, request.commandKey())).isEqualTo(run.id());
+                jdbcTemplate.update("UPDATE fitness.ai_conversation_turns SET status='SUCCEEDED' WHERE id=?", turn);
+                assertThat(commandService.patchDraft(actor, draft.draftId(), request).revision()).isEqualTo(2);
+            }
+        }
+    }
+
+    @Test
+    void v4QuickTimeBatchRollsBackInvalidLastItemAndCommitsOneRevision() {
+        UUID actor = createStudent("wf-v4-batch@fit.local");
+        createSelfDirectedPeriod(actor);
+        UUID conv = conversationService.createConversation(actor, "STUDENT", actor, "V4 batch").conversationId();
+        Instant now = Instant.now();
+        LocalDate start = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).plusDays(1);
+        var time = new AgentTimeContext(now, "Asia/Ho_Chi_Minh", start.minusDays(1),
+                start.minusDays(1).getDayOfWeek().name(), now);
+        var period = new AgentResolvedPeriod(AgentResolvedPeriod.Status.RESOLVED, start, start.plusDays(2),
+                start.plusDays(1), 2, false, "2 days", "RANGE", null, null, List.of());
+        var days = Map.of(start.toString(), Map.of("date", start.toString(), "exercises", List.of(Map.of("itemId", "a"))),
+                start.plusDays(1).toString(), Map.of("date", start.plusDays(1).toString(), "exercises", List.of(Map.of("itemId", "b"))));
+        var draft = draftService.createDraft(actor, new CreateWorkflowDraftCommand(conv, WorkflowType.PLAN_RANGE_CREATE,
+                WorkflowDraftStatus.DRAFT_READY, "v4-time", null, null, time, period, Map.of(),
+                Map.of("days", days), "Two days", List.of(), null, List.of(), Map.of(), null));
+        java.util.function.BiFunction<LocalDate, String, Map<String, Object>> edit = (date, id) -> Map.of(
+                "date", date.toString(), "exerciseOps", List.of(Map.of("op", "UPDATE_ITEM", "itemId", id, "time", "07:00")));
+        var first = edit.apply(start, "a");
+        var bad = new PatchWorkflowDraftRequest(1, "batch-invalid", "EDIT_PLAN_RANGE_DAY", Map.of(
+                "rangeDayUpdates", List.of(first, edit.apply(start.plusDays(1), "unknown"))));
+        assertThatThrownBy(() -> commandService.patchDraft(actor, draft.draftId(), bad)).isInstanceOf(AiWorkflowException.class);
+        assertThat(draftService.getDraft(actor, draft.draftId(), null).revision()).isEqualTo(1);
+        var valid = new PatchWorkflowDraftRequest(1, "batch-valid", "EDIT_PLAN_RANGE_DAY", Map.of(
+                "rangeDayUpdates", List.of(first, edit.apply(start.plusDays(1), "b"))));
+        var changed = commandService.patchDraft(actor, draft.draftId(), valid);
+        assertThat(changed.revision()).isEqualTo(2);
+        assertThat(changed.status()).isEqualTo(WorkflowDraftStatus.NEEDS_INPUT);
+        assertThat(changed.payload().get("days").toString()).contains("time=07:00");
+        assertThat(commandService.patchDraft(actor, draft.draftId(), valid).revision()).isEqualTo(2);
     }
 
     @Test

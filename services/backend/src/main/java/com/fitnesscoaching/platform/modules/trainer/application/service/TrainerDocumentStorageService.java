@@ -16,6 +16,10 @@ import java.util.function.Supplier;
 /** Compatibility facade; all binary storage and scanning use the shared implementation. */
 @Service
 public class TrainerDocumentStorageService extends BinaryMediaStorage {
+    static boolean isCertificateType(String type) {
+        return "application/pdf".equals(type) || "image/jpeg".equals(type) || "image/png".equals(type);
+    }
+
     public static final int MIN_IDENTITY_IMAGE_DIM = 200;
     public record ImageDimensions(int width, int height) {}
     @Autowired

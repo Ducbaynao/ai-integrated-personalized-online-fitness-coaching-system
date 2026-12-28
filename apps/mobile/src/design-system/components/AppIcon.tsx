@@ -1,10 +1,29 @@
+import { useAppearance } from '@/design-system/appearance';
+import { nightColor } from '@/design-system/nightPalette';
+import { View } from '@/design-system/surfaces';
 import React from 'react';
-import { View } from 'react-native';
+
 import { SymbolView } from 'expo-symbols';
 import { iconSize } from '../tokens/spacing';
 import { colors } from '../tokens/colors';
 
 const symbols = {
+  coachAward: { ios: 'medal', android: 'workspace_premium', web: 'workspace_premium' },
+  sun: { ios:'sun.max', android:'light_mode', web:'light_mode' },
+  moon: { ios:'moon.stars', android:'dark_mode', web:'dark_mode' },
+  device: { ios:'iphone', android:'smartphone', web:'smartphone' },
+  appearanceSettings: { ios:'gearshape', android:'settings', web:'settings' },
+  copy: { ios: 'doc.on.doc', android: 'content_copy', web: 'content_copy' },
+  dislike: { ios: 'hand.thumbsdown', android: 'thumb_down', web: 'thumb_down' },
+  stop: { ios: 'stop.fill', android: 'stop', web: 'stop' },
+  share: { ios: 'square.and.arrow.up', android: 'share', web: 'share' },
+  sparkles: { ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' },
+  settings: {ios:'gearshape', android:'settings', web:'settings'},
+  plannerLock: {ios:'lock.fill', android:'lock', web:'lock'},
+  bookmark: {ios:'bookmark', android:'bookmark', web:'bookmark'},
+  inbox: {ios:'tray', android:'move_to_inbox', web:'move_to_inbox'},
+  plane: {ios:'paperplane', android:'send', web:'send'},
+  tick: {ios:'checkmark', android:'check', web:'check'},
   filter: { ios: 'slider.horizontal.3', android: 'tune', web: 'tune' },
   more: { ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' },
   menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
@@ -20,6 +39,8 @@ const symbols = {
   search: { ios: 'magnifyingglass', android: 'search', web: 'search' },
   up: { ios: 'arrow.up', android: 'arrow_upward', web: 'arrow_upward' },
   down: { ios: 'arrow.down', android: 'arrow_downward', web: 'arrow_downward' },
+  unfriend: { ios:'person.badge.minus', android:'person_remove', web:'person_remove' },
+  block: { ios:'nosign', android:'block', web:'block' },
   trash: { ios: 'trash', android: 'delete', web: 'delete' },
   calendar: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
   calendarAdd: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },
@@ -32,6 +53,9 @@ const symbols = {
   plus: { ios: 'plus', android: 'add', web: 'add' },
   info: { ios: 'info.circle', android: 'info', web: 'info' },
   error: { ios: 'exclamationmark.circle', android: 'error_outline', web: 'error_outline' },
+  morning: { ios: 'sunrise', android: 'wb_twilight', web: 'wb_twilight' },
+  daylight: { ios: 'sun.max', android: 'light_mode', web: 'light_mode' },
+  evening: { ios: 'moon', android: 'dark_mode', web: 'dark_mode' },
   history: { ios: 'clock.arrow.circlepath', android: 'history', web: 'history' },
   shield: { ios: 'checkmark.shield', android: 'verified_user', web: 'verified_user' },
   pause: { ios: 'pause', android: 'pause', web: 'pause' },
@@ -65,6 +89,8 @@ export type AppIconName = keyof typeof symbols;
 
 /** Decorative icon. The containing action supplies its accessible text. */
 export function AppIcon({ name, color, size = iconSize.medium }: { name: AppIconName; color: string; size?: number }) {
+  const { dark } = useAppearance();
+  if (dark) color = nightColor(color);
   return (
     <View accessible={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ pointerEvents: 'none' }}>
       {name === 'calendarAdd' ? <View style={{ width: size, height: size }}>

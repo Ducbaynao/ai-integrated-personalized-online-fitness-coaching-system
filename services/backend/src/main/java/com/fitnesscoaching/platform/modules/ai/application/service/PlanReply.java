@@ -13,14 +13,20 @@ record PlanReply(PlanTime time, Map<String,Object> values, String question, bool
             "máy cáp","CABLE_MACHINE","ghế tập","BENCH","máy tập","MACHINE","machine","MACHINE");
     static final Set<String> CHAT_FIELDS=Set.of("temporaryGoal","trainingLocation","dumbbellQuantity","weightPerDumbbellKg",
             "excludedEquipment","preferredTime","preferredWeekdays","unavailableWeekdays","allergies",
-            "noAllergiesReported","foodRestrictions","dietaryPreferences");
+            "noAllergiesReported","foodRestrictions","dietaryPreferences","availableAllWeek");
     static PlanReply parse(String raw, AgentTimeContext clock, AgentDateResolver resolver) {
         String s=raw.toLowerCase(Locale.ROOT).replaceAll("\\s+"," ").trim().replaceFirst("[.!]+$","");
         var time=PlanTime.parse(s,clock,resolver);
         var values=new LinkedHashMap<>(time.slots());
         String ask=time.question();
-        if (s.contains("giảm cân")) values.put("temporaryGoal","WEIGHT_LOSS");
-        else if (s.contains("tăng cơ")) values.put("temporaryGoal","MUSCLE_GAIN");
+        if (PlanFacts.allWeek(s)) values.put("availableAllWeek",true);
+        if (s.matches(".*(?:muốn tập mỗi ngày|tập đủ cả tuần|tập liên tục cả tuần|tập hằng ngày).*")
+                && !s.matches(".*(?:không|đừng|chưa) (?:muốn |thể |cần )?tập (?:mỗi ngày|đủ cả tuần|liên tục cả tuần|hằng ngày).*")
+                && !values.containsKey("preferredDaysPerWeek")) values.put("preferredDaysPerWeek",7);
+        MealPlanChatPreferences.capture(values,s);
+        String goal=MealPlanChatPreferences.goal(s);
+        if ("Giảm cân".equals(goal)) values.put("temporaryGoal","WEIGHT_LOSS");
+        else if ("Tăng cơ".equals(goal)) values.put("temporaryGoal","MUSCLE_GAIN");
         if (s.matches(".*(?:ở nhà|tại nhà|nhà tôi).*")) values.put("trainingLocation","HOME");
         else if (s.contains("phòng gym")) values.put("trainingLocation","GYM");
         List<String> positive=new ArrayList<>(), negative=new ArrayList<>();
@@ -54,14 +60,21 @@ record PlanReply(PlanTime time, Map<String,Object> values, String question, bool
                 if (!list.contains("DUMBBELL")) list.add("DUMBBELL");
             }
         }
+        if (s.matches(".*(?:gym (?:đầy đủ|đủ đồ|full)|đủ dụng cụ ở gym|đủ thiết bị ở gym).*")
+                && !s.matches(".*(?:không đủ|không có|thiếu|chỉ có).*") && positive.isEmpty())
+            positive.addAll(List.of("DUMBBELL","BARBELL","BENCH","CABLE_MACHINE"));
         if (!Collections.disjoint(negative,positive)) ask="Bạn có thể xác nhận lại dụng cụ đang có không?";
         if (!negative.isEmpty()) values.put("excludedEquipment",negative);
         if (!positive.isEmpty()) values.put("equipment",positive);
         if (s.matches(".*(?:không có (?:dụng cụ|thiết bị)|tay không|bodyweight|trọng lượng cơ thể).*"))
             values.put("bodyweightOnly",true);
+        // At home without weights, offer a plan requiring no equipment unless another
+        // available item is named. A later positive equipment reply replaces this choice.
+        if ("HOME".equals(values.get("trainingLocation")) && positive.isEmpty()
+                && negative.contains("DUMBBELL")) values.put("bodyweightOnly", true);
         if (!positive.isEmpty() && Boolean.TRUE.equals(values.get("bodyweightOnly")))
             ask="Bạn muốn tập với dụng cụ hay chỉ dùng trọng lượng cơ thể?";
-        if (s.matches(".*(?:không (?:có )?hạn chế|không chấn thương).*")) values.put("noLimitations",true);
+        if (s.matches(".*(?:không (?:có )?hạn chế|không (?:bị |có )?chấn thương).*") && !s.contains("không chắc")) values.put("noLimitations",true);
         if (s.contains("đau đầu gối") && !s.contains("không đau")) {
             values.put("limitations",List.of(s.contains("squat")?"Đau đầu gối khi squat":"Đau đầu gối"));
         }
@@ -85,6 +98,15 @@ record PlanReply(PlanTime time, Map<String,Object> values, String question, bool
         var merged=new LinkedHashMap<>(previous);
         if (patch.containsKey("dumbbellQuantity")) merged.remove("weightPerDumbbellKg");
         merged.putAll(patch);
+        if (patch.get("dietaryPreferences") instanceof List<?> incoming) {
+            // A corrected goal (e.g. maintain weight) may not have a legacy workout enum.
+            if (!patch.containsKey("temporaryGoal") && incoming.stream().anyMatch(item ->
+                    item instanceof String text && text.equalsIgnoreCase(MealPlanChatPreferences.goal(text))))
+                merged.remove("temporaryGoal");
+            merged.remove("dietaryPreferences");
+            if (previous.containsKey("dietaryPreferences")) merged.put("dietaryPreferences",previous.get("dietaryPreferences"));
+            for (Object item:incoming) if (item instanceof String text) MealPlanChatPreferences.remember(merged,text);
+        }
         PlanSchedule.merge(previous,patch,merged);
         for (String key:List.of("equipment","excludedEquipment","limitations","allergies","foodRestrictions")) {
             if (patch.get(key) instanceof List<?> incoming) {

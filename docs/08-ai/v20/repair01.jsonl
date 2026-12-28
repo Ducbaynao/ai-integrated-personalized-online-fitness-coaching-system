@@ -1,0 +1,3 @@
+{"fault": "quote", "providerReplies": 2, "model": "gpt-4o-mini-2024-07-18", "feedbackSent": true, "calls": 2, "mode": "REJECTED", "stop": "ATTEMPT_LIMIT", "failures": ["UNGROUNDED_FACT", "INVALID_INTENT"], "intent": null, "goal": null, "ok": false}
+{"fault": "contradiction", "providerReplies": 2, "model": "gpt-4o-mini-2024-07-18", "feedbackSent": true, "calls": 2, "mode": "REJECTED", "stop": "ATTEMPT_LIMIT", "failures": ["FACT_CONTRADICTION", "INVALID_INTENT"], "intent": null, "goal": null, "ok": false}
+{"fault": "repeat", "providerReplies": 2, "model": "gpt-4o-mini-2024-07-18", "feedbackSent": true, "calls": 2, "mode": "REJECTED", "stop": "REPEATED_FAILURE", "failures": ["UNGROUNDED_FACT", "UNGROUNDED_FACT"], "intent": null, "goal": null, "ok": true}

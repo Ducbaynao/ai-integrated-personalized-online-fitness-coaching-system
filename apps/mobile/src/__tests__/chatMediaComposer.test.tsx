@@ -398,7 +398,7 @@ it("plus and emoji trays have no X button, keep plus icon, and switch/close clea
   await pressTestID("chat-plus-button");
   expect(byTestID("chat-plus-tray")).toBeTruthy();
 
-  await pressTestID("chat-album-button");
+  await pressTestID("plus-tile-photo");
   expect(allByTestID("chat-plus-tray")).toHaveLength(0);
   expect(byTestID("inline-photo-picker")).toBeTruthy();
   await pressTestID("photo-grid-item-a1");

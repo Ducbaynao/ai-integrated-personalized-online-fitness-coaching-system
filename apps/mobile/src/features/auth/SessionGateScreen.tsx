@@ -1,6 +1,7 @@
+import { ActivityIndicator, Pressable, Text, View } from '@/design-system/surfaces';
 import { fontFamily } from '@/design-system/tokens/typography';
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';

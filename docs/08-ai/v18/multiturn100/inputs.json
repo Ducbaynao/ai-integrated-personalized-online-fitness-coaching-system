@@ -1,0 +1,1112 @@
+[
+  {
+    "id": "m101",
+    "group": "meal",
+    "messages": [
+      "Lên giúp mình thực đơn 7 ngày từ 01/03/2027 cho nhân viên thư viện, thích món Việt, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 01/03/2027 sang 07:05",
+      "Bữa đó đổi lại thành 08:10",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m102",
+    "group": "meal",
+    "messages": [
+      "Soạn thực đơn 8 ngày từ 02/03/2027 cho sinh viên học ca chiều, thích món Việt, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 04/03/2027 sang 12:10",
+      "Bữa đó đổi lại thành 13:15",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m103",
+    "group": "meal",
+    "messages": [
+      "Xếp giúp tôi thực đơn 9 ngày từ 03/03/2027 cho người làm việc từ xa, thích món Việt, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 07/03/2027 sang 19:15",
+      "Bữa đó đổi lại thành 20:20",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m104",
+    "group": "meal",
+    "messages": [
+      "Tạo thực đơn 10 ngày từ 04/03/2027 cho người mới tập, thích món Việt, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 04/03/2027 sang 07:20",
+      "Bữa đó đổi lại thành 08:25",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m105",
+    "group": "meal",
+    "messages": [
+      "Mình cần thực đơn 11 ngày từ 05/03/2027 cho người đi công tác, thích món Việt, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 07/03/2027 sang 12:25",
+      "Bữa đó đổi lại thành 13:30",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m106",
+    "group": "meal",
+    "messages": [
+      "Lập thực đơn 12 ngày từ 06/03/2027 cho người ở căn hộ nhỏ, thích món Việt, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 10/03/2027 sang 19:30",
+      "Bữa đó đổi lại thành 20:35",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m107",
+    "group": "meal",
+    "messages": [
+      "Cho mình thực đơn 7 ngày từ 07/03/2027 cho người tập cuối giờ làm, thích món Việt, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 07/03/2027 sang 07:35",
+      "Bữa đó đổi lại thành 08:40",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m108",
+    "group": "meal",
+    "messages": [
+      "Mình muốn có thực đơn 8 ngày từ 08/03/2027 cho người làm ca sáng, thích món Việt, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 10/03/2027 sang 12:40",
+      "Bữa đó đổi lại thành 13:45",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m109",
+    "group": "meal",
+    "messages": [
+      "Giúp tôi soạn thực đơn 9 ngày từ 09/03/2027 cho người vừa trở lại tập, thích món Việt, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 13/03/2027 sang 19:45",
+      "Bữa đó đổi lại thành 20:50",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m110",
+    "group": "meal",
+    "messages": [
+      "Thiết kế thực đơn 10 ngày từ 10/03/2027 cho người có lịch học dày, thích món Việt, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 10/03/2027 sang 07:50",
+      "Bữa đó đổi lại thành 08:55",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m111",
+    "group": "workout-show",
+    "messages": [
+      "Lên giúp mình lịch tập 11 ngày từ 11/03/2027 cho sinh viên học ca chiều, thường bận trưa, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:00",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:05 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m112",
+    "group": "workout-show",
+    "messages": [
+      "Soạn lịch tập 12 ngày từ 12/03/2027 cho người làm việc từ xa, thường bận trưa, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 2 thành 15:05",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:10 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m113",
+    "group": "workout-show",
+    "messages": [
+      "Xếp giúp tôi lịch tập 7 ngày từ 13/03/2027 cho người mới tập, thường bận trưa, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 3 thành 15:10",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:15 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m114",
+    "group": "workout-show",
+    "messages": [
+      "Tạo lịch tập 8 ngày từ 14/03/2027 cho người đi công tác, thường bận trưa, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:15",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:20 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m115",
+    "group": "workout-show",
+    "messages": [
+      "Mình cần lịch tập 9 ngày từ 15/03/2027 cho người ở căn hộ nhỏ, thường bận trưa, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 2 thành 15:20",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:25 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m116",
+    "group": "workout-show",
+    "messages": [
+      "Lập lịch tập 10 ngày từ 16/03/2027 cho người tập cuối giờ làm, thường bận trưa, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 3 thành 15:25",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:30 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m117",
+    "group": "workout-show",
+    "messages": [
+      "Cho mình lịch tập 11 ngày từ 17/03/2027 cho người làm ca sáng, thường bận trưa, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:30",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:35 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m118",
+    "group": "workout-show",
+    "messages": [
+      "Mình muốn có lịch tập 12 ngày từ 18/03/2027 cho người vừa trở lại tập, thường bận trưa, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 2 thành 15:35",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:40 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m119",
+    "group": "workout-show",
+    "messages": [
+      "Giúp tôi soạn lịch tập 7 ngày từ 19/03/2027 cho người có lịch học dày, thường bận trưa, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 3 thành 15:40",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:45 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m120",
+    "group": "workout-show",
+    "messages": [
+      "Thiết kế lịch tập 8 ngày từ 20/03/2027 cho nhân viên thư viện, thường bận trưa, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:45",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi ấy chuyển qua 17:50 nhé",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m121",
+    "group": "cross",
+    "messages": [
+      "Lên giúp mình lịch tập và thực đơn 9 ngày từ 21/03/2027 cho người làm việc từ xa, hay di chuyển, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:00",
+      "Chuyển bữa tối hôm đó sang 19:05",
+      "Đổi bữa ấy đến 20:10",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m122",
+    "group": "cross",
+    "messages": [
+      "Soạn lịch tập và thực đơn 10 ngày từ 22/03/2027 cho người mới tập, hay di chuyển, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:05",
+      "Chuyển bữa sáng hôm đó sang 07:10",
+      "Đổi bữa ấy đến 08:15",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m123",
+    "group": "cross",
+    "messages": [
+      "Xếp giúp tôi lịch tập và thực đơn 11 ngày từ 23/03/2027 cho người đi công tác, hay di chuyển, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:10",
+      "Chuyển bữa trưa hôm đó sang 12:15",
+      "Đổi bữa ấy đến 13:20",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m124",
+    "group": "cross",
+    "messages": [
+      "Tạo lịch tập và thực đơn 12 ngày từ 24/03/2027 cho người ở căn hộ nhỏ, hay di chuyển, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:15",
+      "Chuyển bữa tối hôm đó sang 19:20",
+      "Đổi bữa ấy đến 20:25",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m125",
+    "group": "cross",
+    "messages": [
+      "Mình cần lịch tập và thực đơn 7 ngày từ 25/03/2027 cho người tập cuối giờ làm, hay di chuyển, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:20",
+      "Chuyển bữa sáng hôm đó sang 07:25",
+      "Đổi bữa ấy đến 08:30",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m126",
+    "group": "cross",
+    "messages": [
+      "Lập lịch tập và thực đơn 8 ngày từ 26/03/2027 cho người làm ca sáng, hay di chuyển, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:25",
+      "Chuyển bữa trưa hôm đó sang 12:30",
+      "Đổi bữa ấy đến 13:35",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m127",
+    "group": "cross",
+    "messages": [
+      "Cho mình lịch tập và thực đơn 9 ngày từ 27/03/2027 cho người vừa trở lại tập, hay di chuyển, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:30",
+      "Chuyển bữa tối hôm đó sang 19:35",
+      "Đổi bữa ấy đến 20:40",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m128",
+    "group": "cross",
+    "messages": [
+      "Mình muốn có lịch tập và thực đơn 10 ngày từ 28/03/2027 cho người có lịch học dày, hay di chuyển, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:35",
+      "Chuyển bữa sáng hôm đó sang 07:40",
+      "Đổi bữa ấy đến 08:45",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m129",
+    "group": "cross",
+    "messages": [
+      "Giúp tôi soạn lịch tập và thực đơn 11 ngày từ 29/03/2027 cho nhân viên thư viện, hay di chuyển, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:40",
+      "Chuyển bữa trưa hôm đó sang 12:45",
+      "Đổi bữa ấy đến 13:50",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m130",
+    "group": "cross",
+    "messages": [
+      "Thiết kế lịch tập và thực đơn 12 ngày từ 30/03/2027 cho sinh viên học ca chiều, hay di chuyển, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:45",
+      "Chuyển bữa tối hôm đó sang 19:50",
+      "Đổi bữa ấy đến 20:55",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m131",
+    "group": "undo-date",
+    "messages": [
+      "Lên giúp mình lịch tập và thực đơn 7 ngày từ 31/03/2027 cho người mới tập, đang nghỉ hè, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:00",
+      "Đổi buổi đó sang 17:05",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa sáng hôm đó sang 07:05"
+    ]
+  },
+  {
+    "id": "m132",
+    "group": "undo-date",
+    "messages": [
+      "Soạn lịch tập và thực đơn 8 ngày từ 01/04/2027 cho người đi công tác, đang nghỉ hè, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:05",
+      "Đổi buổi đó sang 17:10",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa trưa hôm đó sang 12:10"
+    ]
+  },
+  {
+    "id": "m133",
+    "group": "undo-date",
+    "messages": [
+      "Xếp giúp tôi lịch tập và thực đơn 9 ngày từ 02/04/2027 cho người ở căn hộ nhỏ, đang nghỉ hè, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:10",
+      "Đổi buổi đó sang 17:15",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa tối hôm đó sang 19:15"
+    ]
+  },
+  {
+    "id": "m134",
+    "group": "undo-date",
+    "messages": [
+      "Tạo lịch tập và thực đơn 10 ngày từ 03/04/2027 cho người tập cuối giờ làm, đang nghỉ hè, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:15",
+      "Đổi buổi đó sang 17:20",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa sáng hôm đó sang 07:20"
+    ]
+  },
+  {
+    "id": "m135",
+    "group": "undo-date",
+    "messages": [
+      "Mình cần lịch tập và thực đơn 11 ngày từ 04/04/2027 cho người làm ca sáng, đang nghỉ hè, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:20",
+      "Đổi buổi đó sang 17:25",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa trưa hôm đó sang 12:25"
+    ]
+  },
+  {
+    "id": "m136",
+    "group": "undo-date",
+    "messages": [
+      "Lập lịch tập và thực đơn 12 ngày từ 05/04/2027 cho người vừa trở lại tập, đang nghỉ hè, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:25",
+      "Đổi buổi đó sang 17:30",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa tối hôm đó sang 19:30"
+    ]
+  },
+  {
+    "id": "m137",
+    "group": "undo-date",
+    "messages": [
+      "Cho mình lịch tập và thực đơn 7 ngày từ 06/04/2027 cho người có lịch học dày, đang nghỉ hè, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:30",
+      "Đổi buổi đó sang 17:35",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa sáng hôm đó sang 07:35"
+    ]
+  },
+  {
+    "id": "m138",
+    "group": "undo-date",
+    "messages": [
+      "Mình muốn có lịch tập và thực đơn 8 ngày từ 07/04/2027 cho nhân viên thư viện, đang nghỉ hè, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:35",
+      "Đổi buổi đó sang 17:40",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa trưa hôm đó sang 12:40"
+    ]
+  },
+  {
+    "id": "m139",
+    "group": "undo-date",
+    "messages": [
+      "Giúp tôi soạn lịch tập và thực đơn 9 ngày từ 08/04/2027 cho sinh viên học ca chiều, đang nghỉ hè, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:40",
+      "Đổi buổi đó sang 17:45",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa tối hôm đó sang 19:45"
+    ]
+  },
+  {
+    "id": "m140",
+    "group": "undo-date",
+    "messages": [
+      "Thiết kế lịch tập và thực đơn 10 ngày từ 09/04/2027 cho người làm việc từ xa, đang nghỉ hè, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:45",
+      "Đổi buổi đó sang 17:50",
+      "Hoàn tác thao tác vừa rồi",
+      "Chuyển bữa sáng hôm đó sang 07:50"
+    ]
+  },
+  {
+    "id": "m141",
+    "group": "meal-show",
+    "messages": [
+      "Lên giúp mình thực đơn 11 ngày từ 10/04/2027 cho người đi công tác, thích món hấp, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 10/04/2027 sang 12:05",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 13:10 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m142",
+    "group": "meal-show",
+    "messages": [
+      "Soạn thực đơn 12 ngày từ 11/04/2027 cho người ở căn hộ nhỏ, thích món hấp, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 13/04/2027 sang 19:10",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 20:15 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m143",
+    "group": "meal-show",
+    "messages": [
+      "Xếp giúp tôi thực đơn 7 ngày từ 12/04/2027 cho người tập cuối giờ làm, thích món hấp, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 16/04/2027 sang 07:15",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 08:20 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m144",
+    "group": "meal-show",
+    "messages": [
+      "Tạo thực đơn 8 ngày từ 13/04/2027 cho người làm ca sáng, thích món hấp, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 13/04/2027 sang 12:20",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 13:25 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m145",
+    "group": "meal-show",
+    "messages": [
+      "Mình cần thực đơn 9 ngày từ 14/04/2027 cho người vừa trở lại tập, thích món hấp, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 16/04/2027 sang 19:25",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 20:30 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m146",
+    "group": "meal-show",
+    "messages": [
+      "Lập thực đơn 10 ngày từ 15/04/2027 cho người có lịch học dày, thích món hấp, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 19/04/2027 sang 07:30",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 08:35 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m147",
+    "group": "meal-show",
+    "messages": [
+      "Cho mình thực đơn 11 ngày từ 16/04/2027 cho nhân viên thư viện, thích món hấp, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 16/04/2027 sang 12:35",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 13:40 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m148",
+    "group": "meal-show",
+    "messages": [
+      "Mình muốn có thực đơn 12 ngày từ 17/04/2027 cho sinh viên học ca chiều, thích món hấp, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 19/04/2027 sang 19:40",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 20:45 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m149",
+    "group": "meal-show",
+    "messages": [
+      "Giúp tôi soạn thực đơn 7 ngày từ 18/04/2027 cho người làm việc từ xa, thích món hấp, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 22/04/2027 sang 07:45",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 08:50 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m150",
+    "group": "meal-show",
+    "messages": [
+      "Thiết kế thực đơn 8 ngày từ 19/04/2027 cho người mới tập, thích món hấp, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 19/04/2027 sang 12:50",
+      "Cho mình xem lại bản nháp nhé",
+      "Bữa đó cho mình dời sang 13:55 nhé",
+      "Cho mình xem lại bản nháp nhé"
+    ]
+  },
+  {
+    "id": "m151",
+    "group": "negative",
+    "messages": [
+      "Lên giúp mình lịch tập 9 ngày từ 20/04/2027 cho người ở căn hộ nhỏ, thích tập nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:00",
+      "Đừng chuyển buổi đó sang 17:05",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 20/04/2027 qua 17:05"
+    ]
+  },
+  {
+    "id": "m152",
+    "group": "negative",
+    "messages": [
+      "Soạn lịch tập 10 ngày từ 21/04/2027 cho người tập cuối giờ làm, thích tập nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 2 thành 15:05",
+      "Đừng chuyển buổi đó sang 17:10",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 23/04/2027 qua 17:10"
+    ]
+  },
+  {
+    "id": "m153",
+    "group": "negative",
+    "messages": [
+      "Xếp giúp tôi lịch tập 11 ngày từ 22/04/2027 cho người làm ca sáng, thích tập nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 3 thành 15:10",
+      "Đừng chuyển buổi đó sang 17:15",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 26/04/2027 qua 17:15"
+    ]
+  },
+  {
+    "id": "m154",
+    "group": "negative",
+    "messages": [
+      "Tạo lịch tập 12 ngày từ 23/04/2027 cho người vừa trở lại tập, thích tập nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:15",
+      "Đừng chuyển buổi đó sang 17:20",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 23/04/2027 qua 17:20"
+    ]
+  },
+  {
+    "id": "m155",
+    "group": "negative",
+    "messages": [
+      "Mình cần lịch tập 7 ngày từ 24/04/2027 cho người có lịch học dày, thích tập nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 2 thành 15:20",
+      "Đừng chuyển buổi đó sang 17:25",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 26/04/2027 qua 17:25"
+    ]
+  },
+  {
+    "id": "m156",
+    "group": "negative",
+    "messages": [
+      "Lập lịch tập 8 ngày từ 25/04/2027 cho nhân viên thư viện, thích tập nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 3 thành 15:25",
+      "Đừng chuyển buổi đó sang 17:30",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 29/04/2027 qua 17:30"
+    ]
+  },
+  {
+    "id": "m157",
+    "group": "negative",
+    "messages": [
+      "Cho mình lịch tập 9 ngày từ 26/04/2027 cho sinh viên học ca chiều, thích tập nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:30",
+      "Đừng chuyển buổi đó sang 17:35",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 26/04/2027 qua 17:35"
+    ]
+  },
+  {
+    "id": "m158",
+    "group": "negative",
+    "messages": [
+      "Mình muốn có lịch tập 10 ngày từ 27/04/2027 cho người làm việc từ xa, thích tập nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 2 thành 15:35",
+      "Đừng chuyển buổi đó sang 17:40",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 29/04/2027 qua 17:40"
+    ]
+  },
+  {
+    "id": "m159",
+    "group": "negative",
+    "messages": [
+      "Giúp tôi soạn lịch tập 11 ngày từ 28/04/2027 cho người mới tập, thích tập nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 3 thành 15:40",
+      "Đừng chuyển buổi đó sang 17:45",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 02/05/2027 qua 17:45"
+    ]
+  },
+  {
+    "id": "m160",
+    "group": "negative",
+    "messages": [
+      "Thiết kế lịch tập 12 ngày từ 29/04/2027 cho người đi công tác, thích tập nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương.",
+      "Đổi giờ tập buổi thứ 1 thành 15:45",
+      "Đừng chuyển buổi đó sang 17:50",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển buổi tập ngày 29/04/2027 qua 17:50"
+    ]
+  },
+  {
+    "id": "m161",
+    "group": "switch-day",
+    "messages": [
+      "Lên giúp mình thực đơn 7 ngày từ 30/04/2027 cho người tập cuối giờ làm, thường nấu ở nhà, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 30/04/2027 sang 07:05",
+      "Đổi bữa sáng ngày 01/05/2027 sang 08:10",
+      "Bữa ấy lùi đến 09:00",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m162",
+    "group": "switch-day",
+    "messages": [
+      "Soạn thực đơn 8 ngày từ 01/05/2027 cho người làm ca sáng, thường nấu ở nhà, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 03/05/2027 sang 12:10",
+      "Đổi bữa trưa ngày 04/05/2027 sang 13:15",
+      "Bữa ấy lùi đến 14:05",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m163",
+    "group": "switch-day",
+    "messages": [
+      "Xếp giúp tôi thực đơn 9 ngày từ 02/05/2027 cho người vừa trở lại tập, thường nấu ở nhà, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 06/05/2027 sang 19:15",
+      "Đổi bữa tối ngày 07/05/2027 sang 20:20",
+      "Bữa ấy lùi đến 21:10",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m164",
+    "group": "switch-day",
+    "messages": [
+      "Tạo thực đơn 10 ngày từ 03/05/2027 cho người có lịch học dày, thường nấu ở nhà, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 03/05/2027 sang 07:20",
+      "Đổi bữa sáng ngày 04/05/2027 sang 08:25",
+      "Bữa ấy lùi đến 09:15",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m165",
+    "group": "switch-day",
+    "messages": [
+      "Mình cần thực đơn 11 ngày từ 04/05/2027 cho nhân viên thư viện, thường nấu ở nhà, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 06/05/2027 sang 12:25",
+      "Đổi bữa trưa ngày 07/05/2027 sang 13:30",
+      "Bữa ấy lùi đến 14:20",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m166",
+    "group": "switch-day",
+    "messages": [
+      "Lập thực đơn 12 ngày từ 05/05/2027 cho sinh viên học ca chiều, thường nấu ở nhà, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 09/05/2027 sang 19:30",
+      "Đổi bữa tối ngày 10/05/2027 sang 20:35",
+      "Bữa ấy lùi đến 21:25",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m167",
+    "group": "switch-day",
+    "messages": [
+      "Cho mình thực đơn 7 ngày từ 06/05/2027 cho người làm việc từ xa, thường nấu ở nhà, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 06/05/2027 sang 07:35",
+      "Đổi bữa sáng ngày 07/05/2027 sang 08:40",
+      "Bữa ấy lùi đến 09:30",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m168",
+    "group": "switch-day",
+    "messages": [
+      "Mình muốn có thực đơn 8 ngày từ 07/05/2027 cho người mới tập, thường nấu ở nhà, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 09/05/2027 sang 12:40",
+      "Đổi bữa trưa ngày 10/05/2027 sang 13:45",
+      "Bữa ấy lùi đến 14:35",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m169",
+    "group": "switch-day",
+    "messages": [
+      "Giúp tôi soạn thực đơn 9 ngày từ 08/05/2027 cho người đi công tác, thường nấu ở nhà, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 12/05/2027 sang 19:45",
+      "Đổi bữa tối ngày 13/05/2027 sang 20:50",
+      "Bữa ấy lùi đến 21:40",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m170",
+    "group": "switch-day",
+    "messages": [
+      "Thiết kế thực đơn 10 ngày từ 09/05/2027 cho người ở căn hộ nhỏ, thường nấu ở nhà, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 09/05/2027 sang 07:50",
+      "Đổi bữa sáng ngày 10/05/2027 sang 08:55",
+      "Bữa ấy lùi đến 09:45",
+      "Hoàn tác thao tác vừa rồi"
+    ]
+  },
+  {
+    "id": "m171",
+    "group": "wrong-meal",
+    "messages": [
+      "Lên giúp mình lịch tập và thực đơn 11 ngày từ 10/05/2027 cho người làm ca sáng, chuộng bữa tối nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:00",
+      "Bữa đó đổi lại thành 12:05",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa trưa ngày 10/05/2027 sang 13:10"
+    ]
+  },
+  {
+    "id": "m172",
+    "group": "wrong-meal",
+    "messages": [
+      "Soạn lịch tập và thực đơn 12 ngày từ 11/05/2027 cho người vừa trở lại tập, chuộng bữa tối nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:05",
+      "Bữa đó đổi lại thành 19:10",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa tối ngày 13/05/2027 sang 20:15"
+    ]
+  },
+  {
+    "id": "m173",
+    "group": "wrong-meal",
+    "messages": [
+      "Xếp giúp tôi lịch tập và thực đơn 7 ngày từ 12/05/2027 cho người có lịch học dày, chuộng bữa tối nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:10",
+      "Bữa đó đổi lại thành 07:15",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa sáng ngày 16/05/2027 sang 08:20"
+    ]
+  },
+  {
+    "id": "m174",
+    "group": "wrong-meal",
+    "messages": [
+      "Tạo lịch tập và thực đơn 8 ngày từ 13/05/2027 cho nhân viên thư viện, chuộng bữa tối nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:15",
+      "Bữa đó đổi lại thành 12:20",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa trưa ngày 13/05/2027 sang 13:25"
+    ]
+  },
+  {
+    "id": "m175",
+    "group": "wrong-meal",
+    "messages": [
+      "Mình cần lịch tập và thực đơn 9 ngày từ 14/05/2027 cho sinh viên học ca chiều, chuộng bữa tối nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:20",
+      "Bữa đó đổi lại thành 19:25",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa tối ngày 16/05/2027 sang 20:30"
+    ]
+  },
+  {
+    "id": "m176",
+    "group": "wrong-meal",
+    "messages": [
+      "Lập lịch tập và thực đơn 10 ngày từ 15/05/2027 cho người làm việc từ xa, chuộng bữa tối nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:25",
+      "Bữa đó đổi lại thành 07:30",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa sáng ngày 19/05/2027 sang 08:35"
+    ]
+  },
+  {
+    "id": "m177",
+    "group": "wrong-meal",
+    "messages": [
+      "Cho mình lịch tập và thực đơn 11 ngày từ 16/05/2027 cho người mới tập, chuộng bữa tối nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:30",
+      "Bữa đó đổi lại thành 12:35",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa trưa ngày 16/05/2027 sang 13:40"
+    ]
+  },
+  {
+    "id": "m178",
+    "group": "wrong-meal",
+    "messages": [
+      "Mình muốn có lịch tập và thực đơn 12 ngày từ 17/05/2027 cho người đi công tác, chuộng bữa tối nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 2 thành 15:35",
+      "Bữa đó đổi lại thành 19:40",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa tối ngày 19/05/2027 sang 20:45"
+    ]
+  },
+  {
+    "id": "m179",
+    "group": "wrong-meal",
+    "messages": [
+      "Giúp tôi soạn lịch tập và thực đơn 7 ngày từ 18/05/2027 cho người ở căn hộ nhỏ, chuộng bữa tối nhẹ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 3 thành 15:40",
+      "Bữa đó đổi lại thành 07:45",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa sáng ngày 22/05/2027 sang 08:50"
+    ]
+  },
+  {
+    "id": "m180",
+    "group": "wrong-meal",
+    "messages": [
+      "Thiết kế lịch tập và thực đơn 8 ngày từ 19/05/2027 cho người tập cuối giờ làm, chuộng bữa tối nhẹ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Đổi giờ tập buổi thứ 1 thành 15:45",
+      "Bữa đó đổi lại thành 12:50",
+      "Cho mình xem lại bản nháp nhé",
+      "Đổi bữa trưa ngày 19/05/2027 sang 13:55"
+    ]
+  },
+  {
+    "id": "m181",
+    "group": "undo-slot",
+    "messages": [
+      "Lên giúp mình thực đơn 9 ngày từ 20/05/2027 cho người vừa trở lại tập, thích rau theo mùa, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 20/05/2027 sang 19:05",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 20:10"
+    ]
+  },
+  {
+    "id": "m182",
+    "group": "undo-slot",
+    "messages": [
+      "Soạn thực đơn 10 ngày từ 21/05/2027 cho người có lịch học dày, thích rau theo mùa, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 23/05/2027 sang 07:10",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 08:15"
+    ]
+  },
+  {
+    "id": "m183",
+    "group": "undo-slot",
+    "messages": [
+      "Xếp giúp tôi thực đơn 11 ngày từ 22/05/2027 cho nhân viên thư viện, thích rau theo mùa, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 26/05/2027 sang 12:15",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 13:20"
+    ]
+  },
+  {
+    "id": "m184",
+    "group": "undo-slot",
+    "messages": [
+      "Tạo thực đơn 12 ngày từ 23/05/2027 cho sinh viên học ca chiều, thích rau theo mùa, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 23/05/2027 sang 19:20",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 20:25"
+    ]
+  },
+  {
+    "id": "m185",
+    "group": "undo-slot",
+    "messages": [
+      "Mình cần thực đơn 7 ngày từ 24/05/2027 cho người làm việc từ xa, thích rau theo mùa, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 26/05/2027 sang 07:25",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 08:30"
+    ]
+  },
+  {
+    "id": "m186",
+    "group": "undo-slot",
+    "messages": [
+      "Lập thực đơn 8 ngày từ 25/05/2027 cho người mới tập, thích rau theo mùa, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 29/05/2027 sang 12:30",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 13:35"
+    ]
+  },
+  {
+    "id": "m187",
+    "group": "undo-slot",
+    "messages": [
+      "Cho mình thực đơn 9 ngày từ 26/05/2027 cho người đi công tác, thích rau theo mùa, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 26/05/2027 sang 19:35",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 20:40"
+    ]
+  },
+  {
+    "id": "m188",
+    "group": "undo-slot",
+    "messages": [
+      "Mình muốn có thực đơn 10 ngày từ 27/05/2027 cho người ở căn hộ nhỏ, thích rau theo mùa, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 29/05/2027 sang 07:40",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 08:45"
+    ]
+  },
+  {
+    "id": "m189",
+    "group": "undo-slot",
+    "messages": [
+      "Giúp tôi soạn thực đơn 11 ngày từ 28/05/2027 cho người tập cuối giờ làm, thích rau theo mùa, mục tiêu giảm cân, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 01/06/2027 sang 12:45",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 13:50"
+    ]
+  },
+  {
+    "id": "m190",
+    "group": "undo-slot",
+    "messages": [
+      "Thiết kế thực đơn 12 ngày từ 29/05/2027 cho người làm ca sáng, thích rau theo mùa, mục tiêu tăng cơ, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 29/05/2027 sang 19:50",
+      "Hoàn tác thao tác vừa rồi",
+      "Cho mình xem lại bản nháp nhé",
+      "Chuyển bữa đó sang 20:55"
+    ]
+  },
+  {
+    "id": "m191",
+    "group": "wrong-session",
+    "messages": [
+      "Lên giúp mình lịch tập và thực đơn 7 ngày từ 30/05/2027 cho người có lịch học dày, thích đi bộ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 30/05/2027 sang 07:05",
+      "Buổi đó đổi sang 17:05",
+      "Đổi giờ tập buổi thứ 1 thành 15:00",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:05"
+    ]
+  },
+  {
+    "id": "m192",
+    "group": "wrong-session",
+    "messages": [
+      "Soạn lịch tập và thực đơn 8 ngày từ 31/05/2027 cho nhân viên thư viện, thích đi bộ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 02/06/2027 sang 12:10",
+      "Buổi đó đổi sang 17:10",
+      "Đổi giờ tập buổi thứ 2 thành 15:05",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:10"
+    ]
+  },
+  {
+    "id": "m193",
+    "group": "wrong-session",
+    "messages": [
+      "Xếp giúp tôi lịch tập và thực đơn 9 ngày từ 01/06/2027 cho sinh viên học ca chiều, thích đi bộ, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 05/06/2027 sang 19:15",
+      "Buổi đó đổi sang 17:15",
+      "Đổi giờ tập buổi thứ 3 thành 15:10",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:15"
+    ]
+  },
+  {
+    "id": "m194",
+    "group": "wrong-session",
+    "messages": [
+      "Tạo lịch tập và thực đơn 10 ngày từ 02/06/2027 cho người làm việc từ xa, thích đi bộ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 02/06/2027 sang 07:20",
+      "Buổi đó đổi sang 17:20",
+      "Đổi giờ tập buổi thứ 1 thành 15:15",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:20"
+    ]
+  },
+  {
+    "id": "m195",
+    "group": "wrong-session",
+    "messages": [
+      "Mình cần lịch tập và thực đơn 11 ngày từ 03/06/2027 cho người mới tập, thích đi bộ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 05/06/2027 sang 12:25",
+      "Buổi đó đổi sang 17:25",
+      "Đổi giờ tập buổi thứ 2 thành 15:20",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:25"
+    ]
+  },
+  {
+    "id": "m196",
+    "group": "wrong-session",
+    "messages": [
+      "Lập lịch tập và thực đơn 12 ngày từ 04/06/2027 cho người đi công tác, thích đi bộ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 08/06/2027 sang 19:30",
+      "Buổi đó đổi sang 17:30",
+      "Đổi giờ tập buổi thứ 3 thành 15:25",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:30"
+    ]
+  },
+  {
+    "id": "m197",
+    "group": "wrong-session",
+    "messages": [
+      "Cho mình lịch tập và thực đơn 7 ngày từ 05/06/2027 cho người ở căn hộ nhỏ, thích đi bộ, mục tiêu giảm cân, 3 buổi mỗi tuần, 25 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 05/06/2027 sang 07:35",
+      "Buổi đó đổi sang 17:35",
+      "Đổi giờ tập buổi thứ 1 thành 15:30",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:35"
+    ]
+  },
+  {
+    "id": "m198",
+    "group": "wrong-session",
+    "messages": [
+      "Mình muốn có lịch tập và thực đơn 8 ngày từ 06/06/2027 cho người tập cuối giờ làm, thích đi bộ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 30 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa trưa ngày 08/06/2027 sang 12:40",
+      "Buổi đó đổi sang 17:40",
+      "Đổi giờ tập buổi thứ 2 thành 15:35",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:40"
+    ]
+  },
+  {
+    "id": "m199",
+    "group": "wrong-session",
+    "messages": [
+      "Giúp tôi soạn lịch tập và thực đơn 9 ngày từ 07/06/2027 cho người làm ca sáng, thích đi bộ, mục tiêu giảm cân, 3 buổi mỗi tuần, 35 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa tối ngày 11/06/2027 sang 19:45",
+      "Buổi đó đổi sang 17:45",
+      "Đổi giờ tập buổi thứ 3 thành 15:40",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:45"
+    ]
+  },
+  {
+    "id": "m200",
+    "group": "wrong-session",
+    "messages": [
+      "Thiết kế lịch tập và thực đơn 10 ngày từ 08/06/2027 cho người vừa trở lại tập, thích đi bộ, mục tiêu tăng cơ, 3 buổi mỗi tuần, 40 phút mỗi buổi, tập tại nhà không dụng cụ, không chấn thương, không dị ứng thực phẩm.",
+      "Dời bữa sáng ngày 08/06/2027 sang 07:50",
+      "Buổi đó đổi sang 17:50",
+      "Đổi giờ tập buổi thứ 1 thành 15:45",
+      "Cho mình xem lại bản nháp nhé",
+      "Buổi tập đó dời đến 17:50"
+    ]
+  }
+]

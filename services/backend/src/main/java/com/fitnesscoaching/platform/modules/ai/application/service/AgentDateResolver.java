@@ -72,7 +72,7 @@ public class AgentDateResolver {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern STANDALONE_DURATION = Pattern.compile(
-            "(?<!\\d)(-?\\d+)\\s+(ngày|tháng)(?!\\s+(?:kể\\s+)?từ\\b|\\s+tới\\b)",
+            "(?<!\\d)(-?\\d+)\\s+(ngày|tháng)(?!\\s+(?:kể\\s+)?từ\\b|\\s+(?:tới|qua|vừa\\s+qua|vừa\\s+rồi|trở\\s+lại\\s+đây|sắp\\s+tới)\\b)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern FULL_DATE_DMY = Pattern.compile(

@@ -1,10 +1,11 @@
+import { Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import { formatRecordedScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import React, { useMemo } from 'react';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';

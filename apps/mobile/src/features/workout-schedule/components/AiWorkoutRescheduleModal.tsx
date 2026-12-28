@@ -1,14 +1,8 @@
+import { ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { formatTimezoneDisplay } from '@/features/shared/timezoneUtils';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import {
-  AccessibilityInfo,
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { colors, getSemanticColors } from '@/design-system/tokens/colors';
 import { spacing, layout } from '@/design-system/tokens/spacing';

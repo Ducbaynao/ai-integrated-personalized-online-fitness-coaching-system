@@ -263,7 +263,7 @@ class InbodyReportContextIntegrationTest {
     }
 
     @Test
-    void enforcesTrainerSharingWindowFailClosedOnInvalidReportsAndHandlesConcurrentRevocationAndErasureWithoutDeadlock() throws Exception {
+    void rejectsLegacyTrainerAccessAndPreservesOwnerOrderingAndConcurrentErasure() throws Exception {
         UUID student = seedUser("STUDENT");
         UUID trainer = seedUser("TRAINER");
         ZoneId zone = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -279,10 +279,8 @@ class InbodyReportContextIntegrationTest {
         reportService.save(student, new InbodyReportService.Save(
                 0L, "wf19-h-missing-date",
                 Map.of("weightKg", "70.5", "device", "InBody 270"), List.of()));
-        InbodyContextSnapshot trainerMissing = personalContextBuilder
-                .readInbodyContext(trainer, "TRAINER", student, zone, asOf).orElseThrow();
-        assertNoReportMetadataLeaked(trainerMissing);
-        assertThat(trainerMissing.availabilityReason()).isEqualTo("NO_AUTHORIZED_REPORT");
+        assertThatThrownBy(() -> personalContextBuilder.readInbodyContext(trainer, "TRAINER", student, zone, asOf))
+                .isInstanceOf(MeasurementFailure.class);
 
         InbodyContextSnapshot selfMissing = contextQuery.queryLatestMeasuredContext(student, student, zone, asOf);
         assertThat(selfMissing.available()).isFalse();
@@ -293,27 +291,26 @@ class InbodyReportContextIntegrationTest {
         reportService.save(student, new InbodyReportService.Save(
                 1L, "wf19-h-future",
                 Map.of("measuredAt", "2099-01-01T09:00", "weightKg", "71.0", "device", "InBody 570"), List.of()));
-        assertNoReportMetadataLeaked(personalContextBuilder
-                .readInbodyContext(trainer, "TRAINER", student, zone, asOf).orElseThrow());
+        assertThatThrownBy(() -> personalContextBuilder.readInbodyContext(trainer, "TRAINER", student, zone, asOf))
+                .isInstanceOf(MeasurementFailure.class);
 
         // 3. Report outside sharing window (2026-12-07) -> Trainer receives NO metadata
         reportService.save(student, new InbodyReportService.Save(
                 2L, "wf19-h-outside",
                 Map.of("measuredAt", "2026-12-07T09:00", "weightKg", "72.0", "device", "InBody 770"), List.of()));
-        InbodyContextSnapshot trainerOutside = personalContextBuilder
-                .readInbodyContext(trainer, "TRAINER", student, zone, asOf).orElseThrow();
-        assertNoReportMetadataLeaked(trainerOutside);
-        assertThat(trainerOutside.availabilityReason()).isEqualTo("OUTSIDE_SHARING_WINDOW");
+        assertThatThrownBy(() -> personalContextBuilder.readInbodyContext(trainer, "TRAINER", student, zone, asOf))
+                .isInstanceOf(MeasurementFailure.class);
 
-        // 4. Add a valid report INSIDE sharing window (2026-12-03) -> Trainer selects ONLY the in-window report!
+        // A valid report inside the old sharing window is still owner-only.
         reportService.save(student, new InbodyReportService.Save(
                 3L, "wf19-h-inwindow",
                 Map.of("measuredAt", "2026-12-03T09:00", "weightKg", "69.5"), List.of()));
-        InbodyContextSnapshot trainerInWindow = personalContextBuilder
-                .readInbodyContext(trainer, "TRAINER", student, zone, asOf).orElseThrow();
-        assertThat(trainerInWindow.available()).isTrue();
-        assertThat(trainerInWindow.reportVersion()).isEqualTo(4L);
-        assertThat(findMetric(trainerInWindow, "WEIGHT").value()).isEqualByComparingTo("69.5");
+        assertThatThrownBy(() -> personalContextBuilder.readInbodyContext(trainer, "TRAINER", student, zone, asOf))
+                .isInstanceOf(MeasurementFailure.class);
+        var own = contextQuery.queryLatestMeasuredContext(student, student, zone, asOf);
+        // The owner gets the latest measured date, Dec 7, even though Dec 3 was entered later.
+        assertThat(own.reportVersion()).isEqualTo(3L);
+        assertThat(findMetric(own, "WEIGHT").value()).isEqualByComparingTo("72.0");
 
         // 5. Concurrent revocation + query using CountDownLatch (no long sleeps, real TX serialization)
         CountDownLatch revokeReady = new CountDownLatch(1);
@@ -329,7 +326,7 @@ class InbodyReportContextIntegrationTest {
             assertThatThrownBy(() -> personalContextBuilder.readInbodyContext(trainer, "TRAINER", student, zone, asOf))
                     .isInstanceOf(MeasurementFailure.class);
 
-            // Re-grant for concurrent erasure + owner read race -> zero deadlocks, either valid read or denied/erased
+            // Concurrent owner read and erasure must not deadlock.
             Future<?> readFuture = pool.submit(() -> {
                 revokeReady.countDown();
                 try {

@@ -1,5 +1,6 @@
+import { View } from '@/design-system/surfaces';
 import React, { memo, useId } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { colors } from '@/design-system/tokens/colors';
 

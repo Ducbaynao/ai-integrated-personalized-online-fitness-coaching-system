@@ -55,6 +55,22 @@ import static com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidation
  */
 @Service
 public class PlanRangeDomainValidator {
+    // Only certify separation in the direction supported by the activity query (start only).
+    static boolean endsBeforeExisting(Map<?,?> day, List<?> exercises, java.time.LocalTime earliest) {
+        if (earliest == null || exercises.isEmpty() || !(day.get("estimatedDurationMinutes") instanceof Number n)
+                || n.doubleValue() != n.intValue() || n.intValue() < 1 || n.intValue() > 180) return false;
+        int end = -1, previous = -1;
+        for (Object exercise : exercises) {
+            if (!(exercise instanceof Map<?,?> item) || !(item.get("time") instanceof String time)
+                    || !time.matches("([01][0-9]|2[0-3]):[0-5][0-9]")) return false;
+            int start = java.time.LocalTime.parse(time).toSecondOfDay();
+            if (end < 0) end = start + n.intValue()*60;
+            if (start < previous || start >= end) return false;
+            previous = start;
+        }
+        return end <= earliest.toSecondOfDay();
+    }
+
 
     private static final int MAX_REPS_PER_SET = 200;
     private static final int MAX_DURATION_SECONDS = 3600;
@@ -283,12 +299,21 @@ public class PlanRangeDomainValidator {
             workoutDates.add(d);
 
             // Schedule conflict boundary: existing Planned Workout on this date without start time/duration
-            if (existingScheduledDates.contains(d)) {
+            if (existingScheduledDates.contains(d) && !endsBeforeExisting(dayMap, exercises,
+                    envelope.futureSchedule().firstStarts() == null ? null : envelope.futureSchedule().firstStarts().get(d))) {
                 addFinding(findings, "WF22-RANGE-005", FindingSeverity.NEEDS_INPUT,
                         "WF22_EXISTING_WORKOUT_ON_DATE_TIME_UNKNOWN",
                         dateStr, "day", null, "futureSchedule:" + dateStr,
-                        "Ngày " + dateStr + " đã có Planned Workout trên lịch; bản nháp chưa có giờ bắt đầu/thời lượng cụ thể nên chưa thể kết luận không xung đột.",
-                        "Kiểm tra và chọn giờ tập phù hợp khi Apply mà không tự ý sửa lịch đang hoạt động.");
+                        "Ngày " + d.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " bạn đã có buổi tập. Mình chưa đủ thông tin để loại trừ trùng giờ. Bạn muốn đổi ngày tập hay xem lại bản nháp?",
+                        "Kiểm tra giờ và thời lượng của hai buổi trước khi áp dụng. Lịch hiện tại vẫn được giữ nguyên.");
+            } else if (existingScheduledDates.contains(d)) {
+                var first = java.time.LocalTime.parse((String)((Map<?,?>)exercises.getFirst()).get("time"));
+                var finish = first.plusMinutes(((Number)dayMap.get("estimatedDurationMinutes")).longValue());
+                addFinding(findings,"WF22-RANGE-005", FindingSeverity.INFO, "WF24_BEFORE_EXISTING",
+                        dateStr,"day",null,"futureSchedule:" + dateStr,
+                        d.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM")) + " " + first + "–" + finish
+                        + ", buổi cũ từ " + envelope.futureSchedule().firstStarts().get(d),
+                        "Kiểm tra lại nếu lịch cá nhân thay đổi.");
             }
 
             // Day supervision check
@@ -299,7 +324,24 @@ public class PlanRangeDomainValidator {
             Integer estimatedMinutes = dayMap.get("estimatedDurationMinutes") instanceof Number n
                     ? n.intValue() : null;
             int deterministicMinSeconds = 0;
+            long prescribedSeconds = 0;
+            long prescribedSets = 0;
+            boolean warm = false, cool = false;
+            boolean phased = false;
+            boolean separateLast = exercises.size()>1 && exercises.getLast() instanceof Map<?,?> tail
+                    && tail.get("sessionId") instanceof String id && id.equals("extra-"+dateStr+"-"+tail.get("time"));
 
+            int secondStart=separateLast?exercises.size():-1;
+            if (ExerciseTaskV33.v35()) {
+                for (int k=1;k<exercises.size();k++) {
+                    if (exercises.get(k) instanceof Map<?,?> entry && entry.get("sessionId") instanceof String sid
+                            && sid.equals("extra-"+dateStr+"-"+entry.get("time"))
+                            && exercises.subList(k,exercises.size()).stream().allMatch(z->z instanceof Map<?,?> r && sid.equals(r.get("sessionId")))) {
+                        secondStart=k+1;
+                        break;
+                    }
+                }
+            }
             Set<String> dayPrimaryMuscles = new LinkedHashSet<>();
             int itemIdx = 0;
             for (Object exObj : exercises) {
@@ -360,6 +402,17 @@ public class PlanRangeDomainValidator {
 
                 if (sets != null && sets > 0) {
                     int restPerSet = restSeconds != null && restSeconds >= 0 ? restSeconds : 0;
+                    prescribedSets += sets;
+                    String instruction = str(exMap.get("notes"));
+                    boolean first = "Trước bài đầu, khởi động 8 phút: đi bộ nhẹ 5 phút, vận động khớp nhẹ trong tầm thoải mái 3 phút.".equals(instruction);
+                    boolean last = "Sau bài cuối, thả lỏng 5 phút: đi bộ chậm 3 phút, thở đều 2 phút.".equals(instruction);
+                    phased |= first || last;
+                    warm |= first && itemIdx == 1;
+                    cool |= last && itemIdx == (secondStart<0 ? exercises.size() : secondStart-1);
+                    if (count != null) {
+                        prescribedSeconds += (long) sets * count * ("REPS".equals(kind) ? 3 : 1)
+                                + (long) (sets - 1) * restPerSet + (itemIdx > 1 && itemIdx!=secondStart ? 60 : 0);
+                    }
                     deterministicMinSeconds += Math.max(0, sets - 1) * restPerSet;
                     if ("DURATION".equals(kind) && count != null && count > 0) {
                         deterministicMinSeconds += sets * count;
@@ -424,6 +477,13 @@ public class PlanRangeDomainValidator {
                                 + (preferredSessionMinutes != null ? preferredSessionMinutes + " phút" : "buổi tập") + ".",
                         "Bổ sung thời lượng ước tính hoặc xác nhận thời lượng buổi tập.");
             } else {
+                if (phased && (!warm || !cool || prescribedSets > 20 || (prescribedSeconds + 780 + 59) / 60 != estimatedMinutes
+                        || (preferredSessionMinutes != null && prescribedSeconds + 780 < 48L * preferredSessionMinutes))) {
+                    addFinding(findings, "WF22-PARAM-003", FindingSeverity.BLOCKING, "WF22_PHASE_DURATION_INVALID",
+                            dateStr, "day", null, "exerciseParams",
+                            "Thời lượng chưa khớp với bài tập, khởi động và thả lỏng.",
+                            "Kiểm tra lại thời gian và thứ tự các bài tập.");
+                }
                 if (deterministicMinSeconds > estimatedMinutes * 60) {
                     addFinding(findings, "WF22-PARAM-003", FindingSeverity.BLOCKING, "WF22_DURATION_UNDERESTIMATED",
                             dateStr, "day", null, "exerciseParams",

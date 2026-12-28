@@ -1,0 +1,16 @@
+stage=V7_REJECT reason=UNGROUNDED_FACT attempt=1
+stage=V20_REFLECT turn=ae9290be732a442aa7e7cad7c822b6db attempt=1 code=UNGROUNDED_FACT rule=QUOTE_NOT_IN_CURRENT_MESSAGE path=facts[0].quote field=temporaryGoal strategy=REEXTRACT_FROM_CURRENT_MESSAGE_OR_OMIT remainingMs=5202 elapsedMs=2219 stop=-
+stage=V20_CHECK turn=ae9290be732a442aa7e7cad7c822b6db attempt=2 result=PASS elapsedMs=1905
+stage=V20_END turn=ae9290be732a442aa7e7cad7c822b6db calls=2 stop=VALIDATED failures=1
+stage=V7_PLANNER status=OK calls=2 inputTokens=3239 outputTokens=144 budgetMs=8000 elapsedMs=4703
+stage=V7_REJECT reason=FACT_CONTRADICTION attempt=1
+stage=V20_REFLECT turn=ac9c2c4d84ed477a9a896bb75e497b0a attempt=1 code=FACT_CONTRADICTION rule=VALUE_CONFLICTS_WITH_EVIDENCE path=facts[0].value field=temporaryGoal strategy=MATCH_VALUE_TO_EVIDENCE remainingMs=5092 elapsedMs=2422 stop=-
+stage=V20_CHECK turn=ac9c2c4d84ed477a9a896bb75e497b0a attempt=2 result=PASS elapsedMs=1858
+stage=V20_END turn=ac9c2c4d84ed477a9a896bb75e497b0a calls=2 stop=VALIDATED failures=1
+stage=V7_PLANNER status=OK calls=2 inputTokens=3238 outputTokens=144 budgetMs=8000 elapsedMs=4766
+stage=V7_REJECT reason=UNGROUNDED_FACT attempt=1
+stage=V20_REFLECT turn=7f6f53c6c9384fe0af8d0980d36aac72 attempt=1 code=UNGROUNDED_FACT rule=QUOTE_NOT_IN_CURRENT_MESSAGE path=facts[0].quote field=temporaryGoal strategy=REEXTRACT_FROM_CURRENT_MESSAGE_OR_OMIT remainingMs=5141 elapsedMs=2375 stop=-
+stage=V7_REJECT reason=UNGROUNDED_FACT attempt=2
+stage=V20_REFLECT turn=7f6f53c6c9384fe0af8d0980d36aac72 attempt=2 code=UNGROUNDED_FACT rule=QUOTE_NOT_IN_CURRENT_MESSAGE path=facts[0].quote field=temporaryGoal strategy=STOP remainingMs=3312 elapsedMs=1828 stop=REPEATED_FAILURE
+stage=V20_END turn=7f6f53c6c9384fe0af8d0980d36aac72 calls=2 stop=REPEATED_FAILURE failures=2
+stage=V7_PLANNER status=UNGROUNDED_FACT calls=2 inputTokens=3239 outputTokens=143 budgetMs=8000 elapsedMs=4687

@@ -1,3 +1,4 @@
+import { ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { useProposalAcceptance } from '@/features/workout-schedule-proposals/useProposalAcceptance';
 import { GymStarSheet } from '../daily-diary/components/GymStarSheet';
 import { ProposalSummary } from '../workout-schedule-proposals/ProposalSummary';
@@ -5,7 +6,7 @@ import { CoachHeading, coachFrame } from '../coaching/CoachHeading';
 import { localRange, scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

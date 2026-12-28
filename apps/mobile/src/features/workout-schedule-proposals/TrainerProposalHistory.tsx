@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from '@/design-system/surfaces';
+
 import { useRouter } from 'expo-router';
 import moment from 'moment-timezone';
 import { AppIcon } from '@/design-system/components/AppIcon';

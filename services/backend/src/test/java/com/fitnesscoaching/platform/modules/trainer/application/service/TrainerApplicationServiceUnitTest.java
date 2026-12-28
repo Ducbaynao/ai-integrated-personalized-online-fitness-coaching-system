@@ -129,6 +129,8 @@ class TrainerApplicationServiceUnitTest {
         when(trainerApplicationPort.hasActiveApplication(TRAINER_ID)).thenReturn(false);
         when(trainerCertificatePort.allCertificatesExistAndBelongToTrainer(List.of(CERT_ID_1), TRAINER_ID)).thenReturn(true);
         when(mediaQueryPort.allMediaExistOwnedAndClean(List.of(MEDIA_ID_1), TRAINER_ID)).thenReturn(true);
+        when(trainerApplicationPort.findOwnedVerificationMediaMetadata(TRAINER_ID, List.of(MEDIA_ID_1)))
+                .thenReturn(List.of(new TrainerApplicationPort.OwnedVerificationMediaMetadata(MEDIA_ID_1, "application/pdf", "CLEAN", "sha")));
         when(trainerApplicationPort.save(any(TrainerApplication.class))).thenAnswer(inv -> inv.getArgument(0));
 
         SubmitTrainerApplicationCommand command = new SubmitTrainerApplicationCommand(
@@ -235,11 +237,14 @@ class TrainerApplicationServiceUnitTest {
         when(trainerProfilePort.findByUserId(TRAINER_ID)).thenReturn(Optional.of(createTestProfile(TrainerVerificationStatus.REJECTED, true)));
         when(trainerApplicationPort.hasActiveApplication(TRAINER_ID)).thenReturn(false);
         when(trainerApplicationPort.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(trainerApplicationPort.findOwnedVerificationMediaMetadata(TRAINER_ID, List.of(MEDIA_ID_1)))
+                .thenReturn(List.of(new TrainerApplicationPort.OwnedVerificationMediaMetadata(MEDIA_ID_1, "application/pdf", "CLEAN", "sha")));
+        when(mediaQueryPort.allMediaExistOwnedAndClean(List.of(MEDIA_ID_1), TRAINER_ID)).thenReturn(true);
 
         SubmitTrainerApplicationCommand command = new SubmitTrainerApplicationCommand(
                 TRAINER_ID,
                 List.of(),
-                List.of(),
+                List.of(MEDIA_ID_1),
                 "Updated qualifications for resubmission"
         );
 
@@ -389,7 +394,7 @@ class TrainerApplicationServiceUnitTest {
 
         assertThatThrownBy(() -> service.submitApplication(command))
                 .isInstanceOf(ApplicationValidationException.class)
-                .hasMessageContaining("media files do not exist or are not authorized");
+                .hasMessageContaining("Invalid professional certificate");
 
         verify(trainerApplicationPort, never()).save(any());
     }
@@ -687,29 +692,17 @@ class TrainerApplicationServiceUnitTest {
     }
 
     @Test
-    @DisplayName("uploadDocument: identity image validates pixel dimensions and records collectionSessionId")
-    void uploadDocument_identityImage_validatesDimensionsAndSession() {
+    void rejectsRetiredIdentityUpload() {
         byte[] bytes = new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
         when(userAccountStatusQuery.getAccountStatus(TRAINER_ID)).thenReturn(Optional.of(AccountStatus.ACTIVE));
         when(userRoleQuery.hasActiveRole(TRAINER_ID, "TRAINER")).thenReturn(true);
-        when(documentStorageService.validateAndDetectContentType(bytes, "image/png", "front.png"))
-                .thenReturn("image/png");
-        when(documentStorageService.validateAndReadIdentityImageDimensions(bytes))
-                .thenReturn(new TrainerDocumentStorageService.ImageDimensions(640, 480));
-        when(documentStorageService.scanAndVerifyClean(bytes)).thenReturn("CLEAN");
-        when(documentStorageService.computeSha256(bytes)).thenReturn("hash-front");
-
-        TrainerVerificationDocumentInfo doc = service.uploadDocument(
-                TRAINER_ID, "front.png", "image/png", bytes, "ID_CARD_FRONT", "sess-123");
-
-        assertThat(doc.documentType()).isEqualTo("ID_CARD_FRONT");
-        verify(trainerApplicationPort).saveIdentityUploadSession(
-                eq(doc.id()), eq(TRAINER_ID), eq("ID_CARD_FRONT"), eq("sess-123"), eq(640), eq(480), any());
+        assertThatThrownBy(() -> service.uploadDocument(TRAINER_ID, "front.png", "image/png", bytes, "ID_CARD_FRONT", "sess-123"))
+                .isInstanceOf(ApplicationValidationException.class);
+        verify(documentStorageService, never()).scanAndVerifyClean(any());
     }
 
     @Test
-    @DisplayName("Submit: rejects identity bundle when collectionSessionId does not match uploaded session")
-    void submitApplication_collectionSessionMismatch_rejected() {
+    void rejectsHistoricalIdentityFilesAsCertificates() {
         UUID frontId = UUID.randomUUID();
         UUID backId = UUID.randomUUID();
         UUID faceId = UUID.randomUUID();
@@ -756,7 +749,7 @@ class TrainerApplicationServiceUnitTest {
 
         assertThatThrownBy(() -> service.submitApplication(command))
                 .isInstanceOf(ApplicationValidationException.class)
-                .hasMessageContaining("collection session");
+                .hasMessageContaining("Invalid professional certificate");
     }
 
     @Test

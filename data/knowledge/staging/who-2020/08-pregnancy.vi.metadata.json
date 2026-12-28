@@ -1,0 +1,61 @@
+{
+  "document_id": "WHO-PA-SB-2020-VI-08",
+  "source_id": "WHO-PA-SB-2020",
+  "title": "Vận động trong thai kỳ và sau sinh",
+  "language": "vi",
+  "version": "1.1.0",
+  "status": "DRAFT",
+  "reviewer": "Chủ dự án — xác nhận trực tiếp của người dùng",
+  "reviewed_at": "2026-12-26",
+  "prepared_at": "2026-12-26",
+  "source_publication_year": 2020,
+  "source_pdf_page_ranges": [
+    [
+      57,
+      61
+    ]
+  ],
+  "source_printed_page_ranges": [
+    [
+      "47",
+      "51"
+    ]
+  ],
+  "source_url": "https://www.who.int/publications/i/item/9789240015128",
+  "source_sha256": "50b66c44e7083cc3752849f301ae1d60d9360d511e34c0c948b39bdf6e13dc88",
+  "population_tags": [
+    "pregnant_postpartum"
+  ],
+  "content_role": "recommendation",
+  "recommendation_ids": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05"
+  ],
+  "retrieval_enabled": false,
+  "license": "CC BY-NC-SA 3.0 IGO",
+  "official_translation": false,
+  "commercial_use_clearance": "NOT_CONFIRMED",
+  "source_currentness": "2020 edition; later updates not assessed in this normalization",
+  "translation_review_status": "PENDING",
+  "technical_checks": "PDF SHA-256, snapshot SHA-256, recommendation IDs, population, statement, conditions, grades, page references",
+  "source_pdf": "../../packages/who-2020-rag-normalized-v1/data/knowledge/raw/who-physical-activity-sedentary-behaviour-2020.pdf",
+  "technical_review_status": "TECHNICAL_REVIEW_PASSED",
+  "lineage": {
+    "base_document_id": "WHO-PA-SB-2020-VI-08",
+    "base_version": "1.0.0",
+    "base_package": "who-2020-rag-normalized-v1",
+    "base_content_path": "data/knowledge/curated/who-2020/08-pregnancy.vi.md",
+    "base_sha256": "c2a6e02dcc051d1ae8191f7da7602d6e2a2645dafa42e81c81f5ddff231f2eb8",
+    "changelog": "Chuẩn hóa phiên bản, tiêu đề nhóm đối tượng, dấu câu, liên kết trang và trạng thái duyệt. Giữ nội dung khuyến nghị và điều kiện áp dụng."
+  },
+  "specialist_review_status": "APPROVED",
+  "publication_lifecycle": "DRAFT",
+  "technical_readiness": "HELD_AS_DRAFT",
+  "specialist_review_readiness": "HELD_AS_DRAFT",
+  "hold_reason": "Chưa tìm thấy rào chắn riêng cho thai kỳ và sau sinh trong luồng V36.4.",
+  "specialist_review_record": "data/knowledge/staging/who-2020/review-record.json",
+  "blocker_reason": "Chưa tìm thấy rào chắn riêng cho thai kỳ và sau sinh trong luồng V36.4."
+}

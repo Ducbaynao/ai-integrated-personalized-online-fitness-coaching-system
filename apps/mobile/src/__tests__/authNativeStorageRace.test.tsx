@@ -49,7 +49,7 @@ function makeUser(
     capabilities: {
       hasStudentProfile,
       hasTrainerProfile,
-      canCoach: false,
+      canCoach: hasTrainerProfile,
     },
     settings: {
       weekStartsOn: 1,
@@ -328,7 +328,8 @@ describe('Native SecureStore serialization & session ordering (P1 storage race r
       return Promise.resolve();
     });
 
-    const userB = makeUser('user-b', 'Dual B', true, true);
+    const pending = makeUser('user-b', 'Pending B', true, true);
+    const userB = { ...pending, capabilities: { ...pending.capabilities, canCoach: false } };
     fetchMock
       .mockResolvedValueOnce(jsonResponse(204, undefined))
       .mockResolvedValueOnce(jsonResponse(200, makeTokenPair('b-access', 'b-refresh', userB)));

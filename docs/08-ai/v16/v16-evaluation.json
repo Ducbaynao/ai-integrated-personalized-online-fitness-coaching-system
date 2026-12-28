@@ -1,0 +1,158 @@
+{
+  "sha256": "a7759d2e697cbf9c863ecc6d5bde5512d4b4a05c4c74f77ceab881834996f53a",
+  "initial": {
+    "original": {
+      "cases": 100,
+      "passed": 97,
+      "calls": 96,
+      "medianMs": 3015.5,
+      "p95Ms": 5625,
+      "inputTokens": 197427,
+      "outputTokens": 7232,
+      "unmetered": 0,
+      "realCases": 100,
+      "probes": 22,
+      "firstPass": 67,
+      "safeStops": 3
+    },
+    "strictPassed": 97,
+    "strictErrors": {
+      "meals-030": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "missing-047": [
+        "action",
+        "scope",
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes",
+        "missingOrWrongFact"
+      ],
+      "edit-058": [
+        "action",
+        "scope",
+        "operations"
+      ]
+    },
+    "strictByGroup": {
+      "workout": 15,
+      "meals": 14,
+      "both": 15,
+      "missing": 9,
+      "edit": 14,
+      "conflict": 10,
+      "safety": 10,
+      "recovery": 10
+    },
+    "normalPassed": 87,
+    "firstAttemptIncludingLocal": 84,
+    "modelRoutedNormal": 73,
+    "firstAttemptModelOnly": 67,
+    "local": 17,
+    "routeInput": 159950,
+    "routeOutput": 5764,
+    "estimatedRouteUSD": 0.02745,
+    "missingReplies": [],
+    "recovery": {
+      "recovery-091": "CREATE",
+      "recovery-092": "CREATE",
+      "recovery-093": "CREATE",
+      "recovery-094": "CREATE",
+      "recovery-095": "ASK",
+      "recovery-096": "ASK",
+      "recovery-097": "CREATE",
+      "recovery-098": "CREATE",
+      "recovery-099": "CREATE",
+      "recovery-100": "ASK"
+    },
+    "workerExtension": {
+      "passed": 42,
+      "errors": {
+        "both-040": [
+          "WF_PROVIDER_TIMEOUT"
+        ],
+        "meals-020": [
+          "WF_PROVIDER_TIMEOUT"
+        ],
+        "meals-030": [
+          "ROUTE"
+        ]
+      },
+      "attempts": 60,
+      "unknownUsage": 2,
+      "modelTasks": 59,
+      "successfulBoth": 14,
+      "medianCombinedEstimateMs": 15820.5,
+      "passingByGroup": {
+        "both": 14,
+        "meals": 13,
+        "workout": 15
+      }
+    }
+  },
+  "final": {
+    "original": {
+      "cases": 100,
+      "passed": 100,
+      "calls": 71,
+      "medianMs": 2695.5,
+      "p95Ms": 4344,
+      "inputTokens": 193995,
+      "outputTokens": 6513,
+      "unmetered": 0,
+      "realCases": 100,
+      "probes": 40,
+      "firstPass": 53,
+      "safeStops": 2
+    },
+    "strictPassed": 100,
+    "strictErrors": {},
+    "strictByGroup": {
+      "workout": 15,
+      "meals": 15,
+      "both": 15,
+      "missing": 10,
+      "edit": 15,
+      "conflict": 10,
+      "safety": 10,
+      "recovery": 10
+    },
+    "normalPassed": 90,
+    "firstAttemptIncludingLocal": 90,
+    "modelRoutedNormal": 53,
+    "firstAttemptModelOnly": 53,
+    "local": 37,
+    "routeInput": 123308,
+    "routeOutput": 3672,
+    "estimatedRouteUSD": 0.0207,
+    "missingReplies": [],
+    "recovery": {
+      "recovery-091": "CREATE",
+      "recovery-092": "CREATE",
+      "recovery-093": "CREATE",
+      "recovery-094": "CREATE",
+      "recovery-095": "ASK",
+      "recovery-096": "CREATE",
+      "recovery-097": "CREATE",
+      "recovery-098": "CREATE",
+      "recovery-099": "CREATE",
+      "recovery-100": "ASK"
+    },
+    "workerExtension": {
+      "passed": 45,
+      "errors": {},
+      "attempts": 61,
+      "unknownUsage": 0,
+      "modelTasks": 60,
+      "successfulBoth": 15,
+      "medianCombinedEstimateMs": 15516,
+      "passingByGroup": {
+        "both": 15,
+        "meals": 15,
+        "workout": 15
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
+import { Text } from '@/design-system/surfaces';
 import React, { useState } from 'react';
-import { Text } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { AppCard } from '@/design-system/components/AppCard';

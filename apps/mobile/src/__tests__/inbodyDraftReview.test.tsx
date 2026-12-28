@@ -180,6 +180,21 @@ describe('InbodyDraftReviewSheet current per-field review flow (WF-17)', () => {
   });
   afterEach(async () => { if (tree) await act(async () => tree.unmount()); });
 
+  it('uses the shared three-way rating when correcting an extracted BMI assessment', async () => {
+    mockedApi.getWorkflowDraft.mockResolvedValue(makeInbodyDraft({
+      payloadOverrides: { mergedFields: { bmi: '24', bmiState: 'normal' } },
+    }));
+    await mount();
+    const field = tree.root.findByProps({ testID: 'inbody-field-bmiState' });
+    await act(async () => { field.findAll(node => typeof node.props.onPress === 'function')[0].props.onPress(); });
+    const option = (key: string) => tree.root.findByProps({ testID: 'inbody-bmiState-' + key }).props;
+    expect(option('normal').accessibilityState.selected).toBe(true);
+    act(() => option('normal').onPress());
+    expect(option('normal').accessibilityState.selected).toBe(false);
+    act(() => option('over').onPress());
+    expect(option('over').accessibilityState.selected).toBe(true);
+  });
+
   it('covers all 94 fields without duplication', () => {
     expect(INBODY_BASIC_ANTHROPOMETRIC_FIELDS.map(f => f.key)).toEqual(['weightKg', 'heightCm']);
     expect(inbodyFields.length).toBe(92); expect(TOTAL_INBODY_REVIEW_FIELDS).toBe(94);

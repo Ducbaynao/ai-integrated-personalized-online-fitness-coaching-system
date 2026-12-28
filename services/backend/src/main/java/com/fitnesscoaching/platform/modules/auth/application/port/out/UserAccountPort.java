@@ -11,16 +11,23 @@ public interface UserAccountPort {
 
     Optional<UserAccountRecord> findByEmailIgnoreCase(String email);
 
+    Optional<UserAccountRecord> lockPendingByEmail(String email);
+
     boolean existsByEmailIgnoreCase(String email);
 
     UserAccountRecord saveAndFlush(UserAccountRecord user);
 
     Optional<UserAccountRecord> findById(UUID id);
 
-    /** Read committed Account status while holding a shared row lock until session issuance commits. */
+    /** Read committed Account status while holding a shared row lock until refresh rotation commits. */
     Optional<AccountStatus> lockStatusForSessionIssue(UUID id);
 
     int activatePendingUser(UUID userId, Instant now);
 
-    int updateLastLogin(UUID userId, Instant now);
+    /** Atomically claim an active account for login. Hold its row until session creation commits. */
+    int updateLastLoginIfActive(UUID userId, String expectedHash, Instant now);
+
+    Optional<UserAccountRecord> lockVerifiedByEmail(String email);
+
+    void resetPassword(UUID userId, String hash, Instant now, int revokedCount);
 }

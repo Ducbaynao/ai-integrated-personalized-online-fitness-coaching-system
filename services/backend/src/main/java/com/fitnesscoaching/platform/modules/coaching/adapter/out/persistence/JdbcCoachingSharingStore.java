@@ -126,6 +126,24 @@ public class JdbcCoachingSharingStore implements CoachingSharingStore {
     }
 
     @Override
+    public List<PlanAccess> planAccess(List<UUID> ids, Instant at) {
+        return jdbc.query("""
+                SELECT r.id, EXISTS(SELECT FROM fitness.data_sharing_permissions h
+                       WHERE h.relationship_id=r.id AND h.valid_from<=?) AS history,
+                       p.decision, p.access_level, p.version
+                FROM fitness.coaching_relationships r
+                LEFT JOIN LATERAL (
+                    SELECT decision, access_level, version FROM fitness.data_sharing_permissions
+                    WHERE relationship_id=r.id AND data_scope='WORKOUT_PLAN' AND valid_from<=?
+                      AND revoked_at IS NULL AND (valid_until IS NULL OR valid_until>?)
+                    ORDER BY valid_from DESC, created_at DESC, id DESC LIMIT 1
+                ) p ON true WHERE r.id=ANY(?)
+                """, (rs, i) -> new PlanAccess(rs.getObject("id", UUID.class), rs.getBoolean("history"),
+                rs.getString("decision"), rs.getString("access_level"), rs.getObject("version", Long.class)),
+                timestamp(at), timestamp(at), timestamp(at), ids.toArray(UUID[]::new));
+    }
+
+    @Override
     public List<Permission> latestPermissionsAt(UUID relationshipId, Instant at) {
         return jdbc.query("""
                 SELECT DISTINCT ON (data_scope) *

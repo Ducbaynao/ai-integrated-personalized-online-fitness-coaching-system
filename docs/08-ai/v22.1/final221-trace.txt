@@ -1,0 +1,14 @@
+stage=V21_CHECK trace=752b2b0aad6c43c184358c324dd3b3af attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=938703e2df8e45159c348395c2dccd18 attempt=1 date=2030-04-09 before={"codes": ["MISSING_RESISTANCE"], "role": "main", "seconds": 2991, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 2} after={"codes": ["MISSING_RESISTANCE"], "role": "main", "seconds": 2991, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 2}
+stage=V21_CHECK trace=938703e2df8e45159c348395c2dccd18 attempt=1 main=4 recovery=0 failed=1 repeated=False
+stage=V22_REPAIR trace=938703e2df8e45159c348395c2dccd18 failed=1 preserved=3
+stage=workout_repair days=1 total=4 candidates=15 short=0
+stage=V21_DAY trace=e81141971d0241e2a28e4c817cd60f5a attempt=1 date=2030-04-02 before={"codes": ["INVALID_SELECTION", "MISSING_RESISTANCE"], "role": "main", "seconds": 3015, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 1} after=null
+stage=V21_CHECK trace=e81141971d0241e2a28e4c817cd60f5a attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=96158bf8f6434a7f8df2ae0d26b0cc37 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=938703e2df8e45159c348395c2dccd18 attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=6f5e5264a682417eb8eadf941f376eb4 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=72f7ac4edf7e483aa0be408fe16cbe91 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=e1a0dd3951094a74905ee3346e8c6740 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=1fa25d049e824997ac51f10fec5571a8 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=d01fbd8099804c1ca4d246bdcd30c2c5 attempt=1 main=4 recovery=0 failed=0 repeated=False

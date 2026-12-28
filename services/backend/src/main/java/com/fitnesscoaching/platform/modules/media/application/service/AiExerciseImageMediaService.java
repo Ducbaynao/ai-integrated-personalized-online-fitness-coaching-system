@@ -363,8 +363,15 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
                                     "Image exceeds max 4096x4096 / 16MP limit"))
                     );
                 }
-                if (reader.read(0) == null) {
+                var decoded = reader.read(0);
+                if (decoded == null) {
                     throw invalidImage("Decoded image is empty");
+                }
+                if (!hasVisualDetail(decoded)) {
+                    throw new ApplicationValidationException(
+                            "Image lacks visual detail",
+                            List.of(new FieldErrorDto("file", "IMAGE_TOO_SIMPLE",
+                                    "Upload a clear photo of the exercise or report")));
                 }
             } finally {
                 reader.dispose();
@@ -381,6 +388,21 @@ public class AiExerciseImageMediaService implements ExerciseImageMediaPort {
                 message,
                 List.of(new FieldErrorDto("file", "INVALID_IMAGE", message))
         );
+    }
+
+    // Count different rows instead of colours so monochrome report scans still work.
+    static boolean hasVisualDetail(java.awt.image.BufferedImage image) {
+        int[] row = new int[image.getWidth()];
+        var patterns = new java.util.HashSet<Integer>();
+        for (int y = 0; y < image.getHeight(); y++) {
+            image.getRGB(0, y, row.length, 1, row, 0, row.length);
+            for (int x = 0; x < row.length; x++) {
+                if ((row[x] >>> 24) == 0) row[x] = 0;
+            }
+            patterns.add(java.util.Arrays.hashCode(row));
+            if (patterns.size() > 4) return true;
+        }
+        return false;
     }
 
     private String scanViaClamd(byte[] bytes) {

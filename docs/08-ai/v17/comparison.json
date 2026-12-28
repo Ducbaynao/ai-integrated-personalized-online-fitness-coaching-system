@@ -1,0 +1,230 @@
+{
+  "v16-control": {
+    "cases": 100,
+    "passed": 88,
+    "normal": 90,
+    "firstPass": 77,
+    "normalPassed": 78,
+    "faultRecovered": 8,
+    "stopped": 2,
+    "local": 12,
+    "modelCalls": 101,
+    "probes": 16,
+    "realCases": 100,
+    "unmetered": 1,
+    "inputTokens": 175346,
+    "outputTokens": 6402,
+    "routeUSD": 0.030143,
+    "medianMs": 3195.0,
+    "p95Ms": 5171,
+    "passedByGroup": {
+      "workout": 13,
+      "meals": 13,
+      "both": 14,
+      "missing": 10,
+      "edit": 11,
+      "conflict": 10,
+      "safety": 7,
+      "recovery": 10
+    },
+    "workers": {
+      "cases": 45,
+      "passed": 39,
+      "tasks": 54,
+      "attempts": 55,
+      "unknown": 0,
+      "input": 112340,
+      "output": 21846,
+      "workerUSD": 0.029959,
+      "combinedPassed": 14,
+      "medianCombinedMs": 15156.0,
+      "medianMealMs": 11859,
+      "failures": {
+        "q001": [
+          "ROUTE"
+        ],
+        "q013": [
+          "ROUTE"
+        ],
+        "q014": [
+          "WF_PROVIDER_INVALID_OUTPUT"
+        ],
+        "q017": [
+          "ROUTE"
+        ],
+        "q021": [
+          "ROUTE"
+        ],
+        "q040": [
+          "ROUTE"
+        ]
+      }
+    }
+  },
+  "v17-first": {
+    "cases": 100,
+    "passed": 86,
+    "normal": 90,
+    "firstPass": 75,
+    "normalPassed": 76,
+    "faultRecovered": 8,
+    "stopped": 2,
+    "local": 12,
+    "modelCalls": 101,
+    "probes": 18,
+    "realCases": 100,
+    "unmetered": 2,
+    "inputTokens": 87040,
+    "outputTokens": 6254,
+    "routeUSD": 0.016808,
+    "medianMs": 3188.0,
+    "p95Ms": 5266,
+    "passedByGroup": {
+      "workout": 12,
+      "meals": 13,
+      "both": 14,
+      "missing": 10,
+      "edit": 11,
+      "conflict": 10,
+      "safety": 6,
+      "recovery": 10
+    },
+    "workers": {
+      "cases": 45,
+      "passed": 39,
+      "tasks": 53,
+      "attempts": 53,
+      "unknown": 0,
+      "input": 109790,
+      "output": 19813,
+      "workerUSD": 0.028356,
+      "combinedPassed": 14,
+      "medianCombinedMs": 17585.5,
+      "medianMealMs": 10204,
+      "failures": {
+        "q001": [
+          "ROUTE"
+        ],
+        "q013": [
+          "ROUTE"
+        ],
+        "q014": [
+          "ROUTE"
+        ],
+        "q017": [
+          "ROUTE"
+        ],
+        "q021": [
+          "ROUTE"
+        ],
+        "q040": [
+          "ROUTE"
+        ]
+      }
+    }
+  },
+  "v17-retest": {
+    "cases": 100,
+    "passed": 99,
+    "normal": 90,
+    "firstPass": 89,
+    "normalPassed": 89,
+    "faultRecovered": 8,
+    "stopped": 2,
+    "local": 31,
+    "modelCalls": 77,
+    "probes": 40,
+    "realCases": 100,
+    "unmetered": 0,
+    "inputTokens": 66139,
+    "outputTokens": 4010,
+    "routeUSD": 0.012327,
+    "medianMs": 2750.0,
+    "p95Ms": 4391,
+    "passedByGroup": {
+      "workout": 14,
+      "meals": 15,
+      "both": 15,
+      "missing": 10,
+      "edit": 15,
+      "conflict": 10,
+      "safety": 10,
+      "recovery": 10
+    }
+  },
+  "v17-final": {
+    "cases": 100,
+    "passed": 100,
+    "normal": 90,
+    "firstPass": 90,
+    "normalPassed": 90,
+    "faultRecovered": 8,
+    "stopped": 2,
+    "local": 31,
+    "modelCalls": 77,
+    "probes": 41,
+    "realCases": 100,
+    "unmetered": 0,
+    "inputTokens": 66139,
+    "outputTokens": 4063,
+    "routeUSD": 0.012359,
+    "medianMs": 2289.0,
+    "p95Ms": 4687,
+    "passedByGroup": {
+      "workout": 15,
+      "meals": 15,
+      "both": 15,
+      "missing": 10,
+      "edit": 15,
+      "conflict": 10,
+      "safety": 10,
+      "recovery": 10
+    },
+    "workers": {
+      "cases": 45,
+      "passed": 45,
+      "tasks": 60,
+      "attempts": 60,
+      "unknown": 0,
+      "input": 125248,
+      "output": 22375,
+      "workerUSD": 0.032212,
+      "combinedPassed": 15,
+      "medianCombinedMs": 14234,
+      "medianMealMs": 10797.0,
+      "failures": {}
+    }
+  },
+  "matchedSuccessfulPlans": {
+    "v16-control": {
+      "cases": 39,
+      "passed": 39,
+      "tasks": 53,
+      "attempts": 53,
+      "unknown": 0,
+      "input": 110492,
+      "output": 21510,
+      "workerUSD": 0.02948,
+      "combinedPassed": 14,
+      "medianCombinedMs": 15156.0,
+      "medianMealMs": 11859,
+      "failures": {},
+      "routePlusWorkerUSD": 0.040796
+    },
+    "v17-final": {
+      "cases": 39,
+      "passed": 39,
+      "tasks": 53,
+      "attempts": 53,
+      "unknown": 0,
+      "input": 109790,
+      "output": 19877,
+      "workerUSD": 0.028395,
+      "combinedPassed": 14,
+      "medianCombinedMs": 14218.0,
+      "medianMealMs": 10781,
+      "failures": {},
+      "routePlusWorkerUSD": 0.033381
+    }
+  }
+}

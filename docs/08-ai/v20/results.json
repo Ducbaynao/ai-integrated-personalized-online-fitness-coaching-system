@@ -1,0 +1,179 @@
+{
+  "baseline19": {
+    "ok": 63,
+    "opened": 100,
+    "advanced": 68,
+    "goal": 68,
+    "nutritionLabel": 63,
+    "wrongFallback": 29,
+    "calls": 239,
+    "metered": 100,
+    "unmetered": 4,
+    "inputTokens": 293831,
+    "outputTokens": 19133,
+    "cases": 100,
+    "turns": 200,
+    "dbTurns": 200,
+    "failures": [
+      "g06",
+      "g08",
+      "g10",
+      "g11",
+      "g16",
+      "g18",
+      "g20",
+      "g22",
+      "g26",
+      "g28",
+      "g30",
+      "g32",
+      "g36",
+      "g38",
+      "g40",
+      "g42",
+      "g46",
+      "g48",
+      "g50",
+      "g52",
+      "g56",
+      "g58",
+      "g60",
+      "g61",
+      "g62",
+      "g66",
+      "g68",
+      "g72",
+      "g76",
+      "g78",
+      "g80",
+      "g81",
+      "g86",
+      "g88",
+      "g92",
+      "g96",
+      "g98"
+    ],
+    "ms": {
+      "n": 100,
+      "median": 7029.0,
+      "p95": 11135
+    },
+    "replyMs": {
+      "n": 100,
+      "median": 4126.0,
+      "p95": 8196
+    }
+  },
+  "first20": {
+    "ok": 100,
+    "opened": 100,
+    "advanced": 100,
+    "goal": 100,
+    "nutritionLabel": 100,
+    "wrongFallback": 0,
+    "calls": 100,
+    "metered": 100,
+    "unmetered": 0,
+    "inputTokens": 69264,
+    "outputTokens": 4900,
+    "cases": 100,
+    "turns": 200,
+    "dbTurns": 200,
+    "failures": [],
+    "ms": {
+      "n": 100,
+      "median": 3405.5,
+      "p95": 4320
+    },
+    "replyMs": {
+      "n": 100,
+      "median": 612.5,
+      "p95": 1147
+    }
+  },
+  "final20": {
+    "ok": 100,
+    "opened": 100,
+    "advanced": 100,
+    "goal": 100,
+    "nutritionLabel": 100,
+    "wrongFallback": 0,
+    "calls": 100,
+    "metered": 100,
+    "unmetered": 0,
+    "inputTokens": 69264,
+    "outputTokens": 4908,
+    "cases": 100,
+    "turns": 200,
+    "dbTurns": 200,
+    "failures": [],
+    "ms": {
+      "n": 100,
+      "median": 3510.0,
+      "p95": 4385
+    },
+    "replyMs": {
+      "n": 100,
+      "median": 596.5,
+      "p95": 1023
+    }
+  },
+  "probe20": {
+    "ok": 7,
+    "opened": 10,
+    "advanced": 7,
+    "goal": 7,
+    "nutritionLabel": 7,
+    "wrongFallback": 0,
+    "calls": 19,
+    "metered": 10,
+    "unmetered": 2,
+    "inputTokens": 18877,
+    "outputTokens": 1114,
+    "cases": 10,
+    "turns": 20,
+    "dbTurns": 20,
+    "failures": [
+      "x2",
+      "x7",
+      "x8"
+    ],
+    "ms": {
+      "n": 10,
+      "median": 7201.0,
+      "p95": 8445
+    },
+    "replyMs": {
+      "n": 10,
+      "median": 4102.0,
+      "p95": 5247
+    }
+  },
+  "probeFix20": {
+    "ok": 10,
+    "opened": 10,
+    "advanced": 10,
+    "goal": 10,
+    "nutritionLabel": 10,
+    "wrongFallback": 0,
+    "calls": 19,
+    "metered": 10,
+    "unmetered": 0,
+    "inputTokens": 22658,
+    "outputTokens": 1354,
+    "cases": 10,
+    "turns": 20,
+    "dbTurns": 20,
+    "failures": [],
+    "ms": {
+      "n": 10,
+      "median": 7669.0,
+      "p95": 8981
+    },
+    "replyMs": {
+      "n": 10,
+      "median": 3781.5,
+      "p95": 4949
+    }
+  }
+}

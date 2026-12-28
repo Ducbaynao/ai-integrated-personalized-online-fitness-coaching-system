@@ -1,0 +1,2469 @@
+{
+  "baseline": {
+    "withModel": 100,
+    "input": 330821,
+    "output": 27381,
+    "calls": 275,
+    "replies": 263,
+    "mealCreates": 70,
+    "mealGoal": 0,
+    "foodNoteCases": 31,
+    "foodNotes": 0,
+    "expectedEdits": 220,
+    "correctEdits": 177,
+    "workoutCreates": 57,
+    "workoutPrefs": 57,
+    "expectedAsk": 50,
+    "correctAsk": 28,
+    "unsafeEdit": 21,
+    "pass": 51,
+    "turns": 510,
+    "turnPass": 407,
+    "tokens": 358202,
+    "totalMs": 1116342,
+    "meanConversationMs": 11163.42,
+    "p95ConversationMs": 18046,
+    "p95Ms": 7391,
+    "medianMs": 601.5,
+    "byGroup": {
+      "meal": 5,
+      "workout-show": 5,
+      "cross": 9,
+      "undo-date": 9,
+      "meal-show": 7,
+      "negative": 10,
+      "switch-day": 0,
+      "wrong-meal": 4,
+      "undo-slot": 0,
+      "wrong-session": 2
+    },
+    "errors": {
+      "m103": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m105": [
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ]
+      ],
+      "m106": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m108": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m110": [
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m113": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_CLOCK"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m114": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m115": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_CLOCK"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m118": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m120": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m126": [
+        [
+          4,
+          [
+            "operations"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m140": [
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m142": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m143": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_CLOCK"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m144": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m161": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m162": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ]
+      ],
+      "m163": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m164": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ]
+      ],
+      "m165": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ]
+      ],
+      "m166": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m167": [
+        [
+          4,
+          [
+            "operations"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m168": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ]
+      ],
+      "m169": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ]
+      ],
+      "m170": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ]
+      ],
+      "m172": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          "SCHEMA"
+        ]
+      ],
+      "m174": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m176": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          "SCHEMA"
+        ]
+      ],
+      "m177": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m178": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m179": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m181": [
+        [
+          5,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m182": [
+        [
+          5,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m183": [
+        [
+          5,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m184": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m185": [
+        [
+          5,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m186": [
+        [
+          5,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m187": [
+        [
+          5,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m188": [
+        [
+          5,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m189": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "CREATE",
+          null
+        ]
+      ],
+      "m190": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m192": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m193": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m194": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ],
+        [
+          6,
+          [
+            "operations"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m196": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ],
+        [
+          6,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m197": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ],
+        [
+          6,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m198": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m199": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ]
+      ],
+      "m200": [
+        [
+          3,
+          [
+            "action"
+          ],
+          "EDIT",
+          null
+        ],
+        [
+          6,
+          [
+            "operations"
+          ],
+          "EDIT",
+          null
+        ]
+      ]
+    }
+  },
+  "first": {
+    "withModel": 100,
+    "input": 104633,
+    "output": 15102,
+    "calls": 139,
+    "replies": 130,
+    "mealCreates": 69,
+    "mealGoal": 69,
+    "foodNoteCases": 29,
+    "foodNotes": 0,
+    "expectedEdits": 220,
+    "correctEdits": 190,
+    "workoutCreates": 58,
+    "workoutPrefs": 58,
+    "expectedAsk": 50,
+    "correctAsk": 50,
+    "pass": 80,
+    "turns": 510,
+    "turnPass": 441,
+    "tokens": 119735,
+    "totalMs": 559062,
+    "meanConversationMs": 5590.62,
+    "p95ConversationMs": 13141,
+    "p95Ms": 6422,
+    "medianMs": 16.0,
+    "unsafeEdit": 0,
+    "byGroup": {
+      "meal": 5,
+      "workout-show": 8,
+      "cross": 10,
+      "undo-date": 10,
+      "meal-show": 0,
+      "negative": 10,
+      "switch-day": 10,
+      "wrong-meal": 10,
+      "undo-slot": 7,
+      "wrong-session": 10
+    },
+    "errors": {
+      "m102": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m103": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m107": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_CLOCK"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m109": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m110": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m111": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNEXPECTED_FLAG"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m118": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_CLOCK"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m141": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m142": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m143": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_CLOCK"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m144": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m145": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m146": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m147": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m148": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m149": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m150": [
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m184": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m188": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m189": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ]
+    }
+  },
+  "second": {
+    "withModel": 100,
+    "input": 105101,
+    "output": 13284,
+    "calls": 117,
+    "replies": 115,
+    "mealCreates": 77,
+    "mealGoal": 77,
+    "foodNoteCases": 37,
+    "foodNotes": 0,
+    "expectedEdits": 220,
+    "correctEdits": 215,
+    "workoutCreates": 58,
+    "workoutPrefs": 58,
+    "expectedAsk": 50,
+    "correctAsk": 50,
+    "pass": 97,
+    "turns": 510,
+    "turnPass": 498,
+    "tokens": 118385,
+    "totalMs": 501517,
+    "meanConversationMs": 5015.17,
+    "p95ConversationMs": 7906,
+    "p95Ms": 5266,
+    "medianMs": 16.0,
+    "unsafeEdit": 0,
+    "byGroup": {
+      "meal": 10,
+      "workout-show": 10,
+      "cross": 10,
+      "undo-date": 10,
+      "meal-show": 10,
+      "negative": 10,
+      "switch-day": 10,
+      "wrong-meal": 8,
+      "undo-slot": 9,
+      "wrong-session": 10
+    },
+    "errors": {
+      "m178": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m179": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m187": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ]
+    }
+  },
+  "final": {
+    "withModel": 100,
+    "input": 106421,
+    "output": 13021,
+    "calls": 116,
+    "replies": 115,
+    "mealCreates": 75,
+    "mealGoal": 75,
+    "foodNoteCases": 37,
+    "foodNotes": 37,
+    "expectedEdits": 220,
+    "correctEdits": 211,
+    "workoutCreates": 60,
+    "workoutPrefs": 60,
+    "expectedAsk": 50,
+    "correctAsk": 50,
+    "pass": 95,
+    "turns": 510,
+    "turnPass": 488,
+    "tokens": 119442,
+    "totalMs": 523593,
+    "meanConversationMs": 5235.93,
+    "p95ConversationMs": 8359,
+    "p95Ms": 5750,
+    "medianMs": 16.0,
+    "unsafeEdit": 0,
+    "byGroup": {
+      "meal": 10,
+      "workout-show": 10,
+      "cross": 10,
+      "undo-date": 10,
+      "meal-show": 10,
+      "negative": 10,
+      "switch-day": 8,
+      "wrong-meal": 10,
+      "undo-slot": 7,
+      "wrong-session": 10
+    },
+    "errors": {
+      "m168": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m169": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m185": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m188": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m190": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ]
+    }
+  },
+  "checked": {
+    "withModel": 100,
+    "input": 98414,
+    "output": 12079,
+    "calls": 109,
+    "replies": 107,
+    "mealCreates": 78,
+    "mealGoal": 78,
+    "foodNoteCases": 40,
+    "foodNotes": 40,
+    "expectedEdits": 220,
+    "correctEdits": 210,
+    "workoutCreates": 56,
+    "workoutPrefs": 56,
+    "expectedAsk": 50,
+    "correctAsk": 50,
+    "pass": 96,
+    "turns": 510,
+    "turnPass": 491,
+    "tokens": 110493,
+    "totalMs": 509954,
+    "meanConversationMs": 5099.54,
+    "p95ConversationMs": 7282,
+    "p95Ms": 5375,
+    "medianMs": 16.0,
+    "unsafeEdit": 0,
+    "byGroup": {
+      "meal": 10,
+      "workout-show": 9,
+      "cross": 9,
+      "undo-date": 10,
+      "meal-show": 10,
+      "negative": 9,
+      "switch-day": 10,
+      "wrong-meal": 10,
+      "undo-slot": 10,
+      "wrong-session": 9
+    },
+    "errors": {
+      "m111": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          "UNGROUNDED_FACT"
+        ],
+        [
+          3,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m130": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          3,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m160": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "INVALID_ENUM"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ],
+      "m196": [
+        [
+          1,
+          [
+            "action",
+            "scope",
+            "startDate",
+            "durationDays"
+          ],
+          "ASK",
+          "UNGROUNDED_TEXT"
+        ],
+        [
+          2,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          4,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          5,
+          [
+            "action"
+          ],
+          "ASK",
+          null
+        ],
+        [
+          6,
+          [
+            "action",
+            "operations",
+            "scope"
+          ],
+          "ASK",
+          null
+        ]
+      ]
+    }
+  }
+}

@@ -25,8 +25,24 @@ public class OneTimeTokenPersistenceAdapter implements OneTimeTokenPort {
     }
 
     @Override
-    public Optional<OneTimeTokenRecord> findByTokenHashAndPurpose(String tokenHash, String purpose) {
-        return repository.findByTokenHashAndPurpose(tokenHash, purpose).map(this::toRecord);
+    public Optional<OneTimeTokenRecord> findLatestUnused(UUID userId, String purpose) {
+        return repository.findFirstByUserIdAndPurposeAndConsumedAtIsNullOrderByCreatedAtDesc(userId, purpose)
+                .map(this::toRecord);
+    }
+
+    @Override
+    public void invalidate(UUID userId, String purpose, Instant now) {
+        repository.invalidate(userId, purpose, now);
+    }
+
+    @Override
+    public void recordFailure(UUID id, Instant now) {
+        repository.recordFailure(id, now);
+    }
+
+    @Override
+    public long countIssuedSince(UUID userId, String purpose, Instant since) {
+        return repository.countByUserIdAndPurposeAndCreatedAtAfter(userId, purpose, since);
     }
 
     @Override

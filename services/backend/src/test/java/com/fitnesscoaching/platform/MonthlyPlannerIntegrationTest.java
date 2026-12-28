@@ -12,6 +12,14 @@ import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutS
 import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutPlanPersistencePort;
 import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutScheduleCalendarReadPort;
 import com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService;
+import com.fitnesscoaching.platform.modules.workout.application.service.WorkoutCheckinService;
+import com.fitnesscoaching.platform.modules.workout.application.service.WorkoutCheckinService.*;
+import com.fitnesscoaching.platform.modules.workout.application.service.WorkoutExecutionAccessPolicy;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerReadPort.MealItem;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerReadPort.PlannerDaySnapshot;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerReadPort.PlannerMealSnapshot;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerTemplateCommandPort.SaveDatedTemplateCommand;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerReadPort.WorkoutSession;
 import com.fitnesscoaching.platform.modules.workout.WorkoutAccountErasureService;
 import com.fitnesscoaching.platform.modules.workout.adapter.in.web.MonthlyPlannerController;
 import com.fitnesscoaching.platform.modules.workout.adapter.in.web.MonthlyPlannerErrorAdvice;
@@ -63,12 +71,87 @@ class MonthlyPlannerIntegrationTest {
     AuditService audit;
     MonthlyPlannerService service;
     UUID actor;
+    @Test void dailyCheckinCoversTwoSessionsAndProtectsHistory() {
+        var checkins = new WorkoutCheckinService(service, calendar, jdbc,
+                Clock.fixed(Instant.parse("2026-12-04T08:00:00Z"), ZoneOffset.UTC),mock(WorkoutExecutionAccessPolicy.class));
+        var date = LocalDate.of(2026,12,4);
+        var training = new Day("","",List.of(
+                new Exercise("","A","3","reps","10","","07:00","CUSTOM","a",0),
+                new Exercise("","B","2","reps","12","","17:00","CUSTOM","b",1)),List.of());
+        write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("4",training,"3",training,"5",training),"seed")));
+        var laterClock = new WorkoutCheckinService(service, calendar, jdbc,
+                Clock.fixed(Instant.parse("2026-12-11T08:00:00Z"), ZoneOffset.UTC),mock(WorkoutExecutionAccessPolicy.class));
+        var window = laterClock.list(actor,actor,date.minusDays(1),2);
+        assertThat(window).extracting(TrainingDay::editable).containsExactly(false,false);
+        assertConflict(()->laterClock.change(actor,new Change(date.minusDays(1),0L,Result.DONE,UUID.randomUUID())));
+        assertConflict(()->checkins.change(actor,new Change(date.plusDays(1),0L,Result.DONE,UUID.randomUUID())));
+        assertConflict(()->checkins.change(actor,new Change(date.minusDays(1),0L,Result.DONE,UUID.randomUUID())));
+        var sessions = checkins.list(actor,actor,date,1);
+        assertThat(sessions).hasSize(1);
+        assertThat(sessions.getFirst().sessions()).hasSize(2);
+        var command = new Change(date,0L,Result.DONE,UUID.randomUUID());
+        var mark = write(()->checkins.change(actor,command));
+        assertThat(write(()->checkins.change(actor,command))).isEqualTo(mark);
+        var midnight = new WorkoutCheckinService(service, calendar, jdbc,
+                Clock.fixed(Instant.parse("2026-12-04T17:00:00Z"), ZoneOffset.UTC),mock(WorkoutExecutionAccessPolicy.class));
+        assertThat(midnight.list(actor,actor,date,2)).extracting(TrainingDay::editable).containsExactly(false,true);
+        assertConflict(()->midnight.change(actor,new Change(date,1L,Result.UNCONFIRMED,UUID.randomUUID())));
+        assertThat(write(()->midnight.change(actor,command))).isEqualTo(mark);
+        assertConflict(()->checkins.change(actor,new Change(date,0L,Result.DONE,UUID.randomUUID())));
+        assertConflict(()->service.saveMonth(actor,"2026-12",new SaveMonth(1,Map.of(),"remove")));
+        assertThat(checkins.list(actor,actor,date.minusDays(1),2)).extracting(TrainingDay::result)
+                .containsExactly(Result.UNCONFIRMED,Result.DONE);
+        write(()->checkins.change(actor,new Change(date,1L,Result.UNCONFIRMED,UUID.randomUUID())));
+        assertThat(checkins.list(actor,actor,date,1).getFirst().revision()).isEqualTo(2);
+    }
+
+    @Test void groupedDaySurvivesMonthTemplateAndApplyWithAllPortions() {
+        var rows = List.of(
+                new Exercise("", "A", "3", "reps", "10", "", "07:00", "CUSTOM", "a", 0, null,null,null,null,45,"slow",null,"am"),
+                new Exercise("", "B", "3", "seconds", "30", "", "07:00", "CUSTOM", "b", 1, null,null,null,null,null,null,null,"am"),
+                new Exercise("", "C", "2", "reps", "10", "", "07:45", "CUSTOM", "c", 2, null,null,null,null,null,null,null,"pm"));
+        var food = new Meal("Trưa", "Cơm 1 bát, Táo 0.5 quả", "12:00", "", "l", 3, null, List.of(
+                new MealItem("m1","Cơm","1","bát"), new MealItem("m2","Táo","0.5","quả")), "LUNCH");
+        var sessions = List.of(new WorkoutSession("am","07:00",45), new WorkoutSession("pm","07:45",30));
+        var plan = new Day("", "", rows, List.of(food), null, sessions);
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("1",plan),"groups")));
+        var saved = service.month(actor,"2026-12").days().get("1");
+        assertThat(saved).isEqualTo(plan);
+        var template = template(Map.of("1", saved));
+        assertThat(service.findOwnedTemplate(actor,template.id()).orElseThrow().days().get("1").workoutSessions()).isEqualTo(sessions);
+        write(() -> service.apply(actor,template.id(),new Apply(1,template.version(),"2026-12","Asia/Ho_Chi_Minh","groups-apply")));
+        assertThat(service.month(actor,"2026-12").days().get("1")).isEqualTo(plan);
+        for (var bad : List.of(new WorkoutSession("am","07:00",46), new WorkoutSession("am","07:01",30),
+                new WorkoutSession("unknown","07:00",45), new WorkoutSession("am","23:59",30))) {
+            assertThatThrownBy(() -> template(Map.of("1",new Day("","",rows,List.of(food), null,
+                    List.of(bad,sessions.getLast()))))).isInstanceOf(ResponseStatusException.class);
+        }
+    }
+
+    @Test void datedSnapshotKeepsManualPortionsNextToAnAiMeal() {
+        var date = LocalDate.of(2026, 12, 31);
+        var id = UUID.randomUUID();
+        var manual = new PlannerMealSnapshot("Trưa", "Cơm", "12:00", "", "own", 1,
+                List.of(new MealItem("rice", "Cơm", "1,5", "bát")), "LUNCH");
+        Map<String,Object> nutrition = Map.of("meals", List.of(Map.of(
+                "mealId", "ai", "title", "Sáng", "time", "07:00", "items", List.of(Map.of("foodName", "Sữa")))));
+        var snapshot = new PlannerDaySnapshot("", "", List.of(),
+                List.of(manual, new PlannerMealSnapshot("Sáng","Sữa","07:00","","ai",0)), nutrition);
+        write(() -> service.saveDatedTemplate(new SaveDatedTemplateCommand(actor, id, "Bữa ăn", 0, date,
+                date.plusDays(1), "Asia/Ho_Chi_Minh", Map.of(date.toString(), snapshot), null, "save-mixed")));
+        var result = service.findOwnedTemplate(actor, id).orElseThrow().days().get(date.toString());
+        assertThat(result.meals()).containsExactly(new PlannerMealSnapshot("Sáng","Sữa","07:00","","ai",0), manual);
+        assertThat(result.nutritionDay()).isEqualTo(nutrition);
+    }
+
     static Day day(String title) { return new Day(title,"",List.of(),List.of(new Meal("Bữa sáng","","07:00",""))); }
     @BeforeAll static void schema() throws Exception {
         postgres.start();
         source = new DriverManagerDataSource(postgres.getJdbcUrl(),postgres.getUsername(),postgres.getPassword());
         var jdbc = new JdbcTemplate(source);
         jdbc.execute("CREATE SCHEMA fitness");
+        jdbc.execute("CREATE TABLE fitness.planned_workouts(id uuid primary key,student_id uuid,version bigint,planner_replaced_at timestamptz)");
+        jdbc.execute("CREATE TABLE fitness.workout_session_logs(student_id uuid, performed_start_at timestamptz, status text)");
         jdbc.execute("CREATE TABLE fitness.users(id uuid PRIMARY KEY)");
         jdbc.execute("CREATE TABLE fitness.student_profiles(user_id uuid PRIMARY KEY REFERENCES fitness.users(id))");
         jdbc.execute("CREATE TABLE fitness.workout_plan_versions(created_by uuid,locked_at timestamptz,change_summary text)");
@@ -78,6 +161,10 @@ class MonthlyPlannerIntegrationTest {
             ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V91__monthly_planner_active_selection.sql"));
             jdbc.execute("CREATE TABLE fitness.nutrition_meal_plans(id uuid PRIMARY KEY)");
             ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V92__planner_nutrition_selection.sql"));
+            ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V102__workout_checkins.sql"));
+            ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V103__daily_workout_checkins.sql"));
+            jdbc.execute("ALTER TABLE fitness.daily_workout_checkins ADD COLUMN closes_at timestamptz");
+            jdbc.execute("CREATE TABLE fitness.experience_awards(student_id uuid,local_day date)");
         }
     }
     @AfterAll static void stop() { postgres.stop(); }
@@ -92,6 +179,21 @@ class MonthlyPlannerIntegrationTest {
         service = new MonthlyPlannerService(jdbc,new ObjectMapper(),users,contexts,Clock.fixed(Instant.parse("2026-12-04T08:00:00Z"),ZoneOffset.UTC),mock(WorkoutPlanPersistencePort.class),calendar,changes,exerciseCatalog,90,audit);
         actor = account();
     }
+    @Test void futureSaveRetainsPastNutritionAcrossMobileNumberRoundTrip() {
+        java.util.function.Function<Number, Day> history = quantity -> new Day("Lunch", "", List.of(), List.of(),
+                Map.of("meals", List.of(Map.of("items", List.of(Map.of("quantity", quantity))))));
+        write(() -> service.saveMonth(actor, "2026-12", new SaveMonth(0, Map.of("3", history.apply(100.0)), "seed-history")));
+        var tomorrow = day("Tomorrow");
+        var edit = new SaveCalendars(List.of(new CalendarChange("2026-12", 1,
+                Map.of("3", history.apply(100), "5", tomorrow))), "save-tomorrow");
+        var saved = write(() -> service.saveCalendars(actor, edit)).calendars().getFirst();
+        assertThat(saved.days()).containsEntry("3", history.apply(100.0)).containsEntry("5", tomorrow);
+        var changePast = new SaveCalendars(List.of(new CalendarChange("2026-12", 2,
+                Map.of("3", history.apply(101), "5", tomorrow))), "edit-past");
+        assertThatThrownBy(() -> write(() -> service.saveCalendars(actor, changePast)))
+                .isInstanceOf(ResponseStatusException.class).hasMessageContaining("ngày đã qua");
+    }
+
     @Test void crossMonthMoveAndReplayAreAtomicAndKeepDay31AndItemData() {
         Day plan = new Day("", "", List.of(new Exercise("", "Plank", "", "seconds", "45", "", "08:00", "CUSTOM", "ex-row", 0)),
                 List.of(new Meal("Snack", "Apple", "10:00", "", "meal-row", 1)));
@@ -210,14 +312,14 @@ class MonthlyPlannerIntegrationTest {
         });
         assertThat(service.templates(actor)).isEmpty();
     }
-    @Test void applyReplacesAllThirtyDaysPreserves31AndStoresHistoryAndReceipt() {
+    @Test void legacyApplyKeepsEarlierDatesPreserves31AndStoresHistoryAndReceipt() {
         var template = template(Map.of("1",day("Mới 1"),"30",day("Mới 30")));
         write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("2",day("Cũ 2"),"31",day("Giữ 31")),"seed")));
         var command = new Apply(1,template.version(),"2026-12","Asia/Ho_Chi_Minh","apply");
         var applied = write(() -> service.apply(actor,template.id(),command));
-        assertThat(applied.days().keySet()).containsExactlyInAnyOrder("1","30","31");
+        assertThat(applied.days().keySet()).containsExactlyInAnyOrder("2","30","31");
         assertThat(applied.days().get("31").title()).isEqualTo("Giữ 31");
-        assertThat(applied.replacesMonth()).isTrue();
+        assertThat(applied.replacesMonth()).isFalse();
         assertThat(applied.sourceTemplateId()).isEqualTo(template.id());
         assertThat(service.month(actor,"2026-12").sourceTemplateId()).isEqualTo(template.id());
         assertThat(service.month(actor,"2027-01").sourceTemplateId()).isNull();
@@ -257,6 +359,30 @@ class MonthlyPlannerIntegrationTest {
         assertThat(service.month(actor,"2026-12").version()).isZero();
         assertThat(service.templates(other)).hasSize(1);
     }
+    @Test void coachCanOnlyReadResultsInsideTheGrantedHistoryWindow() {
+        var trainer = account();
+        var policy = mock(com.fitnesscoaching.platform.modules.workout.application.service.WorkoutPlanAccessPolicy.class);
+        org.springframework.test.util.ReflectionTestUtils.setField(service,"plannerAccess",policy);
+        var access = mock(WorkoutExecutionAccessPolicy.class);
+        var checkins = new WorkoutCheckinService(service,calendar,jdbc,
+                Clock.fixed(Instant.parse("2026-12-04T08:00:00Z"),ZoneOffset.UTC),access);
+        var training = new Day("Private note","",List.of(
+                new Exercise("","Plank","3","reps","10","","09:00","CUSTOM","a",0)),List.of());
+        write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("3",training,"4",training),"seed")));
+        var from = LocalDate.of(2026,12,3);
+        assertThatThrownBy(() -> checkins.list(trainer,actor,from,2)).isInstanceOf(ResponseStatusException.class);
+        when(access.historyWindow(trainer,actor)).thenReturn(Optional.of(new WorkoutExecutionAccessPolicy.HistoryWindow(
+                Instant.parse("2026-12-04T00:00:00Z"),Instant.parse("2026-12-05T00:00:00Z"))));
+        var rows = checkins.list(trainer,actor,from,2);
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().day()).isEqualTo(from.plusDays(1));
+        assertThat(rows.getFirst().editable()).isFalse();
+        assertThat(rows.getFirst().sessions().getFirst().name()).isEqualTo("Plank");
+        assertConflict(()->checkins.change(trainer,new Change(rows.getFirst().day(),0L,Result.DONE,UUID.randomUUID())));
+        when(access.historyWindow(trainer,actor)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> checkins.list(trainer,actor,from,2)).isInstanceOf(ResponseStatusException.class);
+    }
+
     @Test void coachProjectionRequiresViewAndOnlyReturnsExercises() {
         UUID trainer = account();
         var policy = mock(com.fitnesscoaching.platform.modules.workout.application.service.WorkoutPlanAccessPolicy.class);
@@ -289,7 +415,7 @@ class MonthlyPlannerIntegrationTest {
         assertThat(contexts.findEffectiveContext(actor,true).orElseThrow().mode()).isEqualTo(CurrentCoachingContextQuery.Mode.HUMAN_COACH);
     }
 
-    @Test void confirmedCoachSlotSurvivesPersonalApplyAndRejectsOverlappingStart() {
+    @Test void linkedAppointmentSurvivesPersonalApplyAndRejectsOverlappingStart() {
         UUID occId = UUID.randomUUID();
         when(calendar.findStudentWindow(eq(actor), any(), any(), anyInt(), anyInt())).thenReturn(
                 new WorkoutScheduleCalendarReadPort.Page(List.of(new WorkoutScheduleCalendarReadPort.Row(
@@ -299,7 +425,7 @@ class MonthlyPlannerIntegrationTest {
                         "Asia/Ho_Chi_Minh", "2026-12-28T10:00", "2026-12-28T11:00", "+07:00", "+07:00",
                         null, null, null, "SELF_ALLOWED", false
                 )), 1L));
-        when(calendar.isCoachConfirmed(occId)).thenReturn(true);
+        when(calendar.isAppointmentLinked(occId)).thenReturn(true);
         var workout = new Day("Training","10:15",List.of(new Exercise("","Squat","3","reps","10","","10:15","CUSTOM")),List.of());
         var plan = write(() -> service.saveTemplate(actor,UUID.randomUUID(),new SaveTemplate("December",0,
                 Map.of("2026-12-28",workout),"save-coached",2,"DATED_RANGE",
@@ -553,6 +679,64 @@ class MonthlyPlannerIntegrationTest {
                 LocalDate.of(2026, 12, 25), LocalDate.of(2027, 1, 5), "Asia/Ho_Chi_Minh", null))))
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
+    }
+
+    @Test void futureCutoverPreservesTheEarlierProgramAcrossMonths() {
+        var start = LocalDate.parse("2026-12-25");
+        var original = day("Old breakfast");
+        var tpl = write(()->service.saveTemplate(actor,UUID.randomUUID(),new SaveTemplate("Original",0,
+                Map.of(start.toString(),original),"orig",2,"DATED_RANGE",start,start.plusDays(1),"Asia/Ho_Chi_Minh",null)));
+        write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("15",day("Personal")),"mine")));
+        write(()->service.applyRange(actor,tpl.id(),new Apply(1,1,"2026-12","Asia/Ho_Chi_Minh","first",0L,Map.of("2026-12",1L),"REPLACE_ALL",start,true)));
+        write(()->service.applyRange(actor,tpl.id(),new Apply(0,1,"2027-01","Asia/Ho_Chi_Minh","second",1L,Map.of("2027-01",0L),"REPLACE_ALL",start.plusDays(15),true)));
+        assertThat(service.month(actor,"2026-12").days()).containsOnlyKeys("15","25");
+        assertThat(service.month(actor,"2027-01").days()).containsOnlyKeys("9");
+    }
+
+    @Test void cancellingAnUpcomingSwitchKeepsOnlyTheOriginalPrefixAndIndependentChanges() {
+        var today = LocalDate.parse("2026-12-04");
+        var start = today.plusDays(2);
+        var tpl = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate("Original", 0,
+                Map.of(today.toString(), day("A"), start.toString(), day("B"), start.plusDays(2).toString(), day("C")),
+                "original", 2, "DATED_RANGE", today, start.plusDays(3), "Asia/Ho_Chi_Minh", null)));
+        write(() -> service.applyRange(actor, tpl.id(), new Apply(0,1,"2026-12","Asia/Ho_Chi_Minh","first",0L,
+                Map.of("2026-12",0L),"REPLACE_ALL",today,true)));
+        var first = service.activeSelection(actor);
+        assertConflict(() -> service.cancelSelection(actor, new CancelSelection(first.selectionId(),1,"started")));
+        var shorter = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate("Next", 0,
+                Map.of(start.toString(), day("Next")), "next", 2, "DATED_RANGE", start, start.plusDays(1), "Asia/Ho_Chi_Minh", null)));
+        write(() -> service.applyRange(actor, shorter.id(), new Apply(1,1,"2026-12","Asia/Ho_Chi_Minh","second",1L,
+                Map.of("2026-12",1L),"REPLACE_ALL",start,true)));
+        var current = service.activeSelection(actor);
+        assertThat(current.periods()).hasSize(2);
+        assertThat(current.periods().getFirst().endExclusive()).isEqualTo(start);
+        assertThat(service.month(actor,"2026-12").days()).containsOnlyKeys("4","6");
+        assertConflict(() -> service.cancelSelection(actor, new CancelSelection(current.selectionId(),1,"stale")));
+        var days = new java.util.TreeMap<>(service.month(actor,"2026-12").days());
+        days.put("7",day("Manual"));
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(2,days,"manual")));
+        var command = new CancelSelection(current.selectionId(),2,"cancel");
+        var cancelled = write(() -> service.cancelSelection(actor,command));
+        assertThat(cancelled.active()).isFalse();
+        assertThat(cancelled.periods()).containsExactly(current.periods().getFirst());
+        assertThat(write(() -> service.cancelSelection(actor,command))).isEqualTo(cancelled);
+        assertThat(service.month(actor,"2026-12").days()).containsOnlyKeys("4","7");
+    }
+
+    @Test void replacingProgramKeepsAnIndependentMealAddedToItsDay() {
+        var start = LocalDate.parse("2026-12-25");
+        var old = new Meal("Morning","Milk","07:00","", "a", 0);
+        var personal = new Meal("Lunch","Rice","12:00","", "b", 1);
+        var tpl = write(()->service.saveTemplate(actor,UUID.randomUUID(),new SaveTemplate("Original",0,
+                Map.of(start.toString(),new Day("Morning","",List.of(),List.of(old))),
+                "orig",2,"DATED_RANGE",start,start.plusDays(1),"Asia/Ho_Chi_Minh",null)));
+        write(()->service.applyRange(actor,tpl.id(),new Apply(0,1,"2026-12","Asia/Ho_Chi_Minh","first",0L,Map.of("2026-12",0L),"REPLACE_ALL",start,true)));
+        var mixed = new Day("Morning","",List.of(),List.of(old,personal));
+        write(()->service.saveMonth(actor,"2026-12",new SaveMonth(1,Map.of("25",mixed),"mix")));
+        write(()->service.applyRange(actor,tpl.id(),new Apply(2,1,"2026-12","Asia/Ho_Chi_Minh","second",1L,Map.of("2026-12",2L),"REPLACE_ALL",start.plusDays(1),true)));
+        var result = service.month(actor,"2026-12").days();
+        assertThat(result.get("25").meals()).containsExactly(old,personal);
+        assertThat(result.get("26").meals()).containsExactly(old);
     }
 
     @Test void switchingDatedTemplatesReplacesRangeClearsRestDaysPreservesOutsideAndSupersedesOnlyOnce() throws Exception {
@@ -927,7 +1111,7 @@ class MonthlyPlannerIntegrationTest {
         assertThat(service.activeSelection(actor).syncStatus()).isEqualTo("IN_SYNC");
     }
 
-    @Test void deletingLastTemplateMealPreservesScheduledBreakfast() {
+    @Test void deletingLastTemplateMealClearsScheduledBreakfast() {
         var existingMeal=new Meal("Breakfast","Eggs","07:00","");
         write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("10",new Day("","",List.of(),List.of(existingMeal))),"existing-meal")));
         var workout=new Day("Training","18:00",List.of(new Exercise("","Squat","3","reps","10","","18:00","CUSTOM")),List.of(),Map.of("date","2026-12-05","meals",List.of(),"totalsComplete",false,"fullyValidated",false,"validationStatus","UNVERIFIED"));
@@ -936,10 +1120,10 @@ class MonthlyPlannerIntegrationTest {
         write(()->service.apply(actor,template.id(),command));
         var result=service.month(actor,"2026-12").days().get("10");
         assertThat(result.exercises()).isEqualTo(workout.exercises());
-        assertThat(result.meals()).isEqualTo(List.of(existingMeal));
+        assertThat(result.meals()).isEmpty();
     }
 
-    @Test void workoutOnlyPreservesMealsAndExplicitMealReplacementIncludesRestDays() {
+    @Test void workoutOnlyClearsMealsAndExplicitMealReplacementIncludesRestDays() {
         var existingMeal=new Meal("Breakfast","Eggs","07:00","");
         write(()->service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("10",new Day("","",List.of(),List.of(existingMeal))),"existing-meal")));
         var workout=new Day("Training","18:00",List.of(new Exercise("","Squat","3","reps","10","","18:00","CUSTOM")),List.of());
@@ -948,7 +1132,7 @@ class MonthlyPlannerIntegrationTest {
         write(()->service.apply(actor,template.id(),command));
         var result=service.month(actor,"2026-12").days().get("10");
         assertThat(result.exercises()).isEqualTo(workout.exercises());
-        assertThat(result.meals()).isEqualTo(List.of(existingMeal));
+        assertThat(result.meals()).isEmpty();
         assertThat(service.month(actor,"2026-12").replacedWorkoutDays()).containsExactly("10");
         var food = new Day("", "", List.of(), List.of(new Meal("Dinner", "Rice", "", "")));
         var dinner = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
@@ -979,7 +1163,7 @@ class MonthlyPlannerIntegrationTest {
         verifyNoInteractions(changes);
     }
 
-    @Test void datedRangeRejectsPastDatesExecutedOccurrencesAndRevokedOrCrossUserAuthority() {
+    @Test void datedRangePreservesExecutedOccurrencesAndRejectsPastDatesOrInvalidAuthority() {
         // Past startDate (2026-12-01 < clock 2026-12-04) rejected cleanly
         Template pastTpl = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
                 "Past Range", 0, Map.of("2026-12-01", day("Quá khứ")),
@@ -990,26 +1174,29 @@ class MonthlyPlannerIntegrationTest {
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
 
-        // Future template blocked when an occurrence in range already has executionStartedAt != null / COMPLETED
+        // A recorded occurrence cannot disappear when applying another program.
+        var done = UUID.randomUUID();
+        jdbc.update("INSERT INTO fitness.planned_workouts(id,student_id,version) VALUES (?,?,1)",done,actor);
         Template futureTpl = write(() -> service.saveTemplate(actor, UUID.randomUUID(), new SaveTemplate(
                 "Future Range", 0, Map.of("2026-12-20", day("Ngày 20")),
                 "save-future", 2, "DATED_RANGE",
                 LocalDate.of(2026, 12, 18), LocalDate.of(2026, 12, 22), "Asia/Ho_Chi_Minh", null)));
         when(calendar.findStudentWindow(eq(actor), any(), any(), anyInt(), anyInt())).thenReturn(
                 new WorkoutScheduleCalendarReadPort.Page(List.of(new WorkoutScheduleCalendarReadPort.Row(
-                        UUID.randomUUID(), 1L, actor, "COMPLETED",
+                        done, 1L, actor, "COMPLETED",
                         Instant.parse("2026-12-20T03:00:00Z"), Instant.parse("2026-12-20T03:00:00Z"),
                         null, null, Instant.parse("2026-12-20T04:00:00Z"),
                         "Asia/Ho_Chi_Minh", "2026-12-20T10:00", "2026-12-20T11:00", "+07:00", "+07:00",
                         null, null, Instant.parse("2026-12-20T03:05:00Z"), "SELF_ALLOWED", false
                 )), 1L));
-        assertThatThrownBy(() -> write(() -> service.apply(actor, futureTpl.id(),
-                new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-executed", 0L, Map.of("2026-12", 0L)))))
-                .isInstanceOf(ResponseStatusException.class)
-                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(409));
+        assertConflict(() -> service.apply(actor, futureTpl.id(),
+                new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-executed", 0L, Map.of("2026-12", 0L))));
         assertThat(service.activeSelection(actor).active()).isFalse();
+        verifyNoInteractions(changes);
 
-        // Cross-user blocked (404), HUMAN_COACH cannot overwrite completed workouts, revoked capability blocked (403)
+        assertThat(jdbc.queryForObject("SELECT planner_replaced_at IS NULL FROM fitness.planned_workouts WHERE id=?",Boolean.class,done)).isTrue();
+
+        // Cross-user blocked (404), stale selection blocked (409), revoked capability blocked (403).
         UUID other = account();
         assertThatThrownBy(() -> write(() -> service.apply(other, futureTpl.id(),
                 new Apply(0, 1, "2026-12", "Asia/Ho_Chi_Minh", "apply-cross", 0L, Map.of("2026-12", 0L)))))
@@ -1032,4 +1219,125 @@ class MonthlyPlannerIntegrationTest {
                 .isInstanceOf(ResponseStatusException.class)
                 .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode().value()).isEqualTo(403));
     }
+    private void logAt(String instant, String status) {
+        jdbc.update("insert into fitness.workout_session_logs values (?,?,?)",
+                actor, java.sql.Timestamp.from(Instant.parse(instant)), status);
+    }
+
+    private void assertConflict(Supplier<?> command) {
+        assertThatThrownBy(() -> write(command)).isInstanceOfSatisfying(ResponseStatusException.class,
+                ex -> assertThat(ex.getStatusCode().value()).isEqualTo(409));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings={"IN_PROGRESS","COMPLETED","PARTIALLY_COMPLETED","ABORTED"})
+    void editsMealsMovesAndClearsPlansIndependentlyOfHistory(String status) {
+        Day old = day("A");
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("17",old),"base")));
+        logAt("2026-12-16T17:00:00Z",status);
+        Day meal = new Day("A","",List.of(),List.of(new Meal("Snack","Apple","09:00","")));
+        var edited = write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(1,Map.of("17",meal),"meal")));
+        assertThat(edited.days()).containsEntry("17",meal);
+        write(() -> service.saveCalendars(actor,new SaveCalendars(List.of(
+                new CalendarChange("2026-12",2,Map.of("18",meal))),"move")));
+        assertThat(service.month(actor,"2026-12").days()).containsOnlyKeys("18");
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(3,Map.of("17",old),"back")));
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(4,Map.of(),"omit")));
+        assertThat(service.month(actor,"2026-12").days()).isEmpty();
+        assertThat(jdbc.queryForObject("select status from fitness.workout_session_logs where student_id=?",String.class,actor)).isEqualTo(status);
+        verifyNoInteractions(changes);
+    }
+
+    @Test void historyAcrossYearBoundaryDoesNotPreventPersonalEdits() {
+        logAt("2026-12-31T16:59:59.999999Z","COMPLETED");
+        logAt("2026-12-31T17:00:00Z","COMPLETED");
+        write(() -> service.saveCalendars(actor,new SaveCalendars(List.of(
+                new CalendarChange("2026-12",0,Map.of("31",day("A"))),
+                new CalendarChange("2027-01",0,Map.of("1",day("B")))),"year")));
+        assertThat(service.month(actor,"2027-01").days()).containsOnlyKeys("1");
+        assertThat(jdbc.queryForObject("select count(*) from fitness.workout_session_logs where student_id=?",Integer.class,actor)).isEqualTo(2);
+    }
+
+    @Test void springForwardKeepsActualsSeparateFromPlans() {
+        when(users.findCurrentUserById(actor)).thenReturn(Optional.of(new CurrentUserView(actor,"test@example.com","Test",
+                AccountStatus.ACTIVE,"vi-VN","America/New_York",Instant.EPOCH,Instant.EPOCH,null,
+                List.of("STUDENT"),new UserCapabilitiesView(true,false,false),null)));
+        logAt("2027-03-15T04:00:00Z","COMPLETED");
+        write(() -> service.saveMonth(actor,"2027-03",new SaveMonth(0,Map.of("14",day("A")),"dst")));
+        logAt("2027-03-15T03:59:59.999999Z","COMPLETED");
+        var result = write(() -> service.saveMonth(actor,"2027-03",new SaveMonth(1,Map.of("14",day("B")),"dst-end")));
+        assertThat(result.days().get("14").title()).isEqualTo("B");
+    }
+
+    @Test void workoutEditsAndBothTemplateKindsPreserveEarlierHistory() {
+        logAt("2026-12-10T00:00:00Z","COMPLETED");
+        var evening = new Day("A","",List.of(new Exercise("","Squat","3","reps","10","","18:00","CUSTOM")),List.of());
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("10",evening),"base")));
+        var edited = new Day("B","",List.of(new Exercise("","Press","4","reps","10","","19:00","CUSTOM")),List.of());
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(1,Map.of("10",edited),"changed")));
+        Template tpl = template(Map.of("10",day("new")));
+        write(() -> service.apply(actor,tpl.id(),new Apply(2,1,"2026-12","Asia/Ho_Chi_Minh","legacy")));
+        var dated = write(() -> service.saveTemplate(actor,UUID.randomUUID(),new SaveTemplate("Menu",0,
+                Map.of("2026-12-10",day("Menu")),"save-menu",2,"DATED_RANGE",LocalDate.parse("2026-12-10"),
+                LocalDate.parse("2026-12-11"),"Asia/Ho_Chi_Minh",null)));
+        write(() -> service.apply(actor,dated.id(),new Apply(3,1,"2026-12","Asia/Ho_Chi_Minh","dated",1L,
+                Map.of("2026-12",3L),"REPLACE_ALL",LocalDate.parse("2026-12-10"),true)));
+        assertThat(service.month(actor,"2026-12").version()).isEqualTo(4);
+        assertThat(jdbc.queryForObject("select status from fitness.workout_session_logs where student_id=?",String.class,actor)).isEqualTo("COMPLETED");
+        verifyNoInteractions(changes);
+    }
+
+    @Test void singleAndTwoMonthReplaySurviveLaterExecution() {
+        var single = new SaveMonth(0,Map.of("31",day("A")),"single");
+        var original = write(() -> service.saveMonth(actor,"2026-12",single));
+        write(() -> service.saveMonth(actor,"2027-01",new SaveMonth(0,Map.of("1",day("B")),"jan")));
+        var swap = new SaveCalendars(List.of(new CalendarChange("2026-12",1,Map.of("31",day("B"))),
+                new CalendarChange("2027-01",1,Map.of("1",day("A")))),"swap");
+        var result = write(() -> service.saveCalendars(actor,swap));
+        logAt("2026-12-31T16:59:00Z","COMPLETED");
+        assertThat(write(() -> service.saveMonth(actor,"2026-12",single))).isEqualTo(original);
+        assertThat(write(() -> service.saveCalendars(actor,swap))).isEqualTo(result);
+        assertConflict(() -> service.saveMonth(actor,"2026-12",new SaveMonth(2,Map.of(),"single")));
+        assertConflict(() -> service.saveCalendars(actor,new SaveCalendars(List.of(
+                new CalendarChange("2026-12",2,Map.of()),new CalendarChange("2027-01",2,Map.of())),"swap")));
+        assertThat(service.month(actor,"2026-12").version()).isEqualTo(2);
+        assertThat(service.month(actor,"2027-01").version()).isEqualTo(2);
+        write(() -> service.saveCalendars(actor,new SaveCalendars(List.of(
+                new CalendarChange("2026-12",2,Map.of()),new CalendarChange("2027-01",2,Map.of())),"fresh")));
+        assertThat(service.month(actor,"2026-12").version()).isEqualTo(3);
+        assertThat(service.month(actor,"2027-01").version()).isEqualTo(3);
+    }
+
+    @Test void titleAndMealOnlyWritesNeverCancelAppointments() {
+        UUID occId = UUID.randomUUID();
+        when(calendar.findStudentWindow(eq(actor), any(), any(), anyInt(), anyInt())).thenReturn(
+                new WorkoutScheduleCalendarReadPort.Page(List.of(new WorkoutScheduleCalendarReadPort.Row(
+                        occId, 1L, actor, "SCHEDULED",
+                        Instant.parse("2026-12-28T03:00:00Z"), Instant.parse("2026-12-28T03:00:00Z"),
+                        null, null, Instant.parse("2026-12-28T04:00:00Z"),
+                        "Asia/Ho_Chi_Minh", "2026-12-28T10:00", "2026-12-28T11:00", "+07:00", "+07:00",
+                        null, null, null, "SELF_ALLOWED", false
+                )), 1L));
+
+        write(() -> service.saveMonth(actor,"2026-12",new SaveMonth(0,Map.of("28",day("A")),"meal-only")));
+        write(() -> service.saveCalendars(actor,new SaveCalendars(List.of(
+                new CalendarChange("2026-12",1,Map.of("28",day("B")))),"title-only")));
+        verifyNoInteractions(changes);
+    }
+
+
+    @Test void trainerWithoutStudentProfileCannotProbeActualDays() {
+        logAt("2026-12-16T17:00:00Z","COMPLETED");
+        when(users.findCurrentUserById(actor)).thenReturn(Optional.of(new CurrentUserView(actor,"test@example.com","Coach",
+                AccountStatus.ACTIVE,"vi-VN","Asia/Ho_Chi_Minh",Instant.EPOCH,Instant.EPOCH,null,
+                List.of("TRAINER"),new UserCapabilitiesView(false,true,true),null)));
+        assertThatThrownBy(() -> write(() -> service.saveMonth(actor,"2026-12",
+                new SaveMonth(0,Map.of("17",day("A")),"no-authority"))))
+                .isInstanceOfSatisfying(ResponseStatusException.class, ex -> {
+                    assertThat(ex.getStatusCode().value()).isEqualTo(403);
+                    assertThat(ex.getReason()).doesNotContain("17/12");
+                });
+        verifyNoInteractions(calendar,changes);
+    }
+
 }

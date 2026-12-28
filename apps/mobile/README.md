@@ -62,13 +62,24 @@ EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8080/api/v1
 # EXPO_PUBLIC_API_BASE_URL=http://<LAN_IP>:8080/api/v1
 ```
 
-### Deep linking and email verification
+### Sign-in and password recovery
 
-The scheme is configured as `ai-fitness-coaching`.
-Verification links sent via Mailpit have the format:
-`ai-fitness-coaching://verify-email?token=<token>`
+A correct password for a pending account resumes email verification. The app
+requests another activation code subject to the existing limits. Incorrect
+credentials never start verification. Forgot password accepts an email, then
+a dedicated six-digit reset code. Only a successful verification opens the
+new password form. Its single-use reset token stays in memory for up to five
+minutes. Reloading the page requires a new verification.
+Only active verified accounts can reset passwords. Reset success revokes
+existing sessions and requires a fresh login. Codes and passwords stay out
+of navigation parameters and persistent storage.
 
-Opening this link in the emulator/device or manually pasting the token activates the user's account.
+### Email verification
+
+Enter the latest six-digit code in the app. The confirmation endpoint takes
+`email` and `otp` as strings. Pasting a code preserves leading zeroes.
+Codes expire after five minutes or five wrong attempts. Request a new code
+after 60 seconds (five issuances per rolling hour including registration).
 
 The Android/iOS commands require the corresponding local tooling. Expo Go may not support every native dependency added later; use a development build when required.
 

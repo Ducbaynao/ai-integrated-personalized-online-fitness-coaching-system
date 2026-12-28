@@ -55,7 +55,7 @@ function makeUser(
     capabilities: {
       hasStudentProfile,
       hasTrainerProfile,
-      canCoach: false,
+      canCoach: hasTrainerProfile,
     },
     settings: {
       weekStartsOn: 1,

@@ -16,6 +16,47 @@ describe('Chat browser protocol, reconnect and callback ownership', () => {
     await renderer.act(async () => { tree = renderer.create(<QueryClientProvider client={cache}><Harness /></QueryClientProvider>); await Promise.resolve(); });
   });
   afterEach(() => { renderer.act(() => tree.unmount()); cache.clear(); global.WebSocket = original; (Platform as any).OS = originalPlatform; jest.useRealTimers(); });
+  it('reconciles private marks immediately on inbox subscription, update and reconnect',async()=>{
+    const notify=jest.fn();
+    function Inbox(){useChatUpdates('student','STUDENT',undefined,notify);return null;}
+    await renderer.act(async()=>tree.update(<QueryClientProvider client={cache}><Inbox /></QueryClientProvider>));
+    const first=sockets.at(-1);
+    const emit=(socket:any,type:string)=>socket.onmessage({data:JSON.stringify({type})});
+    await renderer.act(async()=>{
+      first.onopen();
+      emit(first,'SUBSCRIBED');
+      emit(first,'MARKS_UPDATED');
+      first.onclose({code:1006});
+      emit(first,'MARKS_UPDATED');
+    });
+    expect(notify.mock.calls.flat()).toEqual(['ready','marks','offline']);
+    await renderer.act(async()=>{jest.advanceTimersByTime(5000);await Promise.resolve();});
+    const next=sockets.at(-1);
+    expect(next).not.toBe(first);
+    await renderer.act(async()=>{next.onopen();emit(next,'SUBSCRIBED');});
+    expect(notify).toHaveBeenLastCalledWith('ready');
+  });
+  it('coalesces relationship hints and isolates the active invitation session from calendar months',async()=>{
+    const active=['connection-list','student',1,1,'STUDENT','INCOMING'];
+    const other=['connection-list','other',1,1,'STUDENT','INCOMING'];
+    const month=['planner-trainer-month','student','2026-12'];
+    for(const key of [active,other,month]) cache.setQueryData(key,{});
+    for(let i=0;i<3;i++) sockets[0].onmessage({data:JSON.stringify({type:'COACHING_UPDATED'})});
+    await renderer.act(async()=>jest.advanceTimersByTime(200));
+    expect(cache.invalidateQueries).toHaveBeenCalledTimes(1);
+    expect(cache.getQueryState(active)?.isInvalidated).toBe(true);
+    for(const key of [other,month]) expect(cache.getQueryState(key)?.isInvalidated).toBe(false);
+  });
+  it('resolves the first peer message only in an unresolved composer of this account',async()=>{
+    const empty=['period-thread','one','student'];
+    const known=['period-thread','two','student'];
+    const other=['period-thread','three','other'];
+    cache.setQueryData(empty,null); cache.setQueryData(known,'id'); cache.setQueryData(other,null);
+    sockets[0].onmessage({data:JSON.stringify({type:'CHAT_UPDATED',conversationId:'conversation'})});
+    await renderer.act(async()=>jest.advanceTimersByTime(500));
+    expect(cache.getQueryState(empty)?.isInvalidated).toBe(true);
+    for(const key of [other,known]) expect(cache.getQueryState(key)?.isInvalidated).toBe(false);
+  });
   it('refreshes only the current inbox on a notification hint', () => {
     sockets[0].onmessage({data: JSON.stringify({type:'INBOX_UPDATED'})});
     expect(cache.invalidateQueries).toHaveBeenCalledWith({queryKey:['chat','student','STUDENT','notifications']});

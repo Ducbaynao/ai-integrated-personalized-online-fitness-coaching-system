@@ -62,13 +62,6 @@ public class TrainerApplicationService implements
     private static final Set<String> VALID_GENDERS = Set.of(
             "MALE", "FEMALE", "NON_BINARY", "OTHER", "PREFER_NOT_TO_SAY"
     );
-    private static final Set<String> VALID_DOCUMENT_TYPES = Set.of(
-            "VERIFICATION_DOCUMENT", "ID_CARD_FRONT", "ID_CARD_BACK", "FACE_CAPTURE"
-    );
-    private static final Set<String> IDENTITY_IMAGE_DOCUMENT_TYPES = Set.of(
-            "ID_CARD_FRONT", "ID_CARD_BACK", "FACE_CAPTURE"
-    );
-    private static final Set<String> IMAGE_CONTENT_TYPES = Set.of("image/jpeg", "image/png");
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^\\S+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern PHONE_CHAR_PATTERN = Pattern.compile("^[+\\d\\s().-]+$");
 
@@ -150,36 +143,24 @@ public class TrainerApplicationService implements
             }
         }
 
-        if (!command.documentMediaIds().isEmpty()) {
-            boolean validDocs = mediaQueryPort.allMediaExistOwnedAndClean(command.documentMediaIds(), trainerId);
-            if (!validDocs) {
-                throw new ApplicationValidationException(
-                        "One or more document media files do not exist or are not authorized",
-                        List.of(new FieldErrorDto("documentMediaIds", "INVALID_MEDIA", "One or more document media files do not exist or are not authorized"))
-                );
-            }
+        var ids = command.documentMediaIds();
+        if (ids.isEmpty()) {
+            throw new ApplicationValidationException("At least one professional certificate is required",
+                    List.of(new FieldErrorDto("documentMediaIds", "REQUIRED", "Upload a professional certificate")));
         }
-
-        if (normalized.structured()) {
-            validateIdentityMediaBundle(
-                    trainerId,
-                    command.idCardFrontMediaId(),
-                    command.idCardBackMediaId(),
-                    command.faceCaptureMediaId(),
-                    normalized.collectionSessionId()
-            );
+        var records = trainerApplicationPort.findOwnedVerificationMediaMetadata(trainerId, ids);
+        if (!mediaQueryPort.allMediaExistOwnedAndClean(ids, trainerId)
+                || records.size() != ids.size()
+                || records.stream().anyMatch(r -> !"CLEAN".equals(r.scanStatus())
+                    || !TrainerDocumentStorageService.isCertificateType(r.contentType()))
+                || !trainerApplicationPort.findIdentityUploadSessions(trainerId, ids).isEmpty()) {
+            throw new ApplicationValidationException("Invalid professional certificate",
+                    List.of(new FieldErrorDto("documentMediaIds", "INVALID_MEDIA", "Check uploaded certificates")));
         }
 
         Instant now = Instant.now(clock);
         UUID applicationId = UUID.randomUUID();
 
-        List<UUID> legacyDocMediaIds = normalized.structured()
-                ? command.documentMediaIds().stream()
-                        .filter(id -> !id.equals(command.idCardFrontMediaId())
-                                && !id.equals(command.idCardBackMediaId())
-                                && !id.equals(command.faceCaptureMediaId()))
-                        .toList()
-                : command.documentMediaIds();
 
         TrainerApplication application = new TrainerApplication(
                 applicationId,
@@ -203,7 +184,7 @@ public class TrainerApplicationService implements
                 normalized.certificateTitle(),
                 normalized.submissionKey(),
                 command.certificateIds(),
-                legacyDocMediaIds,
+                ids,
                 List.of(),
                 now,
                 now
@@ -212,16 +193,6 @@ public class TrainerApplicationService implements
         TrainerApplication saved;
         try {
             saved = trainerApplicationPort.save(application);
-            if (normalized.structured()) {
-                trainerApplicationPort.saveIdentityVerificationDocuments(
-                        applicationId,
-                        command.idCardFrontMediaId(),
-                        command.idCardBackMediaId(),
-                        command.faceCaptureMediaId(),
-                        now
-                );
-                saved = trainerApplicationPort.findById(applicationId).orElse(saved);
-            }
         } catch (DataIntegrityViolationException dupEx) {
             if (normalized.submissionKey() != null) {
                 var replay = trainerApplicationPort.findByTrainerIdAndSubmissionKey(trainerId, normalized.submissionKey());
@@ -296,34 +267,14 @@ public class TrainerApplicationService implements
             throw new TrainerCapabilityUnavailableException("Trainer capability is not active for user: " + trainerId);
         }
 
-        String documentType = rawDocumentType != null && !rawDocumentType.isBlank()
-                ? rawDocumentType.trim().toUpperCase(Locale.ROOT)
-                : "VERIFICATION_DOCUMENT";
-        if (!VALID_DOCUMENT_TYPES.contains(documentType)) {
-            throw new ApplicationValidationException(
-                    "Unsupported document type: " + documentType,
-                    List.of(new FieldErrorDto("documentType", "INVALID_ENUM", "Document type must be VERIFICATION_DOCUMENT, ID_CARD_FRONT, ID_CARD_BACK, or FACE_CAPTURE"))
-            );
+        String documentType = "VERIFICATION_DOCUMENT";
+        if ((rawDocumentType != null && !rawDocumentType.isBlank() && !documentType.equals(rawDocumentType))
+                || rawCollectionSessionId != null) {
+            throw new ApplicationValidationException("Only professional certificate uploads are accepted");
         }
-
-        String collectionSessionId = trimToNull(rawCollectionSessionId);
-        if (collectionSessionId != null && collectionSessionId.length() > 64) {
-            throw new ApplicationValidationException(
-                    "Collection session ID cannot exceed 64 characters",
-                    List.of(new FieldErrorDto("collectionSessionId", "MAX_LENGTH", "Collection session ID cannot exceed 64 characters"))
-            );
-        }
-
         String validatedType = documentStorageService.validateAndDetectContentType(bytes, declaredContentType, filename);
-        TrainerDocumentStorageService.ImageDimensions imageDimensions = null;
-        if (IDENTITY_IMAGE_DOCUMENT_TYPES.contains(documentType)) {
-            if (!IMAGE_CONTENT_TYPES.contains(validatedType)) {
-                throw new ApplicationValidationException(
-                        "Identity verification documents must be JPG or PNG images",
-                        List.of(new FieldErrorDto("file", "INVALID_CONTENT_TYPE", "Identity verification documents must be JPG or PNG images"))
-                );
-            }
-            imageDimensions = documentStorageService.validateAndReadIdentityImageDimensions(bytes);
+        if (!TrainerDocumentStorageService.isCertificateType(validatedType)) {
+            throw new ApplicationValidationException("Upload a JPEG, PNG or PDF certificate");
         }
         String scanStatus = documentStorageService.scanAndVerifyClean(bytes);
 
@@ -346,17 +297,6 @@ public class TrainerApplicationService implements
                     scanStatus,
                     now
             );
-            if (imageDimensions != null) {
-                trainerApplicationPort.saveIdentityUploadSession(
-                        mediaId,
-                        trainerId,
-                        documentType,
-                        collectionSessionId != null ? collectionSessionId : "DEFAULT",
-                        imageDimensions.width(),
-                        imageDimensions.height(),
-                        now
-                );
-            }
         } catch (Exception dbEx) {
             log.error("Failed to persist media metadata for mediaId {}, cleaning up orphaned S3 object {}: {}",
                     mediaId, objectKey, dbEx.getMessage());
@@ -415,93 +355,6 @@ public class TrainerApplicationService implements
                 doc.scanStatus(),
                 bytes
         );
-    }
-
-    private void validateIdentityMediaBundle(
-            UUID trainerId,
-            UUID frontId,
-            UUID backId,
-            UUID faceId,
-            String collectionSessionId
-    ) {
-        List<FieldErrorDto> missing = new ArrayList<>();
-        if (frontId == null) {
-            missing.add(new FieldErrorDto("idCardFrontMediaId", "NOT_NULL", "ID card front image is required"));
-        }
-        if (backId == null) {
-            missing.add(new FieldErrorDto("idCardBackMediaId", "NOT_NULL", "ID card back image is required"));
-        }
-        if (faceId == null) {
-            missing.add(new FieldErrorDto("faceCaptureMediaId", "NOT_NULL", "Live face capture image is required"));
-        }
-        if (!missing.isEmpty()) {
-            throw new ApplicationValidationException(missing.get(0).message(), missing);
-        }
-
-        if (frontId.equals(backId) || frontId.equals(faceId) || backId.equals(faceId)) {
-            throw new ApplicationValidationException(
-                    "ID card front, ID card back, and face capture must be distinct media files",
-                    List.of(new FieldErrorDto("faceCaptureMediaId", "DUPLICATE_IDENTITY_MEDIA", "ID card front, ID card back, and face capture must be distinct files"))
-            );
-        }
-
-        List<UUID> ids = List.of(frontId, backId, faceId);
-        List<TrainerApplicationPort.OwnedVerificationMediaMetadata> records =
-                trainerApplicationPort.findOwnedVerificationMediaMetadata(trainerId, ids);
-        if (records.size() != 3) {
-            throw new ApplicationValidationException(
-                    "One or more identity verification images do not exist or are not authorized",
-                    List.of(new FieldErrorDto("idCardFrontMediaId", "INVALID_MEDIA", "One or more identity verification images do not exist or are not authorized"))
-            );
-        }
-
-        // Distinct uploads are required. Admin reviews document contents, including identical bytes.
-        for (TrainerApplicationPort.OwnedVerificationMediaMetadata rec : records) {
-            if (!"CLEAN".equals(rec.scanStatus())) {
-                throw new ApplicationValidationException(
-                        "Identity verification image failed security scan",
-                        List.of(new FieldErrorDto("idCardFrontMediaId", "UNSAFE_MEDIA", "Identity verification image has not passed security scan"))
-                );
-            }
-            if (!IMAGE_CONTENT_TYPES.contains(rec.contentType())) {
-                throw new ApplicationValidationException(
-                        "Identity verification images must be JPG or PNG",
-                        List.of(new FieldErrorDto("idCardFrontMediaId", "INVALID_CONTENT_TYPE", "Identity verification images must be JPG or PNG"))
-                );
-            }
-        }
-
-        List<TrainerApplicationPort.IdentityUploadSessionRecord> sessions =
-                trainerApplicationPort.findIdentityUploadSessions(trainerId, ids);
-        if (collectionSessionId != null) {
-            if (sessions.size() != 3) {
-                throw new ApplicationValidationException(
-                        "Identity images do not belong to an active collection session",
-                        List.of(new FieldErrorDto("faceCaptureMediaId", "INVALID_COLLECTION_SESSION", "Identity images must be uploaded within the current collection session"))
-                );
-            }
-            var byMedia = sessions.stream()
-                    .collect(java.util.stream.Collectors.toMap(TrainerApplicationPort.IdentityUploadSessionRecord::mediaId, s -> s));
-            verifyUploadSessionSlot(byMedia.get(frontId), "ID_CARD_FRONT", "idCardFrontMediaId", collectionSessionId);
-            verifyUploadSessionSlot(byMedia.get(backId), "ID_CARD_BACK", "idCardBackMediaId", collectionSessionId);
-            verifyUploadSessionSlot(byMedia.get(faceId), "FACE_CAPTURE", "faceCaptureMediaId", collectionSessionId);
-        }
-    }
-
-    private void verifyUploadSessionSlot(
-            TrainerApplicationPort.IdentityUploadSessionRecord record,
-            String expectedType,
-            String fieldName,
-            String expectedSessionId
-    ) {
-        if (record == null || !expectedType.equals(record.documentType())
-                || !expectedSessionId.equals(record.collectionSessionId())) {
-            throw new ApplicationValidationException(
-                    "Uploaded image does not match the required identity step or collection session",
-                    List.of(new FieldErrorDto(fieldName, "INVALID_COLLECTION_SESSION",
-                            "Uploaded image does not match " + expectedType + " for this collection session"))
-            );
-        }
     }
 
     private void verifyActiveAccount(UUID userId) {

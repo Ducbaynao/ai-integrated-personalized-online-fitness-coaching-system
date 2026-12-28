@@ -13,6 +13,12 @@ describe('Student schedule proposal API', () => {
     expect(request).toHaveBeenNthCalledWith(2, '/planned-workout-schedule-proposals/proposal-id', { method: 'GET' });
   });
 
+  it('binds preview to the requested proposal version and active session',async()=>{
+    await workoutScheduleProposalApi.preview('p/q',7,{authEpoch:5,capabilityEpoch:3});
+    expect(request).toHaveBeenCalledWith('/planned-workout-schedule-proposals/p%2Fq/acceptance-preview?expectedProposalVersion=7',
+      {method:'GET',expectedAuthEpoch:5,expectedCapabilityEpoch:3});
+  });
+
   it('sends the real proposal version and caller-stable key for whole-proposal decision', async () => {
     const body = { expectedProposalVersion: 7, decision: 'ACCEPT' as const, commandKey: 'same-key' };
     await workoutScheduleProposalApi.decide('proposal-id', body);

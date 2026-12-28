@@ -1,0 +1,107 @@
+{
+  "baseline": {
+    "count": 100,
+    "passed": 46,
+    "stages": {
+      "verified": 46,
+      "ASK_GOAL": 1,
+      "RETRY": 1,
+      "WF_CONTEXT_QUERY_FAILED": 1,
+      "chat": 1,
+      "edit": 39,
+      "NEEDS_INPUT": 11
+    },
+    "medianPassedMs": 23914.0,
+    "create": 46,
+    "move": 0,
+    "swap": 0,
+    "suggestions": 0,
+    "overlap": 0
+  },
+  "baseline-retry": {
+    "count": 5,
+    "passed": 4,
+    "stages": {
+      "WF_SOURCE_VERSION_DRIFT": 1,
+      "verified": 4
+    },
+    "medianPassedMs": 23484.5,
+    "create": 4,
+    "move": 0,
+    "swap": 0,
+    "suggestions": 0,
+    "overlap": 0
+  },
+  "main": {
+    "count": 100,
+    "passed": 44,
+    "stages": {
+      "verified": 44,
+      "WF_CONTEXT_QUERY_FAILED": 4,
+      "RETRY": 3,
+      "chat": 37,
+      "readback": 12
+    },
+    "medianPassedMs": 23999.5,
+    "create": 8,
+    "move": 12,
+    "swap": 24,
+    "suggestions": 0,
+    "overlap": 0
+  },
+  "final": {
+    "count": 100,
+    "passed": 97,
+    "stages": {
+      "verified": 97,
+      "WF_PROVIDER_INVALID_OUTPUT": 3
+    },
+    "medianPassedMs": 23500,
+    "create": 49,
+    "move": 23,
+    "swap": 25,
+    "suggestions": 14,
+    "overlap": 1
+  },
+  "retry": {
+    "count": 3,
+    "passed": 3,
+    "stages": {
+      "verified": 3
+    },
+    "medianPassedMs": 25281,
+    "create": 1,
+    "move": 2,
+    "swap": 0,
+    "suggestions": 1,
+    "overlap": 0
+  },
+  "baseline-with-retries": {
+    "count": 100,
+    "passed": 50,
+    "stages": {
+      "verified": 50,
+      "edit": 39,
+      "NEEDS_INPUT": 11
+    },
+    "medianPassedMs": 23914.0,
+    "create": 50,
+    "move": 0,
+    "swap": 0,
+    "suggestions": 0,
+    "overlap": 0
+  },
+  "final-with-retries": {
+    "count": 100,
+    "passed": 100,
+    "stages": {
+      "verified": 100
+    },
+    "medianPassedMs": 23531.5,
+    "create": 50,
+    "move": 25,
+    "swap": 25,
+    "suggestions": 15,
+    "overlap": 1
+  }
+}

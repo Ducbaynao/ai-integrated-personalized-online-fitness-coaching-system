@@ -1,0 +1,4142 @@
+[
+  {
+    "id": "c001",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-01",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-01",
+            "time": "14:05"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-01",
+            "time": "16:10"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-01",
+            "time": "17:15"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c002",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-02",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-04",
+            "time": "14:10"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-04",
+            "time": "16:15"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-04",
+            "time": "17:20"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c003",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-03",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "14:15"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "16:20"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "17:25"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c004",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-04",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-04",
+            "time": "14:20"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-04",
+            "time": "16:25"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-04",
+            "time": "17:30"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c005",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-05",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "14:25"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "16:30"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "17:35"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c006",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-06",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "14:30"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "16:35"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "17:40"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c007",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-07",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "14:35"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "16:40"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-07",
+            "time": "17:45"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c008",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-08",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "14:40"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "16:45"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "17:50"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c009",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-09",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-13",
+            "time": "14:45"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-13",
+            "time": "16:50"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-13",
+            "time": "17:55"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c010",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-10",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "14:50"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "16:55"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-10",
+            "time": "17:00"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c011",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-11",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-11",
+            "time": "12:10",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-11",
+            "time": "13:05",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c012",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-12",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-14",
+            "time": "19:15",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-14",
+            "time": "20:10",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c013",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-13",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-17",
+            "time": "07:20",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-17",
+            "time": "08:15",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c014",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-14",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-14",
+            "time": "12:25",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-14",
+            "time": "13:20",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c015",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-15",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-17",
+            "time": "19:30",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-17",
+            "time": "20:25",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c016",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-16",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-20",
+            "time": "07:35",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-20",
+            "time": "08:30",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c017",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-17",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-17",
+            "time": "12:40",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-17",
+            "time": "13:35",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c018",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-18",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-20",
+            "time": "19:45",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-20",
+            "time": "20:40",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c019",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-19",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-23",
+            "time": "07:50",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-23",
+            "time": "08:45",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c020",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-08-20",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-20",
+            "time": "12:55",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-20",
+            "time": "13:50",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c021",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-21",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-21",
+            "time": "14:05"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-21",
+            "time": "19:10",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-21",
+            "time": "20:05",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c022",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-22",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-24",
+            "time": "14:10"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-24",
+            "time": "07:15",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-24",
+            "time": "08:10",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c023",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-23",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-27",
+            "time": "14:15"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-27",
+            "time": "12:20",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-27",
+            "time": "13:15",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c024",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-24",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-24",
+            "time": "14:20"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-24",
+            "time": "19:25",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-24",
+            "time": "20:20",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c025",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-25",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-27",
+            "time": "14:25"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-27",
+            "time": "07:30",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-27",
+            "time": "08:25",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c026",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-26",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-30",
+            "time": "14:30"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-30",
+            "time": "12:35",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-30",
+            "time": "13:30",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c027",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-27",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-27",
+            "time": "14:35"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-27",
+            "time": "19:40",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-27",
+            "time": "20:35",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c028",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-28",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-30",
+            "time": "14:40"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-30",
+            "time": "07:45",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-30",
+            "time": "08:40",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c029",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-29",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-02",
+            "time": "14:45"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-02",
+            "time": "12:50",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-02",
+            "time": "13:45",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c030",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-08-30",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-30",
+            "time": "14:50"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-30",
+            "time": "19:55",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-08-30",
+            "time": "20:50",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c031",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-08-31",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-31",
+            "time": "14:05"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-08-31",
+            "time": "16:10"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c032",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-01",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-03",
+            "time": "14:10"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-03",
+            "time": "16:15"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c033",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-02",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-06",
+            "time": "14:15"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-06",
+            "time": "16:20"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c034",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-03",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-03",
+            "time": "14:20"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-03",
+            "time": "16:25"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c035",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-04",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-06",
+            "time": "14:25"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-06",
+            "time": "16:30"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c036",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-05",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-09",
+            "time": "14:30"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-09",
+            "time": "16:35"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c037",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-06",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-06",
+            "time": "14:35"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-06",
+            "time": "16:40"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c038",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-07",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-09",
+            "time": "14:40"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-09",
+            "time": "16:45"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c039",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-08",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-12",
+            "time": "14:45"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-12",
+            "time": "16:50"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c040",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-09-09",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-09",
+            "time": "14:50"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-09",
+            "time": "16:55"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c041",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-10",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-10",
+            "time": "12:10",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-10",
+            "time": "13:05",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c042",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-11",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-13",
+            "time": "19:15",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-13",
+            "time": "20:10",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c043",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-12",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-16",
+            "time": "07:20",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-16",
+            "time": "08:15",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c044",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-13",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-13",
+            "time": "12:25",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-13",
+            "time": "13:20",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c045",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-14",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-16",
+            "time": "19:30",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-16",
+            "time": "20:25",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c046",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-15",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-19",
+            "time": "07:35",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-19",
+            "time": "08:30",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c047",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-16",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-16",
+            "time": "12:40",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-16",
+            "time": "13:35",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c048",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-17",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-19",
+            "time": "19:45",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-19",
+            "time": "20:40",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c049",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-18",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-22",
+            "time": "07:50",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-22",
+            "time": "08:45",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c050",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-09-19",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-19",
+            "time": "12:55",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-19",
+            "time": "13:50",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c051",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-20",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-20",
+            "time": "14:05"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-20",
+            "time": "19:10",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c052",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-21",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-23",
+            "time": "14:10"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-23",
+            "time": "07:15",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c053",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-22",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-26",
+            "time": "14:15"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-26",
+            "time": "12:20",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c054",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-23",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-23",
+            "time": "14:20"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-23",
+            "time": "19:25",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c055",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-24",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-26",
+            "time": "14:25"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-26",
+            "time": "07:30",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c056",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-25",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-29",
+            "time": "14:30"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-29",
+            "time": "12:35",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c057",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-26",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-26",
+            "time": "14:35"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-26",
+            "time": "19:40",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c058",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-27",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-29",
+            "time": "14:40"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-29",
+            "time": "07:45",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c059",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-28",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-02",
+            "time": "14:45"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-02",
+            "time": "12:50",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c060",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-29",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-29",
+            "time": "14:50"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-29",
+            "time": "19:55",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c061",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-09-30",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-09-30",
+            "time": "07:10",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-30",
+            "time": "14:05"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-09-30",
+            "time": "16:10"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c062",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-01",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-03",
+            "time": "12:15",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-03",
+            "time": "14:10"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-03",
+            "time": "16:15"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c063",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-02",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-06",
+            "time": "19:20",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-06",
+            "time": "14:15"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-06",
+            "time": "16:20"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c064",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-03",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-03",
+            "time": "07:25",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-03",
+            "time": "14:20"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-03",
+            "time": "16:25"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c065",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-04",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-06",
+            "time": "12:30",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-06",
+            "time": "14:25"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-06",
+            "time": "16:30"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c066",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-05",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-09",
+            "time": "19:35",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-09",
+            "time": "14:30"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-09",
+            "time": "16:35"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c067",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-06",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-06",
+            "time": "07:40",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-06",
+            "time": "14:35"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-06",
+            "time": "16:40"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c068",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-07",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-09",
+            "time": "12:45",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-09",
+            "time": "14:40"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-09",
+            "time": "16:45"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c069",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-08",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-12",
+            "time": "19:50",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-12",
+            "time": "14:45"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-12",
+            "time": "16:50"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c070",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-09",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-09",
+            "time": "07:55",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-09",
+            "time": "14:50"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-09",
+            "time": "16:55"
+          }
+        ]
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "UNDO"
+      }
+    ]
+  },
+  {
+    "id": "c071",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-10",
+        "durationDays": 9
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-10",
+            "time": "12:10",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-10",
+            "time": "13:05",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c072",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-11",
+        "durationDays": 8
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-13",
+            "time": "19:15",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-13",
+            "time": "20:10",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c073",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-12",
+        "durationDays": 7
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-16",
+            "time": "07:20",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-16",
+            "time": "08:15",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c074",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-13",
+        "durationDays": 14
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-13",
+            "time": "12:25",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-13",
+            "time": "13:20",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c075",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-14",
+        "durationDays": 13
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-16",
+            "time": "19:30",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-16",
+            "time": "20:25",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c076",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-15",
+        "durationDays": 12
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-19",
+            "time": "07:35",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-19",
+            "time": "08:30",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c077",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-16",
+        "durationDays": 11
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-16",
+            "time": "12:40",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-16",
+            "time": "13:35",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c078",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-17",
+        "durationDays": 10
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-19",
+            "time": "19:45",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-19",
+            "time": "20:40",
+            "slot": "DINNER"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c079",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-18",
+        "durationDays": 9
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-22",
+            "time": "07:50",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-22",
+            "time": "08:45",
+            "slot": "BREAKFAST"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c080",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "startDate": "2027-10-19",
+        "durationDays": 8
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-19",
+            "time": "12:55",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-19",
+            "time": "13:50",
+            "slot": "LUNCH"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c081",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-20",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-20",
+            "time": "14:05"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c082",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-21",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-23",
+            "time": "14:10"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c083",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-22",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-26",
+            "time": "14:15"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c084",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-23",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-23",
+            "time": "14:20"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c085",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-24",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-26",
+            "time": "14:25"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c086",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-25",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-29",
+            "time": "14:30"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c087",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-26",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-26",
+            "time": "14:35"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c088",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-27",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-29",
+            "time": "14:40"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c089",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-28",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-01",
+            "time": "14:45"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c090",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "startDate": "2027-10-29",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-29",
+            "time": "14:50"
+          }
+        ]
+      },
+      {
+        "action": "UNDO"
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      }
+    ]
+  },
+  {
+    "id": "c091",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-30",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-30",
+            "time": "14:05"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-10-30",
+            "time": "07:10",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-10-30",
+            "time": "17:15"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c092",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-10-31",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-02",
+            "time": "14:10"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-02",
+            "time": "12:15",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-02",
+            "time": "17:20"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c093",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-01",
+        "durationDays": 11
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-05",
+            "time": "14:15"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-05",
+            "time": "19:20",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-05",
+            "time": "17:25"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c094",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-02",
+        "durationDays": 10
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-02",
+            "time": "14:20"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-02",
+            "time": "07:25",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-02",
+            "time": "17:30"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c095",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-03",
+        "durationDays": 9
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-05",
+            "time": "14:25"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-05",
+            "time": "12:30",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-05",
+            "time": "17:35"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c096",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-04",
+        "durationDays": 8
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-08",
+            "time": "14:30"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-08",
+            "time": "19:35",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-08",
+            "time": "17:40"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c097",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-05",
+        "durationDays": 7
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-05",
+            "time": "14:35"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-05",
+            "time": "07:40",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-05",
+            "time": "17:45"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c098",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-06",
+        "durationDays": 14
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-08",
+            "time": "14:40"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-08",
+            "time": "12:45",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-08",
+            "time": "17:50"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c099",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-07",
+        "durationDays": 13
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-11",
+            "time": "14:45"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-11",
+            "time": "19:50",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-11",
+            "time": "17:55"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "c100",
+    "gold": [
+      {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "startDate": "2027-11-08",
+        "durationDays": 12
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-08",
+            "time": "14:50"
+          }
+        ]
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2027-11-08",
+            "time": "07:55",
+            "slot": "BREAKFAST"
+          }
+        ]
+      },
+      {
+        "action": "ASK"
+      },
+      {
+        "action": "SHOW"
+      },
+      {
+        "action": "EDIT",
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2027-11-08",
+            "time": "17:00"
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,23 +1,15 @@
+import { InbodyBackdrop as ChatBackdrop } from '../measurements/InbodyBackdrop';
+import { rangePreferenceField } from '../chatbot/rangeClarification';
+import { ReplyGrid, ReplyTags, suggestions, togglePick, replyText, hintFor, type Reply, type Pick as ReplyPick } from '../chatbot/ChatReply';
+import { ChangeCue } from '@/design-system/ChangeCue';
+import { SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { QaDraft, QaNavigation, QaProgress, useQaCards, QaTurnCards, QaPendingStatus } from '@/features/chatbot/QaPlanner';
 import { agentQa, liveQa } from '@/services/agentQa';
 import React, { ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { imageAttachmentPurpose } from '@/features/chatbot/imageAttachmentPurpose';
-import {
-  ActivityIndicator,
-  Image,
-  Keyboard,
-  KeyboardAvoidingView,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Image, Keyboard, useWindowDimensions, Platform, StyleSheet } from 'react-native';
+
 import { useFocusEffect, useRouter } from 'expo-router';
 import { File, FileMode, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
@@ -49,30 +41,32 @@ import { layout, spacing } from '@/design-system/tokens/spacing';
 import { ChatCaptureModal } from '@/features/chat/ChatCapture';
 import { releaseLocal } from '@/features/chat/chatMediaFiles';
 import { prepareMediaPickerAssets } from '@/features/chat/InlinePhotoPicker';
+import { useChatPhotoPickerActivity } from '@/features/chat/ChatPhotoReturn';
 import { usesChatSystemPhotoPicker } from '@/features/chat/chatPhotoEnvironment';
 import { ChatbotSessionProvider, ChatbotTurn, useChatbotSession } from '@/features/chatbot/ChatbotSession';
 import { ChatbotTurnImage } from '@/features/chatbot/ChatbotTurnImage';
 import { InbodyDraftReviewSheet } from '@/features/chatbot/InbodyDraftReviewSheet';
-import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
+import { RequestProgress } from '@/features/chatbot/RequestProgress';
+import { InlineWorkflowCard, isPlanReview, needsWorkoutTime } from '@/features/chatbot/InlineWorkflowCard';
 import { WorkflowDraftPreviewSheet } from '@/features/chatbot/WorkflowDraftPreviewSheet';
 import {
   answerPresentation,
   chatbotError,
   questionIssue,
-  safeSourceUrl,
   supersededPlanTurns,
   currentDraft,
+  canReplaceDraft,
   processingMessage,
   turnPresentation,
 } from '@/features/chatbot/chatbotPresentation';
 import { useDiaryScope } from './useDiaryScope';
-import { useStudentTabShell } from './StudentTabShellContext';
+import { useTabCommands } from './StudentTabShellContext';
 
-const suggestions = [
-  'Nên phân bổ ngày tập và ngày nghỉ trong tuần như thế nào?',
-  'Tôi nên khởi động thế nào trước khi tập sức mạnh?',
-  'Tôi nên ăn gì trước buổi tập?',
-];
+import { ChatHistoryDrawer } from '@/features/chatbot/ChatHistoryDrawer';
+import { ChatMessageActions } from '@/features/chatbot/ChatMessageActions';
+import { ChatIntro } from '@/features/chatbot/ChatIntro';
+import { ChatAnswer } from '@/features/chatbot/ChatAnswer';
+import { useChatKeyboard } from '@/features/chatbot/useChatKeyboard';
 
 type ChatbotImageAttachment = MediaDraft & {
   uploadedMediaId?: string;
@@ -169,19 +163,17 @@ function mapPersistedTurn(turn: AiConversationTurn): ChatbotTurn {
     turnIndex: turn.turnIndex,
     question: turn.userMessage,
     turn,
-    waiting: turn.status === 'PENDING',
+    waiting: false,
+    ...pendingStatus(turn),
   };
 }
 
-function formatConversationTimestamp(value: string): string {
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return '';
-  return parsed.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+function pendingStatus(turn: AiConversationTurn) {
+  // Only an active request has a stream that can complete without a refresh.
+  return turn.status === 'PENDING' ? {
+    mayBeProcessingOnServer: true,
+    error: 'Máy chủ vẫn đang xử lý câu hỏi này.',
+  } : {};
 }
 
 function useMountedChat(effect: () => void | (() => void)) {
@@ -189,7 +181,8 @@ function useMountedChat(effect: () => void | (() => void)) {
 }
 const useChatFocus = agentQa ? useMountedChat : useFocusEffect;
 
-export function StudentChatbotTabScreen() {
+export const StudentChatbotTabScreen = React.memo(StudentChatbotTabScreenContent);
+function StudentChatbotTabScreenContent() {
   const { user, activeCapability } = useAuth();
   const binding = getAuthSessionBinding();
   const sessionScopeKey = [user?.id ?? 'anon', activeCapability ?? 'none', binding.authEpoch, binding.capabilityEpoch].join(':');
@@ -205,9 +198,10 @@ export function StudentChatbotTabScreen() {
 
 function ChatbotContent() {
   const { state, setState } = useChatbotSession()!;
-  const tabShell = useStudentTabShell();
+  const tabShell = useTabCommands();
   const router = useRouter();
-  const { user, activeCapability, logout } = useAuth();
+  const { user, activeCapability, logout, privateGate } = useAuth();
+  const beginPicker = useChatPhotoPickerActivity();
   const binding = getAuthSessionBinding();
   const live = useDiaryScope([user?.id, activeCapability, binding.authEpoch, binding.capabilityEpoch].join(':'));
 
@@ -227,7 +221,11 @@ function ChatbotContent() {
   const [newMessages, setNewMessages] = useState(false);
   const [draftFocused, setDraftFocused] = useState(false);
   const [inputHeight, setInputHeight] = useState(44);
-  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const keyboardVisible = useChatKeyboard();
+  const {height: screenHeight} = useWindowDimensions();
+  const compact = screenHeight < 560;
+
+  const [editing, setEditing] = useState(false);
   const [menu, setMenu] = useState(false);
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
@@ -259,12 +257,18 @@ function ChatbotContent() {
 
   const handleInlineDraftUpdated = useCallback((updated: WorkflowDraftView) => {
     if (!live()) return;
-    setDraftsById((prev) => (prev[updated.draftId]?.revision ?? 0) > updated.revision
+    if (updated.status === 'NEEDS_INPUT' && updated.clarification?.graphAction) {
+      nearBottom.current = true;
+      requestAnimationFrame(() => {
+        if (live() && nearBottom.current) scroll.current?.scrollToEnd({ animated: true });
+      });
+    }
+    setDraftsById((prev) => !canReplaceDraft(prev[updated.draftId], updated)
       ? prev : { ...prev, [updated.draftId]: updated });
     setState((current) => ({
       ...current,
       turns: current.turns.map((t) =>
-        t.turn?.workflowDraftSummary?.draftId === updated.draftId && t.turn.workflowDraftSummary.revision <= updated.revision
+        t.turn?.workflowDraftSummary?.draftId === updated.draftId && canReplaceDraft(t.turn.workflowDraftSummary, updated)
           ? {
               ...t,
               turn: {
@@ -304,7 +308,7 @@ function ChatbotContent() {
         .getWorkflowDraft(id)
         .then((view) => {
           if (active && live()) {
-            setDraftsById((prev) => (prev[id]?.revision ?? 0) > view.revision ? prev : { ...prev, [id]: view });
+            setDraftsById((prev) => !canReplaceDraft(prev[id], view) ? prev : { ...prev, [id]: view });
           }
         })
         .catch(() => undefined)
@@ -400,17 +404,7 @@ function ChatbotContent() {
     return () => clearTimeout(timer);
   }, [retryAt]);
 
-  useEffect(() => {
-    if (typeof Keyboard?.addListener !== 'function') return;
-    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
-    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
-    const s1 = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
-    const s2 = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
-    return () => {
-      s1?.remove?.();
-      s2?.remove?.();
-    };
-  }, []);
+
 
   const modalOpen = menu || !!confirm || captureOpen;
   useEffect(() => {
@@ -503,8 +497,7 @@ function ChatbotContent() {
     loadHistoryFirstPage();
   };
 
-  const loadConversationDetail = useCallback(
-    (targetConversationId: string) => {
+  const loadConversationDetail = (targetConversationId: string) => {
       if (!allowed || !live()) return;
       conversationAbort.current?.abort();
       const abort = new AbortController();
@@ -546,9 +539,7 @@ function ChatbotContent() {
             setConversationLoading(false);
           }
         });
-    },
-    [allowed, binding, live, setState],
-  );
+  };
 
   const selectConversation = (item: AiConversationSummary) => {
     if (!live()) return;
@@ -563,6 +554,9 @@ function ChatbotContent() {
       return;
     }
     stop();
+    replaceSelectedImage(null);
+    setEditing(false);
+    state.turns.forEach(turn => turn.localImageCleanup?.());
     nearBottom.current = true;
     setNewMessages(false);
     setState((prev) => ({
@@ -678,9 +672,13 @@ function ChatbotContent() {
       activeImage = { ...activeImage, attachmentPurpose: purpose,
         uploadedMediaId: purposeChanged ? undefined : activeImage.uploadedMediaId };
     }
-    const issue = agentQa && text.length > 0 && text.length < 5 ? null : questionIssue(text);
+    const issue = questionIssue(text);
     if (issue) {
       setNotice(issue);
+      return;
+    }
+    if (activeImage?.attachmentPurpose === 'INBODY' && !workflowCapabilities?.inbodyExtractEnabled) {
+      setNotice('Tính năng đọc phiếu InBody hiện đang tắt trên máy chủ.');
       return;
     }
     if (activeImage && activeImage.uri && !activeImage.uploadedMediaId) {
@@ -708,6 +706,7 @@ function ChatbotContent() {
     setNotice('');
     setConfirm(null);
     setRetryTurn(null);
+    setEditing(false);
     setPlusMenuOpen(false);
     nearBottom.current = true;
     setNewMessages(false);
@@ -740,16 +739,22 @@ function ChatbotContent() {
     let activeConvId = state.conversationId;
     let createdSummary: AiConversationSummary | null = null;
     let imageUploadStage = false;
+    // Development diagnostics only. Never record text, URIs, operation keys or media IDs.
+    const startedAt = Date.now();
+    const traceImage = (stage: string, status?: number) => {
+      if (__DEV__ && activeImage) {
+        console.debug('[V31_IMAGE]', {
+          stage, status, purpose: activeImage.attachmentPurpose ?? 'EXERCISE',
+          reused: Boolean(activeImage.uploadedMediaId), elapsedMs: Date.now() - startedAt,
+        });
+      }
+    };
+    traceImage('start');
     let sendTurnDispatched = false;
     try {
       let mediaId = activeImage?.uploadedMediaId;
       if (activeImage && !mediaId) {
         const isInbody = activeImage.attachmentPurpose === 'INBODY';
-        if (isInbody && !workflowCapabilities?.inbodyExtractEnabled) {
-          setNotice('Tính năng đọc phiếu InBody hiện đang tắt trên máy chủ.');
-          locked.current = false;
-          return;
-        }
         imageUploadStage = true;
         const uploaded = await (isInbody
           ? aiAgentApi.uploadInbodyImage
@@ -763,6 +768,7 @@ function ChatbotContent() {
           { scope, retryOn401: false },
         );
         if (!current()) return;
+        traceImage('uploaded');
         mediaId = uploaded.mediaId;
         imageUploadStage = false;
         setState((previous) => ({
@@ -793,7 +799,17 @@ function ChatbotContent() {
 
       activeRemoteTurn.current = { conversationId: activeConvId, turnId: id };
       sendTurnDispatched = true;
+      traceImage('dispatch');
+
+      const displayPartial = (partialText: string) => {
+        if (!current()) return;
+        setState(prev => ({ ...prev, turns: prev.turns.map(turn =>
+          turn.id === id && turn.waiting ? { ...turn, partialText } : turn) }));
+      };
       const persistedTurn = await aiAgentApi.sendTurn(activeConvId, text, abort.signal, {
+        onStream: event => {
+          if (event.type === 'text') displayPartial(event.text);
+        },
         turnId: id,
         operationKey,
         mediaId,
@@ -802,8 +818,8 @@ function ChatbotContent() {
       });
       if (!current()) return;
       activeRemoteTurn.current = null;
-
       const failed = persistedTurn.status === 'FAILED';
+      traceImage(failed ? 'turn_failed' : 'received');
       const existingSummary =
         createdSummary ??
         state.historyItems.find((item) => item.conversationId === activeConvId) ?? {
@@ -836,6 +852,7 @@ function ChatbotContent() {
                 id: persistedTurn.turnId || id,
                 turnIndex: persistedTurn.turnIndex,
                 turn: persistedTurn,
+                partialText: undefined,
                 mediaId: persistedMediaId,
                 localImageUri: !failed && persistedMediaId ? undefined : turn.localImageUri,
                 localImageCleanup: !failed && persistedMediaId ? undefined : turn.localImageCleanup,
@@ -844,14 +861,17 @@ function ChatbotContent() {
                 error: failed
                   ? turnPresentation(persistedTurn).body
                   : undefined,
+                ...pendingStatus(persistedTurn),
                 waiting: false,
               }
             : turn,
         ),
       }));
     } catch (error) {
-      activeRemoteTurn.current = null;
       if (!current()) return;
+      activeRemoteTurn.current = null;
+      traceImage(imageUploadStage ? 'upload_error' : sendTurnDispatched ? 'turn_error' : 'conversation_error',
+        error instanceof ApiError ? error.status : undefined);
       const isLocalImageError =
         imageUploadStage &&
         !(error instanceof ApiError) &&
@@ -863,7 +883,10 @@ function ChatbotContent() {
         ((error instanceof ApiError && (error.status === 504 || error.status === 0)) ||
           (error instanceof Error && error.name === 'AbortError'));
       const errorMessage =
-        imageUploadStage && error instanceof ApiError && (error.status === 503 || error.status === 403)
+        imageUploadStage && error instanceof ApiError &&
+        error.errorResponse?.fieldErrors?.some(field => field.code === 'IMAGE_TOO_SIMPLE')
+          ? 'Ảnh chưa đủ chi tiết. Bạn hãy chọn ảnh rõ động tác hoặc chụp lại toàn bộ phiếu InBody.'
+          : imageUploadStage && error instanceof ApiError && (error.status === 503 || error.status === 403)
           ? 'Tính năng nhận diện ảnh hiện đang tắt hoặc chưa được cấp quyền. Bạn có thể bỏ ảnh để tiếp tục hỏi đáp văn bản.'
           : isLocalImageError
             ? error.message
@@ -917,6 +940,7 @@ function ChatbotContent() {
         detail.turns.find((item) => item.turnId === targetTurn.id) ??
         detail.turns.find(
           (item) =>
+            !state.turns.some(turn => turn.id === item.turnId) &&
             item.userMessage.trim() === targetTurn.question.trim() &&
             (!targetTurn.mediaId || item.attachedMediaId === targetTurn.mediaId),
         );
@@ -958,11 +982,46 @@ function ChatbotContent() {
     }
   };
 
+  const latest=state.turns.at(-1);
+  const last=latest?.turn;
+  const summary=last?.workflowDraftSummary;
+  const lastView=summary?currentDraft(draftsById[summary.draftId],summary):null;
+  const scopeQuestion=last?.reasonCode==='WF_PLAN_SCOPE' && !agentQa && workflowCapabilities?.planRangeCreateEnabled!==false;
+  const promptBody=last?turnPresentation(last,lastView,workflowCapabilities?.planRangeCreateEnabled===true).body:'';
+  const isPrompt=!!last && !editing && !waiting && last.status==='SUCCEEDED' &&
+    !(summary?.draftType==='PLAN_RANGE_CREATE' && workflowCapabilities?.planRangeCreateEnabled===false) &&
+    (summary ? ((summary.status==='NEEDS_INPUT' && !(lastView && isPlanReview(lastView))) ||
+      (summary.status==='DRAFT_READY' && !!lastView && (needsWorkoutTime(lastView) ||
+        ['WF_UNKNOWN_ALLERGIES','WF_MISSING_NUTRITION_TARGET'].includes(lastView.clarification?.reasonCode ?? ''))) ||
+      (summary.draftType==='INBODY_EXTRACT' && !!lastView && !(lastView.payload?.mergedFields as Record<string, unknown> | undefined)?.measuredAt && summary.status==='DRAFT_READY'))
+      : scopeQuestion || last.resultType==='CLARIFICATION_REQUIRED'||!!last.clarificationQuestion||/bao nhiêu ngày.*90 ngày/i.test(promptBody));
+  const replyKey=isPrompt?JSON.stringify([user?.id,activeCapability,state.conversationId,latest?.id,summary?.draftId,summary?.revision,summary?.status]):'';
+  const [selection,setSelection]=useState<{scope:string;items:ReplyPick[]}>({scope:'',items:[]});
+  const [sendingChoice,setSendingChoice]=useState(false);
+  const choiceLock=useRef(false);
+  if(selection.scope!==replyKey) setSelection({scope:replyKey,items:[]});
+  const picks=replyKey && selection.scope===replyKey?selection.items:[];
+  const reply:Reply={picks,typing:!!state.draft.trim(),busy:conversationLoading||sendingChoice||cooldown,
+    choose:(item,multi)=>{
+      if(!live()||!replyKey||choiceLock.current||conversationLoading||waiting)return;
+      setSelection(prev=>({scope:replyKey,items:togglePick(prev.scope===replyKey?prev.items:[],item,multi)}));
+      setNotice('');
+    }};
   const submit = () => {
+    if (privateGate) return;
     if (!live() || locked.current || waiting || cooldown || conversationLoading) return;
-    const question = state.draft.trim();
+    if(choiceLock.current||sendingChoice)return;
+    const question=replyText(picks,state.draft);
+    const group=picks[0]?.commitGroup;
+    const commit=group ? ()=>group(picks) : picks.length===1?picks[0].commit:undefined;
+    if(commit&&!state.draft.trim()&&!selectedImageRef.current){
+      choiceLock.current=true;
+      setSendingChoice(true);
+      void commit().finally(()=>{choiceLock.current=false;if(live())setSendingChoice(false);});
+      return;
+    }
     const activeImage = selectedImageRef.current;
-    const issue = agentQa && question.length > 0 && question.length < 5 ? null : questionIssue(question);
+    const issue = questionIssue(question);
     if (issue) {
       setNotice(issue);
       return;
@@ -986,12 +1045,16 @@ function ChatbotContent() {
 
   const openGalleryPicker = async (purpose: 'EXERCISE' | 'INBODY' = 'EXERCISE') => {
     setPlusMenuOpen(false);
-    if (!allowed || !live() || waiting || cooldown || conversationLoading || pickingImage) return;
+    if (privateGate || !allowed || !live() || waiting || cooldown || conversationLoading || pickingImage) return;
     if (purpose === 'INBODY' && !workflowCapabilities?.inbodyExtractEnabled) {
       setNotice('Tính năng đọc phiếu InBody hiện đang tắt trên máy chủ.');
       return;
     }
     setPickingImage(true);
+    const generation = conversationGen.current;
+    const ownsPicker = () => live() && generation === conversationGen.current;
+    const finishPicker = beginPicker('chatbot:' + (state.conversationId ?? 'new'), ownsPicker);
+    let attached = false;
     try {
       // In Expo Go and web, usesChatSystemPhotoPicker() is true and we always open the
       // OS system photo picker directly without requesting full expo-media-library permission.
@@ -1003,12 +1066,12 @@ function ChatbotContent() {
             quality: 0.9,
           })
         : { canceled: true as const, assets: null };
-      if (!live() || result.canceled || !result.assets?.length) {
+      if (!ownsPicker() || result.canceled || !result.assets?.length) {
         return;
       }
       const asset = result.assets[0];
       const prepared = await prepareMediaPickerAssets([asset]);
-      if (!live()) {
+      if (!ownsPicker()) {
         prepared.forEach((item) => item.cleanup?.());
         return;
       }
@@ -1025,11 +1088,13 @@ function ChatbotContent() {
       }
       setNotice('');
       replaceSelectedImage({ ...draft, attachmentPurpose: purpose });
+      attached = true;
     } catch {
-      if (live()) {
+      if (ownsPicker()) {
         setNotice('Chưa thể mở thư viện ảnh trên thiết bị này.');
       }
     } finally {
+      finishPicker(!attached);
       if (live()) {
         setPickingImage(false);
       }
@@ -1113,6 +1178,7 @@ function ChatbotContent() {
 
   const reset = () => {
     stop();
+    setEditing(false);
     conversationGen.current++;
     conversationAbort.current?.abort();
     nearBottom.current = true;
@@ -1144,7 +1210,7 @@ function ChatbotContent() {
   const newConversation = () => {
     if (!live()) return;
     setPlusMenuOpen(false);
-    if (waiting || state.draft.trim()) {
+    if (waiting || picks.length || state.draft.trim() || selectedImageRef.current) {
       setConfirm('NEW');
     } else if (state.conversationId || state.turns.length > 0 || selectedImageRef.current) {
       reset();
@@ -1154,22 +1220,215 @@ function ChatbotContent() {
     }
   };
 
+  const editQuestion = (turn: ChatbotTurn, regenerate = false) => {
+    if (!live() || waiting || conversationLoading) return;
+    if (picks.length || state.draft.trim() || selectedImageRef.current) {
+      setNotice('Hãy gửi hoặc xóa nội dung đang soạn trước khi tiếp tục.');
+      return;
+    }
+    if (regenerate) {
+      void ask(turn.question, null);
+      return;
+    }
+    setEditing(true);
+    setState(prev => ({...prev, draft: turn.question}));
+    setNotice('');
+    requestAnimationFrame(() => draftInput.current?.focus?.());
+  };
+  const welcome = !state.turns.length && !conversationLoading && !conversationError &&
+    !state.draft && !selectedImage && !keyboardVisible;
+  const canSend = !privateGate && !pickingImage && (!!state.draft.trim() || !!picks.length);
   if (!allowed) return null;
+  const messages: React.ReactNode[] = [];
+  for (const turn of state.turns) {
+    const result = turn.response;
+    const answering=isPrompt && turn===latest;
+    const wfDraft = turn.turn && !superseded.has(turn.turn) ? turn.turn.workflowDraftSummary : null;
+    const requestKey = wfDraft ? [wfDraft.draftId,wfDraft.revision,wfDraft.status].join(':') : '';
+    const view = wfDraft ? currentDraft(draftsById[wfDraft.draftId],wfDraft) : null;
+    const presentation = turn.turn ? turnPresentation(turn.turn,view,workflowCapabilities?.planRangeCreateEnabled === true)
+      : result ? answerPresentation(result) : null;
+    const citations = presentation?.information ? turn.turn?.citations ?? result?.citations : undefined;
+    messages.push(
+      <View key={turn.id} style={{ gap: 4 }}>
+        <View style={styles.userMessage}>
+          <ChatbotTurnImage
+            mediaId={turn.mediaId ?? turn.turn?.attachedMediaId}
+            mediaPurpose={
+              turn.localImagePurpose === 'INBODY' ||
+              turn.turn?.workflowDraftSummary?.draftType === 'INBODY_EXTRACT' ||
+              turn.turn?.reasonCode === 'WF_INBODY_MISSING_MEASURED_AT' ||
+              turn.turn?.reasonCode === 'WF_INBODY_PARTIAL_EXTRACTION' ||
+              turn.turn?.reasonCode === 'WF_NEEDS_BETTER_IMAGE' ||
+              turn.turn?.reasonCode === 'WF_NOT_INBODY_REPORT'
+                ? 'INBODY'
+                : 'EXERCISE'
+            }
+            localUri={turn.localImageUri}
+            authScopeKey={`${user?.id ?? 'anon'}:${binding.authEpoch}:${binding.capabilityEpoch}`}
+            onPressImage={(uri) => setPreviewImageUri(uri)}
+          />
+          <Text selectable style={styles.message}>
+            {turn.question}
+          </Text>
+        </View>
+        <ChatMessageActions question text={turn.question} turnId={turn.id}
+          onEdit={!waiting && !turn.mediaId && !turn.turn?.attachedMediaId && !turn.localImageUri
+            ? () => editQuestion(turn) : undefined}/>
+        <ChangeCue value={!!turn.waiting} kind="fade">
+        {turn.waiting ? (
+          <View style={styles.assistant}>
+            {turn.partialText ? <ChatAnswer body={turn.partialText} streaming /> : <>
+            {agentQa && state.conversationId && <QaProgress chat={state.conversationId}/>}
+            <RequestProgress style={styles.note} label={
+              agentQa && /^(đồng ý|ok|tạo|xếp lịch|chốt)/i.test(turn.question) ? 'Đang tạo giáo án…' : processingMessage(turn.question, state.turns.some(item =>
+                item.turn?.workflowDraftSummary?.status === 'NEEDS_INPUT' ||
+                item.turn?.workflowDraftSummary?.status === 'DRAFT_READY'), turn.localImagePurpose)
+            } />
+            </>}
+          </View>
+        ) : turn.error ? (
+          <View style={styles.assistant}>
+            <Text accessibilityRole="alert" style={styles.message}>
+              {turn.error}
+            </Text>
+            {turn.mayBeProcessingOnServer && (turn.conversationId || state.conversationId) ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Kiểm tra lại kết quả từ máy chủ"
+                onPress={() => void checkPendingTurnResult(turn)}
+                style={styles.textAction}
+              >
+                <Text style={styles.link}>Kiểm tra lại kết quả</Text>
+              </Pressable>
+            ) : null}
+            {(!agentQa||!turn.mayBeProcessingOnServer)&&<Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Xem lựa chọn tra cứu lại"
+              onPress={() => {
+                if (!live() || locked.current) return;
+                setRetryTurn(turn);
+                setRetryQuestion(turn.question);
+                setConfirm('RETRY');
+              }}
+              style={styles.textAction}
+            >
+              <Text style={styles.link}>{agentQa?'Thử lại có xác nhận':'Tra cứu lại bằng lượt mới'}</Text>
+            </Pressable>}
+          </View>
+        ) : turn.turn && presentation ? (
+          <View style={styles.assistant}>
+            {turn.turn.provenance === 'SIMULATED' && <Text style={styles.label}>Câu trả lời mô phỏng</Text>}
+            {presentation.title !== presentation.provenance ? (
+              <Text style={styles.label}>{presentation.title}</Text>
+            ) : null}
+            <ChatAnswer body={presentation.body} citations={citations}/>
+            {answering && !wfDraft && <ReplyGrid reply={reply}
+              multi={/dị ứng|dụng cụ|chấn thương|hạn chế vận động/i.test(promptBody)}
+              items={scopeQuestion ? [{key:'workout',label:'Chỉ tập',testID:'plan-scope-workout',icon:'workout'},
+                {key:'both',label:'Tập và ăn',icon:'nutrition'}] : suggestions(promptBody)}/>}
+            {wfDraft && (!waiting && !view && settledDraftIds[requestKey] ? (
+              <Pressable
+                accessibilityRole="button"
+                testID="retry-workflow-draft"
+                onPress={() => {
+                  fetchedDraftIdsRef.current.delete(requestKey);
+                  setDraftRetry(value => value + 1);
+                  setSettledDraftIds(prev => ({ ...prev, [requestKey]: false }));
+                }}
+              >
+                <Text style={styles.message}>Chưa tải được đề xuất. Bấm để thử lại.</Text>
+              </Pressable>
+            ) : (
+              <InlineWorkflowCard
+                key={['PLAN_RANGE_CREATE','NUTRITION_MEAL_PLAN'].includes(wfDraft.draftType) ? wfDraft.draftId : wfDraft.draftId + ':' + wfDraft.revision}
+                reply={answering?reply:undefined}
+                historical={turn!==latest||editing}
+                draft={view}
+                suspended={waiting}
+                summary={wfDraft}
+                assistantText={presentation.body}
+                capabilities={workflowCapabilities}
+                loadingDraft={
+                  !waiting && typeof aiAgentApi.getWorkflowDraft === 'function' && !view && !settledDraftIds[requestKey]
+                }
+                onDraftUpdated={handleInlineDraftUpdated}
+                onOpenDetails={(draftId, draftType) =>
+                  setPreviewDraft({ draftId, draftType })
+                }
+                onOpenLibrary={() => {
+                  router?.push?.('/(app)/planner-library');
+                }}
+                onPlanReply={turn === state.turns[state.turns.length - 1] ? (text) => {
+                  if (!allowed || !live() || locked.current || waiting || cooldown || conversationLoading) return;
+                  if (state.draft.trim() || selectedImageRef.current) {
+                    setNotice('Bạn đang soạn tin nhắn. Hãy gửi hoặc xóa nội dung trước khi chọn câu trả lời.');
+                    draftInput.current?.focus?.();
+                    return;
+                  }
+                  void ask(text, null);
+                } : undefined}
+                onRequestComposerFocus={(hint) => {
+                  if (hint) setNotice(hint);
+                  draftInput.current?.focus?.();
+                }}
+              />
+            ))}
+            {!answering && <ChatMessageActions text={presentation.body} turnId={turn.id}
+              conversationId={state.conversationId} feedback={turn.turn.feedback}
+              onRegenerate={!waiting && !cooldown && turn === state.turns.at(-1) &&
+                turn.turn.resultType === 'INFORMATION' && !turn.turn.workflowDraftSummary &&
+                !turn.turn.proposalDraft && !turn.turn.attachedMediaId && !turn.mediaId
+                ? () => editQuestion(turn,true) : undefined}
+              onFeedback={turn.turn.status === 'SUCCEEDED' ? feedback => {
+                if (!live()) return;
+                setState(prev=>({...prev, turns:prev.turns.map(item=>item.id===turn.id && item.turn
+                  ? {...item,turn:{...item.turn,feedback}} : item)}));
+              } : undefined}/>}
+          </View>
+        ) : result && presentation ? (
+          <View style={styles.assistant}>
+            {presentation.title !== presentation.provenance ? (
+              <Text style={styles.label}>{presentation.title}</Text>
+            ) : null}
+            <ChatAnswer body={presentation.body} citations={presentation.information ? result.citations : []}/>
+            {(result.limitations ?? []).map((item, index) => (
+              <Text key={'limit-' + index} style={styles.note}>
+                Giới hạn: {item}
+              </Text>
+            ))}
+            {(result.missingData ?? []).map((item, index) => (
+              <Text key={'missing-' + index} style={styles.note}>
+                Còn thiếu: {item}
+              </Text>
+            ))}
+            <ChatMessageActions text={presentation.body} turnId={turn.id}/>
+          </View>
+        ) : null}
+        </ChangeCue>
+        {liveQa&&state.conversationId&&<QaTurnCards chat={state.conversationId} turnId={turn.id} data={qaCards.data}
+          confirm={()=>void ask('Tạo giáo án cho tôi',null)}
+          edit={()=>{setNotice('Bạn muốn điều chỉnh gì?');draftInput.current?.focus?.();}}
+          onChanged={qaCards.refresh}/>}
+      </View>
+    );
+  }
 
   return (
-    <SafeAreaView edges={['top']} style={styles.screen}>
+    <ChatBackdrop><SafeAreaView edges={['top']} style={styles.screen}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View
           testID="student-chatbot-tab-screen"
           style={[
             styles.page,
-            { paddingBottom: keyboardVisible || agentQa ? spacing.sm : STUDENT_BOTTOM_NAV_CLEARANCE },
+            { paddingBottom: keyboardVisible || agentQa ? spacing.sm : STUDENT_BOTTOM_NAV_CLEARANCE - 12,
+              paddingTop: compact ? 2 : 8 },
           ]}
         >
           <View style={styles.header}>
             <IconAction name="menu" label="Mở menu ChatGiHiHi" onPress={openMenu} />
             <View style={{flex:1,minWidth:0}}>
-              <Text accessibilityRole="header" style={[styles.brand,{flexShrink:0}]}>ChatGiHiHi</Text>
+              <View style={{flexDirection:"row",alignItems:"center",justifyContent:"center",gap:6}}><AppIcon name="sparkles" color={palette.primary} size={18}/><Text accessibilityRole="header" style={styles.brand}>ChatGiHiHi</Text></View>
               {liveQa&&<Text style={{fontSize:11,color:palette.primary}}>LIVE QA</Text>}
             </View>
             <IconAction name="compose" label="Cuộc trò chuyện mới" onPress={newConversation} />
@@ -1184,7 +1443,10 @@ function ChatbotContent() {
             ref={scroll}
             testID="chatbot-messages"
             style={{ flex: 1, minHeight: 0 }}
-            contentContainerStyle={styles.messages}
+            contentContainerStyle={[styles.messages, welcome && {flexGrow:1}]}
+            onLayout={() => {
+              if (nearBottom.current && state.turns.length) scroll.current?.scrollToEnd({animated:false});
+            }}
             keyboardShouldPersistTaps="handled"
             scrollEventThrottle={100}
             onScroll={(event) => {
@@ -1198,6 +1460,7 @@ function ChatbotContent() {
                 suppressAutoBadge.current = false;
                 return;
               }
+              if (!state.turns.length) return;
               if (nearBottom.current) scroll.current?.scrollToEnd({ animated: false });
               else setNewMessages(true);
             }}
@@ -1239,234 +1502,21 @@ function ChatbotContent() {
                   </Pressable>
                 ) : null}
               </View>
-            ) : !state.turns.length ? (
-              <Text style={styles.note}>
-                {agentQa ? 'Dữ liệu mẫu · Chỉ lưu và áp dụng trong QA.' : 'Hôm nay bạn muốn làm gì?'}
-              </Text>
+            ) : welcome ? (
+              <>
+                {agentQa && <Text style={styles.note}>Dữ liệu mẫu · Chỉ lưu và áp dụng trong QA.</Text>}
+                <ChatIntro student={activeCapability==='STUDENT'} inbody={!agentQa && !!workflowCapabilities?.inbodyExtractEnabled}
+                  onChoose={(question, photo) => {
+                    if (!live() || locked.current) return;
+                    setState(prev=>({...prev, draft:question}));
+                    setNotice('');
+                    if (photo) void openGalleryPicker('INBODY');
+                    else draftInput.current?.focus?.();
+                  }}/>
+              </>
             ) : null}
 
-            {state.turns.map((turn) => (
-              <View key={turn.id} style={{ gap: 18 }}>
-                <View style={styles.userMessage}>
-                  <ChatbotTurnImage
-                    mediaId={turn.mediaId ?? turn.turn?.attachedMediaId}
-                    mediaPurpose={
-                      turn.localImagePurpose === 'INBODY' ||
-                      turn.turn?.workflowDraftSummary?.draftType === 'INBODY_EXTRACT' ||
-                      turn.turn?.reasonCode === 'WF_INBODY_MISSING_MEASURED_AT' ||
-                      turn.turn?.reasonCode === 'WF_INBODY_PARTIAL_EXTRACTION' ||
-                      turn.turn?.reasonCode === 'WF_NEEDS_BETTER_IMAGE' ||
-                      turn.turn?.reasonCode === 'WF_NOT_INBODY_REPORT'
-                        ? 'INBODY'
-                        : 'EXERCISE'
-                    }
-                    localUri={turn.localImageUri}
-                    authScopeKey={`${user?.id ?? 'anon'}:${binding.authEpoch}:${binding.capabilityEpoch}`}
-                    onPressImage={(uri) => setPreviewImageUri(uri)}
-                  />
-                  <Text selectable style={styles.message}>
-                    {turn.question}
-                  </Text>
-                </View>
-
-                {turn.waiting ? (
-                  <View style={styles.assistant}>
-                    <ActivityIndicator color={palette.primary} />
-                    {agentQa && state.conversationId && <QaProgress chat={state.conversationId}/>}
-                    <Text accessibilityLiveRegion="polite" style={styles.note}>
-                      {agentQa && /^(đồng ý|ok|tạo|xếp lịch|chốt)/i.test(turn.question) ? 'Đang tạo giáo án…' : processingMessage(turn.question, state.turns.some(item =>
-                        item.turn?.workflowDraftSummary?.status === 'NEEDS_INPUT' ||
-                        item.turn?.workflowDraftSummary?.status === 'DRAFT_READY'))}
-                    </Text>
-                  </View>
-                ) : turn.error ? (
-                  <View style={styles.assistant}>
-                    <Text accessibilityRole="alert" style={styles.message}>
-                      {turn.error}
-                    </Text>
-                    {turn.mayBeProcessingOnServer && (turn.conversationId || state.conversationId) ? (
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel="Kiểm tra lại kết quả từ máy chủ"
-                        onPress={() => void checkPendingTurnResult(turn)}
-                        style={styles.textAction}
-                      >
-                        <Text style={styles.link}>Kiểm tra lại kết quả</Text>
-                      </Pressable>
-                    ) : null}
-                    {(!agentQa||!turn.mayBeProcessingOnServer)&&<Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel="Xem lựa chọn tra cứu lại"
-                      onPress={() => {
-                        if (!live() || locked.current) return;
-                        setRetryTurn(turn);
-                        setRetryQuestion(turn.question);
-                        setConfirm('RETRY');
-                      }}
-                      style={styles.textAction}
-                    >
-                      <Text style={styles.link}>{agentQa?'Thử lại có xác nhận':'Tra cứu lại bằng lượt mới'}</Text>
-                    </Pressable>}
-                  </View>
-                ) : turn.turn ? (
-                  (() => {
-                    const summary = turn.turn.workflowDraftSummary;
-                    const view = summary && !superseded.has(turn.turn)
-                      ? currentDraft(draftsById[summary.draftId], summary) : null;
-                    const presentation = turnPresentation(turn.turn, view, workflowCapabilities?.planRangeCreateEnabled === true);
-                    const citations = presentation.information ? (turn.turn.citations ?? []) : [];
-                    return (
-                      <View style={styles.assistant}>
-                        {turn.turn.provenance === 'SIMULATED' && <Text style={styles.label}>Câu trả lời mô phỏng</Text>}
-                        {presentation.title !== presentation.provenance ? (
-                          <Text style={styles.label}>{presentation.title}</Text>
-                        ) : null}
-                        <Text selectable accessibilityLiveRegion="polite" style={styles.message}>
-                          {presentation.body}
-                        </Text>
-                        {!agentQa && turn.turn.reasonCode === 'WF_PLAN_SCOPE' && workflowCapabilities?.planRangeCreateEnabled !== false && turn === state.turns[state.turns.length - 1] && (
-                          <Pressable accessibilityRole="button" testID="plan-scope-workout" disabled={waiting}
-                            onPress={() => void ask('Tôi muốn chỉ tập', null)}>
-                            <Text style={styles.label}>Chỉ tập</Text>
-                          </Pressable>
-                        )}
-                        {turn.turn?.workflowDraftSummary && !superseded.has(turn.turn) ? (() => {
-                          const wfDraft = turn.turn.workflowDraftSummary;
-                          const requestKey = `${wfDraft.draftId}:${wfDraft.revision}:${wfDraft.status}`;
-                          if (!waiting && !view && settledDraftIds[requestKey]) {
-                            return (
-                              <Pressable
-                                accessibilityRole="button"
-                                testID="retry-workflow-draft"
-                                onPress={() => {
-                                  fetchedDraftIdsRef.current.delete(requestKey);
-                                  setDraftRetry(value => value + 1);
-                                  setSettledDraftIds(prev => ({ ...prev, [requestKey]: false }));
-                                }}
-                              >
-                                <Text style={styles.message}>Chưa tải được đề xuất. Bấm để thử lại.</Text>
-                              </Pressable>
-                            );
-                          }
-                          return (
-                            <InlineWorkflowCard
-                              key={wfDraft.draftId + ':' + wfDraft.revision}
-                              draft={waiting ? null : view}
-                              summary={wfDraft}
-                              capabilities={workflowCapabilities}
-                              loadingDraft={
-                                waiting || (typeof aiAgentApi.getWorkflowDraft === 'function' && !view && !settledDraftIds[requestKey])
-                              }
-                              onDraftUpdated={handleInlineDraftUpdated}
-                              onOpenDetails={(draftId, draftType) =>
-                                setPreviewDraft({ draftId, draftType })
-                              }
-                              onOpenLibrary={() => {
-                                router?.push?.('/(app)/planner-library');
-                              }}
-                              onRequestComposerFocus={(hint) => {
-                                if (hint) setNotice(hint);
-                                draftInput.current?.focus?.();
-                              }}
-                            />
-                          );
-                        })() : null}
-                        {citations.map((citation, index) => {
-                          const url = safeSourceUrl(citation.locator?.sourcePath);
-                          const excerpt = citation.quoteOrExcerpt;
-                          return (
-                            <View key={index} style={styles.source}>
-                              <Text style={styles.label}>
-                                Nguồn {index + 1}
-                                {citation.locator?.heading ? ' · ' + citation.locator.heading : ''}
-                              </Text>
-                              {excerpt ? (
-                                <Text selectable style={styles.note}>
-                                  {excerpt}
-                                </Text>
-                              ) : null}
-                              {url ? (
-                                <Pressable
-                                  accessibilityRole="link"
-                                  accessibilityLabel={'Mở nguồn tham khảo ' + (index + 1)}
-                                  onPress={() => {
-                                    void Linking.openURL(url).catch(() => {
-                                      if (live()) setNotice('Chưa mở được nguồn tham khảo.');
-                                    });
-                                  }}
-                                  style={styles.textAction}
-                                >
-                                  <Text style={styles.link}>Mở nguồn tham khảo</Text>
-                                </Pressable>
-                              ) : null}
-                            </View>
-                          );
-                        })}
-                      </View>
-                    );
-                  })()
-                ) : turn.response ? (
-                  (() => {
-                    const result = turn.response;
-                    const presentation = answerPresentation(result);
-                    return (
-                      <View style={styles.assistant}>
-                        {presentation.title !== presentation.provenance ? (
-                          <Text style={styles.label}>{presentation.title}</Text>
-                        ) : null}
-                        <Text selectable accessibilityLiveRegion="polite" style={styles.message}>
-                          {presentation.body}
-                        </Text>
-                        {(result.limitations ?? []).map((item, index) => (
-                          <Text key={'limit-' + index} style={styles.note}>
-                            Giới hạn: {item}
-                          </Text>
-                        ))}
-                        {(result.missingData ?? []).map((item, index) => (
-                          <Text key={'missing-' + index} style={styles.note}>
-                            Còn thiếu: {item}
-                          </Text>
-                        ))}
-                        {(presentation.information ? result.citations ?? [] : []).map((citation, index) => {
-                          const url = safeSourceUrl(citation.locator?.sourcePath);
-                          return (
-                            <View key={index} style={styles.source}>
-                              <Text style={styles.label}>
-                                Nguồn {index + 1}
-                                {citation.locator?.heading ? ' · ' + citation.locator.heading : ''}
-                              </Text>
-                              {citation.quoteOrExcerpt ? (
-                                <Text selectable style={styles.note}>
-                                  {citation.quoteOrExcerpt}
-                                </Text>
-                              ) : null}
-                              {url ? (
-                                <Pressable
-                                  accessibilityRole="link"
-                                  accessibilityLabel={'Mở nguồn tham khảo ' + (index + 1)}
-                                  onPress={() => {
-                                    void Linking.openURL(url).catch(() => {
-                                      if (live()) setNotice('Chưa mở được nguồn tham khảo.');
-                                    });
-                                  }}
-                                  style={styles.textAction}
-                                >
-                                  <Text style={styles.link}>Mở nguồn tham khảo</Text>
-                                </Pressable>
-                              ) : null}
-                            </View>
-                          );
-                        })}
-                      </View>
-                    );
-                  })()
-                ) : null}
-                {liveQa&&state.conversationId&&<QaTurnCards chat={state.conversationId} turnId={turn.id} data={qaCards.data}
-                  confirm={()=>void ask('Tạo giáo án cho tôi',null)}
-                  edit={()=>{setNotice('Bạn muốn điều chỉnh gì?');draftInput.current?.focus?.();}}
-                  onChanged={qaCards.refresh}/>}
-              </View>
-            ))}
+            {messages}
             {liveQa&&state.conversationId&&!waiting&&<QaPendingStatus data={qaCards.data}
               view={()=>void ask('Cho xem yêu cầu đang chờ',null)}
               cancel={()=>void ask('Hủy',null)}
@@ -1481,51 +1531,22 @@ function ChatbotContent() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Đi tới tin mới"
-              style={styles.textAction}
+              style={styles.latest}
               onPress={() => {
                 nearBottom.current = true;
                 scroll.current?.scrollToEnd({ animated: true });
                 setNewMessages(false);
               }}
             >
-              <Text style={styles.link}>Tin mới ↓</Text>
+              <AppIcon name="down" size={19} color={palette.primary}/>
             </Pressable>
           ) : null}
 
-          {!state.turns.length && !conversationLoading && !conversationError ? (
-            <View style={styles.suggestions}>
-              {suggestions.map((question, index) => (
-                <Pressable
-                  key={question}
-                  testID={'chatbot-suggestion-' + index}
-                  accessibilityRole="button"
-                  accessibilityLabel={'Điền câu hỏi: ' + question}
-                  onPress={() => {
-                    if (live() && !locked.current) {
-                      setState((previous) => ({ ...previous, draft: question }));
-                      setNotice('');
-                      draftInput.current?.focus?.();
-                    }
-                  }}
-                  style={styles.suggestion}
-                >
-                  <AppIcon
-                    name={index ? 'knowledge' : 'calendar'}
-                    color={palette.primary}
-                    size={22}
-                  />
-                  <Text
-                    style={[
-                      styles.message,
-                      { ...typography.bodySmall, flex: 1, color: palette.textPrimary },
-                    ]}
-                  >
-                    {['Sắp xếp lịch tập', 'Hướng dẫn tập luyện', 'Hỏi đáp dinh dưỡng'][index]}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          ) : null}
+          {editing && <View style={styles.editBar}>
+            <Text style={[styles.note,{flex:1}]}>Sửa câu hỏi · Gửi thành lượt mới</Text>
+            <IconAction name="close" label="Hủy sửa câu hỏi" style={styles.tool}
+              onPress={()=>{setEditing(false); setState(prev=>({...prev,draft:''}));}}/>
+          </View>}
 
           {notice ? (
             <Text accessibilityRole="alert" style={styles.notice}>
@@ -1576,7 +1597,7 @@ function ChatbotContent() {
                   <AppIcon name="photo" size={20} color={palette.textPrimary} />
                   <Text style={styles.plusMenuLabel}>Hình ảnh</Text>
                 </Pressable>
-                <Pressable
+                {!!workflowCapabilities?.inbodyExtractEnabled && <Pressable
                   testID="chatbot-plus-inbody"
                   accessibilityRole="button"
                   accessibilityLabel="Phiếu InBody"
@@ -1589,11 +1610,9 @@ function ChatbotContent() {
                     pressed && styles.plusMenuItemPressed,
                   ]}
                 >
-                  <AppIcon name="photo" size={20} color={palette.textPrimary} />
-                  <Text style={styles.plusMenuLabel}>
-                    {workflowCapabilities?.inbodyExtractEnabled ? 'Phiếu InBody' : 'Phiếu InBody (Đang tắt)'}
-                  </Text>
-                </Pressable>
+                  <AppIcon name="measurement" size={20} color={palette.textPrimary} />
+                  <Text style={styles.plusMenuLabel}>Phiếu InBody</Text>
+                </Pressable>}
               </View>
             ) : null}
 
@@ -1601,7 +1620,7 @@ function ChatbotContent() {
               <View testID="chatbot-selected-image-preview" style={styles.selectedImageCard}>
                 <Image
                   source={{ uri: selectedImage.uri }}
-                  accessibilityLabel="Ảnh bài tập đã chọn"
+                  accessibilityLabel={selectedImage.attachmentPurpose==='INBODY'?'Phiếu InBody đã chọn':'Ảnh bài tập đã chọn'}
                   onError={() => {
                     replaceSelectedImage(null);
                     setNotice('Không thể hiển thị ảnh đã chọn. Vui lòng chụp hoặc chọn lại ảnh.');
@@ -1610,7 +1629,7 @@ function ChatbotContent() {
                 />
                 <View style={styles.selectedImageMeta}>
                   <Text numberOfLines={1} style={styles.selectedImageTitle}>
-                    Ảnh bài tập đã chọn
+                    {selectedImage.attachmentPurpose==='INBODY'?'Phiếu InBody đã chọn':'Ảnh bài tập đã chọn'}
                   </Text>
                   <Text numberOfLines={1} style={styles.selectedImageHint}>
                     Nhập câu hỏi rồi nhấn gửi
@@ -1628,35 +1647,25 @@ function ChatbotContent() {
               </View>
             ) : null}
 
-            <View style={styles.composer}>
-              {!agentQa && <IconAction
-                testID="chatbot-plus-button"
-                name="plus"
-                label={
-                  activeCapability === 'STUDENT'
-                    ? 'Đính kèm ảnh cho ChatGiHiHi'
-                    : 'Khả năng đính kèm tệp'
-                }
+            <View style={[styles.composer, (draftFocused || isPrompt) && {borderColor:palette.primary}]}>
+              {!!picks.length && <ReplyTags reply={reply}/>}
+              <View style={{flexDirection:'row',alignItems:'center',gap:2}}>
+              {!agentQa && activeCapability==='STUDENT' && <IconAction
+                testID="chatbot-plus-button" name="plus" label="Đính kèm ảnh cho ChatGiHiHi"
+                disabled={!!privateGate || waiting || conversationLoading || pickingImage}
                 iconColor={plusMenuOpen ? palette.primary : palette.textSecondary}
                 style={[styles.tool, plusMenuOpen && styles.toolActive]}
-                onPress={() => {
-                  if (activeCapability === 'STUDENT') {
-                    setPlusMenuOpen((open) => !open);
-                  } else {
-                    setNotice('Hỏi đáp này chưa hỗ trợ đọc tệp đính kèm. Chưa chọn hoặc tải tệp nào.');
-                  }
-                }}
+                onPress={() => {Keyboard.dismiss(); setPlusMenuOpen(open => !open);}}
               />}
               <TextInput
                 ref={draftInput}
                 testID="chatbot-draft"
                 accessibilityLabel="Tin nhắn cho ChatGiHiHi"
-                placeholder="Hỏi ChatGiHiHi"
+                placeholder={isPrompt?(picks.length?'Nhập thêm nếu muốn…':hintFor(promptBody,lastView?.workflowType==='PLAN_RANGE_CREATE' ? rangePreferenceField(lastView) : null)):'Hỏi ChatGiHiHi'}
                 placeholderTextColor={palette.textSecondary}
                 value={state.draft}
                 editable={!conversationLoading}
                 multiline
-                maxLength={2000}
                 onFocus={() => {
                   setPlusMenuOpen(false);
                   setDraftFocused(true);
@@ -1665,7 +1674,10 @@ function ChatbotContent() {
                 onBlur={() => { setDraftFocused(false); tabShell?.releaseSwipeLock('chatbot-input'); }}
                 onChangeText={(draft) => {
                   if (live()) {
-                    setState((previous) => ({ ...previous, draft }));
+                    const chars = Array.from(draft);
+                    if (chars.length > 1000) setNotice('Câu hỏi tối đa 1.000 ký tự.');
+                    else setNotice('');
+                    setState(previous => ({ ...previous, draft: chars.slice(0,1000).join('') }));
                   }
                 }}
                 onContentSizeChange={(event) =>
@@ -1686,22 +1698,18 @@ function ChatbotContent() {
                     submit();
                   }
                 }}
-                scrollEnabled={inputHeight >= 120}
-                style={[styles.input, { height: state.draft ? inputHeight : 44 }, draftFocused && Platform.OS === 'web' && { outlineColor: palette.primary, outlineWidth: 2, outlineStyle: 'solid' }]}
-              />
-              <IconAction
-                name="microphone"
-                label="Khả năng nhập bằng giọng nói"
-                iconColor={palette.textSecondary}
-                style={styles.tool}
-                onPress={() =>
-                  setNotice('Nhập giọng nói chưa được hỗ trợ. Hãy nhập câu hỏi bằng chữ.')
-                }
+                scrollEnabled={Platform.OS === 'android' || inputHeight >= (compact ? 96 : 120)}
+                style={[
+                  styles.input,
+                  { minHeight: 44, maxHeight: compact ? 96 : 120 },
+                  Platform.OS !== 'android' && { height: state.draft ? inputHeight : 44 },
+                  Platform.OS === 'web' && { outlineWidth: 0, outlineStyle: 'solid', outlineColor: 'transparent' },
+                ]}
               />
               {waiting ? (
                 <IconAction
                   testID="chatbot-stop"
-                  name="close"
+                  name="stop"
                   label="Dừng chờ kết quả"
                   iconColor={palette.textOnPrimary}
                   style={[styles.send, { backgroundColor: palette.primary }]}
@@ -1710,35 +1718,20 @@ function ChatbotContent() {
               ) : (
                 <IconAction
                   testID="chatbot-send"
-                  name={state.draft.trim() || selectedImage ? 'send' : 'voice'}
-                  label={
-                    state.draft.trim() || selectedImage
-                      ? 'Gửi câu hỏi'
-                      : 'Khả năng trò chuyện giọng nói'
-                  }
-                  disabled={cooldown || conversationLoading}
-                  iconColor={
-                    state.draft.trim() || selectedImage ? palette.textOnPrimary : palette.primary
-                  }
-                  style={[
-                    styles.send,
-                    state.draft.trim() || selectedImage
-                      ? { backgroundColor: palette.primary }
-                      : { backgroundColor: palette.brandSoft },
-                  ]}
-                  onPress={() =>
-                    state.draft.trim() || selectedImage
-                      ? submit()
-                      : setNotice('Trò chuyện giọng nói chưa được hỗ trợ. Hãy nhập câu hỏi bằng chữ.')
-                  }
+                  name="send" label="Gửi câu hỏi"
+                  disabled={!canSend || sendingChoice || cooldown || conversationLoading}
+                  iconColor={canSend ? palette.textOnPrimary : palette.primary}
+                  style={[styles.send,!canSend && {backgroundColor:palette.brandSoft}]}
+                  onPress={submit}
                 />
               )}
+              </View>
             </View>
           </View>
         </View>
       </KeyboardAvoidingView>
 
-      {!agentQa && !tabShell?.hostedInTabs ? <StudentBottomNav activeTab="chatbot" variant="light" /> : null}
+      {!keyboardVisible && !agentQa && !tabShell?.hostedInTabs ? <StudentBottomNav activeTab="chatbot" variant="light" /> : null}
 
       {activeCapability === 'STUDENT' ? (
         <ChatCaptureModal
@@ -1786,8 +1779,18 @@ function ChatbotContent() {
         </View>
       </Modal>
 
+      <ChatHistoryDrawer visible={menu && !confirm} items={state.historyItems} activeId={state.conversationId}
+        loading={historyLoading} error={historyError} hasMore={state.hasMoreHistory}
+        loadingMore={historyLoadingMore} onRetry={loadHistoryFirstPage} onMore={loadMoreHistory}
+        onNew={newConversation} onSelect={selectConversation} onClose={() => setMenu(false)}
+        busy={waiting} hasDraft={Boolean(picks.length || state.draft.trim() || selectedImage)}
+        onUpdated={item => setState(prev=>({...prev, historyItems:prev.historyItems.map(x=>x.conversationId===item.conversationId ? item : x)}))}
+        onRemoved={id => {
+          if (id===state.conversationId) reset();
+          setState(prev=>({...prev, historyItems:prev.historyItems.filter(x=>x.conversationId!==id)}));
+        }}/>
       <Modal
-        visible={menu || !!confirm}
+        visible={!!confirm}
         transparent
         animationType="fade"
         onRequestClose={() => {
@@ -1853,95 +1856,7 @@ function ChatbotContent() {
                   <Text style={styles.message}>Giữ nguyên</Text>
                 </Pressable>
               </View>
-            ) : (
-              <ScrollView contentContainerStyle={{ gap: 12 }}>
-                  <Pressable
-                    testID="chatbot-menu-new"
-                    accessibilityRole="button"
-                    accessibilityLabel="Tạo cuộc trò chuyện mới từ menu"
-                    onPress={newConversation}
-                    style={styles.menuAction}
-                  >
-                    <Text style={styles.label}>＋ Cuộc trò chuyện mới</Text>
-                  </Pressable>
-
-                  <Text style={styles.historySectionTitle}>Lịch sử trò chuyện</Text>
-
-                  {historyLoading ? (
-                    <View style={styles.historyStatusBox}>
-                      <ActivityIndicator color={palette.primary} />
-                      <Text style={styles.note}>Đang tải lịch sử trò chuyện...</Text>
-                    </View>
-                  ) : historyError ? (
-                    <View style={styles.historyStatusBox}>
-                      <Text accessibilityRole="alert" style={styles.note}>
-                        {historyError}
-                      </Text>
-                      <Pressable
-                        testID="chatbot-history-retry"
-                        accessibilityRole="button"
-                        accessibilityLabel="Thử tải lại lịch sử trò chuyện"
-                        onPress={loadHistoryFirstPage}
-                        style={styles.textAction}
-                      >
-                        <Text style={styles.link}>Thử lại</Text>
-                      </Pressable>
-                    </View>
-                  ) : state.historyItems.length === 0 ? (
-                    <Text testID="chatbot-history-empty" style={styles.emptyHistoryText}>
-                      Chưa có cuộc trò chuyện
-                    </Text>
-                  ) : (
-                    <View style={{ gap: 8 }}>
-                      {state.historyItems.map((item) => {
-                        const isActive = item.conversationId === state.conversationId;
-                        const titleText = item.title?.trim() || 'Cuộc trò chuyện mới';
-                        const tsText = formatConversationTimestamp(item.updatedAt);
-                        return (
-                          <Pressable
-                            key={item.conversationId}
-                            testID={`chatbot-history-item-${item.conversationId}`}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Mở cuộc trò chuyện: ${titleText}`}
-                            accessibilityState={{ selected: isActive }}
-                            onPress={() => selectConversation(item)}
-                            style={[
-                              styles.historyRow,
-                              isActive && styles.historyRowActive,
-                            ]}
-                          >
-                            <View style={styles.historyRowTop}>
-                              <Text numberOfLines={1} style={[styles.historyTitle, isActive && styles.historyTitleActive]}>
-                                {titleText}
-                              </Text>
-                              {isActive ? (
-                                <Text testID="chatbot-history-active-badge" style={styles.activeBadge}>
-                                  Đang mở
-                                </Text>
-                              ) : null}
-                            </View>
-                            {tsText ? <Text style={styles.historyTime}>{tsText}</Text> : null}
-                          </Pressable>
-                        );
-                      })}
-                      {state.hasMoreHistory ? (
-                        <Pressable
-                          testID="chatbot-history-load-more"
-                          accessibilityRole="button"
-                          accessibilityLabel="Tải thêm cuộc trò chuyện"
-                          disabled={historyLoadingMore}
-                          onPress={loadMoreHistory}
-                          style={styles.menuAction}
-                        >
-                          <Text style={styles.link}>
-                            {historyLoadingMore ? 'Đang tải thêm...' : 'Tải thêm cuộc trò chuyện'}
-                          </Text>
-                        </Pressable>
-                      ) : null}
-                    </View>
-                  )}
-              </ScrollView>
-            )}
+            ) : null}
           </View>
         </View>
       </Modal>
@@ -1954,7 +1869,7 @@ function ChatbotContent() {
           setState((current) => ({
             ...current,
             turns: current.turns.map((t) =>
-              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn.workflowDraftSummary.revision <= summary.revision
+              t.turn?.workflowDraftSummary?.draftId === summary.draftId && canReplaceDraft(t.turn.workflowDraftSummary, summary)
                 ? { ...t, turn: { ...t.turn, workflowDraftSummary: summary } }
                 : t,
             ),
@@ -1980,7 +1895,7 @@ function ChatbotContent() {
           setState((current) => ({
             ...current,
             turns: current.turns.map((t) =>
-              t.turn?.workflowDraftSummary?.draftId === summary.draftId && t.turn.workflowDraftSummary.revision <= summary.revision
+              t.turn?.workflowDraftSummary?.draftId === summary.draftId && canReplaceDraft(t.turn.workflowDraftSummary, summary)
                 ? { ...t, turn: { ...t.turn, workflowDraftSummary: summary } }
                 : t,
             ),
@@ -1995,12 +1910,12 @@ function ChatbotContent() {
           }
         }}
       />
-    </SafeAreaView>
+    </SafeAreaView></ChatBackdrop>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: palette.canvas },
+  screen: { flex: 1, backgroundColor: palette.surface },
   page: {
     flex: 1,
     width: '100%',
@@ -2015,22 +1930,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    marginBottom: 12,
+    marginBottom: 4,
   },
-  brand: { ...typography.label, color: palette.textPrimary, fontSize: 16 },
+  brand: { ...typography.label, color: palette.textPrimary, fontSize: 17, textAlign:'center' },
   icon: {
     width: 46,
     height: 46,
     borderRadius: 23,
     backgroundColor: palette.surface,
-    borderWidth: 1,
+    borderWidth: 0,
     borderColor: palette.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   tool: { backgroundColor: 'transparent', borderWidth: 0, width: 44, height: 44 },
   send: { backgroundColor: palette.primary, borderWidth: 0, width: 44, height: 44 },
-  messages: { paddingHorizontal: 4, paddingVertical: 18, gap: 22 },
+  messages: {paddingHorizontal:6, paddingVertical:12, gap:10},
   message: {
     fontFamily: fontFamily.regular,
     fontWeight: '400',
@@ -2039,40 +1954,21 @@ const styles = StyleSheet.create({
     color: palette.textPrimary,
   },
   label: { ...typography.label, color: palette.textPrimary },
-  note: { ...typography.caption, color: palette.textSecondary, lineHeight: 19 },
+  note: { ...typography.bodySmall, color: '#68647A', lineHeight: 20 },
   userMessage: {
     alignSelf: 'flex-end',
-    maxWidth: '87%',
+    maxWidth: '88%',
     borderRadius: 22,
     backgroundColor: palette.brandSoft,
-    borderWidth: 1,
-    borderColor: palette.border,
+    borderBottomRightRadius:6,
     paddingVertical: 10,
     paddingHorizontal: 16,
     gap: 8,
   },
-  assistant: { alignSelf: 'flex-start', width: '95%', gap: 10 },
-  source: {
-    padding: 12,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: 12,
-    gap: 8,
-  },
-  suggestions: { gap: 10, paddingBottom: 16 },
-  suggestion: {
-    minHeight: 44,
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    backgroundColor: palette.surface,
-    borderWidth: 1,
-    borderColor: palette.border,
-  },
+  assistant: { alignSelf:'flex-start',width:'100%',gap:6 },
+  latest: {minHeight:44,width:44,borderRadius:22,alignSelf:'center',alignItems:'center',justifyContent:'center',
+    backgroundColor:palette.surface,borderColor:palette.border,borderWidth:1,marginBottom:6},
+  editBar:{flexDirection:'row',alignItems:'center',paddingLeft:8},
   composerZone: {
     position: 'relative',
     zIndex: 20,
@@ -2172,10 +2068,8 @@ const styles = StyleSheet.create({
     backgroundColor: palette.surfaceSubtle,
   },
   composer: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 2,
-    borderRadius: 32,
+    borderRadius: 26,
     backgroundColor: palette.surface,
     borderWidth: 1,
     borderColor: palette.borderStrong,
@@ -2234,63 +2128,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 13,
     justifyContent: 'center',
-  },
-  historySectionTitle: {
-    ...typography.label,
-    color: palette.textSecondary,
-    fontSize: 13,
-    marginTop: 4,
-  },
-  historyStatusBox: {
-    paddingVertical: 12,
-    alignItems: 'center',
-    gap: 8,
-  },
-  emptyHistoryText: {
-    ...typography.bodySmall,
-    color: palette.textSecondary,
-    paddingVertical: 14,
-    textAlign: 'center',
-  },
-  historyRow: {
-    minHeight: 48,
-    backgroundColor: palette.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 13,
-    gap: 4,
-  },
-  historyRowActive: {
-    backgroundColor: palette.brandSoft,
-    borderColor: palette.primary,
-  },
-  historyRowTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  historyTitle: {
-    ...typography.bodySmall,
-    color: palette.textPrimary,
-    fontWeight: '500',
-    flex: 1,
-  },
-  historyTitleActive: {
-    fontWeight: '700',
-    color: palette.primary,
-  },
-  activeBadge: {
-    fontFamily: fontFamily.medium, fontWeight: '500',
-    fontSize: 11,
-    color: palette.primary,
-  },
-  historyTime: {
-    fontFamily: fontFamily.regular, fontWeight: '400',
-    fontSize: 11,
-    color: palette.textSecondary,
   },
   lightboxBackdrop: {
     flex: 1,

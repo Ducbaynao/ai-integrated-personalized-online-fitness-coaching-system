@@ -43,16 +43,18 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
     private final TrainerCoachingEligibilityQuery trainers;
     private final TrainerAvailabilityQuery availability;
     private final AuditService audit;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final ObjectMapper mapper;
     private final Clock clock;
     private final LifecycleNotificationWriter notifications;
 
-    public CoachingLifecycleService(CoachingStore store, UserAccountStatusQuery accounts, UserRoleQuery roles,
+    public CoachingLifecycleService(org.springframework.context.ApplicationEventPublisher events, CoachingStore store, UserAccountStatusQuery accounts, UserRoleQuery roles,
                                     StudentCapabilityQuery students, TrainerCoachingEligibilityQuery trainers,
                                     TrainerAvailabilityQuery availability, AuditService audit,
                                     ObjectMapper mapper, Clock clock,
                                     LifecycleNotificationWriter notifications, FriendshipQuery friends) {
         this.friends = friends;
+        this.events = events;
         this.store = store; this.accounts = accounts; this.roles = roles; this.students = students;
         this.trainers = trainers; this.availability = availability; this.audit = audit;
         this.mapper = mapper; this.clock = clock;
@@ -119,7 +121,7 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
             return new FriendOptions(peer, student, trainer, pair.status(), pair.id(), pair.directionFor(actor));
         }
         String state = "READY";
-        if (!(asTrainer ? student : trainer) || !availability.isAcceptingStudents(trainerId)) {
+        if (!(asTrainer ? student : trainer) || trainers.isVerifiedTrainer(studentId) || !availability.isAcceptingStudents(trainerId)) {
             state = "UNAVAILABLE";
         } else if (store.currentRelationship(studentId).isPresent()) {
             state = "ASSIGNED";
@@ -141,9 +143,9 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
         } else {
             verifyTrainerCapability(actor);
         }
-        verifyPair(studentId, trainerId);
         if (fromFriend) requireFriend(actor, actor.equals(studentId) ? trainerId : studentId, true);
         store.lockStudent(studentId);
+        verifyPair(studentId, trainerId);
         String command = actor.equals(studentId) ? "REQUEST" : "INVITE";
         return projectCommand(actor, replay(actor, key, command, studentId + ":" + trainerId + (fromFriend ? ":FRIEND" : ""), () -> {
             if (store.currentRelationship(studentId).isPresent()) {
@@ -171,8 +173,8 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
                                       String reason, UUID key) {
         requireKey(key);
         Relationship rel = visible(actor, id);
-        if ("ACCEPT".equals(action)) verifyPair(rel.studentId(), rel.trainerId());
         store.lockStudent(rel.studentId());
+        if ("ACCEPT".equals(action)) verifyPair(rel.studentId(), rel.trainerId());
         rel = visible(actor, id);
         Relationship current = rel;
         String command = "RELATIONSHIP_" + action;
@@ -396,7 +398,7 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
     }
 
     private void verifyPair(UUID student, UUID trainer) {
-        if (roles.hasActiveRole(student, "TRAINER") || friends.blocked(student, trainer, true)) {
+        if (trainers.isVerifiedTrainer(student) || friends.blocked(student, trainer, true)) {
             throw failure(HttpStatus.FORBIDDEN, "COACHING_CONNECTION_UNAVAILABLE");
         }
     }
@@ -539,6 +541,7 @@ public class CoachingLifecycleService implements CoachingLifecycleUseCase {
     }
 
     private void audit(UUID actor, Relationship rel, String action, String before, String after, Instant at) {
+        events.publishEvent(new Changed(rel.studentId(), rel.trainerId()));
         String role = rel.studentId().equals(actor) ? "STUDENT" : "TRAINER";
         audit.recordAudit(AuditRecord.builder().actorUserId(actor).actorRole(role)
                 .action("COACHING_" + action).targetType("COACHING_RELATIONSHIP")

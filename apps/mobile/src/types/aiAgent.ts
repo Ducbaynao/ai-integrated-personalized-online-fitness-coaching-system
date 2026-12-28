@@ -8,6 +8,7 @@ export type AgentResultType =
   | 'BLOCKED';
 
 export interface AiConversationSummary {
+  pinned?: boolean;
   conversationId: string;
   actorRole: 'STUDENT' | 'TRAINER' | 'ADMIN';
   subjectId: string | null;
@@ -191,6 +192,9 @@ export interface ClarificationOption {
 }
 
 export interface WorkflowClarification {
+  graphAction?: 'ASK_GOAL' | 'ASK_WORKOUT' | 'ASK_SCHEDULE' | 'ASK_ALLERGY' | 'RETRY';
+  availableDays?: number | null;
+  message?: string | null;
   reasonCode?: string | null;
   clarificationType?:
     | 'SELECT_EXERCISE_MATCH'
@@ -246,6 +250,7 @@ export interface PlanRangeExerciseItem {
 }
 
 export interface PlanRangeDay {
+  explicitOneOffSkip?: boolean;
   date: string;
   isRestDay: boolean;
   focus?: string | null;
@@ -300,6 +305,8 @@ export interface NutritionMacroTotals {
 }
 
 export interface NutritionMealPlanItem {
+  /** Display only. Never a verified nutrient or a food log. */
+  aiKcalPer100g?: number | null;
   /** Retained name in earlier saved reference snapshots. */
   foodName?: string | null;
   itemId: string;
@@ -378,6 +385,7 @@ export interface NutritionMealPlanTargetComparison {
 }
 
 export interface NutritionMealPlanDay {
+  explicitOneOffSkip?: boolean;
   findings?: NutritionMealPlanFinding[];
   date: string;
   dayType?: string | null;
@@ -450,6 +458,7 @@ export interface WorkflowCapabilitiesView {
   datedPlannerEnabled: boolean;
   planDayPatchSaveEnabled: boolean;
   planRangeCreateEnabled: boolean;
+  rangeBatchTimeEnabled?: boolean;
   planRangeSaveEnabled?: boolean;
   inbodyExtractEnabled: boolean;
   inbodyConfirmSaveEnabled: boolean;
@@ -603,6 +612,7 @@ export interface WorkflowCommandResponse {
 }
 
 export interface AiConversationTurn {
+  feedback?: { rating: 'UP' | 'DOWN' | null; reason: string | null } | null;
   turnId: string;
   turnIndex: number;
   aiRunId: string | null;

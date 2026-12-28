@@ -14,9 +14,20 @@ public interface WorkoutScheduleBatchUseCase {
     UUID studentForPlan(UUID planId);
     void lockStudentAndActor(UUID studentId, UUID actorId);
     record TemplateSlot(String day, LocalDateTime localStart, LocalDateTime localEnd,
-                        String startUtcOffset, String endUtcOffset) {}
+                        String startUtcOffset, String endUtcOffset,
+                        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+                        String sessionId) {
+        public TemplateSlot(String day, LocalDateTime start, LocalDateTime end, String startOffset, String endOffset) {
+            this(day, start, end, startOffset, endOffset, null);
+        }
+    }
     ConfirmBatch snapshot(UUID actor, UUID student, UUID period, UUID template, long version,
-                          String timezone, List<TemplateSlot> slots, String commandKey);
+                          String timezone, List<TemplateSlot> slots, String commandKey,
+                          LocalDate origin, LocalDate startDate, LocalDate endExclusive);
+    boolean isProgram(ConfirmBatch proposed, UUID trainer);
+    List<ConfirmedItem> inspectProgram(ConfirmBatch proposed, UUID trainer);
+    ConfirmedBatch applyProgram(ConfirmBatch proposed, UUID proposalId, UUID trainer);
+    List<ConfirmedItem> inspectAcceptance(ConfirmBatch proposed, UUID trainerId);
     Source inspectProposalSource(ConfirmBatch proposed);
     ConfirmedBatch confirmProposal(ConfirmBatch proposed, UUID proposalId, UUID trainerId);
 

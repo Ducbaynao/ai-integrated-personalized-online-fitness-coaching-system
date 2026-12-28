@@ -14,6 +14,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface CoachingSharingStore {
+    record PlanAccess(UUID relationshipId, boolean history, String decision, String level, Long version) {}
+    List<PlanAccess> planAccess(List<UUID> ids, Instant at);
     Instant transitionTime();
 
     Optional<Instant> activePeriodStart(UUID relationshipId, Instant at);

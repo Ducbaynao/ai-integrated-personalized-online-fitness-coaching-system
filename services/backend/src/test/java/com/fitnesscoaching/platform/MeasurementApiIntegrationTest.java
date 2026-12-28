@@ -509,8 +509,8 @@ class MeasurementApiIntegrationTest {
     // --- Trainer Access & Permissions Integration Tests ---
 
     @Test
-    @DisplayName("POST /api/v1/measurements allows trainer to record when BODY_METRICS CONTRIBUTE granted")
-    void recordMeasurement_asTrainer_withContributeScope_success() throws Exception {
+    @DisplayName("Legacy BODY_METRICS CONTRIBUTE cannot authorize recording another person's measurement")
+    void recordMeasurement_asTrainer_withLegacyContributeScope_denied() throws Exception {
         grantCoachingAccess(trainerId, studentId, "BODY_METRICS", "CONTRIBUTE", null, null);
 
         RecordMeasurementRequest request = new RecordMeasurementRequest(
@@ -522,14 +522,12 @@ class MeasurementApiIntegrationTest {
                         .header("Authorization", "Bearer " + trainerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.studentId").value(studentId.toString()))
-                .andExpect(jsonPath("$.numericValue").value(76.00))
-                .andExpect(jsonPath("$.sourceCode").value("MANUAL_TRAINER"));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
     }
 
     @Test
-    @DisplayName("GET /api/v1/measurements allows trainer with VIEW scope, denies trainer without scope")
+    @DisplayName("The measurement API denies trainer access even with historical VIEW grants")
     void getMeasurements_trainerPermissions() throws Exception {
         // Record student measurement
         RecordMeasurementRequest request = new RecordMeasurementRequest(
@@ -548,14 +546,14 @@ class MeasurementApiIntegrationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
 
-        // 2. Grant VIEW permission -> 200
+        // Existing grants must not open live access.
         grantCoachingAccess(trainerId, studentId, "BODY_METRICS", "VIEW", null, null);
 
         mockMvc.perform(get("/api/v1/measurements")
                         .header("Authorization", "Bearer " + trainerToken)
                         .param("studentId", studentId.toString()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(1));
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.errorCode").value("MEASUREMENT_ACCESS_DENIED"));
     }
 
     @Test
@@ -578,7 +576,7 @@ class MeasurementApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("GET /api/v1/progress/summary privacy: unrelated student denied, trainer without FITNESS_GOAL scope omits goal")
+    @DisplayName("A legacy body metrics grant alone does not authorize progress summary")
     void getProgressSummary_privacyAndScopeSeparation() throws Exception {
         // 1. Unrelated student -> 403
         mockMvc.perform(get("/api/v1/progress/summary").param("scope","LIFETIME")
@@ -587,14 +585,13 @@ class MeasurementApiIntegrationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.errorCode").value("PROGRESS_ACCESS_DENIED"));
 
-        // 2. Trainer with BODY_METRICS only -> 200, but goal is NULL
+        // A legacy grant cannot establish progress access.
         grantCoachingAccess(trainerId, studentId, "BODY_METRICS", "VIEW", null, null);
 
         mockMvc.perform(get("/api/v1/progress/summary").param("scope","LIFETIME")
                         .header("Authorization", "Bearer " + trainerToken)
                         .param("studentId", studentId.toString()))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.goal").doesNotExist());
+                .andExpect(status().isForbidden());
 
     }
 

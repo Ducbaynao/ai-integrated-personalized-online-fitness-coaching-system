@@ -16,7 +16,7 @@ import type { WorkflowDraftView, WorkflowCapabilitiesView } from '@/types/aiAgen
 
 let mockActor = 'student-a';
 jest.mock('@/services/workoutScheduleApi', () => ({ workoutScheduleApi: { list: async () => ({items: [], totalPages: 0}) } }));
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), canGoBack: () => true }), usePreventRemove: jest.fn() }));
+jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({}), useRouter: () => ({ back: jest.fn(), canGoBack: () => true }), usePreventRemove: jest.fn() }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ user: { id: mockActor }, activeCapability: 'STUDENT' }) }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
 jest.mock('@/features/daily-diary/PlannerSession', () => ({ usePlannerSession: () => null }));
@@ -226,6 +226,7 @@ it('ACCEPT refetches the actual shared library cache once, leaves the chat in pl
   await act(async () => { tree = renderer.create(<QueryClientProvider client={client}><Harness /></QueryClientProvider>); }); await settle();
   expect(api.decideWorkflowDraft).not.toHaveBeenCalled();
   expect(tree.root.findAllByProps({ testID: 'template-row-saved-1' })).toHaveLength(0);
+  await act(async()=>tree.root.findByProps({testID:'open-workflow-draft-draft-accept'}).props.onPress());
   await act(async () => {
     const save = tree.root.findByProps({ testID: 'inline-save-draft-draft-accept' });
     save.props.onPress(); save.props.onPress();
@@ -236,7 +237,8 @@ it('ACCEPT refetches the actual shared library cache once, leaves the chat in pl
   expect(tree.root.findAllByProps({ testID: 'open-saved-meal-plan-draft-accept' })).toHaveLength(0);
   expect(tree.root.findByProps({ testID: 'template-row-saved-1' })).toBeTruthy();
   await act(async () => { tree.root.findByProps({ testID: 'open-workflow-draft-draft-accept' }).props.onPress(); });
-  expect(openDetails).toHaveBeenCalledWith(draft.draftId, 'NUTRITION_MEAL_PLAN');
+  expect(tree.root.findByProps({testID:'plan-timeline'})).toBeTruthy();
+  await act(async()=>tree.root.findByProps({testID:'plan-close'}).props.onPress());
   await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); });
   await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2026-12-31' }).props.onPress(); });
   expect(text(tree)).toContain('Steamed fish (150 g)');
@@ -269,12 +271,13 @@ it('shows the overlap warning only for the affected dates and lanes', async () =
   await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); }); await settle();
   await act(async () => tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.onPress());
   await settle();
-  expect(text(tree)).not.toContain('Ngày có lịch sẽ bị thay thế');
-  await act(async () => tree.root.findByProps({ testID: 'planner-apply-start-date' }).props.onPress());
-  await act(async () => tree.root.findByType(DatePickerModal).props.onConfirm('2027-01-15'));
+  expect(text(tree)).not.toContain('Thay lịch hiện có');
+  await act(async () => tree.root.findByProps({ testID: 'apply-next-month' }).props.onPress());
+  await act(async () => tree.root.findByProps({ testID: 'apply-date-2027-01-15' }).props.onPress());
   await settle();
-  expect(text(tree)).toContain('Ngày có lịch sẽ bị thay thế · 15/01/2027');
-  expect(text(tree)).toContain('Thay toàn bộ lịch tập và ăn trong khoảng đã chọn');
+  expect(tree.root.findAllByType(DatePickerModal)).toHaveLength(0);
+  expect(text(tree)).not.toContain('Giữ lịch trước ngày bắt đầu');
+  expect(text(tree)).toContain('Thay lịch hiện có trong 1 ngày.');
   expect(text(tree)).not.toContain('Xác nhận áp dụng');
   expect(planner.applyNutrition).not.toHaveBeenCalled();
 });
@@ -284,10 +287,11 @@ it('applies meals only after date/scope confirmation, blocks double tap and inva
   await act(async () => { tree.root.findByProps({ testID: 'template-open-saved-1' }).props.onPress(); }); await settle();
   await act(async () => { tree.root.findByProps({ testID: 'template-detail-apply-saved-1' }).props.onPress(); }); await settle();
   expect(planner.applyNutrition).not.toHaveBeenCalled();
-  await act(async () => { tree.root.findByProps({ testID: 'planner-apply-start-date' }).props.onPress(); });
-  expect(tree.root.findByType(DatePickerModal).props.visible).toBe(true);
-  await act(async () => { tree.root.findByType(DatePickerModal).props.onConfirm('2027-01-15'); }); await settle();
-  expect(text(tree)).toContain('Thay toàn bộ lịch tập và ăn');
+  await act(async () => tree.root.findByProps({ testID: 'apply-next-month' }).props.onPress());
+  await act(async () => tree.root.findByProps({ testID: 'apply-date-2027-01-15' }).props.onPress());
+  await settle();
+  expect(tree.root.findAllByType(DatePickerModal)).toHaveLength(0);
+  expect(text(tree)).not.toContain('Giữ lịch trước ngày bắt đầu');
   let finish!: (value: never) => void;
   expect(tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.disabled).toBe(true);
   await act(async () => tree.root.findByProps({ testID: 'planner-use-suggestions' }).props.onPress());

@@ -1,0 +1,29 @@
+[
+  {
+    "run": "859d4b63-51a9-4d44-824c-ebb6be40b63f",
+    "turn": 1,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_CONTEXT_NEEDS_INPUT",
+    "ms": 5348,
+    "input": 1719,
+    "output": 161,
+    "steps": [
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "REJECTED"
+      ],
+      [
+        "PLAN_ATTEMPT",
+        null,
+        "FAIL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "FAIL"
+      ]
+    ],
+    "revision": null
+  }
+]

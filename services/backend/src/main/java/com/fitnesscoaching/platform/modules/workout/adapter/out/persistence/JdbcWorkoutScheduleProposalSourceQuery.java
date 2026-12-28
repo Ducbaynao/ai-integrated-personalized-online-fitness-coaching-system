@@ -26,7 +26,7 @@ public class JdbcWorkoutScheduleProposalSourceQuery implements WorkoutSchedulePr
         if (ids.isEmpty()) return Map.of();
         Map<UUID, MutableSource> found = new LinkedHashMap<>();
         jdbc.query("""
-                SELECT v.id AS version_id, p.id AS plan_id, p.name AS plan_name,
+                SELECT v.id AS version_id, p.id AS plan_id, p.name AS plan_name, v.change_reason,
                        s.id AS session_id, s.name AS session_name, s.session_focus, s.supervision_requirement
                 FROM fitness.workout_plan_versions v
                 JOIN fitness.workout_plans p ON p.id = v.workout_plan_id
@@ -37,6 +37,7 @@ public class JdbcWorkoutScheduleProposalSourceQuery implements WorkoutSchedulePr
             MutableSource source = found.get(versionId);
             if (source == null) {
                 source = new MutableSource(rs.getObject("plan_id", UUID.class), rs.getString("plan_name"));
+                source.libraryProgram = "TRAINER_TEMPLATE_SNAPSHOT".equals(rs.getString("change_reason"));
                 found.put(versionId, source);
             }
             UUID sessionId = rs.getObject("session_id", UUID.class);
@@ -46,13 +47,14 @@ public class JdbcWorkoutScheduleProposalSourceQuery implements WorkoutSchedulePr
         });
         Map<UUID, Source> result = new LinkedHashMap<>();
         found.forEach((id, source) -> result.put(id,
-                new Source(source.planId, id, source.planName, Map.copyOf(source.sessions))));
+                new Source(source.planId, id, source.planName, Map.copyOf(source.sessions), source.libraryProgram)));
         return Map.copyOf(result);
     }
 
     private static final class MutableSource {
         private final UUID planId;
         private final String planName;
+        private boolean libraryProgram;
         private final Map<UUID, Session> sessions = new LinkedHashMap<>();
 
         private MutableSource(UUID planId, String planName) {

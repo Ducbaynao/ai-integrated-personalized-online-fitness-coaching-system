@@ -22,7 +22,7 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
     expect(resolveInitialCapability(null)).toBeNull();
     expect(resolveInitialCapability(createUser(false, false))).toBeNull();
     expect(resolveInitialCapability(createUser(true, false))).toBe('STUDENT');
-    expect(resolveInitialCapability(createUser(false, true, true))).toBe('TRAINER');
+    expect(resolveInitialCapability(createUser(false, true, true))).toBeNull();
     expect(resolveInitialCapability(createUser(true, true, false))).toBe('STUDENT');
     expect(resolveInitialCapability(createUser(true, true, true))).toBe('TRAINER');
     expect(resolveInitialCapability(createUser(false, true, false))).toBeNull();
@@ -64,10 +64,10 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
 };
 
   // Scenario 1: No profiles
-  it('Scenario 1: No profiles -> resolveActiveCapability returns null, getAuthenticatedHomeRoute returns /(onboarding)/select, canAccessMainApp returns false', () => {
+  it('Scenario 1: No profiles -> resolveActiveCapability returns null, getAuthenticatedHomeRoute returns /(onboarding)/student, canAccessMainApp returns false', () => {
     const user = createUser(false, false);
     expect(resolveActiveCapability(user)).toBeNull();
-    expect(getAuthenticatedHomeRoute(user)).toBe('/(onboarding)/select');
+    expect(getAuthenticatedHomeRoute(user)).toBe('/(onboarding)/student');
     expect(canAccessMainApp(user)).toBe(false);
   });
 
@@ -80,11 +80,11 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
   });
 
   // Scenario 3: Trainer-only
-  it('Scenario 3: Trainer-only -> returns TRAINER, getAuthenticatedHomeRoute returns /(app), canAccessMainApp returns true', () => {
+  it('requires a personal profile even for a verified legacy trainer', () => {
     const user = createUser(false, true, true);
-    expect(resolveActiveCapability(user)).toBe('TRAINER');
-    expect(getAuthenticatedHomeRoute(user)).toBe('/(app)');
-    expect(canAccessMainApp(user)).toBe(true);
+    expect(resolveActiveCapability(user)).toBeNull();
+    expect(getAuthenticatedHomeRoute(user)).toBe('/(onboarding)/student');
+    expect(canAccessMainApp(user)).toBe(false);
   });
 
   // Scenario 4: Dual-role preferred STUDENT
@@ -94,9 +94,10 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
   });
 
   // Scenario 5: Dual-role preferred TRAINER
-  it('Scenario 5: Dual-role preferred TRAINER -> returns TRAINER', () => {
+  it('Scenario 5: Only approved dual profiles can coach', () => {
     const user = createUser(true, true);
-    expect(resolveActiveCapability(user, 'TRAINER')).toBe('TRAINER');
+    expect(resolveActiveCapability(user, 'TRAINER')).toBe('STUDENT');
+    expect(resolveActiveCapability(createUser(true,true,true), 'TRAINER')).toBe('TRAINER');
   });
 
   // Scenario 6: Dual-role preferred invalid/null -> defaults to STUDENT
@@ -113,18 +114,18 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
     expect(resolveActiveCapability(user, 'TRAINER')).toBe('STUDENT');
   });
 
-  // Scenario 8: Trainer-only preferred STUDENT -> still returns TRAINER (cannot switch to non-existent profile)
-  it('Scenario 8: Trainer-only preferred STUDENT -> still returns TRAINER', () => {
+  // Scenario 8: Legacy trainer needs a student profile (cannot switch to non-existent profile)
+  it('Scenario 8: Legacy trainer needs a student profile', () => {
     const user = createUser(false, true);
-    expect(resolveActiveCapability(user, 'STUDENT')).toBe('TRAINER');
+    expect(resolveActiveCapability(user, 'STUDENT')).toBeNull();
   });
 
-  // Scenario 9: requiresOnboarding returns true only when no profiles
-  it('Scenario 9: requiresOnboarding returns true only when no profiles', () => {
+  // Scenario 9: requiresOnboarding requires a personal profile
+  it('Scenario 9: requiresOnboarding requires a personal profile', () => {
     expect(requiresOnboarding(null)).toBe(false);
     expect(requiresOnboarding(createUser(false, false))).toBe(true);
     expect(requiresOnboarding(createUser(true, false))).toBe(false);
-    expect(requiresOnboarding(createUser(false, true))).toBe(false);
+    expect(requiresOnboarding(createUser(false, true))).toBe(true);
     expect(requiresOnboarding(createUser(true, true))).toBe(false);
   });
 
@@ -192,14 +193,14 @@ describe('Route Guard & Capability Resolution (PROFILE-04)', () => {
 
     // canAccessTrainerOnboarding: permitted only if NOT already trainer
     expect(canAccessTrainerOnboarding(null)).toBe(false);
-    expect(canAccessTrainerOnboarding(noProfiles)).toBe(true);
+    expect(canAccessTrainerOnboarding(noProfiles)).toBe(false);
     expect(canAccessTrainerOnboarding(studentOnly)).toBe(true); // cross-activation
     expect(canAccessTrainerOnboarding(trainerOnly)).toBe(false);
     expect(canAccessTrainerOnboarding(dualRole)).toBe(false);
 
     // canAccessPurposeSelection: permitted only when no profiles
     expect(canAccessPurposeSelection(null)).toBe(false);
-    expect(canAccessPurposeSelection(noProfiles)).toBe(true);
+    expect(canAccessPurposeSelection(noProfiles)).toBe(false);
     expect(canAccessPurposeSelection(studentOnly)).toBe(false);
     expect(canAccessPurposeSelection(trainerOnly)).toBe(false);
     expect(canAccessPurposeSelection(dualRole)).toBe(false);

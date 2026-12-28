@@ -327,22 +327,15 @@ class MeasurementProgressIntegrationTest {
     }
 
     @Test
-    @DisplayName("7. Trainer time scope clips data and reports partial restriction reason")
-    void trainerTimeScope_clipsDataAndDoesNotExposeOutOfScopeMeasurements() {
+    @DisplayName("7. Active coach cannot view measurements from any date")
+    void trainerCannotQueryMeasurementsEvenInActivePeriod() {
         UUID student = createStudent("student_time_scope");
         UUID trainer = createTrainer("trainer_time_scope");
         Short kgUnit = createUnit("T_KG", "kg", "MASS", "T_KG", 1.0);
         Integer weightMetric = createMetric("T_WEIGHT", "Weight", kgUnit);
         Short manualSource = createSource("SRC_TIME_SCOPE", "Manual", "MANUAL");
 
-        Outcome active = accepted(student, trainer);
-
-        // Grant BODY_METRICS permission starting from Nov 4 (00:00 UTC)
-        Instant grantFrom = Instant.parse("2026-11-04T00:00:00Z");
-        sharing.grantOrReplace(student, active.relationship().id(), DataScope.BODY_METRICS,
-                SharingDecision.ALLOW, DataAccessLevel.VIEW, grantFrom, null, null, null, UUID.randomUUID());
-
-        // Measurements: Nov 2 (out of scope for trainer), Nov 5 (in scope for trainer)
+        accepted(student, trainer);
         Instant tOutOfScope = Instant.parse("2026-11-02T02:00:00Z");
         Instant tInScope = Instant.parse("2026-11-05T02:00:00Z");
 
@@ -354,16 +347,13 @@ class MeasurementProgressIntegrationTest {
         assertThat(studentSnapshot.observations()).hasSize(2);
         assertThat(studentSnapshot.summary().isTimeRestricted()).isFalse();
 
-        // Trainer queries student data -> only sees in-scope observation on Nov 5
-        MeasurementProgressSnapshot trainerSnapshot = query.query(trainer, student, "T_WEIGHT", fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(trainerSnapshot.observations()).hasSize(1);
-        assertThat(trainerSnapshot.observations().get(0).id()).isEqualTo(mInScope);
-        assertThat(trainerSnapshot.summary().isTimeRestricted()).isTrue();
-        assertThat(trainerSnapshot.summary().availabilityReason()).isEqualTo("MEASUREMENT_HISTORY_PARTIALLY_RESTRICTED");
+        assertThatThrownBy(() -> query.query(trainer, student, "T_WEIGHT", fromDate, toDate, zoneVn, asOfFixed))
+                .isInstanceOf(MeasurementFailure.class)
+                .satisfies(e -> assertThat(((MeasurementFailure) e).error()).isEqualTo(MeasurementError.MEASUREMENT_ACCESS_DENIED));
     }
 
     @Test
-    @DisplayName("8. Paired test: Out-of-scope measurements mutation does not affect trainer response and watermark in verified scenarios")
+    @DisplayName("8. Trainer reads stay denied across additions and corrections")
     void pairedTest_outOfScopeDataChange_hasZeroSideChannelLeakageOnResponseAndWatermark() {
         UUID student = createStudent("student_paired_test");
         UUID trainer = createTrainer("trainer_paired_test");
@@ -371,48 +361,37 @@ class MeasurementProgressIntegrationTest {
         Integer weightMetric = createMetric("P_WEIGHT", "Weight", kgUnit);
         Short manualSource = createSource("SRC_PAIRED", "Manual", "MANUAL");
 
-        Outcome active = accepted(student, trainer);
-
-        // Trainer granted only Nov 4 to Nov 6
-        Instant scopeFrom = Instant.parse("2026-11-04T00:00:00Z");
-        Instant scopeUntil = Instant.parse("2026-11-06T23:59:59Z");
-        sharing.grantOrReplace(student, active.relationship().id(), DataScope.BODY_METRICS,
-                SharingDecision.ALLOW, DataAccessLevel.VIEW, scopeFrom, scopeUntil, null, null, UUID.randomUUID());
-
-        // Baseline: 1 in-scope measurement on Nov 5
+        accepted(student, trainer);
         Instant tInScope = Instant.parse("2026-11-05T08:00:00Z");
         UUID inScopeMeas = createMeasurement(student, weightMetric, new BigDecimal("77.0"), kgUnit, tInScope, manualSource, null, "VALID", tInScope);
 
-        // Snapshot 1: Baseline for trainer
-        MeasurementProgressSnapshot snap1 = query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(snap1.observations()).hasSize(1);
-        assertThat(snap1.observations().get(0).id()).isEqualTo(inScopeMeas);
-        String baselineWatermark = snap1.sourceWatermark();
+        assertThatThrownBy(() -> query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed))
+                .isInstanceOf(MeasurementFailure.class)
+                .satisfies(e -> assertThat(((MeasurementFailure) e).error()).isEqualTo(MeasurementError.MEASUREMENT_ACCESS_DENIED));
 
         // Mutation 1: Student adds an out-of-scope measurement on Nov 2 (before scopeFrom)
         Instant tOutEarly = Instant.parse("2026-11-02T08:00:00Z");
         UUID outEarly = createMeasurement(student, weightMetric, new BigDecimal("78.0"), kgUnit, tOutEarly, manualSource, null, "VALID", tOutEarly);
 
-        MeasurementProgressSnapshot snap2 = query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(snap2.observations()).hasSize(1);
-        assertThat(snap2.observations().get(0).id()).isEqualTo(inScopeMeas);
-        assertThat(snap2.sourceWatermark()).isEqualTo(baselineWatermark); // Watermark must NOT change!
+        assertThatThrownBy(() -> query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed))
+                .isInstanceOf(MeasurementFailure.class)
+                .satisfies(e -> assertThat(((MeasurementFailure) e).error()).isEqualTo(MeasurementError.MEASUREMENT_ACCESS_DENIED));
 
         // Mutation 2: Student adds an out-of-scope measurement on Nov 7 (after scopeUntil)
         Instant tOutLate = Instant.parse("2026-11-07T08:00:00Z");
         createMeasurement(student, weightMetric, new BigDecimal("76.5"), kgUnit, tOutLate, manualSource, null, "VALID", tOutLate);
 
-        MeasurementProgressSnapshot snap3 = query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(snap3.observations()).hasSize(1);
-        assertThat(snap3.sourceWatermark()).isEqualTo(baselineWatermark); // Watermark must NOT change!
+        assertThatThrownBy(() -> query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed))
+                .isInstanceOf(MeasurementFailure.class)
+                .satisfies(e -> assertThat(((MeasurementFailure) e).error()).isEqualTo(MeasurementError.MEASUREMENT_ACCESS_DENIED));
 
         // Mutation 3: Student supersedes out-of-scope measurement
         UUID outEarlyReplacement = createMeasurement(student, weightMetric, new BigDecimal("78.5"), kgUnit, tOutEarly.plusSeconds(3600), manualSource, null, "VALID", tOutEarly.plusSeconds(3600));
         jdbc.update("UPDATE fitness.measurements SET superseded_by_id=? WHERE id=?", outEarlyReplacement, outEarly);
 
-        MeasurementProgressSnapshot snap4 = query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(snap4.observations()).hasSize(1);
-        assertThat(snap4.sourceWatermark()).isEqualTo(baselineWatermark);
+        assertThatThrownBy(() -> query.query(trainer, student, "P_WEIGHT", fromDate, toDate, zoneVn, asOfFixed))
+                .isInstanceOf(MeasurementFailure.class)
+                .satisfies(e -> assertThat(((MeasurementFailure) e).error()).isEqualTo(MeasurementError.MEASUREMENT_ACCESS_DENIED));
     }
 
     @Test
@@ -612,15 +591,10 @@ class MeasurementProgressIntegrationTest {
         assertThat(emptySnapshot.observations()).isEmpty();
         assertThat(emptySnapshot.summary().availabilityReason()).isEqualTo("NO_MEASUREMENTS_RECORDED");
 
-        // Case 2: Trainer granted scope outside query window -> MEASUREMENT_HISTORY_RESTRICTED
-        Outcome active = accepted(student, trainer);
-        Instant futureScopeFrom = Instant.parse("2026-11-15T00:00:00Z");
-        sharing.grantOrReplace(student, active.relationship().id(), DataScope.BODY_METRICS,
-                SharingDecision.ALLOW, DataAccessLevel.VIEW, futureScopeFrom, null, null, null, UUID.randomUUID());
-
-        MeasurementProgressSnapshot restrictedSnapshot = query.query(trainer, student, "AV_WEIGHT", fromDate, toDate, zoneVn, asOfFixed);
-        assertThat(restrictedSnapshot.observations()).isEmpty();
-        assertThat(restrictedSnapshot.summary().availabilityReason()).isEqualTo("MEASUREMENT_HISTORY_RESTRICTED");
+        accepted(student, trainer);
+        assertThatThrownBy(() -> query.query(trainer, student, "AV_WEIGHT", fromDate, toDate, zoneVn, asOfFixed))
+                .isInstanceOf(MeasurementFailure.class)
+                .satisfies(e -> assertThat(((MeasurementFailure) e).error()).isEqualTo(MeasurementError.MEASUREMENT_ACCESS_DENIED));
     }
 
     @Test

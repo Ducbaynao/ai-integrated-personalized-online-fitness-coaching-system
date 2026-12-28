@@ -133,8 +133,14 @@ public final class WorkflowRangeContextModels {
             List<LocalDate> upcomingWorkoutDates,
             int appointmentLinkedCount,
             String boundaryNote,
-            String reason
-    ) {}
+            String reason,
+            @com.fasterxml.jackson.annotation.JsonIgnore java.util.Map<LocalDate,java.time.LocalTime> firstStarts
+    ) {
+        public FutureScheduleSection(SectionAvailability availability, LocalDate from, LocalDate until,
+                int count, List<LocalDate> dates, int linked, String note, String reason) {
+            this(availability,from,until,count,dates,linked,note,reason,java.util.Map.of());
+        }
+    }
 
     public record PreferencesSection(
             String trainingExperienceLevel,

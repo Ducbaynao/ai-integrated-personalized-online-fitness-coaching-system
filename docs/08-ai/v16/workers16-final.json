@@ -1,0 +1,1507 @@
+{
+  "version": 16,
+  "source": "v16-final.json",
+  "cleared": true,
+  "rows": [
+    {
+      "id": "both-031",
+      "ok": true,
+      "ms": 12875,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5516,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 225,
+            "totalTokens": 3080,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 15
+        },
+        {
+          "task": "MEALS",
+          "ms": 12875,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 599,
+            "totalTokens": 2052,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 21
+        }
+      ],
+      "routeMs": 2719
+    },
+    {
+      "id": "both-032",
+      "ok": true,
+      "ms": 12969,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5125,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 189,
+            "totalTokens": 3044,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        },
+        {
+          "task": "MEALS",
+          "ms": 12969,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 599,
+            "totalTokens": 2052,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        }
+      ],
+      "routeMs": 3047
+    },
+    {
+      "id": "both-033",
+      "ok": true,
+      "ms": 14812,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5219,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 206,
+            "totalTokens": 3061,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 25
+        },
+        {
+          "task": "MEALS",
+          "ms": 14812,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 646,
+            "totalTokens": 2099,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 30
+        }
+      ],
+      "routeMs": 3906
+    },
+    {
+      "id": "both-034",
+      "ok": true,
+      "ms": 12235,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4750,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 206,
+            "totalTokens": 3061,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 30
+        },
+        {
+          "task": "MEALS",
+          "ms": 12235,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 585,
+            "totalTokens": 2038,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 42
+        }
+      ],
+      "routeMs": 3093
+    },
+    {
+      "id": "both-035",
+      "ok": true,
+      "ms": 12281,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 3922,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2105,
+            "outputTokens": 149,
+            "totalTokens": 2254,
+            "tokensComplete": true
+          },
+          "days": 4,
+          "items": 10
+        },
+        {
+          "task": "MEALS",
+          "ms": 12281,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 651,
+            "totalTokens": 2104,
+            "tokensComplete": true
+          },
+          "days": 4,
+          "items": 12
+        }
+      ],
+      "routeMs": 3094
+    },
+    {
+      "id": "both-036",
+      "ok": true,
+      "ms": 11750,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4609,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 187,
+            "totalTokens": 3042,
+            "tokensComplete": true
+          },
+          "days": 8,
+          "items": 20
+        },
+        {
+          "task": "MEALS",
+          "ms": 11750,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 622,
+            "totalTokens": 2075,
+            "tokensComplete": true
+          },
+          "days": 8,
+          "items": 24
+        }
+      ],
+      "routeMs": 3094
+    },
+    {
+      "id": "both-037",
+      "ok": true,
+      "ms": 12578,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5297,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 205,
+            "totalTokens": 3060,
+            "tokensComplete": true
+          },
+          "days": 12,
+          "items": 30
+        },
+        {
+          "task": "MEALS",
+          "ms": 12578,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 581,
+            "totalTokens": 2034,
+            "tokensComplete": true
+          },
+          "days": 12,
+          "items": 36
+        }
+      ],
+      "routeMs": 2875
+    },
+    {
+      "id": "both-038",
+      "ok": true,
+      "ms": 13109,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 6125,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 224,
+            "totalTokens": 3079,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 15
+        },
+        {
+          "task": "MEALS",
+          "ms": 13109,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 628,
+            "totalTokens": 2081,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 18
+        }
+      ],
+      "routeMs": 3032
+    },
+    {
+      "id": "both-039",
+      "ok": true,
+      "ms": 12766,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4813,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 190,
+            "totalTokens": 3045,
+            "tokensComplete": true
+          },
+          "days": 9,
+          "items": 20
+        },
+        {
+          "task": "MEALS",
+          "ms": 12766,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 620,
+            "totalTokens": 2073,
+            "tokensComplete": true
+          },
+          "days": 9,
+          "items": 27
+        }
+      ],
+      "routeMs": 2688
+    },
+    {
+      "id": "both-040",
+      "ok": true,
+      "ms": 11922,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 3750,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2105,
+            "outputTokens": 158,
+            "totalTokens": 2263,
+            "tokensComplete": true
+          },
+          "days": 3,
+          "items": 10
+        },
+        {
+          "task": "MEALS",
+          "ms": 11922,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 585,
+            "totalTokens": 2038,
+            "tokensComplete": true
+          },
+          "days": 3,
+          "items": 9
+        }
+      ],
+      "routeMs": 3703
+    },
+    {
+      "id": "both-041",
+      "ok": true,
+      "ms": 11438,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4610,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 192,
+            "totalTokens": 3047,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 15
+        },
+        {
+          "task": "MEALS",
+          "ms": 11438,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 594,
+            "totalTokens": 2047,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 21
+        }
+      ],
+      "routeMs": 3063
+    },
+    {
+      "id": "both-042",
+      "ok": true,
+      "ms": 22343,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 6609,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 202,
+            "totalTokens": 3057,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 25
+        },
+        {
+          "task": "MEALS",
+          "ms": 22343,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 2,
+            "retryCount": 1,
+            "inputTokens": 2921,
+            "outputTokens": 1197,
+            "totalTokens": 4118,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 30
+        }
+      ],
+      "routeMs": 3938
+    },
+    {
+      "id": "both-043",
+      "ok": true,
+      "ms": 11578,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5172,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 194,
+            "totalTokens": 3049,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 30
+        },
+        {
+          "task": "MEALS",
+          "ms": 11578,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 595,
+            "totalTokens": 2048,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 42
+        }
+      ],
+      "routeMs": 3938
+    },
+    {
+      "id": "both-044",
+      "ok": true,
+      "ms": 11469,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5672,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 214,
+            "totalTokens": 3069,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        },
+        {
+          "task": "MEALS",
+          "ms": 11469,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 608,
+            "totalTokens": 2061,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        }
+      ],
+      "routeMs": 2547
+    },
+    {
+      "id": "both-045",
+      "ok": true,
+      "ms": 13109,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5578,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 223,
+            "totalTokens": 3078,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 15
+        },
+        {
+          "task": "MEALS",
+          "ms": 13109,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 623,
+            "totalTokens": 2076,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 18
+        }
+      ],
+      "routeMs": 2938
+    },
+    {
+      "id": "meals-016",
+      "ok": true,
+      "ms": 11984,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11984,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 592,
+            "totalTokens": 2045,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 21
+        }
+      ],
+      "routeMs": 3266
+    },
+    {
+      "id": "meals-017",
+      "ok": true,
+      "ms": 12672,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 12672,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 609,
+            "totalTokens": 2062,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        }
+      ],
+      "routeMs": 5406
+    },
+    {
+      "id": "meals-018",
+      "ok": true,
+      "ms": 11844,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11844,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 637,
+            "totalTokens": 2090,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 30
+        }
+      ],
+      "routeMs": 3453
+    },
+    {
+      "id": "meals-019",
+      "ok": true,
+      "ms": 11188,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11188,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 596,
+            "totalTokens": 2049,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 42
+        }
+      ],
+      "routeMs": 3453
+    },
+    {
+      "id": "meals-020",
+      "ok": true,
+      "ms": 10891,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 10891,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 589,
+            "totalTokens": 2042,
+            "tokensComplete": true
+          },
+          "days": 4,
+          "items": 12
+        }
+      ],
+      "routeMs": 1984
+    },
+    {
+      "id": "meals-021",
+      "ok": true,
+      "ms": 11703,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11703,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 608,
+            "totalTokens": 2061,
+            "tokensComplete": true
+          },
+          "days": 8,
+          "items": 24
+        }
+      ],
+      "routeMs": 2969
+    },
+    {
+      "id": "meals-022",
+      "ok": true,
+      "ms": 11812,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11812,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 605,
+            "totalTokens": 2058,
+            "tokensComplete": true
+          },
+          "days": 12,
+          "items": 36
+        }
+      ],
+      "routeMs": 4531
+    },
+    {
+      "id": "meals-023",
+      "ok": true,
+      "ms": 12609,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 12609,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 613,
+            "totalTokens": 2066,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 18
+        }
+      ],
+      "routeMs": 4531
+    },
+    {
+      "id": "meals-024",
+      "ok": true,
+      "ms": 10984,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 10984,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 595,
+            "totalTokens": 2048,
+            "tokensComplete": true
+          },
+          "days": 9,
+          "items": 27
+        }
+      ],
+      "routeMs": 2703
+    },
+    {
+      "id": "meals-025",
+      "ok": true,
+      "ms": 11094,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11094,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 608,
+            "totalTokens": 2061,
+            "tokensComplete": true
+          },
+          "days": 3,
+          "items": 9
+        }
+      ],
+      "routeMs": 2453
+    },
+    {
+      "id": "meals-026",
+      "ok": true,
+      "ms": 11359,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11359,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 602,
+            "totalTokens": 2055,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 21
+        }
+      ],
+      "routeMs": 3203
+    },
+    {
+      "id": "meals-027",
+      "ok": true,
+      "ms": 11219,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11219,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 606,
+            "totalTokens": 2059,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 30
+        }
+      ],
+      "routeMs": 2312
+    },
+    {
+      "id": "meals-028",
+      "ok": true,
+      "ms": 12360,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 12360,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 637,
+            "totalTokens": 2090,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 42
+        }
+      ],
+      "routeMs": 2859
+    },
+    {
+      "id": "meals-029",
+      "ok": true,
+      "ms": 10547,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 10547,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 578,
+            "totalTokens": 2031,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        }
+      ],
+      "routeMs": 2281
+    },
+    {
+      "id": "meals-030",
+      "ok": true,
+      "ms": 12156,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 12156,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1453,
+            "outputTokens": 596,
+            "totalTokens": 2049,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 18
+        }
+      ],
+      "routeMs": 3610
+    },
+    {
+      "id": "workout-001",
+      "ok": true,
+      "ms": 5016,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5016,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2861,
+            "outputTokens": 198,
+            "totalTokens": 3059,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 15
+        }
+      ],
+      "routeMs": 3875
+    },
+    {
+      "id": "workout-002",
+      "ok": true,
+      "ms": 4984,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4984,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 195,
+            "totalTokens": 3050,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        }
+      ],
+      "routeMs": 3829
+    },
+    {
+      "id": "workout-003",
+      "ok": true,
+      "ms": 4812,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4812,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2862,
+            "outputTokens": 219,
+            "totalTokens": 3081,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 25
+        }
+      ],
+      "routeMs": 3282
+    },
+    {
+      "id": "workout-004",
+      "ok": true,
+      "ms": 5390,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5390,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 251,
+            "totalTokens": 3106,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 30
+        }
+      ],
+      "routeMs": 4516
+    },
+    {
+      "id": "workout-005",
+      "ok": true,
+      "ms": 4203,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4203,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2117,
+            "outputTokens": 165,
+            "totalTokens": 2282,
+            "tokensComplete": true
+          },
+          "days": 4,
+          "items": 10
+        }
+      ],
+      "routeMs": 3578
+    },
+    {
+      "id": "workout-006",
+      "ok": true,
+      "ms": 4625,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4625,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2861,
+            "outputTokens": 205,
+            "totalTokens": 3066,
+            "tokensComplete": true
+          },
+          "days": 8,
+          "items": 20
+        }
+      ],
+      "routeMs": 2672
+    },
+    {
+      "id": "workout-007",
+      "ok": true,
+      "ms": 5156,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5156,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 203,
+            "totalTokens": 3058,
+            "tokensComplete": true
+          },
+          "days": 12,
+          "items": 30
+        }
+      ],
+      "routeMs": 3000
+    },
+    {
+      "id": "workout-008",
+      "ok": true,
+      "ms": 5234,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5234,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2862,
+            "outputTokens": 235,
+            "totalTokens": 3097,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 15
+        }
+      ],
+      "routeMs": 2328
+    },
+    {
+      "id": "workout-009",
+      "ok": true,
+      "ms": 4860,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4860,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 209,
+            "totalTokens": 3064,
+            "tokensComplete": true
+          },
+          "days": 9,
+          "items": 20
+        }
+      ],
+      "routeMs": 3094
+    },
+    {
+      "id": "workout-010",
+      "ok": true,
+      "ms": 3203,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 3203,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2117,
+            "outputTokens": 143,
+            "totalTokens": 2260,
+            "tokensComplete": true
+          },
+          "days": 3,
+          "items": 10
+        }
+      ],
+      "routeMs": 3094
+    },
+    {
+      "id": "workout-011",
+      "ok": true,
+      "ms": 5125,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5125,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2861,
+            "outputTokens": 223,
+            "totalTokens": 3084,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 15
+        }
+      ],
+      "routeMs": 3078
+    },
+    {
+      "id": "workout-012",
+      "ok": true,
+      "ms": 4438,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4438,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 196,
+            "totalTokens": 3051,
+            "tokensComplete": true
+          },
+          "days": 10,
+          "items": 25
+        }
+      ],
+      "routeMs": 3078
+    },
+    {
+      "id": "workout-013",
+      "ok": true,
+      "ms": 4687,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4687,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2862,
+            "outputTokens": 203,
+            "totalTokens": 3065,
+            "tokensComplete": true
+          },
+          "days": 14,
+          "items": 30
+        }
+      ],
+      "routeMs": 4734
+    },
+    {
+      "id": "workout-014",
+      "ok": true,
+      "ms": 4734,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4734,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 214,
+            "totalTokens": 3069,
+            "tokensComplete": true
+          },
+          "days": 5,
+          "items": 15
+        }
+      ],
+      "routeMs": 2781
+    },
+    {
+      "id": "workout-015",
+      "ok": true,
+      "ms": 4250,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 4250,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2867,
+            "outputTokens": 196,
+            "totalTokens": 3063,
+            "tokensComplete": true
+          },
+          "days": 6,
+          "items": 15
+        }
+      ],
+      "routeMs": 3266
+    }
+  ]
+}

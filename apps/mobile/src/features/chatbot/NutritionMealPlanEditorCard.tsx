@@ -1,15 +1,14 @@
+import { Pressable, Text, TextInput, View } from '@/design-system/surfaces';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import type {
-  NutritionFoodCandidateOption,
   NutritionMacroTotals,
   NutritionMealPlanDay,
   NutritionMealPlanFinding,
-  NutritionNutrientComparison,
 } from '@/types/aiAgent';
 
 export interface NutritionMealPlanEditorCardProps {
@@ -41,7 +40,6 @@ type EditableMealRow = {
   computedNutrients: NutritionMacroTotals | null;
   computedGrams: number | null;
   missingNutrients: string[];
-  candidateOptions: NutritionFoodCandidateOption[];
   availablePortions: { label: string }[];
 };
 
@@ -94,7 +92,6 @@ function toEditableRows(day: NutritionMealPlanDay | undefined): EditableMealRow[
         computedNutrients: it.computedNutrients ?? null,
         computedGrams: it.computedGrams ?? null,
         missingNutrients: Array.isArray(it.missingNutrients) ? it.missingNutrients : [],
-        candidateOptions: Array.isArray(it.candidateOptions) ? it.candidateOptions : [],
         availablePortions: Array.isArray(it.availablePortions) ? it.availablePortions : [],
       });
     }
@@ -148,23 +145,6 @@ export function NutritionMealPlanEditorCard({
 
   const updateRow = (itemId: string, patch: Partial<EditableMealRow>) => {
     setRows((prev) => prev.map((r) => (r.itemId === itemId ? { ...r, ...patch } : r)));
-    markDirty();
-  };
-
-  const handleSelectCandidate = (itemId: string, candidate: NutritionFoodCandidateOption) => {
-    setRows((prev) =>
-      prev.map((r) =>
-        r.itemId === itemId
-          ? {
-              ...r,
-              catalogFoodId: candidate.catalogFoodId,
-              catalogFoodName: candidate.name,
-              foodNameQuery: candidate.name,
-              availablePortions: candidate.portions ?? [],
-            }
-          : r,
-      ),
-    );
     markDirty();
   };
 
@@ -250,9 +230,6 @@ export function NutritionMealPlanEditorCard({
     onSaveDayPatch(mealDayUpdates);
   };
 
-  const targetComp = activeDay?.targetComparison ?? null;
-  const nutrientsMap = targetComp?.nutrients ?? {};
-  const nutrientEntries = Object.values(nutrientsMap) as NutritionNutrientComparison[];
   const mealsList = Array.isArray(activeDay?.meals) ? activeDay.meals : [];
 
   return (
@@ -260,99 +237,8 @@ export function NutritionMealPlanEditorCard({
       {/* Day summary header */}
       <View style={styles.headerRow}>
         <Text style={styles.sectionTitle}>Thực đơn ngày {selectedDayKey}</Text>
-        <View style={styles.badgeRow}>
-          <Text
-            testID="wf-meal-day-totals-badge"
-            style={[
-              styles.badge,
-              activeDay?.totalsComplete ? styles.badgeOk : styles.badgeWarn,
-            ]}
-          >
-            {activeDay?.totalsComplete ? 'Đủ dữ liệu tính tổng' : 'Thiếu dữ liệu tính tổng'}
-          </Text>
-          <Text
-            testID="wf-meal-day-validation-badge"
-            style={[
-              styles.badge,
-              activeDay?.fullyValidated
-                ? styles.badgeOk
-                : activeDay?.validationStatus === 'CONFLICT_DETECTED'
-                  ? styles.badgeError
-                  : styles.badgeWarn,
-            ]}
-          >
-            {activeDay?.validationStatus ?? validationStatus ?? 'NOT_VALIDATED'}
-          </Text>
-        </View>
       </View>
-
-      {activeDay?.dayType ? (
-        <Text style={styles.caption}>
-          Loại ngày: {activeDay.dayType} · Nguồn: {activeDay.dayTypeSource ?? 'UNKNOWN'} ({activeDay.dayTypeVerificationStatus ?? 'UNVERIFIED'})
-        </Text>
-      ) : null}
-
-      {/* Day Totals */}
-      <View style={styles.subBox}>
-        <Text style={styles.label}>Tổng dinh dưỡng ngày (tính bằng code từ Food DB)</Text>
-        {activeDay?.totalsComplete && activeDay.totals ? (
-          <Text testID="wf-meal-day-totals-text" style={styles.bodyText}>
-            {activeDay.totals.energyKcal} kcal · P {activeDay.totals.proteinG}g · C {activeDay.totals.carbohydrateG}g · F {activeDay.totals.fatG}g
-          </Text>
-        ) : (
-          <Text testID="wf-meal-day-totals-missing" style={styles.warningText}>
-            Chưa đủ dữ liệu để tính tổng ngày (thiếu quy đổi hoặc chỉ số Food DB — không tự thay bằng 0).
-          </Text>
-        )}
-      </View>
-
-      {/* Target & Delta Comparison */}
-      <View testID="wf-meal-target-comparison" style={styles.subBox}>
-        <Text style={styles.label}>
-          Đối chiếu Nutrition Target
-          {targetComp?.targetVersionNumber != null ? ` (v${targetComp.targetVersionNumber})` : ''}
-        </Text>
-        {targetComp?.effectiveFrom || targetComp?.effectiveUntil ? (
-          <Text style={styles.caption}>
-            Hiệu lực: {targetComp.effectiveFrom ?? '—'} → {targetComp.effectiveUntil ?? 'Không giới hạn'}
-          </Text>
-        ) : null}
-        {!targetComp ? (
-          <Text style={styles.warningText}>
-            Chưa có kết quả đối chiếu target (cần tính & kiểm chứng lại).
-          </Text>
-        ) : !targetComp.targetEffectiveOnDate ? (
-          <Text style={styles.warningText}>
-            Target hiện tại không hiệu lực vào ngày {selectedDayKey}.
-          </Text>
-        ) : (
-          <>
-            {nutrientEntries.map((nc) => (
-              <View key={nc.nutrientCode} style={styles.targetRow}>
-                <Text style={styles.captionStrong}>{nutrientLabel(nc.nutrientCode)}</Text>
-                <Text style={styles.caption}>
-                  Thực đơn: {formatMacroValue(nc.measuredTotal, nc.measuredUnit ?? '')} · Target:{' '}
-                  {nc.targetPresent
-                    ? formatMacroValue(nc.targetAmount, nc.targetUnit ?? '')
-                    : 'Không có target'}
-                </Text>
-                <Text style={styles.caption}>
-                  Chênh lệch:{' '}
-                  {nc.unitCompatible === false
-                    ? 'Không tương thích đơn vị'
-                    : formatDeltaValue(nc.delta, nc.measuredUnit ?? '')}
-                  {' '}({nc.status})
-                </Text>
-              </View>
-            ))}
-            <Text testID="wf-meal-tolerance-disclaimer" style={styles.disclaimerText}>
-              {targetComp.toleranceRuleStatus === 'NO_APPROVED_TOLERANCE'
-                ? 'Chưa có ngưỡng đánh giá đạt/không đạt được phê duyệt — hệ thống chỉ hiển thị chênh lệch, không kết luận "đạt target".'
-                : `Trạng thái đánh giá: ${targetComp.overallStatus ?? 'UNKNOWN'}`}
-            </Text>
-          </>
-        )}
-      </View>
+      <Text style={styles.caption}>Bạn có thể nhập tên món và khẩu phần theo ý muốn.</Text>
 
       {/* Day / Item Findings */}
       {dayFindings.length > 0 ? (
@@ -406,83 +292,11 @@ export function NutritionMealPlanEditorCard({
             </Pressable>
           </View>
 
-          <View style={styles.badgeRow}>
-            <Text
-              style={[
-                styles.miniBadge,
-                row.resolutionStatus === 'COMPUTED' ? styles.badgeOk : styles.badgeWarn,
-              ]}
-            >
-              {row.resolutionStatus === 'CUSTOM_REFERENCE' ? 'Món đề xuất · Ngoài danh mục' : `Food DB: ${row.resolutionStatus ?? 'CHƯA ĐỐI CHIẾU'}`}
-            </Text>
-            {row.allergenVerificationStatus ? (
-              <Text
-                style={[
-                  styles.miniBadge,
-                  row.allergenVerificationStatus === 'CONFLICT_DETECTED'
-                    ? styles.badgeError
-                    : row.allergenVerificationStatus === 'UNVERIFIED'
-                      ? styles.badgeWarn
-                      : styles.badgeOk,
-                ]}
-              >
-                Dị ứng: {row.allergenVerificationStatus}
-              </Text>
-            ) : null}
-            {row.restrictionVerificationStatus ? (
-              <Text
-                style={[
-                  styles.miniBadge,
-                  row.restrictionVerificationStatus === 'CONFLICT_DETECTED'
-                    ? styles.badgeError
-                    : row.restrictionVerificationStatus === 'UNVERIFIED'
-                      ? styles.badgeWarn
-                      : styles.badgeOk,
-                ]}
-              >
-                Hạn chế: {row.restrictionVerificationStatus}
-              </Text>
-            ) : null}
-          </View>
-
-          {row.computedNutrients ? (
-            <Text style={styles.caption}>
-              Dinh dưỡng món: {row.computedNutrients.energyKcal} kcal · P {row.computedNutrients.proteinG}g · C {row.computedNutrients.carbohydrateG}g · F {row.computedNutrients.fatG}g
-              {row.computedGrams != null ? ` (${row.computedGrams}g)` : ''}
-            </Text>
-          ) : (
-            <Text style={styles.warningText}>
-              {row.resolutionStatus === 'CUSTOM_REFERENCE' ? 'Chưa có số liệu dinh dưỡng đã đối chiếu cho món này.'
-                : `Dinh dưỡng món: Chưa tính được (${row.missingNutrients.length > 0 ? row.missingNutrients.join(', ') : row.resolutionStatus ?? 'chờ tính lại'}).`}
-            </Text>
-          )}
-
-          {/* Ambiguous food candidates from backend */}
-          {row.resolutionStatus === 'AMBIGUOUS_FOOD_MATCH' && row.candidateOptions.length > 0 ? (
-            <View testID={`wf-meal-candidates-${row.itemId}`} style={styles.candidateBox}>
-              <Text style={styles.captionStrong}>Chọn thực phẩm khớp từ Food DB:</Text>
-              <View style={styles.pillRow}>
-                {row.candidateOptions.map((cand) => {
-                  const selected = row.catalogFoodId === cand.catalogFoodId;
-                  return (
-                    <Pressable
-                      key={cand.catalogFoodId}
-                      testID={`wf-meal-cand-${row.itemId}-${cand.catalogFoodId}`}
-                      accessibilityRole="button"
-                      onPress={() => handleSelectCandidate(row.itemId, cand)}
-                      style={[styles.pill, selected && styles.pillActive]}
-                    >
-                      <Text style={[styles.pillText, selected && styles.pillTextActive]}>
-                        {cand.name}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+          {(row.allergenVerificationStatus === 'CONFLICT_DETECTED' ||
+            row.restrictionVerificationStatus === 'CONFLICT_DETECTED') ? (
+            <Text style={styles.warningText}>Món này có thể xung đột với dị ứng hoặc hạn chế ăn uống của bạn.</Text>
           ) : null}
-
-          <Text style={styles.caption}>Tên thực phẩm tìm trong Food DB</Text>
+          <Text style={styles.caption}>Tên món hoặc nguyên liệu</Text>
           <TextInput
             testID={`wf-meal-query-${row.itemId}`}
             accessibilityLabel={`Tên thực phẩm ${idx + 1}`}
@@ -595,7 +409,7 @@ export function NutritionMealPlanEditorCard({
           testID="wf-meal-add-query"
           value={newFoodQuery}
           onChangeText={setNewFoodQuery}
-          placeholder="Tên thực phẩm (đối chiếu Food DB)"
+          placeholder="Tên món hoặc nguyên liệu"
           placeholderTextColor={palette.textSecondary}
           style={styles.input}
         />
@@ -677,7 +491,7 @@ export function NutritionMealPlanEditorCard({
 
       {mealPlanValidationPending ? (
         <Text testID="wf-meal-reval-required" style={styles.warningText}>
-          Phép tính dinh dưỡng & kiểm chứng cũ đã mất hiệu lực sau khi chỉnh sửa. Bấm &quot;Tính & kiểm chứng lại&quot; để cập nhật từ Food DB.
+          Bạn đã sửa thực đơn. Hãy kiểm tra lại thành phần và khẩu phần trước khi lưu.
         </Text>
       ) : null}
 
@@ -698,7 +512,7 @@ export function NutritionMealPlanEditorCard({
           onPress={onRevalidate}
           style={[styles.secondaryBtn, submitting && styles.btnDisabled]}
         >
-          <Text style={styles.secondaryBtnText}>Tính & kiểm chứng lại</Text>
+          <Text style={styles.secondaryBtnText}>Kiểm tra lại thực đơn</Text>
         </Pressable>
       </View>
     </View>

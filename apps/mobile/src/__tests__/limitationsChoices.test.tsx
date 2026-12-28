@@ -8,6 +8,8 @@ it('combines a suggested limitation with user text and only submits on Continue'
   await act(async () => { tree = renderer.create(<LimitationsChoices initial={{}} busy={false} onSubmit={submit} />); });
   expect(tree.root.findByProps({ testID: 'range-limitations-continue' }).props.disabled).toBe(true);
   await act(async () => tree.root.findByProps({ testID: 'inline-chip-lim-knee' }).props.onPress());
+  expect(tree.root.findAllByProps({ testID: 'range-limitations-custom' })).toHaveLength(0);
+  await act(async () => tree.root.findByProps({ testID: 'range-limitations-other' }).props.onPress());
   await act(async () => tree.root.findByProps({ testID: 'range-limitations-custom' }).props.onChangeText('Đau vai phải\nđau gối nhẹ; Đau vai phải'));
   expect(submit).not.toHaveBeenCalled();
   await act(async () => tree.root.findByProps({ testID: 'range-limitations-continue' }).props.onPress());
@@ -37,6 +39,8 @@ it('preserves custom text during submission and enforces the backend length limi
   let tree!: renderer.ReactTestRenderer;
   await act(async () => { tree = renderer.create(<LimitationsChoices initial={{}} busy={false} onSubmit={submit} />); });
   const value = 'x'.repeat(65);
+  expect(tree.root.findAllByProps({ testID: 'range-limitations-custom' })).toHaveLength(0);
+  await act(async () => tree.root.findByProps({ testID: 'range-limitations-other' }).props.onPress());
   await act(async () => tree.root.findByProps({ testID: 'range-limitations-custom' }).props.onChangeText(value));
   await act(async () => tree.root.findByProps({ testID: 'range-limitations-continue' }).props.onPress());
   expect(submit).not.toHaveBeenCalled();

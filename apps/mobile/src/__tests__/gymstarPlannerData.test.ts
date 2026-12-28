@@ -6,6 +6,7 @@ import {
   formatTemplateExerciseMeta,
   normalizeTemplateDay,
   plannerDraftKey,
+  plannerEditSignature,
   rebasePlannerPreview,
   validatePlannerDay,
   validateTemplateDayDetails,
@@ -226,4 +227,23 @@ it('identifies active applied template by sourceTemplateId and canonical 1-30 mo
   expect(isTemplateAppliedToCurrentMonth(tplA, feb2026)).toBe(true);
   const jan2027 = { month: '2027-01', version: 0, replacesMonth: false, sourceTemplateId: null, days: {} };
   expect(isTemplateAppliedToCurrentMonth(tplA, jan2027)).toBe(false);
+});
+
+it('compares effective prescriptions, ordered duplicates, meals and nutrition',()=>{
+  const exercise={id:'a',name:'A',time:'08:00',kind:'reps' as const,count:'8',sets:'3',load:'10',itemId:'first'};
+  const second={...exercise,itemId:'second',time:'09:00',sets:'5'};
+  const meal={time:'12:00',name:'Lunch',food:'Soup',kcal:'220',itemId:'lunch'};
+  const day={title:'Test',workoutTime:'',exercises:[exercise,second],meals:[meal]};
+  const base=plannerEditSignature(day);
+  expect(plannerEditSignature({...day,exercises:[{loadUnit:'kg',...exercise,itemId:'regenerated'},second],
+    meals:[{...meal,itemId:'generated'}]})).toBe(base);
+  const nutritionDay={meals:[],totals:{calories:220}} as never;
+  for(const updated of [
+    {...day,exercises:[second,exercise]},
+    {...day,exercises:[exercise,{...second,time:'10:00'}]},
+    {...day,exercises:[exercise,{...second,sets:'3'}]},
+    {...day,exercises:[exercise,{...second,catalogVariationId:'other'}]},
+    {...day,meals:[{...meal,food:'Rice'}]},
+    {...day,nutritionDay},
+  ])expect(plannerEditSignature(updated)).not.toBe(base);
 });

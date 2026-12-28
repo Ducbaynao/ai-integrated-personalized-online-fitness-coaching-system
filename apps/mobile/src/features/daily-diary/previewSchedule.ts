@@ -4,7 +4,7 @@ import { workoutScheduleApi } from '@/services/workoutScheduleApi';
 export async function previewSchedule(start: string, end: string, timezone: string,
   scope: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }) {
   const scheduled = new Set<string>();
-  const blocked = new Set<string>();
+  const retained = new Set<string>();
   let cursor = moment.tz(start, 'YYYY-MM-DD', true, timezone);
   const until = moment.tz(end, 'YYYY-MM-DD', true, timezone);
   while (cursor.isBefore(until) && scope.shouldContinue()) {
@@ -15,11 +15,11 @@ export async function previewSchedule(start: string, end: string, timezone: stri
         const date = moment(row.plannedStartAt).tz(timezone).format('YYYY-MM-DD');
         if (date < start || date >= end) continue;
         if (row.status === 'SCHEDULED') scheduled.add(date);
-        if (row.status === 'COMPLETED') blocked.add(date);
+        if (row.status === 'COMPLETED' || row.status === 'ATTEMPTED') retained.add(date);
       }
       if (page + 1 >= result.totalPages || !result.items.length) break;
     }
     cursor = next;
   }
-  return { scheduled: [...scheduled], blocked: [...blocked].sort() };
+  return { scheduled: [...scheduled], retained: [...retained].sort() };
 }

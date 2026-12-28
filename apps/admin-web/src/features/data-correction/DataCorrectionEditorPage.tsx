@@ -135,7 +135,7 @@ function CorrectionEditor() {
           <div role="status" className="banner banner--success">
             Đã áp dụng hiệu chỉnh, lưu lịch sử và ghi audit.
           </div>
-          <CorrectionComparison correction={result} reason={reason} />
+          <div className="correction-applied"><CorrectionComparison correction={result} reason={reason} /></div>
           {readbackError && <div role="alert">Chưa làm mới lịch sử. Hiệu chỉnh đã được lưu; chỉ tải lại dữ liệu, không áp dụng lần nữa.<button type="button" onClick={() => void refreshHistory()}>Tải lại lịch sử</button></div>}
           <Link to={`/support-cases/${result.supportCaseId}`}>
             Trở lại phiếu hỗ trợ

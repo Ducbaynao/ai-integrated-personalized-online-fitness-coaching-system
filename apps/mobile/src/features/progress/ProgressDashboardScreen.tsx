@@ -1,17 +1,11 @@
+import { Pressable, ScrollView, Text, View, SafeAreaView } from '@/design-system/surfaces';
 import { screenBack } from '@/features/shared/screenBack';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { router } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';

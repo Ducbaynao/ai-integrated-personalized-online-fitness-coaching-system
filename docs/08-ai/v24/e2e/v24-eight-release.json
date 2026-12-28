@@ -1,0 +1,500 @@
+{
+  "id": "v24",
+  "os": "android",
+  "runtime": "bare",
+  "turns": [
+    {
+      "ms": 151,
+      "reason": "NONE",
+      "status": "SUCCEEDED",
+      "answer": "Chào bạn! Bạn muốn hỏi về tập luyện, lịch tập hay thực đơn?",
+      "count": 0
+    },
+    {
+      "ms": 2169,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Bạn muốn lên lịch tập trong bao nhiêu ngày (từ 1 đến 90 ngày)?",
+      "count": 0
+    },
+    {
+      "ms": 2991,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Bạn muốn lên lịch tập và thực đơn trong bao nhiêu ngày (từ 1 đến 90 ngày)?",
+      "count": 0
+    },
+    {
+      "ms": 2545,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Mình sẽ lên cả lịch tập và thực đơn. Bạn muốn tăng cơ, giảm mỡ, giữ cân hay có mục tiêu khác?",
+      "count": 1,
+      "draft": "d2c1732a-1c11-4600-922f-c89251dd7afb",
+      "rev": 1,
+      "phase": "NEEDS_INPUT",
+      "missing": [
+        "temporaryGoal",
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes",
+        "equipment"
+      ],
+      "step": "ASK_GOAL"
+    },
+    {
+      "ms": 508,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Bạn muốn tập mấy buổi mỗi tuần, mỗi buổi bao nhiêu phút? Bạn có dụng cụ tập nào?",
+      "count": 1,
+      "draft": "d2c1732a-1c11-4600-922f-c89251dd7afb",
+      "rev": 2,
+      "phase": "NEEDS_INPUT",
+      "missing": [
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes",
+        "equipment"
+      ],
+      "step": "ASK_WORKOUT"
+    }
+  ],
+  "cid": "9761caa5-c24e-4f33-a121-3a895b726f01",
+  "steps": [
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      "ai/workflows/drafts/d2c1732a-1c11-4600-922f-c89251dd7afb/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      3,
+      "ASK_WORKOUT"
+    ],
+    [
+      "ai/workflows/drafts/d2c1732a-1c11-4600-922f-c89251dd7afb/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      4,
+      "ASK_WORKOUT"
+    ],
+    [
+      "ai/workflows/drafts/d2c1732a-1c11-4600-922f-c89251dd7afb/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      5,
+      "ASK_WORKOUT"
+    ],
+    [
+      "ai/workflows/drafts/d2c1732a-1c11-4600-922f-c89251dd7afb/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      6,
+      null
+    ],
+    [
+      "planner/months/2026-12",
+      200
+    ],
+    [
+      "ai/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      "ai/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      "ai/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      "ai/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/9761caa5-c24e-4f33-a121-3a895b726f01/drafts",
+      200
+    ],
+    [
+      "ai/workflows/drafts/d2c1732a-1c11-4600-922f-c89251dd7afb/decision",
+      200
+    ],
+    [
+      "planner/templates?includeDated=true",
+      200
+    ],
+    [
+      "planner/active-selection",
+      200
+    ],
+    [
+      "planner/templates/29f969fe-3003-3c76-a023-09ea24cc6c1e/apply-range",
+      200
+    ],
+    [
+      "planner/months/2026-12",
+      200
+    ],
+    [
+      "planner/active-selection",
+      200
+    ]
+  ],
+  "old": [
+    [
+      "07:00",
+      "07:05",
+      "07:10",
+      "07:15",
+      "07:20"
+    ],
+    [
+      "07:00",
+      "07:05",
+      "07:10",
+      "07:15",
+      "07:20"
+    ],
+    [
+      "07:00",
+      "07:05",
+      "07:10",
+      "07:15",
+      "07:20"
+    ]
+  ],
+  "generated": {
+    "revision": 6,
+    "status": "NEEDS_INPUT",
+    "missing": [
+      "WF22_EXISTING_WORKOUT_ON_DATE_TIME_UNKNOWN"
+    ],
+    "validation": "NEEDS_INPUT",
+    "hours": [
+      [
+        "2026-12-24",
+        "07:00",
+        50
+      ],
+      [
+        "2026-12-25",
+        "07:00",
+        50
+      ],
+      [
+        "2026-12-26",
+        "07:00",
+        51
+      ],
+      [
+        "2026-12-27",
+        "07:00",
+        50
+      ],
+      [
+        "2026-12-28",
+        "07:00",
+        50
+      ],
+      [
+        "2026-12-29",
+        "07:00",
+        51
+      ],
+      [
+        "2026-12-30",
+        "07:00",
+        50
+      ],
+      [
+        "2026-12-31",
+        "07:00",
+        50
+      ]
+    ]
+  },
+  "followups": [
+    {
+      "message": "lên cả thực đơn đi",
+      "answer": "Bạn xem lại thông tin còn thiếu trong bản nháp nhé.",
+      "revision": 7,
+      "status": "NEEDS_INPUT",
+      "missing": [
+        "WF22_EXISTING_WORKOUT_ON_DATE_TIME_UNKNOWN"
+      ],
+      "validation": "NEEDS_INPUT",
+      "hours": [
+        [
+          "2026-12-24",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-25",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-26",
+          "07:00",
+          51
+        ],
+        [
+          "2026-12-27",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-28",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "07:00",
+          51
+        ],
+        [
+          "2026-12-30",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "07:00",
+          50
+        ]
+      ]
+    },
+    {
+      "message": "lên thêm thực đơn cho tôi",
+      "answer": "Bạn xem lại thông tin còn thiếu trong bản nháp nhé.",
+      "revision": 8,
+      "status": "NEEDS_INPUT",
+      "missing": [
+        "WF22_EXISTING_WORKOUT_ON_DATE_TIME_UNKNOWN"
+      ],
+      "validation": "NEEDS_INPUT",
+      "hours": [
+        [
+          "2026-12-24",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-25",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-26",
+          "07:00",
+          51
+        ],
+        [
+          "2026-12-27",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-28",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "07:00",
+          51
+        ],
+        [
+          "2026-12-30",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "07:00",
+          50
+        ]
+      ]
+    },
+    {
+      "message": "thì kiểm tra giờ đi",
+      "answer": "Bạn xem lại thông tin còn thiếu trong bản nháp nhé.",
+      "revision": 9,
+      "status": "NEEDS_INPUT",
+      "missing": [
+        "WF22_EXISTING_WORKOUT_ON_DATE_TIME_UNKNOWN"
+      ],
+      "validation": "NEEDS_INPUT",
+      "hours": [
+        [
+          "2026-12-24",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-25",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-26",
+          "07:00",
+          51
+        ],
+        [
+          "2026-12-27",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-28",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "07:00",
+          51
+        ],
+        [
+          "2026-12-30",
+          "07:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "07:00",
+          50
+        ]
+      ]
+    },
+    {
+      "message": "Không dị ứng thực phẩm",
+      "answer": "Một số thông tin trong bản nháp chưa được xác minh. Đã cập nhật bản nháp lịch tập và thực đơn 8 ngày. Bạn có thể xem lại trước khi lưu. Dinh dưỡng và thành phần của từng món chưa được xác minh đầy đủ.",
+      "revision": 10,
+      "status": "DRAFT_READY",
+      "missing": [],
+      "validation": "PASSED",
+      "hours": [
+        [
+          "2026-12-24",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-25",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-26",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-27",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-28",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-30",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "06:00",
+          50
+        ]
+      ]
+    }
+  ],
+  "days": [
+    [
+      "2026-12-24",
+      6,
+      3
+    ],
+    [
+      "2026-12-25",
+      6,
+      3
+    ],
+    [
+      "2026-12-26",
+      6,
+      3
+    ],
+    [
+      "2026-12-27",
+      6,
+      3
+    ],
+    [
+      "2026-12-28",
+      6,
+      3
+    ],
+    [
+      "2026-12-29",
+      6,
+      3
+    ],
+    [
+      "2026-12-30",
+      6,
+      3
+    ],
+    [
+      "2026-12-31",
+      6,
+      3
+    ]
+  ],
+  "ok": true
+}

@@ -85,8 +85,6 @@ ai:
       fixed-delay-ms: ${AI_KNOWLEDGE_OUTBOX_WORKER_DELAY_MS:5000}
       initial-delay-ms: ${AI_KNOWLEDGE_OUTBOX_WORKER_INITIAL_DELAY_MS:5000}
       batch-size: ${AI_KNOWLEDGE_OUTBOX_WORKER_BATCH_SIZE:10}
-  f06:
-    processing-timeout-seconds: ${AI_F06_PROCESSING_TIMEOUT_SECONDS:300}
   service:
     enabled: ${AI_SERVICE_ENABLED:true}
     mode: ${AI_SERVICE_MODE:simulated} # 'simulated' or 'http'
@@ -114,6 +112,9 @@ ai:
     batch-size: ${AI_ORPHAN_RECOVERY_BATCH_SIZE:50}
 
 app:
+  experience:
+    scheduling:
+      enabled: ${APP_EXPERIENCE_SCHEDULING_ENABLED:${app.scheduling.enabled}}
   scheduling:
     enabled: ${APP_SCHEDULING_ENABLED:true}
     attention-review:

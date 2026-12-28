@@ -1,0 +1,102 @@
+[
+  {
+    "id": "x0",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 7 ngày từ ngày mai cho tôi",
+      "Tăng cơ là mục tiêu của tôi"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "ngày mai"
+  },
+  {
+    "id": "x1",
+    "messages": [
+      "Lên giáo án tập và thực đơn trong 5 ngày từ 02/02/2027",
+      "Giảm cân là điều mình đang hướng tới"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "02/02/2027"
+  },
+  {
+    "id": "x2",
+    "messages": [
+      "Lên lịch tập kèm thực đơn trong 6 ngày từ 03/02/2027",
+      "Hiện tại tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "03/02/2027"
+  },
+  {
+    "id": "x3",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 7 ngày từ 04/02/2027",
+      "Mình chọn mục tiêu giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "04/02/2027"
+  },
+  {
+    "id": "x4",
+    "messages": [
+      "Lên giáo án tập và thực đơn trong 8 ngày từ 05/02/2027",
+      "Mục tiêu chính vẫn là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "05/02/2027"
+  },
+  {
+    "id": "x5",
+    "messages": [
+      "Lên lịch tập kèm thực đơn trong 9 ngày từ 06/02/2027",
+      "Giảm cân giúp mình với"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "06/02/2027"
+  },
+  {
+    "id": "x6",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 10 ngày từ 07/02/2027",
+      "Mình định tăng cơ đấy"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "07/02/2027"
+  },
+  {
+    "id": "x7",
+    "messages": [
+      "Lên giáo án tập và thực đơn trong 4 ngày từ 08/02/2027",
+      "Em muốn giảm cân từ từ"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "08/02/2027"
+  },
+  {
+    "id": "x8",
+    "messages": [
+      "Lên lịch tập kèm thực đơn trong 5 ngày từ 09/02/2027",
+      "Tôi ưu tiên phát triển cơ bắp"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "09/02/2027"
+  },
+  {
+    "id": "x9",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 6 ngày từ 10/02/2027",
+      "Mục đích của em là giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "10/02/2027"
+  }
+]

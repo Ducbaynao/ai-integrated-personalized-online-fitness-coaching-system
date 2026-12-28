@@ -230,8 +230,10 @@ class AiPlanRangeAcceptConcurrencyIntegrationTest {
 
     @SuppressWarnings("unchecked")
     private DraftSetup createValidatedDraft(String prefix) {
-        SeededExercise ex = seedDumbbellCatalogExercise();
-        UUID student = seedStudent();
+        return createValidatedDraft(prefix, seedDumbbellCatalogExercise(), seedStudent());
+    }
+
+    private DraftSetup createValidatedDraft(String prefix, SeededExercise ex, UUID student) {
         var conv = conversationService.createConversation(student, "STUDENT", student, "WF24 Concurrency " + prefix);
         var turn = conversationService.sendTurn(student, conv.conversationId(),
                 "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, prefix + "-turn-1");
@@ -512,10 +514,58 @@ class AiPlanRangeAcceptConcurrencyIntegrationTest {
         }
     }
 
+    // A real scheduled session replaces the retired manual diary writer in both races.
+    private UUID scheduleToday(UUID student, UUID variation) {
+        UUID plan = UUID.randomUUID(), version = UUID.randomUUID(), session = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO fitness.workout_plans
+                (id,student_id,name,source,status,created_by,decision_owner_type,decision_owner_id)
+                VALUES (?,?,'Continuity','STUDENT','DRAFT',?,'STUDENT',?)
+                """, plan, student, student, student);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.workout_plan_versions
+                (id,workout_plan_id,version_number,change_level,created_by) VALUES (?,?,1,'INITIAL',?)
+                """, version, plan, student);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.workout_plan_sessions
+                (id,workout_plan_version_id,week_number,day_number,sequence_number,name,supervision_requirement)
+                VALUES (?,?,1,1,1,'Today','SELF_ALLOWED')
+                """, session, version);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.workout_plan_session_exercises
+                (id,workout_plan_session_id,exercise_variation_id,sequence_number,target_sets,target_reps_min,target_reps_max)
+                VALUES (?,?,?,1,1,8,12)
+                """, UUID.randomUUID(), session, variation);
+        jdbcTemplate.update("""
+                UPDATE fitness.workout_plan_versions SET effective_from=clock_timestamp()-interval '1 day',
+                  locked_at=clock_timestamp(),locked_by=?,lock_reason='ACTIVATED' WHERE id=?
+                """, student, version);
+        jdbcTemplate.update("UPDATE fitness.workout_plans SET status='ACTIVE',version=version+1 WHERE id=?", plan);
+        UUID occurrence = UUID.randomUUID();
+        jdbcTemplate.update("""
+                INSERT INTO fitness.planned_workouts
+                (id,student_id,workout_plan_session_id,planned_start_at,original_planned_start_at,supervision_requirement,created_by)
+                VALUES (?,?,?,now(),now(),'SELF_ALLOWED',?)
+                """, occurrence, student, session, student);
+        return occurrence;
+    }
+
+    private UUID performSession(UUID student, UUID occurrence) {
+        var execution = workoutExecutionCommandUseCase.start(new WorkoutExecutionCommandUseCase.StartCommand(
+                occurrence, student, 0, "start-" + occurrence));
+        var set = new com.fitnesscoaching.platform.modules.workout.domain.SetExecution(null, UUID.randomUUID(),
+                1, 1, "WORKING", "COMPLETED", 10, null, null, null, null, null, null, null, null, null, null);
+        var updated = workoutExecutionCommandUseCase.upsertSet(new WorkoutExecutionCommandUseCase.UpsertSetCommand(
+                execution.id(), execution.exercises().getFirst().id(), student, execution.version(), set));
+        return workoutExecutionCommandUseCase.complete(new WorkoutExecutionCommandUseCase.TerminalCommand(
+                execution.id(), student, updated.version(), "done-" + occurrence, null, null)).id();
+    }
+
     @Test
     void planAndExecutionWritersConcurrentOnSameStudent_completeWithoutDeadlock() throws Exception {
         SeededExercise ex = seedDumbbellCatalogExercise();
         UUID student = seedStudent();
+        UUID today = scheduleToday(student, ex.variationId());
         UUID occId = UUID.randomUUID();
         Instant plannedStart = Instant.now().plus(2, ChronoUnit.DAYS);
         jdbcTemplate.update("""
@@ -536,14 +586,7 @@ class AiPlanRangeAcceptConcurrencyIntegrationTest {
             });
             Future<?> executionFuture = pool.submit(() -> {
                 barrier.await(10, TimeUnit.SECONDS);
-                return workoutExecutionCommandUseCase.logUnplanned(new WorkoutExecutionCommandUseCase.UnplannedLogCommand(
-                        student, "conc-unplanned-" + UUID.randomUUID(), LocalDate.now(), "Asia/Ho_Chi_Minh",
-                        30, new BigDecimal("7.0"), "Concurrent execution",
-                        List.of(new WorkoutExecutionCommandUseCase.UnplannedExerciseInput(
-                                ex.variationId(), "ok",
-                                List.of(new WorkoutExecutionCommandUseCase.ActualSetInput(
-                                        1, "WORKING", "COMPLETED", 10, new BigDecimal("20"), "KG",
-                                        null, null, new BigDecimal("7.5"), null))))));
+                return performSession(student, today);
             });
 
             assertThat(planScheduleFuture.get(10, TimeUnit.SECONDS)).isNotNull();
@@ -556,19 +599,14 @@ class AiPlanRangeAcceptConcurrencyIntegrationTest {
 
     @Test
     void caseB_productionContinuityWriterBetweenPhase2AndPhase3_blocksAccept() throws Exception {
-        DraftSetup setup = createValidatedDraft("case-b-prod-cont");
+        SeededExercise ex = seedDumbbellCatalogExercise();
+        UUID student = seedStudent();
+        UUID today = scheduleToday(student, ex.variationId());
+        DraftSetup setup = createValidatedDraft("case-b-prod-cont", ex, student);
         ExecutorService pool = Executors.newSingleThreadExecutor();
         try {
             workflowCommandService.planRangeAcceptPostPhase2Hook = () -> {
-                Future<?> f = pool.submit(() -> workoutExecutionCommandUseCase.logUnplanned(
-                        new WorkoutExecutionCommandUseCase.UnplannedLogCommand(
-                                setup.studentId(), "prod-cont-" + UUID.randomUUID(), LocalDate.now(),
-                                "Asia/Ho_Chi_Minh", 35, new BigDecimal("7.5"), "Production continuity",
-                                List.of(new WorkoutExecutionCommandUseCase.UnplannedExerciseInput(
-                                        setup.variationId(), "done",
-                                        List.of(new WorkoutExecutionCommandUseCase.ActualSetInput(
-                                                1, "WORKING", "COMPLETED", 10, new BigDecimal("20"), "KG",
-                                                null, null, new BigDecimal("7.5"), null)))))));
+                Future<?> f = pool.submit(() -> performSession(student, today));
                 try {
                     f.get(10, TimeUnit.SECONDS);
                 } catch (Exception e) {

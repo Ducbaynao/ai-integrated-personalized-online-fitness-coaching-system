@@ -15,6 +15,12 @@ describe('apiClient and authApi', () => {
     globalThis.fetch = fetchMock;
   });
 
+  it('sends timezone slashes through the LAN proxy without changing other encodings', async () => {
+    fetchMock.mockResolvedValueOnce({ok:true,status:200,headers:{get:()=>'application/json'},json:async()=>({})});
+    await request('/measurements?metricCode=WEIGHT&timezone=Asia%2FHo_Chi_Minh&other=a%2Fb', {requiresAuth:false});
+    expect(fetchMock.mock.calls[0][0]).toContain('/measurements?metricCode=WEIGHT&timezone=Asia/Ho_Chi_Minh&other=a%2Fb');
+  });
+
   it('aborts a stalled login and ignores the late token pair', async () => {
     jest.useFakeTimers();
     try {

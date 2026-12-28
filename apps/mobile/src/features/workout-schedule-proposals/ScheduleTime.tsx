@@ -1,5 +1,6 @@
+import { Pressable, View, Text } from '@/design-system/surfaces';
 import { useState } from 'react';
-import { Pressable, View, Text } from 'react-native';
+
 import { GymStarSheet } from '../daily-diary/components/GymStarSheet';
 import { PlannerTimeSelector } from '../daily-diary/components/PlannerTimePicker';
 import { useColorScheme } from '@/hooks/use-color-scheme';

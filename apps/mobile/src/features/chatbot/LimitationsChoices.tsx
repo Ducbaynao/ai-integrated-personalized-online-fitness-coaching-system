@@ -1,7 +1,8 @@
+import { Text, TextInput, View } from '@/design-system/surfaces';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
-import { typography } from '@/design-system/tokens/typography';
+import { Choice, ChoiceFooter, OtherChoice, styles } from './ChoiceControls';
 
 const KNEE_OPTION = 'Đau gối nhẹ';
 
@@ -15,50 +16,34 @@ export function LimitationsChoices({ initial, busy, onSubmit }: {
   const [none, setNone] = useState(initial.noLimitations === true && initialItems.length === 0);
   const [error, setError] = useState('');
   const items = custom.split(/[;\n]/u).map(item => item.trim()).filter(Boolean);
-  const canContinue = none || knee || items.length > 0;
+  const [expanded, setExpanded] = useState(Boolean(custom));
+  const limitations = [...new Map((knee ? [KNEE_OPTION, ...items] : items)
+    .map(item => [item.toLocaleLowerCase('vi'), item])).values()];
 
-  return <View style={styles.root} testID="range-limitations-choices">
-    <View style={styles.options}>
-      <Pressable testID="inline-chip-lim-none" accessibilityRole="checkbox"
-        accessibilityState={{ checked: none, disabled: busy }} disabled={busy}
-        style={[styles.chip, none && styles.selected]}
+  return (
+    <View style={styles.root} testID="range-limitations-choices">
+      <View style={styles.options}>
+        <Choice id="inline-chip-lim-none" disabled={busy} selected={none} label="Không có hạn chế"
+          onPress={() => { setNone(value => !value); setKnee(false); setCustom(''); setError(''); }} />
+        <Choice id="inline-chip-lim-knee" disabled={busy} selected={knee} label={KNEE_OPTION}
+          onPress={() => { setKnee(value => !value); setNone(false); setError(''); }} />
+        {!expanded && <OtherChoice id="range-limitations-other" disabled={busy} onPress={() => setExpanded(true)} />}
+      </View>
+      {expanded && (
+        <TextInput testID="range-limitations-custom" accessibilityLabel="Hạn chế vận động khác"
+          placeholder="Mô tả hạn chế khác, mỗi hạn chế một dòng" placeholderTextColor={palette.textSecondary}
+          value={custom} multiline maxLength={1000} editable={!busy} style={styles.input}
+          onChangeText={value => { setCustom(value); if (value.trim()) setNone(false); setError(''); }} />
+      )}
+      {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
+      <ChoiceFooter id="range-limitations-continue" count={none ? 1 : limitations.length} disabled={busy}
         onPress={() => {
-          if (busy) return;
-          setNone(value => !value); setKnee(false); setCustom(''); setError('');
-        }}><Text style={styles.text}>{none ? '✓ ' : ''}Không có hạn chế</Text></Pressable>
-      <Pressable testID="inline-chip-lim-knee" accessibilityRole="checkbox"
-        accessibilityState={{ checked: knee, disabled: busy }} disabled={busy}
-        style={[styles.chip, knee && styles.selected]}
-        onPress={() => { if (!busy) { setKnee(value => !value); setNone(false); setError(''); } }}>
-        <Text style={styles.text}>{knee ? '✓ ' : ''}{KNEE_OPTION}</Text>
-      </Pressable>
+          if (items.some(item => item.length > 64)) {
+            setError('Mỗi hạn chế tối đa 64 ký tự. Bạn có thể tách thành nhiều dòng.');
+            return;
+          }
+          onSubmit({ limitations: none ? [] : limitations, noLimitations: none, requireGeneration: true });
+        }} />
     </View>
-    <TextInput testID="range-limitations-custom" accessibilityLabel="Hạn chế vận động khác"
-      placeholder="Mô tả hạn chế khác, mỗi hạn chế một dòng" placeholderTextColor={palette.textSecondary}
-      value={custom} multiline maxLength={1000} editable={!busy} style={styles.input}
-      onChangeText={value => { setCustom(value); if (value.trim()) setNone(false); setError(''); }} />
-    {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-    <Pressable testID="range-limitations-continue" accessibilityRole="button"
-      disabled={busy || !canContinue} accessibilityState={{ disabled: busy || !canContinue }}
-      style={[styles.next, (busy || !canContinue) && styles.disabled]}
-      onPress={() => {
-        if (busy || !canContinue) return;
-        if (items.some(item => item.length > 64)) {
-          setError('Mỗi hạn chế tối đa 64 ký tự. Bạn có thể tách thành nhiều dòng.'); return;
-        }
-        const limitations = [...new Map((knee ? [KNEE_OPTION, ...items] : items)
-          .map(item => [item.toLocaleLowerCase('vi'), item])).values()];
-        onSubmit({ limitations: none ? [] : limitations, noLimitations: none, requireGeneration: true });
-      }}><Text style={styles.nextText}>{busy ? 'Đang gửi…' : 'Tiếp tục'}</Text></Pressable>
-  </View>;
+  );
 }
-
-const styles = StyleSheet.create({
-  root: { gap: 10 }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 44, borderWidth: 1, borderColor: palette.primary, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 12 },
-  selected: { backgroundColor: palette.brandSoft }, text: { ...typography.bodySmall, color: palette.textPrimary },
-  input: { ...typography.bodySmall, minHeight: 80, textAlignVertical: 'top', borderWidth: 1, borderColor: palette.border, borderRadius: 12, padding: 12, color: palette.textPrimary },
-  next: { minHeight: 44, backgroundColor: palette.primary, borderRadius: 12, padding: 12, alignItems: 'center' },
-  nextText: { ...typography.bodySmall, color: palette.textOnPrimary }, error: { ...typography.bodySmall, color: palette.dangerText },
-  disabled: { opacity: 0.45 },
-});

@@ -1,18 +1,11 @@
+import { SafeAreaView, ActivityIndicator, Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { movementLabel } from './filterLabels';
 import React from 'react';
 import { ExerciseImageGallery } from './components/ExerciseImageGallery';
-import {
-  ActivityIndicator,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -29,7 +22,9 @@ import {
 } from './exerciseMessages';
 
 interface ExerciseDetailScreenProps {
+  closeDetail?:()=>void;
   exerciseId: unknown;
+  plannerAction?: (detail:ExerciseDetail)=>React.ReactNode;
   contentBottomInset?: number;
   libraryPresentation?: boolean;
 }
@@ -146,7 +141,7 @@ function Section({
   );
 }
 
-export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libraryPresentation = false }: ExerciseDetailScreenProps) {
+export function ExerciseDetailScreen({ closeDetail, plannerAction, exerciseId, contentBottomInset = 0, libraryPresentation = false }: ExerciseDetailScreenProps) {
   const router = useRouter();
   const dark = useColorScheme() === 'dark';
   const colors = getSemanticColors(libraryPresentation ? false : dark);
@@ -165,6 +160,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
   );
 
   const handleBack = () => {
+    if(closeDetail)return closeDetail();
     if (router.canGoBack()) {
       router.back();
       return;
@@ -252,6 +248,7 @@ export function ExerciseDetailScreen({ exerciseId, contentBottomInset = 0, libra
             tintColor={colors.primary}
           />
         }>
+        {!detailQuery.isRefetchError && plannerAction?.(detail)}
         {detailQuery.isRefetchError && isTransientDetailError && (
           <View
             testID="exercise-detail-background-error"

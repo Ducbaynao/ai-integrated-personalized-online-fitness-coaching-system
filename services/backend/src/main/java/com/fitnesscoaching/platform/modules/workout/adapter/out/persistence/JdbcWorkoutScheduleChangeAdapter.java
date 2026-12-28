@@ -70,21 +70,21 @@ public class JdbcWorkoutScheduleChangeAdapter implements WorkoutScheduleChangePe
     @Override public boolean hasOtherScheduledUnknownEnd(UUID studentId, UUID oldId) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM fitness.planned_workouts
-                WHERE student_id=? AND id<>? AND status='SCHEDULED' AND planned_end_at IS NULL)
+                WHERE student_id=? AND id<>? AND planner_replaced_at IS NULL AND status='SCHEDULED' AND planned_end_at IS NULL)
                 """, Boolean.class, studentId, oldId));
     }
 
     @Override public boolean hasSourceInstant(UUID studentId, UUID sessionId, Instant start) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM fitness.planned_workouts
-                WHERE student_id=? AND workout_plan_session_id=? AND planned_start_at=?)
+                WHERE student_id=? AND planner_replaced_at IS NULL AND workout_plan_session_id=? AND planned_start_at=?)
                 """, Boolean.class, studentId, sessionId, ts(start)));
     }
 
     @Override public boolean hasOtherScheduledOverlap(UUID studentId, UUID oldId, Instant start, Instant end) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
                 SELECT EXISTS(SELECT 1 FROM fitness.planned_workouts
-                WHERE student_id=? AND id<>? AND status='SCHEDULED' AND planned_end_at IS NOT NULL
+                WHERE student_id=? AND id<>? AND planner_replaced_at IS NULL AND status='SCHEDULED' AND planned_end_at IS NOT NULL
                   AND planned_start_at<? AND planned_end_at>?)
                 """, Boolean.class, studentId, oldId, ts(end), ts(start)));
     }

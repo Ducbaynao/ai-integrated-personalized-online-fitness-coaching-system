@@ -1,5 +1,8 @@
+import { estimatedKcal } from './estimatedEnergy';
+import { ChangeCue } from '@/design-system/ChangeCue';
+import { Pressable, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -22,11 +25,22 @@ const slots: Record<string, { label: string }> = {
 
 export const DashboardPhase = React.createContext<'past' | 'future' | 'unknown' | 'now' | null>(null);
 
-export function TimelineRow({ time, hideTag, workout = false, suggested, last, children, testID }: {
-  time: string; hideTag?: boolean; workout?: boolean; suggested?: boolean; last: boolean; children: React.ReactNode; testID?: string;
+export function TimelineRow({ minimal, time, endTime, hideTag, workout = false, suggested, last, children, testID }: {
+  minimal?: boolean; time: string; endTime?: string; hideTag?: boolean; workout?: boolean; suggested?: boolean; last: boolean; children: React.ReactNode; testID?: string;
 }) {
   const phase = React.useContext(DashboardPhase);
   const { fontScale } = useWindowDimensions();
+  if (minimal) return <View testID={testID} style={styles.compactRow}>
+    <View style={{width:Math.min(84,Math.max(42,42*fontScale)),paddingTop:12}}>
+      <Text style={{...typography.caption,color:palette.textSecondary}}>{time || '—'}</Text>
+      {suggested && <Text style={styles.timeHint}>Gợi ý</Text>}
+    </View>
+    <View style={[styles.axis,{paddingTop:17}]}>
+      {!last && <View style={[styles.axisLine,{top:20,bottom:-20,width:1,backgroundColor:palette.borderStrong}]}/>}
+      <View style={{width:7,height:7,borderRadius:4,backgroundColor:palette.primary}}/>
+    </View>
+    <View style={{flex:1,marginLeft:4,borderBottomWidth:last?0:StyleSheet.hairlineWidth,borderColor:palette.border}}>{children}</View>
+  </View>;
   if (phase) return <View testID={testID} style={styles.compactRow}>
     <Text style={[styles.time, { width: Math.min(82, 44 * fontScale), marginTop: 7 }, phase === 'now' && styles.trainingText]}>{time || 'Chưa đặt giờ'}</Text>
     <View style={styles.axis}>
@@ -40,6 +54,7 @@ export function TimelineRow({ time, hideTag, workout = false, suggested, last, c
   return <View testID={testID} style={styles.row}>
     <View style={styles.rail}>
       <Text style={styles.time}>{time || 'Chưa chọn giờ'}</Text>
+      {endTime && <Text style={styles.timeHint}>{'đến ' + endTime}</Text>}
       {suggested ? <Text style={styles.timeHint}>Gợi ý</Text> : null}
     </View>
     <View style={styles.track}>
@@ -56,7 +71,8 @@ export function TimelineRow({ time, hideTag, workout = false, suggested, last, c
   </View>;
 }
 
-export function MealPlanDayTimeline({ day }: { day?: { meals: TimelineMeal[]; findings?: NutritionMealPlanFinding[] } }) {
+export function MealPlanDayTimeline({ day }: { day?: { explicitOneOffSkip?: boolean; meals: TimelineMeal[]; findings?: NutritionMealPlanFinding[] } }) {
+  if (day?.explicitOneOffSkip && !day.meals?.length) return <Text style={styles.meta}>Không lên thực đơn theo yêu cầu</Text>;
   if (!day?.meals?.length) return <Text style={styles.meta}>Chưa có thực đơn cho ngày này.</Text>;
   const rows = day.meals.map((meal, order) => {
     const value = meal.time || meal.suggestedTime || '';
@@ -73,11 +89,12 @@ export function MealPlanDayTimeline({ day }: { day?: { meals: TimelineMeal[]; fi
 }
 
 /** Shared read-only meal content for library preview and the current calendar. */
-export function MealPlanMealContent({ meal, findings = [], showTitle = true }: {
-  meal: TimelineMeal; findings?: NutritionMealPlanFinding[]; showTitle?: boolean;
+export function MealPlanMealContent({ minimal, meal, findings = [], showTitle = true }: {
+  minimal?: boolean; meal: TimelineMeal; findings?: NutritionMealPlanFinding[]; showTitle?: boolean;
 }) {
   const compact = React.useContext(DashboardPhase);
   const [expanded, setExpanded] = React.useState(false);
+  const estimate = estimatedKcal([meal]);
   const kcal = meal.totalsComplete ? meal.totals?.energyKcal : null;
   const foods = meal.items.map(item => {
     const unit = ({ GRAM: 'g', MILLILITRE: 'ml', SERVING: item.portionLabel || 'khẩu phần' } as Record<string, string>)[item.basis] ?? item.basis;
@@ -88,12 +105,23 @@ export function MealPlanMealContent({ meal, findings = [], showTitle = true }: {
   }).join(', ');
   const mealWarnings = findings.filter(f => !f.itemId && f.mealSlot === meal.mealSlot && /ALLERG|RESTRICTION/.test(`${f.category} ${f.reasonCode}`)).map(f => f.message);
   return <>
+    {minimal ? <Pressable accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>setExpanded(!expanded)}
+      style={{minHeight:52,paddingVertical:10,flexDirection:'row',gap:5,alignItems:'center'}}>
+      <View style={{flex:1,gap:3}}>
+        <Text style={styles.title}>{meal.title || slots[meal.mealSlot]?.label || 'Bữa ăn'}</Text>
+        <Text style={styles.meta} numberOfLines={expanded?undefined:2}>{expanded ? foods : meal.items.map(item=>item.catalogFoodName||item.foodName||item.foodNameQuery||'Món ăn').join(' · ')}</Text>
+        {expanded && kcal!=null && <Text style={styles.meta}>{kcal} kcal dự kiến</Text>}
+      </View>
+      <AppIcon name={expanded?'up':'down'} size={15} color={palette.textSecondary}/>
+    </Pressable> : <>
     {showTitle ? <Text style={styles.title}>{meal.title || slots[meal.mealSlot]?.label || 'Bữa ăn'}</Text> : null}
-    {compact && (meal.items.length > 1 || foods.length > 42) ?
+    <ChangeCue kind="fade" value={foods}>{compact && (meal.items.length > 1 || foods.length > 42) ?
       <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)} style={{ minHeight: 44 }}>
         <Text numberOfLines={expanded ? undefined : 2} style={styles.meta}>{foods}</Text>
         <Text style={styles.trainingText}>{kcal != null ? `${kcal} kcal · ` : ''}{expanded ? 'Thu gọn' : 'Xem thêm'}</Text>
       </Pressable> : <Text style={styles.meta}>{foods}{kcal != null ? ` · ${kcal} kcal dự kiến` : ''}</Text>}
+    </ChangeCue></> }
+    {estimate != null && <Text style={styles.meta}>AI ước tính khoảng {estimate} kcal cho bữa này</Text>}
     {[...new Set(mealWarnings)].map(message => <Text key={message} accessibilityRole="alert" style={styles.meta}>{message}</Text>)}
     {meal.items.map(item => {
       const specific = findings.filter(f => f.itemId === item.itemId && /ALLERG|RESTRICTION/.test(`${f.category} ${f.reasonCode}`)).map(f => f.message);

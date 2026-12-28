@@ -44,7 +44,7 @@ jest.mock('expo-font', () => ({ useFonts: (map: unknown) => mockUseFonts(map) })
 
 jest.mock('expo-router', () => {
   const { Text: MockText } = jest.requireActual('react-native');
-  return { Stack: () => <MockText>app-stack</MockText> };
+  return { DefaultTheme: {colors: {}}, DarkTheme: {colors: {}}, ThemeProvider: ({children}: React.PropsWithChildren) => children, Stack: () => <MockText>app-stack</MockText> };
 });
 
 jest.mock('@/features/auth/AuthContext', () => ({
@@ -228,9 +228,9 @@ describe('Legacy font assets retain Vietnamese coverage after the system-font mi
 describe('P7-012 root layout font loading', () => {
   beforeEach(() => mockUseFonts.mockReset());
 
-  function renderLayout(): renderer.ReactTestRenderer {
+  async function renderLayout(): Promise<renderer.ReactTestRenderer> {
     let tree!: renderer.ReactTestRenderer;
-    renderer.act(() => {
+    await renderer.act(async () => {
       tree = renderer.create(<RootLayout />);
     });
     return tree;
@@ -241,25 +241,25 @@ describe('P7-012 root layout font loading', () => {
   const hasAppStack = (tree: renderer.ReactTestRenderer) =>
     JSON.stringify(tree.toJSON()).includes('app-stack');
 
-  it('loads exactly the token families', () => {
+  it('loads exactly the token families', async () => {
     mockUseFonts.mockReturnValue([true, null]);
-    const tree = renderLayout();
+    const tree = await renderLayout();
     expect(Object.keys(mockUseFonts.mock.calls[0][0]).sort()).toEqual(
       Object.values(legacyFontFamily).sort(),
     );
     expect(hasAppStack(tree)).toBe(true);
   });
 
-  it('keeps the loading gate while fonts are pending', () => {
+  it('keeps the loading gate while fonts are pending', async () => {
     mockUseFonts.mockReturnValue([false, null]);
-    const tree = renderLayout();
+    const tree = await renderLayout();
     expect(hasLoadingGate(tree)).toBe(true);
     expect(hasAppStack(tree)).toBe(false);
   });
 
-  it('does not hang when font loading fails; the app continues with system text', () => {
+  it('does not hang when font loading fails; the app continues with system text', async () => {
     mockUseFonts.mockReturnValue([false, new Error('font load failed')]);
-    const tree = renderLayout();
+    const tree = await renderLayout();
     expect(hasLoadingGate(tree)).toBe(false);
     expect(hasAppStack(tree)).toBe(true);
   });

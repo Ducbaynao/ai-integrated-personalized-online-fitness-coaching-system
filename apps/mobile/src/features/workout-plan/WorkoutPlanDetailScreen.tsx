@@ -1,10 +1,12 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView, ScrollView, Text, TextInput, View, SafeAreaView } from '@/design-system/surfaces';
+
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, AccessibilityInfo, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Platform, StyleSheet, AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';

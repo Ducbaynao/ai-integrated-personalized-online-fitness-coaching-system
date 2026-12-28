@@ -1,0 +1,24 @@
+{
+  "id": 83,
+  "run": "02b79b36-487c-4979-98f2-7d263315bc19",
+  "cid": "532eaa5d-1658-4294-b2cd-b609e93e6a25",
+  "draft": "e125a8b4-2afe-447b-a4be-8e0446c64fa5",
+  "revision": 9,
+  "status": "DRAFT_READY",
+  "reason": "NONE",
+  "keptWorkout": true,
+  "ok": true,
+  "version": 1,
+  "selection": "de7493d5-a2a5-432b-8931-aa4db60f1c36",
+  "exercises": [
+    6,
+    6,
+    6,
+    6,
+    0,
+    6,
+    0
+  ],
+  "meals": 21,
+  "template": "bff3ca9b-ca42-37c3-88e5-d0c52646a80f"
+}

@@ -1,0 +1,107 @@
+{
+  "version": 15,
+  "source": "baseline15.json",
+  "cleared": true,
+  "rows": [
+    {
+      "id": "both-031",
+      "ok": true,
+      "ms": 11718,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5500,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2855,
+            "outputTokens": 232,
+            "totalTokens": 3087,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 15
+        },
+        {
+          "task": "MEALS",
+          "ms": 11718,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1461,
+            "outputTokens": 573,
+            "totalTokens": 2034,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 21
+        }
+      ],
+      "routeMs": 2781
+    },
+    {
+      "id": "meals-016",
+      "ok": true,
+      "ms": 11844,
+      "workers": [
+        {
+          "task": "MEALS",
+          "ms": 11844,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "PROPOSED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 1461,
+            "outputTokens": 598,
+            "totalTokens": 2059,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 21
+        }
+      ],
+      "routeMs": 3000
+    },
+    {
+      "id": "workout-001",
+      "ok": true,
+      "ms": 5000,
+      "workers": [
+        {
+          "task": "WORKOUT",
+          "ms": 5000,
+          "model": "gpt-4o-mini-2024-07-18",
+          "status": "GENERATED",
+          "error": null,
+          "review": null,
+          "usage": {
+            "modelCalls": 1,
+            "providerAttempts": 1,
+            "retryCount": 0,
+            "inputTokens": 2861,
+            "outputTokens": 194,
+            "totalTokens": 3055,
+            "tokensComplete": true
+          },
+          "days": 7,
+          "items": 15
+        }
+      ],
+      "routeMs": 5125
+    }
+  ]
+}

@@ -153,6 +153,8 @@ public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
             throw new AiWorkflowException(HttpStatus.UNPROCESSABLE_ENTITY, "WF_VALIDATION_FAILED",
                     "Lịch không khớp ngày nghỉ hoặc số buổi đã chọn.");
         }
+        var keepExisting = new java.util.TreeSet<String>();
+        rawDays.forEach((key,day) -> { if (PlanPatch.skipped(day)) keepExisting.add(String.valueOf(key)); });
         Map<String, PlannerDaySnapshot> domainDays = convertAndVerifyDays(rawDays, startDate, endExclusive);
         verifyValidationDigests(payload.get("validationReport"), startDate, endExclusive, rawDays);
 
@@ -165,6 +167,10 @@ public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
             var meals = nutritionHandler.verifiedCombinedDays(ctx, nutritionPayload);
             var combined = new LinkedHashMap<>(domainDays);
             for (var entry : meals.entrySet()) {
+                if (PlanPatch.skipped(entry.getValue())) {
+                    keepExisting.add(entry.getKey());
+                    continue;
+                }
                 var training = domainDays.getOrDefault(entry.getKey(), new PlannerDaySnapshot("", "", List.of(), List.of()));
                 @SuppressWarnings("unchecked")
                 var rich = new LinkedHashMap<>((Map<String,Object>) entry.getValue());
@@ -187,6 +193,7 @@ public class PlanRangeAcceptHandler implements WorkflowAcceptHandler {
         sourceMetadata.put("sourceDraftId", ctx.draftId().toString());
         sourceMetadata.put("sourceDraftRevision", ctx.revision());
         sourceMetadata.put("saveMode", saveMode);
+        if (!keepExisting.isEmpty()) sourceMetadata.put("protectedDates",List.copyOf(keepExisting));
 
         MonthlyPlannerTemplateCommandPort commandPort = plannerCommandProvider != null
                 ? plannerCommandProvider.getIfAvailable()

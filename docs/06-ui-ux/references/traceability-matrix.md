@@ -21,8 +21,8 @@ Chat owner12/12/2026 (B08/ST-19/SOCIAL/coaching): header/avatar/bubble/composer 
 | B06 automatic recurrence (local candidate) | Student từ published plan xác nhận Monday anchor, timezone và selected sessions; Trainer TR-03 chỉ đề xuất, Student quyết định. `/planned-workout-series` và Trainer scoped route có list/detail/outcome từng kỳ, stop/withdraw. V46/job chỉ tạo kỳ trong 30 ngày tới; không sinh COACH_REQUIRED hoặc Appointment. | Student/Trainer | B06 decision record, OpenAPI, ST-05/TR-03 và screen inventory |
 | Body measurement | Add measurement, history, provenance, quality | Student/Trainer | Student screens |
 | Progress | Current Goal và Lifetime tabs | Student/Trainer | Student screens |
-| Nutrition lifecycle | V39/V40 basic and strategy; V41 catalog uses Admin-selected pinned USDA Foundation revision and per-portion conversion evidence, while historical actual stays snapshotted. Student frozen target correction overlays current comparison without rewriting original target/actual; Trainer sees correction history only with current NUTRITION_GOAL VIEW. | Student/Trainer/Admin | ST-12/ST-13/ST-15, AD-16, B07 decision record and OpenAPI |
-| Nutrition AI | F06 text ESTIMATE local Mobile candidate: Generate/recovery/detail, Correct, persisted Preview with receipt replay, atomic selected-item Confirm; no automatic day completion. Photo/F07 remains separate. | Student | ST-12/ST-13, `/(app)/nutrition/food-analysis`, [Mobile handoff](../../07-development/phase-2-dev-b-f06-mobile-handoff.md) |
+| Dinh dưỡng | Dữ liệu lịch sử chỉ đọc và danh mục thực phẩm dùng để lập thực đơn | Student và Admin theo quyền | AD-16, NutritionBasicIntegrationTest |
+| Thực đơn AI | Hỏi mục tiêu và dị ứng trong hội thoại, giữ trong nháp, không tạo chỉ tiêu hay bữa ăn thực tế | Chủ bản nháp | AiNutritionMealPlanIntegrationTest, AiPlanRangeGenerateIntegrationTest |
 | AI Assistance | Recommendation detail, evidence, missing data, review | Student/Trainer | Components và actor screens |
 | M7 Attention and Coaching Review | `/(app)/attention` for Student history/timezone/ACK; `/(app)/coaching/[relationshipId]/attention` for current-period Trainer review completion and signal ACK/RESOLVE/DISMISS. The B08 local candidate adds RETURN_AFTER_100_DAYS_V1 from two actual COMPLETED workouts in the confirmed IANA timezone; missing evidence is unknown. No Admin coaching access. | Student/Trainer | `screen-inventory.md`, `navigation-architecture.md`, B08 decision record |
 | B08 Chat, in-app notice, attachment/push and timed-reminder candidate | Period-scoped Chat from B03 relationship and `/(app)/chat`; Student history survives period transition, Trainer only current period. `/(app)/notifications/push` now offers separately default-OFF in-app/push opt-in for Appointment and eligible Planned Workout reminders in the V54 local candidate. Reminder source and authority are rechecked at dispatch; push quiet hours use confirmed IANA timezone and cannot deliver at/after start. Generic inbox stays on. No email or new retention policy. | Student/Trainer | `screen-inventory.md`, `navigation-architecture.md`, B08 decision record, OpenAPI |
@@ -60,9 +60,15 @@ Library and Personal profile map to canonical Exercise Catalog, User identity, S
 | Yêu cầu | Source / màn | Implementation | Verification |
 |---|---|---|---|
 | 5 tab mới, shell chung | index.html/unified-role.js; ST-01/TR-01 | TabRouter/StudentTabPager/StudentBottomNav; `/personalize`, `/messages` | Focused real Navigator tests; browser/native NOT RUN |
-| Trang chủ, xu hướng 7 ngày và lịch chỉ đọc | Quyết định 15/12/2026, lịch từ index #home-page | StudentDailyDiaryHome, HomeMetricCards, HomeScheduleTimeline, ReadOnlyScheduleCalendar | homeSelectedDay, gymstarV310Home, homeRoleRouting. Đối chiếu bố cục React Native Web với dữ liệu mẫu. Chưa kiểm tra trên thiết bị. |
+| ST-12 · Trang chủ và tiến độ tuần | Phương án A ở vùng biểu đồ, giữ bộ chọn ngày và trục giờ Lịch ăn & tập ngày 19/12/2026 | StudentDailyDiaryHome, HomeMetricCards, HomeWeeklyProgress, HomeScheduleTimeline, PlannerEvent | homeWeeklyProgress, homeSelectedDay, gymstarV310Home, homeRoleRouting, workoutExecutionScreens |
+| B05 · Buổi đang tập | Hiệp theo giáo án, hiệp bổ sung và xác nhận kết thúc một phần ngày 19/12/2026 | WorkoutExecutionScreen, workoutPlannedSets | workoutExecutionScreens, workoutExecutionApi, homeWeeklyProgress |
+| Kho giáo án học viên và HLV | Dòng thời gian và thanh thao tác 19/12/2026 | PlannerLibrary, PlannerDaySummary, ReceivedProgramDetail, LibraryActions, MealPlanDayTimeline | plannerLibraryNavigation, plannerMealTimes, mealPlanDayTimeline |
+| Kho giáo án học viên | Chi tiết dùng chung, xem trước khi chủ động áp dụng giáo án HLV 19/12/2026 | PlannerLibraryScreen, PlannerLibrary, ReceivedProgramDetail | plannerLibraryNavigation |
+| Cá nhân hóa và Kho giáo án | Soạn ngày 19/12/2026 | PlannerDayEditor, PlannerWorkoutSessionForm, PlannerMealForm, TemplateRangePicker, MonthlyPlannerService | plannerSessions, plannerSessionForms, plannerLibraryNavigation, MonthlyPlannerIntegrationTest |
+| Học viên và HLV · Cá nhân hóa và Kho giáo án | Thêm bài tập và món ăn ngoài danh sách | ManualEntry, PlannerWorkoutSessionForm, PlannerMealForm, ExerciseCatalogContent | plannerSessionForms, plannerLibraryNavigation |
+| Đề xuất nhiều buổi | Lịch tương tác và nhận lịch phương án C | LibraryProposal, templateSlots, WorkoutScheduleBatchService | templateSlots, trainerCreateScheduleProposal, ScheduleProposalIntegrationTest |
 | Chuông và hộp thông báo | Quyết định 15/12/2026 | NotificationBell, NotificationsScreen, /notifications/me | notificationInbox, chatAttentionTimezone, ChatNotificationIntegrationTest. Kiểm tra tổng sau phân quyền, trước phân trang. |
-| Giữ quyền và luồng cũ | Session + domain contracts | Student-only diary queries, Trainer-only general F01, `/diary`, catalog/coach Stack | Guard/legacy logger/navigation/chat tests; no QA data mutation |
+| Quyền xem dữ liệu cá nhân | Session + domain contracts | Tiến độ và số đo chỉ dành cho lịch của chính chủ ở vai học viên. Gỡ các màn nhật ký, quản lý mục tiêu và ước tính bữa ăn. | gymstarV310Home, aiKnowledgeNavigation, NutritionBasicIntegrationTest |
 | Theme cuối cùng | Chủ dự án 01/12 | Existing light lock + controlled product palette | Source/tests; no dark Chatbot/QR implementation |
 | Remaining gaps and rollout | 3.10 source + actual APIs | [Ma trận 3.10](../../07-development/gymstar-v310-implementation.md) | V310-01 đã được chủ dự án duyệt; 02..06 tự triển khai/QA/CI, visual/native chưa kiểm |
 
@@ -106,3 +112,37 @@ Từ Học viên của tôi, TrainerWorkoutScheduleScreen hiển thị lịch t�
 - Tin nhắn giữ QR, lời mời kết bạn và nhóm lịch sử. Đã gỡ quyền tạo nhóm. Xem [đối chiếu 11 ca hồi quy](../../07-development/gymstar-20261216.md) cho các thay đổi hợp đồng. Chỉ người chủ động chặn mới thấy Bỏ chặn trong Chi tiết cuộc trò chuyện riêng. Mục Tất cả cho mở chi tiết của người mình đã chặn ngay cả khi còn trang chưa tải. Khi tải được cuộc trò chuyện thật, chỉ hiển thị một dòng. Lượt chặn cũ không tự cấp quyền đọc lịch sử. Học viên và HLV xử lý lời mời huấn luyện từ Trang chủ → Thông báo → Xem yêu cầu huấn luyện. Không có hàng Quản lý huấn luyện trong hộp thư.
 - Xóa bạn ẩn hội thoại riêng ở cả hai phía cho tới khi kết bạn lại. Chặn giữ lịch sử giữa bạn bè và khóa gửi. Quyền đọc tệp và khôi phục tình bạn theo [hợp đồng SOCIAL](../../05-api/coaching-qr-contract.md#social-direct-chat).
 - Kiểm tra bằng Jest và PostgreSQL tách biệt với nghiệm thu trên Web và Expo Go. Chưa xác nhận trực quan hoặc gửi nhận trên máy thật.
+
+
+### Cá nhân hóa · 17/12/2026
+
+| Hành vi | Thành phần trong apps/mobile/src | Kiểm thử |
+| --- | --- | --- |
+| Áp dụng lại giáo án cùng ngày bắt đầu, không trùng buổi hoặc bản sao khi thử lại | PlannerLibrary, ReceivedProgramDetail | plannerLibraryNavigation, ScheduleProposalIntegrationTest |
+| Gỡ lượt áp dụng cũ xuyên tháng, giữ lịch tự soạn ngoài khoảng mới | MonthlyPlannerService, JdbcWorkoutScheduleCalendarReadAdapter, ReceivedProgramDetail | MonthlyPlannerIntegrationTest, ScheduleProposalIntegrationTest |
+| Ghi đè cả ngày nghỉ, bữa ăn và buổi đã tập trong khoảng áp dụng | PlannerLibrary, ReceivedProgramDetail, MonthlyPlannerService, PersonalScheduleReplacementService | plannerLibraryNavigation, MonthlyPlannerIntegrationTest, ScheduleProposalIntegrationTest |
+| Áp dụng chỉ chọn ngày, chạm ngày mở ngay lịch ăn và tập | PlannerSession, PersonalizationTabScreen, PlannerDayEditor, HomeScheduleTimeline | plannerSessionApply, plannerLibraryNavigation |
+| Ngày được chọn, tuần giao tháng, một chấm có lịch, sửa lịch cá nhân cùng ngày đã tập | PlannerSession, plannerDates, ReadOnlyScheduleCalendar | plannerCalendarSurface, plannerSessionApply, personalPlannerCalendar |
+| Dải avatar, tìm kiếm và đổi chủ lịch khi phản hồi chậm | PlannerOwners, plannerRoster, PersonalizationTabScreen | plannerLibraryNavigation |
+| Vuốt dải avatar, tìm trùng tên và khóa thao tác | PlannerOwners, PlannerUi, plannerRoster | plannerCalendarSurface, plannerLibraryNavigation |
+| Nhiều đề xuất cùng ngày, phạm vi người nhận, thử lại khi thiếu nguồn | PlannerProposals, PersonalizationTabScreen | gymstarPlannerProposals, plannerLibraryNavigation |
+| Chọn nhiều, thêm từ chi tiết, nhập tay và giữ nháp | ExercisePicker, StudentLibraryScreen, ExerciseDetailScreen, PlannerDayEditor, PlannerActivityRow | ExercisePicker, plannerCalendarSurface, plannerLibraryNavigation |
+| Lưu ngày, đổi ngày, kéo thả, lưu kho và áp dụng | PlannerMove, PersonalPlannerCalendar, SavePlannerTemplateButton, PlannerLibrary | personalPlannerCalendar, savePlannerTemplateButton, gymstarPlannerData, plannerSessionApply |
+| Đề xuất theo vai trò, quyền, nhiều trang và lịch bị thay thế | PlannerProposals, LibraryProposal | gymstarPlannerProposals, trainerCreateScheduleProposal |
+
+API gửi trả dữ liệu từng học viên. Danh bạ hiện tải theo trang 20 người, kiểm tra quyền theo lô ở server. Nhóm ba chỉ còn dùng khi phản hồi cũ thiếu trường. Hộp đề xuất đã gửi mở thêm từng nhóm ba học viên, giới hạn ba luồng đọc đồng thời. Mỗi nguồn đọc đủ trang trước khi đưa vào tổng. Có nút tải thêm hoặc thử lại khi thiếu dữ liệu. Không thay đổi schema hay quyền. Lịch Cá nhân hóa đọc lịch sử của chủ lịch theo khoảng ngày địa phương, phân trang theo thời gian bắt đầu giảm dần. Trước khi ghi, ứng dụng kiểm tra lại các ngày liên quan và phiên bản từng tháng. Hàng tuần dùng ngày đầy đủ cho cả bảy ô. Nháp đã hoàn tác hết không khóa ngày. Kiểm thử Web và Jest tách biệt với nghiệm thu cảm ứng, bàn phím và trình đọc màn hình trên thiết bị thật.
+
+## GymStar · QR hai chiều · 18/12/2026
+
+| Ca | Giao diện và nguồn | Kiểm tra |
+| --- | --- | --- |
+| Q01–Q09 | SocialQr, InvitationCard, SocialChatService, CoachingQrService, CoachingLifecycleService | ownerMessenger, CoachingQrIntegrationTest, CoachingLifecycleIntegrationTest |
+| N01–N04 | ChatBanner, ChatUpdatesSocket, StudentBottomNav, chuông và push | chatBanner, chatUpdatesWave5, notificationInbox, ChatNotificationIntegrationTest |
+| Học viên nhận đề xuất lịch tập | ChatBanner, chuông, PersonalizationTabScreen, PlannerProposals, StudentScheduleProposalDetailScreen, ProposalCalendar, ProposalSessions, ProposalAcceptanceSheet, PlannerLibraryScreen, PlannerLibrary, ConfirmationSheet | ScheduleProposalIntegrationTest, workoutScheduleProposalApi, scheduleNoticeLive, chatBanner, notificationInbox, gymstarPlannerProposals, workoutScheduleProposalScreens, proposalAcceptance, proposalCalendarModel, plannerLibraryNavigation |
+| HLV gửi, chỉnh sửa, thay thế và rút lịch | LibraryProposal, ProposalCalendar, ProposalSessionSheet, ProposalStartPicker, TrainerScheduleProposalDetailScreen, ProposalSessions, proposalSource | trainerCreateScheduleProposal, trainerScheduleProposalScreens, templateSlots, proposalTime, proposalCalendarModel, proposalSessionDisplay |
+| Học viên xem buổi theo ngày, xác nhận và mở tuần đầu | ProposalSummary, proposalSessionDisplay, PlannerProposals, PersonalPlannerCalendar | proposalSessionDisplay, workoutScheduleProposalScreens, proposalAcceptance, gymstarPlannerProposals, personalPlannerCalendar |
+| M01–M03 | MessengerScreen, ContactCard, PeriodConversation, chatParticipants | ownerMessenger, chatScreens, ChatContentIntegrationTest |
+| ChatGiHiHi · hỏi đáp và lịch sử | StudentChatbotTabScreen, ChatAnswer, ChatMessageActions, ChoiceControls, aiAgentApi | chatbotWave6, aiAgentConversation, equipmentChoices, limitationsChoices, AiTurnStreamTest, AiAgentConversationAndToolGatewayIntegrationTest |
+| P01–P04 · HLV tạo đề xuất và xem các bản chờ phản hồi riêng | PersonalizationTabScreen, plannerRoster, PlannerOwners, TrainerProposalButton, PlannerProposals | plannerCalendarSurface, plannerLibraryNavigation, gymstarPlannerProposals, scheduleNoticeLive, CoachingSharingIntegrationTest |
+
+[Hợp đồng, hạn chế và kiểm tra trên thiết bị](../../07-development/gymstar-qr-connections.md).

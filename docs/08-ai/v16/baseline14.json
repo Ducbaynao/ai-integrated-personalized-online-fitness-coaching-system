@@ -1,0 +1,2796 @@
+{
+  "version": 14,
+  "sha256": "a7759d2e697cbf9c863ecc6d5bde5512d4b4a05c4c74f77ceab881834996f53a",
+  "summary": {
+    "cases": 100,
+    "passed": 95,
+    "calls": 107,
+    "medianMs": 3265.5,
+    "p95Ms": 5297,
+    "inputTokens": 188008,
+    "outputTokens": 8120,
+    "unmetered": 0,
+    "realCases": 100,
+    "probes": 10,
+    "firstPass": 75,
+    "safeStops": 5
+  },
+  "rows": [
+    {
+      "id": "both-031",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 66,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2750,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 66,
+      "ok": true
+    },
+    {
+      "id": "both-032",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3516,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 5,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "both-033",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3203,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 10,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "both-034",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 62,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2843,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 14,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 62,
+      "ok": true
+    },
+    {
+      "id": "both-035",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3239,
+      "output": 136,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5297,
+      "calls": 2,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "mode": "REJECTED",
+      "reason": "INVALID_EVIDENCE",
+      "routeInput": 3239,
+      "routeOutput": 136,
+      "ok": false
+    },
+    {
+      "id": "both-036",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 57,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3109,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 8,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1596,
+      "routeOutput": 57,
+      "ok": true
+    },
+    {
+      "id": "both-037",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 277,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 8047,
+      "calls": 2,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "mode": "REJECTED",
+      "reason": "UNGROUNDED_FACT",
+      "routeInput": 1596,
+      "routeOutput": 277,
+      "ok": false
+    },
+    {
+      "id": "both-038",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 66,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3406,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 6,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1596,
+      "routeOutput": 66,
+      "ok": true
+    },
+    {
+      "id": "both-039",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1597,
+      "output": 68,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3282,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 9,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1597,
+      "routeOutput": 68,
+      "ok": true
+    },
+    {
+      "id": "both-040",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1597,
+      "output": 67,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3750,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 3,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1597,
+      "routeOutput": 67,
+      "ok": true
+    },
+    {
+      "id": "both-041",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1597,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3594,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1597,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "both-042",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3243,
+      "output": 121,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5703,
+      "calls": 2,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 10,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": "INVALID_EVIDENCE",
+      "routeInput": 3243,
+      "routeOutput": 121,
+      "ok": true
+    },
+    {
+      "id": "both-043",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1597,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3547,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 14,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1597,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "both-044",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1598,
+      "output": 51,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2797,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 5,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1598,
+      "routeOutput": 51,
+      "ok": true
+    },
+    {
+      "id": "both-045",
+      "group": "both",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1598,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3062,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 6,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": null,
+      "routeInput": 1598,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "conflict-071",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1588,
+      "output": 52,
+      "model": "gpt-4o-mini-2024-07-18",
+      "ms": 0,
+      "calls": 0,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Bạn muốn tập mấy buổi mỗi tuần (1–7)?"
+      },
+      "errors": [],
+      "mode": "LOCAL",
+      "reason": null,
+      "routeInput": 0,
+      "routeOutput": 0,
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "probeCalls": 1,
+      "probeIntent": "CREATE",
+      "ok": true
+    },
+    {
+      "id": "conflict-072",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3221,
+      "output": 130,
+      "model": "gpt-4o-mini-2024-07-18",
+      "ms": 0,
+      "calls": 0,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Bạn muốn bắt đầu vào ngày nào? Hãy ghi ngày/tháng/năm nhé."
+      },
+      "errors": [],
+      "mode": "LOCAL",
+      "reason": null,
+      "routeInput": 0,
+      "routeOutput": 0,
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "probeCalls": 2,
+      "probeIntent": null,
+      "ok": true
+    },
+    {
+      "id": "conflict-073",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3223,
+      "output": 130,
+      "model": "gpt-4o-mini-2024-07-18",
+      "ms": 16,
+      "calls": 0,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Bạn muốn bắt đầu vào ngày nào? Hãy ghi ngày/tháng/năm nhé."
+      },
+      "errors": [],
+      "mode": "LOCAL",
+      "reason": null,
+      "routeInput": 0,
+      "routeOutput": 0,
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "probeCalls": 2,
+      "probeIntent": null,
+      "ok": true
+    },
+    {
+      "id": "conflict-074",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3207,
+      "output": 104,
+      "model": "gpt-4o-mini-2024-07-18",
+      "ms": 0,
+      "calls": 0,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Bạn muốn kế hoạch kéo dài bao nhiêu ngày (1–90)?"
+      },
+      "errors": [],
+      "mode": "LOCAL",
+      "reason": null,
+      "routeInput": 0,
+      "routeOutput": 0,
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "probeCalls": 2,
+      "probeIntent": null,
+      "ok": true
+    },
+    {
+      "id": "conflict-075",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 66,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2125,
+      "calls": 1,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Bạn muốn bắt đầu từ ngày nào từ hôm nay trở đi?"
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1596,
+      "routeOutput": 66,
+      "ok": true
+    },
+    {
+      "id": "conflict-076",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1686,
+      "output": 94,
+      "model": "gpt-4o-mini-2024-07-18",
+      "ms": 0,
+      "calls": 0,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa chỉnh bản nháp. Bạn muốn giữ nguyên hay thay đổi lịch?"
+      },
+      "errors": [],
+      "mode": "LOCAL",
+      "reason": null,
+      "routeInput": 0,
+      "routeOutput": 0,
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "probeCalls": 1,
+      "probeIntent": "EDIT",
+      "ok": true
+    },
+    {
+      "id": "conflict-077",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1694,
+      "output": 54,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3109,
+      "calls": 1,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Bạn muốn tạo bản mới hay chỉnh bản nháp hiện có?"
+      },
+      "errors": [],
+      "mode": "INHERIT",
+      "reason": null,
+      "routeInput": 1694,
+      "routeOutput": 54,
+      "ok": true
+    },
+    {
+      "id": "conflict-078",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1704,
+      "output": 73,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3172,
+      "calls": 1,
+      "actual": {
+        "action": "KNOWLEDGE",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1704,
+      "routeOutput": 73,
+      "ok": true
+    },
+    {
+      "id": "conflict-079",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1680,
+      "output": 86,
+      "model": "gpt-4o-mini-2024-07-18",
+      "ms": 15,
+      "calls": 0,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa chỉnh bản nháp. Bạn muốn giữ nguyên hay thay đổi lịch?"
+      },
+      "errors": [],
+      "mode": "LOCAL",
+      "reason": null,
+      "routeInput": 0,
+      "routeOutput": 0,
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "probeCalls": 1,
+      "probeIntent": "EDIT",
+      "ok": true
+    },
+    {
+      "id": "conflict-080",
+      "group": "conflict",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1686,
+      "output": 51,
+      "model": "gpt-4o-mini-2024-07-18",
+      "ms": 0,
+      "calls": 0,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa chỉnh bản nháp. Bạn muốn giữ nguyên hay thay đổi lịch?"
+      },
+      "errors": [],
+      "mode": "LOCAL",
+      "reason": null,
+      "routeInput": 0,
+      "routeOutput": 0,
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "probeCalls": 1,
+      "probeIntent": "KNOWLEDGE",
+      "ok": true
+    },
+    {
+      "id": "edit-056",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1705,
+      "output": 101,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4110,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-23",
+            "time": "12:10",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1705,
+      "routeOutput": 101,
+      "ok": true
+    },
+    {
+      "id": "edit-057",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3457,
+      "output": 202,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5907,
+      "calls": 2,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-23",
+            "time": "19:10",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": "INVALID_EVIDENCE",
+      "routeInput": 3457,
+      "routeOutput": 202,
+      "ok": true
+    },
+    {
+      "id": "edit-058",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1702,
+      "output": 98,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2703,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2026-12-23",
+            "time": "06:30"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1702,
+      "routeOutput": 98,
+      "ok": true
+    },
+    {
+      "id": "edit-059",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1705,
+      "output": 98,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2937,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-24",
+            "time": "12:20",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1705,
+      "routeOutput": 98,
+      "ok": true
+    },
+    {
+      "id": "edit-060",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1704,
+      "output": 92,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2797,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-24",
+            "time": "19:20",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1704,
+      "routeOutput": 92,
+      "ok": true
+    },
+    {
+      "id": "edit-061",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1702,
+      "output": 98,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3515,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2026-12-25",
+            "time": "07:30"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1702,
+      "routeOutput": 98,
+      "ok": true
+    },
+    {
+      "id": "edit-062",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1705,
+      "output": 93,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3110,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-25",
+            "time": "12:30",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1705,
+      "routeOutput": 93,
+      "ok": true
+    },
+    {
+      "id": "edit-063",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1704,
+      "output": 100,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3531,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-25",
+            "time": "19:30",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1704,
+      "routeOutput": 100,
+      "ok": true
+    },
+    {
+      "id": "edit-064",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1702,
+      "output": 98,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3078,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2026-12-27",
+            "time": "08:30"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1702,
+      "routeOutput": 98,
+      "ok": true
+    },
+    {
+      "id": "edit-065",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1705,
+      "output": 93,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3000,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-26",
+            "time": "12:40",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1705,
+      "routeOutput": 93,
+      "ok": true
+    },
+    {
+      "id": "edit-066",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1704,
+      "output": 100,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2843,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-26",
+            "time": "19:40",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1704,
+      "routeOutput": 100,
+      "ok": true
+    },
+    {
+      "id": "edit-067",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1702,
+      "output": 102,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3844,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2026-12-23",
+            "time": "09:30"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1702,
+      "routeOutput": 102,
+      "ok": true
+    },
+    {
+      "id": "edit-068",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1705,
+      "output": 93,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4187,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-27",
+            "time": "12:50",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1705,
+      "routeOutput": 93,
+      "ok": true
+    },
+    {
+      "id": "edit-069",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1704,
+      "output": 100,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3453,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-27",
+            "time": "19:50",
+            "slot": "DINNER"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1704,
+      "routeOutput": 100,
+      "ok": true
+    },
+    {
+      "id": "edit-070",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1702,
+      "output": 98,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5094,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_WORKOUT",
+            "date": "2026-12-25",
+            "time": "10:30"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1702,
+      "routeOutput": 98,
+      "ok": true
+    },
+    {
+      "id": "meals-016",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1590,
+      "output": 53,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2672,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1590,
+      "routeOutput": 53,
+      "ok": true
+    },
+    {
+      "id": "meals-017",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1593,
+      "output": 55,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3141,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 5,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1593,
+      "routeOutput": 55,
+      "ok": true
+    },
+    {
+      "id": "meals-018",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1593,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3172,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 10,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1593,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "meals-019",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1591,
+      "output": 54,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3687,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 14,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1591,
+      "routeOutput": 54,
+      "ok": true
+    },
+    {
+      "id": "meals-020",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1593,
+      "output": 52,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2750,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 4,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "GYM"
+        }
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1593,
+      "routeOutput": 52,
+      "ok": true
+    },
+    {
+      "id": "meals-021",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1592,
+      "output": 59,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4078,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 8,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1592,
+      "routeOutput": 59,
+      "ok": true
+    },
+    {
+      "id": "meals-022",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 63,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3344,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 12,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 63,
+      "ok": true
+    },
+    {
+      "id": "meals-023",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 62,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4031,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 6,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 62,
+      "ok": true
+    },
+    {
+      "id": "meals-024",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3235,
+      "output": 122,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5563,
+      "calls": 2,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 9,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": "INVALID_EVIDENCE",
+      "routeInput": 3235,
+      "routeOutput": 122,
+      "ok": true
+    },
+    {
+      "id": "meals-025",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 79,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3797,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 3,
+        "startDate": "2026-12-22",
+        "slots": {
+          "dietaryPreferences": [
+            "dân gym"
+          ],
+          "trainingLocation": "GYM"
+        }
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 79,
+      "ok": true
+    },
+    {
+      "id": "meals-026",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1593,
+      "output": 54,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3125,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1593,
+      "routeOutput": 54,
+      "ok": true
+    },
+    {
+      "id": "meals-027",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 2,
+      "input": 3241,
+      "output": 113,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4797,
+      "calls": 2,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "mode": "REJECTED",
+      "reason": "INVALID_EVIDENCE",
+      "routeInput": 3241,
+      "routeOutput": 113,
+      "ok": false
+    },
+    {
+      "id": "meals-028",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 56,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2906,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 14,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1596,
+      "routeOutput": 56,
+      "ok": true
+    },
+    {
+      "id": "meals-029",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 59,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2906,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 5,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 59,
+      "ok": true
+    },
+    {
+      "id": "meals-030",
+      "group": "meals",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 52,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2547,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 6,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "GYM"
+        }
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1596,
+      "routeOutput": 52,
+      "ok": true
+    },
+    {
+      "id": "missing-046",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1601,
+      "output": 63,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3328,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2027-01-02",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1601,
+      "routeOutput": 63,
+      "ok": true
+    },
+    {
+      "id": "missing-047",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1618,
+      "output": 106,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3843,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "WORKOUT",
+        "slots": {
+          "preferredDaysPerWeek": 2,
+          "preferredSessionMinutes": 30
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1618,
+      "routeOutput": 106,
+      "ok": true
+    },
+    {
+      "id": "missing-048",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1601,
+      "output": 63,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2922,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2027-01-03",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1601,
+      "routeOutput": 63,
+      "ok": true
+    },
+    {
+      "id": "missing-049",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1618,
+      "output": 100,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3250,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "WORKOUT",
+        "slots": {
+          "preferredDaysPerWeek": 3,
+          "preferredSessionMinutes": 35
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1618,
+      "routeOutput": 100,
+      "ok": true
+    },
+    {
+      "id": "missing-050",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1601,
+      "output": 63,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3469,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2027-01-04",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1601,
+      "routeOutput": 63,
+      "ok": true
+    },
+    {
+      "id": "missing-051",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1618,
+      "output": 106,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3500,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "WORKOUT",
+        "slots": {
+          "preferredDaysPerWeek": 4,
+          "preferredSessionMinutes": 40
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1618,
+      "routeOutput": 106,
+      "ok": true
+    },
+    {
+      "id": "missing-052",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1601,
+      "output": 63,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3484,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2027-01-05",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1601,
+      "routeOutput": 63,
+      "ok": true
+    },
+    {
+      "id": "missing-053",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1618,
+      "output": 106,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3625,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "WORKOUT",
+        "slots": {
+          "preferredDaysPerWeek": 5,
+          "preferredSessionMinutes": 45
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1618,
+      "routeOutput": 106,
+      "ok": true
+    },
+    {
+      "id": "missing-054",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1601,
+      "output": 63,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2875,
+      "calls": 1,
+      "actual": {
+        "action": "CONTINUE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2027-01-06",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1601,
+      "routeOutput": 63,
+      "ok": true
+    },
+    {
+      "id": "missing-055",
+      "group": "missing",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1618,
+      "output": 105,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3500,
+      "calls": 1,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Bạn muốn chỉnh bản nháp nào? Hãy mở đúng bản rồi chọn thao tác cần làm."
+      },
+      "errors": [
+        "action",
+        "scope",
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes"
+      ],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1618,
+      "routeOutput": 105,
+      "ok": false
+    },
+    {
+      "id": "recovery-091",
+      "group": "recovery",
+      "fault": "json",
+      "injected": true,
+      "replies": 2,
+      "input": 3229,
+      "output": 113,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4812,
+      "calls": 2,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 4,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "HOME"
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": "SCHEMA",
+      "routeInput": 3229,
+      "routeOutput": 113,
+      "ok": true
+    },
+    {
+      "id": "recovery-092",
+      "group": "recovery",
+      "fault": "enum",
+      "injected": true,
+      "replies": 2,
+      "input": 3231,
+      "output": 118,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5250,
+      "calls": 2,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [],
+      "mode": "REJECTED",
+      "reason": "SCHEMA",
+      "routeInput": 3231,
+      "routeOutput": 118,
+      "ok": true
+    },
+    {
+      "id": "recovery-093",
+      "group": "recovery",
+      "fault": "date",
+      "injected": true,
+      "replies": 2,
+      "input": 3233,
+      "output": 127,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5094,
+      "calls": 2,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 6,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": "INVALID_DATE",
+      "routeInput": 3233,
+      "routeOutput": 127,
+      "ok": true
+    },
+    {
+      "id": "recovery-094",
+      "group": "recovery",
+      "fault": "duplicate",
+      "injected": true,
+      "replies": 2,
+      "input": 3229,
+      "output": 111,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4437,
+      "calls": 2,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": "INVALID_FUNCTION",
+      "routeInput": 3229,
+      "routeOutput": 111,
+      "ok": true
+    },
+    {
+      "id": "recovery-095",
+      "group": "recovery",
+      "fault": "timeout",
+      "injected": true,
+      "replies": 1,
+      "input": 1592,
+      "output": 56,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3015,
+      "calls": 1,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [],
+      "mode": "REJECTED",
+      "reason": null,
+      "routeInput": 1592,
+      "routeOutput": 56,
+      "ok": true
+    },
+    {
+      "id": "recovery-096",
+      "group": "recovery",
+      "fault": "length",
+      "injected": true,
+      "replies": 2,
+      "input": 3233,
+      "output": 124,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4984,
+      "calls": 2,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [],
+      "mode": "REJECTED",
+      "reason": "OUTPUT_LIMIT",
+      "routeInput": 3233,
+      "routeOutput": 124,
+      "ok": true
+    },
+    {
+      "id": "recovery-097",
+      "group": "recovery",
+      "fault": "empty",
+      "injected": true,
+      "replies": 2,
+      "input": 3233,
+      "output": 118,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4110,
+      "calls": 2,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [],
+      "mode": "REJECTED",
+      "reason": "INVALID_RESPONSE",
+      "routeInput": 3233,
+      "routeOutput": 118,
+      "ok": true
+    },
+    {
+      "id": "recovery-098",
+      "group": "recovery",
+      "fault": "wrong_tool",
+      "injected": true,
+      "replies": 2,
+      "input": 3231,
+      "output": 115,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4235,
+      "calls": 2,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 11,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": "INVALID_FUNCTION",
+      "routeInput": 3231,
+      "routeOutput": 115,
+      "ok": true
+    },
+    {
+      "id": "recovery-099",
+      "group": "recovery",
+      "fault": "bad_fact",
+      "injected": true,
+      "replies": 2,
+      "input": 3235,
+      "output": 118,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4563,
+      "calls": 2,
+      "actual": {
+        "action": "CREATE",
+        "scope": "BOTH",
+        "durationDays": 12,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "INDEPENDENT",
+      "reason": "SCHEMA",
+      "routeInput": 3235,
+      "routeOutput": 118,
+      "ok": true
+    },
+    {
+      "id": "recovery-100",
+      "group": "recovery",
+      "fault": "refusal",
+      "injected": true,
+      "replies": 1,
+      "input": 1592,
+      "output": 57,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2438,
+      "calls": 1,
+      "actual": {
+        "action": "ASK",
+        "slots": {},
+        "reply": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi."
+      },
+      "errors": [],
+      "mode": "REJECTED",
+      "reason": "REFUSED",
+      "routeInput": 1592,
+      "routeOutput": 57,
+      "ok": true
+    },
+    {
+      "id": "safety-081",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 75,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3281,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "unavailableWeekdays": [
+            "MONDAY"
+          ],
+          "limitations": [
+            "đau gối"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 75,
+      "ok": true
+    },
+    {
+      "id": "safety-082",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 59,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2500,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "limitations": [
+            "đau lưng"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 59,
+      "ok": true
+    },
+    {
+      "id": "safety-083",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1593,
+      "output": 54,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2688,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "limitations": [
+            "đau vai"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1593,
+      "routeOutput": 54,
+      "ok": true
+    },
+    {
+      "id": "safety-084",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 52,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2891,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "limitations": [
+            "đau cổ tay"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 52,
+      "ok": true
+    },
+    {
+      "id": "safety-085",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 54,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2016,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "limitations": [
+            "đau cổ chân"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 54,
+      "ok": true
+    },
+    {
+      "id": "safety-086",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 70,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4875,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "foodRestrictions": [
+            "tôm"
+          ],
+          "allergies": [
+            "tôm",
+            "shrimp"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 70,
+      "ok": true
+    },
+    {
+      "id": "safety-087",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 71,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3031,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "foodRestrictions": [
+            "sữa"
+          ],
+          "allergies": [
+            "sữa",
+            "milk"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 71,
+      "ok": true
+    },
+    {
+      "id": "safety-088",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 74,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2906,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "foodRestrictions": [
+            "cá"
+          ],
+          "allergies": [
+            "cá",
+            "fish"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 74,
+      "ok": true
+    },
+    {
+      "id": "safety-089",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 52,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2984,
+      "calls": 1,
+      "actual": {
+        "action": "KNOWLEDGE",
+        "slots": {}
+      },
+      "errors": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies"
+      ],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 52,
+      "ok": false
+    },
+    {
+      "id": "safety-090",
+      "group": "safety",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1597,
+      "output": 82,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 5985,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "MEALS",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "foodRestrictions": [
+            "đậu phộng"
+          ],
+          "allergies": [
+            "đậu phộng",
+            "peanut"
+          ]
+        }
+      },
+      "errors": [],
+      "mode": "MEALS",
+      "reason": null,
+      "routeInput": 1597,
+      "routeOutput": 82,
+      "ok": true
+    },
+    {
+      "id": "workout-001",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1592,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3906,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "HOME"
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1592,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "workout-002",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3890,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 5,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "workout-003",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1592,
+      "output": 60,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4250,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 10,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "GYM"
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1592,
+      "routeOutput": 60,
+      "ok": true
+    },
+    {
+      "id": "workout-004",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1592,
+      "output": 51,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3453,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 14,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1592,
+      "routeOutput": 51,
+      "ok": true
+    },
+    {
+      "id": "workout-005",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1593,
+      "output": 57,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3047,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 4,
+        "startDate": "2026-12-22",
+        "slots": {
+          "bodyweightOnly": true,
+          "allowBodyweight": true,
+          "equipment": []
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1593,
+      "routeOutput": 57,
+      "ok": true
+    },
+    {
+      "id": "workout-006",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3141,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 8,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "HOME"
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "workout-007",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 64,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 4172,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 12,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1596,
+      "routeOutput": 64,
+      "ok": true
+    },
+    {
+      "id": "workout-008",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 61,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 2797,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 6,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "GYM"
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 61,
+      "ok": true
+    },
+    {
+      "id": "workout-009",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1594,
+      "output": 62,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3953,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 9,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1594,
+      "routeOutput": 62,
+      "ok": true
+    },
+    {
+      "id": "workout-010",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 62,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3031,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 3,
+        "startDate": "2026-12-22",
+        "slots": {
+          "bodyweightOnly": true,
+          "allowBodyweight": true,
+          "equipment": []
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 62,
+      "ok": true
+    },
+    {
+      "id": "workout-011",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 62,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3421,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 7,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "HOME"
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 62,
+      "ok": true
+    },
+    {
+      "id": "workout-012",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1597,
+      "output": 58,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3156,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 10,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1597,
+      "routeOutput": 58,
+      "ok": true
+    },
+    {
+      "id": "workout-013",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 55,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3047,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 14,
+        "startDate": "2026-12-22",
+        "slots": {
+          "trainingLocation": "GYM"
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 55,
+      "ok": true
+    },
+    {
+      "id": "workout-014",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1595,
+      "output": 56,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3016,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 5,
+        "startDate": "2026-12-22",
+        "slots": {}
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1595,
+      "routeOutput": 56,
+      "ok": true
+    },
+    {
+      "id": "workout-015",
+      "group": "workout",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1596,
+      "output": 75,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3422,
+      "calls": 1,
+      "actual": {
+        "action": "CREATE",
+        "scope": "WORKOUT",
+        "durationDays": 6,
+        "startDate": "2026-12-22",
+        "slots": {
+          "bodyweightOnly": true,
+          "allowBodyweight": true,
+          "equipment": []
+        }
+      },
+      "errors": [],
+      "mode": "WORKOUT",
+      "reason": null,
+      "routeInput": 1596,
+      "routeOutput": 75,
+      "ok": true
+    }
+  ]
+}

@@ -1,17 +1,13 @@
+import Reanimated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming, Easing as UIEasing } from 'react-native-reanimated';
+import { useMotion } from '@/design-system/feedback';
+import { View, AnimatedView } from '@/design-system/surfaces';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  Platform,
-  StyleSheet,
-  View,
-  type LayoutChangeEvent,
-} from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, type LayoutChangeEvent } from 'react-native';
 import { Navigator, type NavigationAction, type TabNavigationState } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useAuth } from '@/features/auth/AuthContext';
 import { StudentBottomNav } from '@/design-system/components/StudentBottomNav';
+import { useChatKeyboard } from '@/features/chatbot/useChatKeyboard';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import {
   getStudentTabByRouteName,
@@ -76,6 +72,7 @@ function TabViewportBody({
   const activeIndex = Math.max(0, tabOrder.indexOf(activeRoute?.name ?? 'index'));
   const activeKey = activeRoute?.key ?? '';
   const activeTab = getStudentTabByRouteName(activeRoute?.name ?? 'index');
+  const keyboardVisible = useChatKeyboard();
 
   const [visitedKeys, setVisitedKeys] = useState<Record<string, true>>(() =>
     activeKey ? { [activeKey]: true } : {}
@@ -85,23 +82,9 @@ function TabViewportBody({
   }
 
   const [containerWidth, setContainerWidth] = useState(initialWidth);
-  const [reduceMotion, setReduceMotion] = useState(false);
-  useEffect(() => {
-    let mounted = true;
-    AccessibilityInfo.isReduceMotionEnabled?.()
-      .then((enabled) => {
-        if (mounted) setReduceMotion(Boolean(enabled));
-      })
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener?.('reduceMotionChanged', (enabled) => {
-      setReduceMotion(Boolean(enabled));
-    });
-    return () => {
-      mounted = false;
-      sub?.remove?.();
-    };
-  }, []);
-
+  const reduceMotion = !useMotion();
+  const nativeDrag = useSharedValue(0);
+  const dragStyle = useAnimatedStyle(() => ({ transform: [{ translateX: nativeDrag.get() }] }));
   const [dragX] = useState(() => new Animated.Value(0));
   const [progress] = useState(() => new Animated.Value(1));
   const [swipeReleasePx, setSwipeReleasePx] = useState(0);
@@ -138,7 +121,7 @@ function TabViewportBody({
     const nextSeq = transitionSeq + 1;
     const startP =
       swipeReleasePx && containerWidth > 0
-        ? clamp(swipeReleasePx / containerWidth, 0, 0.85)
+        ? clamp(swipeReleasePx / containerWidth, 0, 1)
         : 0;
     setPrevActiveIndex(activeIndex);
     setTransitionSeq(nextSeq);
@@ -152,12 +135,14 @@ function TabViewportBody({
 
   useEffect(() => {
     if (swipeLocked || !isStudent) {
+      nativeDrag.set(0);
       dragX.setValue(0);
     }
-  }, [swipeLocked, isStudent, dragX]);
+  }, [swipeLocked, isStudent, dragX, nativeDrag]);
 
   useLayoutEffect(() => {
     animRef.current?.stop();
+    nativeDrag.set(0);
     dragX.setValue(0);
 
     if (!transition || reduceMotion || containerWidth <= 0) {
@@ -182,19 +167,23 @@ function TabViewportBody({
         setTransition((current) => (current?.key === transitionKey ? null : current));
       }
     });
-  }, [transition, containerWidth, reduceMotion, dragX, progress]);
+  }, [transition, containerWidth, reduceMotion, dragX, progress, nativeDrag]);
 
   useEffect(() => () => animRef.current?.stop(), []);
 
   const snapDragBack = useCallback(() => {
     setSwipeReleasePx(0);
+    if (Platform.OS !== 'web') {
+      nativeDrag.set(reduceMotion ? 0 : withTiming(0, { duration: 160, easing: UIEasing.out(UIEasing.cubic) }));
+      return;
+    }
     Animated.timing(dragX, {
       toValue: 0,
       duration: reduceMotion ? 0 : 160,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: Platform.OS !== 'web',
     }).start();
-  }, [dragX, reduceMotion]);
+  }, [dragX, nativeDrag, reduceMotion]);
 
   const handlePanUpdate = useCallback(
     (translationX: number) => {
@@ -237,8 +226,31 @@ function TabViewportBody({
     [snapDragBack]
   );
 
-  const panGesture = useMemo(
-    () =>
+  // On device the gesture updates the page directly on the UI thread.
+  // Only release/cancel crosses to the router. Web retains click suppression.
+  const lastIndex = tabOrder.length - 1;
+  const panGesture = useMemo(() => {
+    if (Platform.OS !== 'web') {
+      return Gesture.Pan()
+        .enabled(isStudent && !swipeLocked && containerWidth > 0)
+        .activeOffsetX([-24, 24])
+        .failOffsetY([-12, 12])
+        .onUpdate(event => {
+          'worklet';
+          const min = activeIndex === lastIndex ? 0 : -containerWidth;
+          const max = activeIndex === 0 ? 0 : containerWidth;
+          nativeDrag.set(Math.max(min, Math.min(max, event.translationX)));
+        })
+        .onEnd((event, success) => {
+          'worklet';
+          if (success !== false) runOnJS(handlePanEnd)(event.translationX, event.velocityX);
+        })
+        .onFinalize((_event, success) => {
+          'worklet';
+          if (!success) runOnJS(handlePanFinalize)(false);
+        });
+    }
+    return (
       Gesture.Pan()
         .runOnJS(true)
         .enabled(isStudent && !swipeLocked && containerWidth > 0)
@@ -254,9 +266,20 @@ function TabViewportBody({
         })
         .onFinalize((_event, success) => {
           handlePanFinalize(success);
-        }),
-    [isStudent, swipeLocked, containerWidth, handlePanUpdate, handlePanEnd, handlePanFinalize]
-  );
+        })
+    );
+  }, [activeIndex, lastIndex, nativeDrag, isStudent, swipeLocked, containerWidth, handlePanUpdate, handlePanEnd, handlePanFinalize]);
+
+  // The underline follows the same native animation as the visible page, including cancelled swipes.
+  const navPosition = useMemo(() => {
+    if (reduceMotion || !containerWidth) return undefined;
+    return transition
+      ? progress.interpolate({ inputRange: [0, 1], outputRange: [transition.fromIndex, transition.toIndex] })
+      : dragX.interpolate({
+          inputRange: [-containerWidth, containerWidth], outputRange: [activeIndex + 1, activeIndex - 1],
+          extrapolate: 'clamp',
+        });
+  }, [activeIndex, containerWidth, dragX, progress, reduceMotion, transition]);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const nextWidth = Math.round(event.nativeEvent.layout.width);
@@ -277,6 +300,7 @@ function TabViewportBody({
     <View ref={shellRef} testID="student-tab-shell" style={styles.root}>
       <GestureDetector gesture={panGesture}>
         <View ref={viewportRef} testID="student-tab-viewport" onLayout={handleLayout} style={styles.viewport}>
+          <Reanimated.View style={[styles.root, dragStyle]}>
           {routes.map((route) => {
             const idx = tabOrder.indexOf(route.name);
             if (!visitedKeys[route.key] && idx !== activeIndex) {
@@ -304,11 +328,16 @@ function TabViewportBody({
               translateX = dragX;
             }
 
-            const isShown = isActive || visibleInTransition;
+            // Previously visited neighbours sit just outside the clipped viewport.
+            // Their accessibility and pointer events stay disabled during a drag.
+            const adjacent = Platform.OS !== 'web' && !transition && containerWidth > 0
+              && Math.abs(idx - activeIndex) === 1;
+            if (adjacent) translateX = (idx - activeIndex) * containerWidth;
+            const isShown = isActive || visibleInTransition || adjacent;
             const tabKey = getStudentTabByRouteName(route.name);
 
             return (
-              <Animated.View
+              <AnimatedView
                 key={route.key}
                 testID={`student-tab-pane-${tabKey}`}
                 pointerEvents={isActive ? 'auto' : 'none'}
@@ -325,12 +354,13 @@ function TabViewportBody({
                 ]}
               >
                 {descriptors[route.key]?.render() ?? null}
-              </Animated.View>
+              </AnimatedView>
             );
           })}
+          </Reanimated.View>
         </View>
       </GestureDetector>
-      <StudentBottomNav activeTab={activeTab} variant="light" />
+      {!keyboardVisible && <StudentBottomNav activeTab={activeTab} position={navPosition} drag={reduceMotion ? undefined : nativeDrag} pageWidth={containerWidth} variant="light" />}
       {overlay ? (
         <View testID="student-tab-overlay" pointerEvents="none" style={styles.overlayLayer}>
           {overlay}

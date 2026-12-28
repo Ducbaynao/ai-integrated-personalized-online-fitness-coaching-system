@@ -124,7 +124,26 @@ class TrainerProfileIntegrationTest {
         return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
-    private UUID insertUser(String email, String displayName, AccountStatus status) {
+    private UUID insertUser(String email, String name, AccountStatus status) {
+        UUID id = insertBareUser(email,name,status);
+        assignRoleDirectly(id,"STUDENT",false);
+        jdbcTemplate.update("INSERT INTO fitness.student_profiles(user_id,onboarding_completed_at) VALUES (?,now())",id);
+        return id;
+    }
+
+    @Test
+    void cannotCreateTrainerWithoutPersonalProfile() throws Exception {
+        String email = "no-student@example.invalid";
+        UUID id = insertBareUser(email,"QA",AccountStatus.ACTIVE);
+        mockMvc.perform(post("/api/v1/trainer-profiles")
+                .header("Authorization","Bearer "+createAccessToken(id,email,List.of()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"yearsExperience\":2,\"acceptingStudents\":false}"))
+                .andExpect(status().is4xxClientError());
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.user_roles WHERE user_id=?",Integer.class,id)).isZero();
+    }
+
+    private UUID insertBareUser(String email, String displayName, AccountStatus status) {
         UUID id = UUID.randomUUID();
         jdbcTemplate.update("""
                 INSERT INTO fitness.users (id, email, password_hash, display_name, phone_number, status, preferred_locale, timezone, created_at, updated_at)
@@ -220,7 +239,7 @@ class TrainerProfileIntegrationTest {
                 (rs, rowNum) -> rs.getString("code"),
                 userId
         );
-        assertThat(roles).containsExactly("TRAINER");
+        assertThat(roles).containsExactlyInAnyOrder("STUDENT", "TRAINER");
 
         // Verify Audit Log
         Integer auditCount = jdbcTemplate.queryForObject(
@@ -254,7 +273,7 @@ class TrainerProfileIntegrationTest {
     @Test
     @DisplayName("Multi-role: Student user creates Trainer Profile; both profiles and roles are preserved, canCoach remains false")
     void multiRole_studentUser_createsTrainerProfile_preservesBoth() throws Exception {
-        UUID userId = insertUser("dualrole@example.com", "Dual Role User", AccountStatus.ACTIVE);
+        UUID userId = insertBareUser("dualrole@example.com", "Dual Role User", AccountStatus.ACTIVE);
         String token = createAccessToken(userId, "dualrole@example.com", Collections.emptyList());
 
         // Step 1: Create Student Profile

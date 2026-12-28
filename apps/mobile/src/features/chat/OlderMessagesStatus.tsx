@@ -1,5 +1,6 @@
+import { ActivityIndicator, Pressable, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
 

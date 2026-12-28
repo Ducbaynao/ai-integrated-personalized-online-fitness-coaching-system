@@ -243,7 +243,11 @@ class WorkflowRangeContextIntegrationTest {
                 Map.of("bodyweightOnly", true), true));
         assertThat(trainerEnv.readiness()).isEqualTo(ReadinessStatus.READY);
         assertThat(trainerEnv.coachingMode()).isEqualTo("HUMAN_COACH");
-        assertThat(trainerEnv.bodyMetrics().availability()).isEqualTo(SectionAvailability.AVAILABLE);
+        assertThat(trainerEnv.bodyMetrics().availability()).isEqualTo(SectionAvailability.RESTRICTED);
+        assertThat(trainerEnv.bodyMetrics().usableMetrics()).isEmpty();
+        assertThat(trainerEnv.bodyMetrics().measurementObservationIds()).isEmpty();
+        assertThat(trainerEnv.bodyMetrics().inbodyReportId()).isNull();
+        assertThat(trainerEnv.bodyMetrics().sourceWatermark()).isNull();
         assertThat(trainerEnv.nutrition().availability()).isEqualTo(SectionAvailability.RESTRICTED);
         assertThat(trainerEnv.nutrition().targets()).isEmpty();
 

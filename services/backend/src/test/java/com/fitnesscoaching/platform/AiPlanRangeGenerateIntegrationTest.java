@@ -211,6 +211,15 @@ class AiPlanRangeGenerateIntegrationTest {
         assertThat(genResp.payload().get("combinedRequested")).isEqualTo(true);
         assertThat((Map<?, ?>) genResp.payload().get("days")).hasSize(7);
         assertThat(genResp.clarification().get("clarificationType")).isEqualTo("PROVIDE_DIETARY_PREFERENCES");
+        assertThat(genResp.clarification().get("reasonCode")).isEqualTo("WF_MISSING_NUTRITION_TARGET");
+        int calls = generatorCalls.get();
+        var answer = conversationService.sendTurn(student, conv.conversationId(), "Giữ cân", null, "combined-goal");
+        assertThat(answer.clarificationQuestion()).as("%s / %s",answer.assistantMessage(),answer.reasonCode()).contains("dị ứng");
+        assertThat(answer.workflowDraftSummary().draftId()).isEqualTo(draftId);
+        var pending = draftService.getDraft(student,draftId,null);
+        assertThat(String.valueOf(pending.payload().get("pendingMealProfile"))).contains("Giữ cân");
+        assertThat(pending.payload().get("days")).isEqualTo(genResp.payload().get("days"));
+        assertThat(generatorCalls.get()).isEqualTo(calls);
     }
 
     @Test

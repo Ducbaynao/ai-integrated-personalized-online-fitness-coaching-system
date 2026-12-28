@@ -1,0 +1,718 @@
+[
+  {
+    "run": "16544ab1-f88d-48df-93b4-b3b9c4526c8b",
+    "turn": 1,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 19211,
+    "input": 6167,
+    "output": 796,
+    "steps": [
+      [
+        "LLM_GENERATOR",
+        null,
+        "SUCCEEDED"
+      ],
+      [
+        "LLM_GENERATOR",
+        null,
+        "SUCCEEDED"
+      ],
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "SERIAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "WORKOUT",
+        "gpt-4o-mini-2024-07-18",
+        "GENERATED"
+      ],
+      [
+        "MEALS",
+        "gpt-4o-mini-2024-07-18",
+        "PROPOSED"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 1,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS",
+      "preferredTime": "16:30",
+      "trainingLocation": "HOME",
+      "bodyweightOnly": true,
+      "dietaryPreferences": [
+        "Gi\u1ea3m c\u00e2n",
+        "m\u00f3n h\u1ea5p"
+      ]
+    },
+    "remembered": [
+      "preferredTime",
+      "temporaryGoal",
+      "bodyweightOnly",
+      "allowBodyweight",
+      "trainingLocation",
+      "dietaryPreferences",
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ],
+    "workouts": {
+      "2027-03-15": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ],
+      "2027-03-17": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ],
+      "2027-03-19": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-03-15": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-16": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-17": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-18": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-19": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-20": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-21": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "energy": {
+      "2027-03-15": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1493,
+        "verified": false
+      },
+      "2027-03-16": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1737,
+        "verified": false
+      },
+      "2027-03-17": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1717,
+        "verified": false
+      },
+      "2027-03-18": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1417,
+        "verified": false
+      },
+      "2027-03-19": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 2010,
+        "verified": false
+      },
+      "2027-03-20": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1519,
+        "verified": false
+      },
+      "2027-03-21": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1691,
+        "verified": false
+      }
+    },
+    "daysDigest": "238f618416b92e3a4bf82773ef469bb33bfb420b9d5f2ebb0699dfd57c759004",
+    "nonTimeDigest": "24ebf63913dad7d1a9a7233841c4eb7429276db22ad7d51e4e39d5bfd5157b45"
+  },
+  {
+    "run": "36fc8b8c-c308-4bc6-bdaa-d56a232db5d1",
+    "turn": 2,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 862,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 2,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS",
+      "preferredTime": "16:30",
+      "trainingLocation": "HOME",
+      "bodyweightOnly": true,
+      "dietaryPreferences": [
+        "Gi\u1ea3m c\u00e2n",
+        "m\u00f3n h\u1ea5p"
+      ]
+    },
+    "remembered": [
+      "preferredTime",
+      "temporaryGoal",
+      "bodyweightOnly",
+      "allowBodyweight",
+      "trainingLocation",
+      "dietaryPreferences",
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ],
+    "workouts": {
+      "2027-03-15": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ],
+      "2027-03-17": [
+        30,
+        [
+          "17:15",
+          "17:21",
+          "17:27",
+          "17:33",
+          "17:39"
+        ]
+      ],
+      "2027-03-19": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-03-15": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-16": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-17": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-18": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-19": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-20": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-21": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "energy": {
+      "2027-03-15": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1493,
+        "verified": false
+      },
+      "2027-03-16": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1737,
+        "verified": false
+      },
+      "2027-03-17": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1717,
+        "verified": false
+      },
+      "2027-03-18": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1417,
+        "verified": false
+      },
+      "2027-03-19": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 2010,
+        "verified": false
+      },
+      "2027-03-20": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1519,
+        "verified": false
+      },
+      "2027-03-21": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1691,
+        "verified": false
+      }
+    },
+    "daysDigest": "5b328b713b0789677248a004cefa16ef14f478c10b3818ca819b7459e8156fef",
+    "nonTimeDigest": "24ebf63913dad7d1a9a7233841c4eb7429276db22ad7d51e4e39d5bfd5157b45"
+  },
+  {
+    "run": "25a837a0-2377-4f5a-9520-fc95672a126a",
+    "turn": 3,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 577,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 3,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS",
+      "preferredTime": "16:30",
+      "trainingLocation": "HOME",
+      "bodyweightOnly": true,
+      "dietaryPreferences": [
+        "Gi\u1ea3m c\u00e2n",
+        "m\u00f3n h\u1ea5p"
+      ]
+    },
+    "remembered": [
+      "preferredTime",
+      "temporaryGoal",
+      "bodyweightOnly",
+      "allowBodyweight",
+      "trainingLocation",
+      "dietaryPreferences",
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ],
+    "workouts": {
+      "2027-03-15": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ],
+      "2027-03-17": [
+        30,
+        [
+          "17:15",
+          "17:21",
+          "17:27",
+          "17:33",
+          "17:39"
+        ]
+      ],
+      "2027-03-19": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-03-15": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-16": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-17": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "20:10"
+      },
+      "2027-03-18": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-19": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-20": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-21": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "energy": {
+      "2027-03-15": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1493,
+        "verified": false
+      },
+      "2027-03-16": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1737,
+        "verified": false
+      },
+      "2027-03-17": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1717,
+        "verified": false
+      },
+      "2027-03-18": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1417,
+        "verified": false
+      },
+      "2027-03-19": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 2010,
+        "verified": false
+      },
+      "2027-03-20": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1519,
+        "verified": false
+      },
+      "2027-03-21": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1691,
+        "verified": false
+      }
+    },
+    "daysDigest": "cf6451aa48d56ebc832109e3ba6047421d72ead607dce2988ddd40a5f8403840",
+    "nonTimeDigest": "24ebf63913dad7d1a9a7233841c4eb7429276db22ad7d51e4e39d5bfd5157b45"
+  },
+  {
+    "run": "cb17fd81-a8cd-495d-a1b0-076dec247841",
+    "turn": 4,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 969,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 4,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS",
+      "preferredTime": "16:30",
+      "trainingLocation": "HOME",
+      "bodyweightOnly": true,
+      "dietaryPreferences": [
+        "Gi\u1ea3m c\u00e2n",
+        "m\u00f3n h\u1ea5p"
+      ]
+    },
+    "remembered": [
+      "preferredTime",
+      "temporaryGoal",
+      "bodyweightOnly",
+      "allowBodyweight",
+      "trainingLocation",
+      "dietaryPreferences",
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ],
+    "workouts": {
+      "2027-03-15": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ],
+      "2027-03-17": [
+        30,
+        [
+          "17:15",
+          "17:21",
+          "17:27",
+          "17:33",
+          "17:39"
+        ]
+      ],
+      "2027-03-19": [
+        30,
+        [
+          "16:30",
+          "16:36",
+          "16:42",
+          "16:48",
+          "16:54"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-03-15": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-16": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-17": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "20:35"
+      },
+      "2027-03-18": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-19": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-20": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-03-21": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "energy": {
+      "2027-03-15": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1493,
+        "verified": false
+      },
+      "2027-03-16": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1737,
+        "verified": false
+      },
+      "2027-03-17": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1717,
+        "verified": false
+      },
+      "2027-03-18": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1417,
+        "verified": false
+      },
+      "2027-03-19": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 2010,
+        "verified": false
+      },
+      "2027-03-20": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1519,
+        "verified": false
+      },
+      "2027-03-21": {
+        "ingredients": 12,
+        "estimated": 12,
+        "kcal": 1691,
+        "verified": false
+      }
+    },
+    "daysDigest": "ba1cf84f861f45234eddc8d8c3d765b33b4a1db3b1bf4297aae12ca8e9909738",
+    "nonTimeDigest": "24ebf63913dad7d1a9a7233841c4eb7429276db22ad7d51e4e39d5bfd5157b45"
+  }
+]

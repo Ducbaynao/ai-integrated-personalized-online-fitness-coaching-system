@@ -1,0 +1,714 @@
+[
+  {
+    "run": "998c8bdf-8fed-43de-8d7e-410ab38a911b",
+    "turn": 1,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_MISSING_NUTRITION_TARGET",
+    "ms": 11247,
+    "input": 5809,
+    "output": 355,
+    "steps": [
+      [
+        "LLM_GENERATOR",
+        null,
+        "SUCCEEDED"
+      ],
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "SERIAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "WORKOUT",
+        "gpt-4o-mini-2024-07-18",
+        "GENERATED"
+      ]
+    ],
+    "revision": 1,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [],
+    "workouts": {
+      "2027-02-08": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-10": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-12": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {},
+    "daysDigest": "563cc34e544eebdbb60533102c619d2d7c8e52d5c5e00b8b7d32fbbe0a46d1f9",
+    "nonTimeDigest": "9ce1400749af15df49fe860e7473c29a743837a7d51ea62f6c87771b77c7bab6"
+  },
+  {
+    "run": "b323706d-dc2c-47dd-8195-10539bd702a5",
+    "turn": 2,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 16168,
+    "input": 3412,
+    "output": 643,
+    "steps": [
+      [
+        "LLM_GENERATOR",
+        null,
+        "SUCCEEDED"
+      ],
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "MEALS"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS",
+        "gpt-4o-mini-2024-07-18",
+        "PROPOSED"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 2,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [],
+    "workouts": {
+      "2027-02-08": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-10": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-12": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-02-08": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-09": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-10": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-11": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-12": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-13": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-14": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "daysDigest": "73768fb4c8be7dd882050ca63eb93ad9a3195143420dcb4ef7e442c39b854b20",
+    "nonTimeDigest": "036107b9ad7a714ba1c194e3fe3d5d3dc00ede4080847b19f8d2d454751645e8"
+  },
+  {
+    "run": "6bc04762-6863-4ae7-9367-11f720b2543b",
+    "turn": 3,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 1010,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 3,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [],
+    "workouts": {
+      "2027-02-08": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-10": [
+        25,
+        [
+          "17:30",
+          "17:35",
+          "17:40",
+          "17:45",
+          "17:50"
+        ]
+      ],
+      "2027-02-12": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-02-08": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-09": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-10": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-11": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-12": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-13": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-14": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "daysDigest": "d12234fb4cbbfc5065dd7515c1c9916f982617fc4054f3fbd84c243381ea5414",
+    "nonTimeDigest": "036107b9ad7a714ba1c194e3fe3d5d3dc00ede4080847b19f8d2d454751645e8"
+  },
+  {
+    "run": "4aada219-fb4a-4f20-870a-e752540f37ec",
+    "turn": 4,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 3735,
+    "input": 1847,
+    "output": 85,
+    "steps": [
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "ROUTE"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 4,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [],
+    "workouts": {
+      "2027-02-08": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-10": [
+        25,
+        [
+          "17:30",
+          "17:35",
+          "17:40",
+          "17:45",
+          "17:50"
+        ]
+      ],
+      "2027-02-12": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-02-08": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-09": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-10": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "20:15"
+      },
+      "2027-02-11": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-12": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-13": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-14": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "daysDigest": "82f1d6bf1f8e7e00972da3b7be5fd5bd80cb209f9dd01113b576a01a0c92fa24",
+    "nonTimeDigest": "036107b9ad7a714ba1c194e3fe3d5d3dc00ede4080847b19f8d2d454751645e8"
+  },
+  {
+    "run": "4309d922-6f56-44c3-bd7b-0c031d12119e",
+    "turn": 5,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 3794,
+    "input": 1789,
+    "output": 81,
+    "steps": [
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "ROUTE"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 5,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [],
+    "workouts": {
+      "2027-02-08": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-10": [
+        25,
+        [
+          "17:30",
+          "17:35",
+          "17:40",
+          "17:45",
+          "17:50"
+        ]
+      ],
+      "2027-02-12": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-02-08": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-09": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-10": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "20:45"
+      },
+      "2027-02-11": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-12": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-13": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-14": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "daysDigest": "98bf642fe7d0417a2f48e77c651a89fde0123992dbc61be8cfcfcbfb46749fc0",
+    "nonTimeDigest": "036107b9ad7a714ba1c194e3fe3d5d3dc00ede4080847b19f8d2d454751645e8"
+  },
+  {
+    "run": "2c6f1201-b9e3-4a10-8aa7-c0d3ec0eef70",
+    "turn": 6,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 905,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": 6,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [],
+    "workouts": {
+      "2027-02-08": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-10": [
+        25,
+        [
+          "17:30",
+          "17:35",
+          "17:40",
+          "17:45",
+          "17:50"
+        ]
+      ],
+      "2027-02-12": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {
+      "2027-02-08": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-09": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-10": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "20:15"
+      },
+      "2027-02-11": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-12": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-13": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      },
+      "2027-02-14": {
+        "BREAKFAST": "07:00",
+        "LUNCH": "12:00",
+        "DINNER": "19:30"
+      }
+    },
+    "daysDigest": "82f1d6bf1f8e7e00972da3b7be5fd5bd80cb209f9dd01113b576a01a0c92fa24",
+    "nonTimeDigest": "036107b9ad7a714ba1c194e3fe3d5d3dc00ede4080847b19f8d2d454751645e8"
+  },
+  {
+    "run": "1ceaeb7e-6c57-4534-b1bb-e7f6f577ad27",
+    "turn": 7,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 342,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "MEALS_CHECK",
+        null,
+        "UNKNOWN"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "UNKNOWN"
+      ]
+    ],
+    "revision": null
+  },
+  {
+    "run": "23302239-a520-4679-8ebd-a1d22281ada4",
+    "turn": 8,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_CONTEXT_NEEDS_INPUT",
+    "ms": 3398,
+    "input": 1775,
+    "output": 88,
+    "steps": [
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "ROUTE"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ]
+    ],
+    "revision": null
+  }
+]

@@ -1,76 +1,124 @@
+import { ActivityIndicator, Pressable, Text } from '@/design-system/surfaces';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
-import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
-import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
-import { AppButton } from '@/design-system/components/AppButton';
+import { useTabCommands } from '@/features/daily-diary/StudentTabShellContext';
+import { InbodyPreview } from './InbodyPreview';
+import { prepareInbodyPdf, type PdfAction, type PreparedPdf } from './prepareInbodyPdf';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
-import { savedInbodyData } from './inbodySavedData';
+import { AppIcon } from '@/design-system/components/AppIcon';
+import { hasExportableMeasurement, savedInbodyData } from './inbodySavedData';
 import { exportInbodyPdf } from './exportInbodyPdf';
 
 type Saved = ReturnType<typeof savedInbodyData>;
 export interface SavedInbodyTriggerProps {
-  request: () => void; busy: boolean; disabled: boolean; enabled: boolean; onOpen?: () => void;
+  empty: boolean; request: () => void; busy: boolean; disabled: boolean; enabled: boolean; onOpen?: () => void;
 }
-/** One confirmation/export flow for the profile hold action and the full form. */
-export function SavedInbodyExport({ data, loading, failed, enabled = true, isCurrent, trigger: Trigger, onOpen }: {
+/** One preview/export flow for the profile slider and the full form. */
+export function SavedInbodyExport({ data, loading, failed, enabled = true, isCurrent, trigger: Trigger, onOpen, dirty }: {
   data: Saved; loading: boolean; failed: boolean; enabled?: boolean; isCurrent?: () => boolean;
-  trigger?: React.ComponentType<SavedInbodyTriggerProps>; onOpen?: () => void;
+  dirty?: boolean; trigger?: React.ComponentType<SavedInbodyTriggerProps>; onOpen?: () => void;
 }) {
   const { user } = useAuth();
   const live = useDiaryScope(`inbody-export:${user?.id ?? ''}`, enabled);
   const owner = useDiaryScope(`inbody-export-owner:${user?.id ?? ''}`);
-  const available = !failed && !loading && enabled && data.sources.length > 0;
+  const ready = enabled && !loading && !failed;
+  const hasMeasurement = hasExportableMeasurement(data);
+  const available = ready && hasMeasurement;
+  const empty = ready && !hasMeasurement;
   const currentAvailability = useRef(available);
   useLayoutEffect(() => { currentAvailability.current = available; }, [available]);
-  const shell = useStudentTabShell();
+  const shell = useTabCommands();
   const acquire = shell?.acquireSwipeLock, release = shell?.releaseSwipeLock;
-  const [intent, setIntent] = useState<{ data: Saved } | null>(null);
+  const [intent, setIntent] = useState<{ data: Saved; scope: typeof live } | null>(null);
   const current = useRef<typeof intent>(null);
+  const [pdf, setPdf] = useState<PreparedPdf | null>(null);
+  const [failure, setFailure] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const exporting = useRef(false);
   const valid = () => currentAvailability.current && live() && (!isCurrent || isCurrent());
   useEffect(() => {
-    if (!intent) return;
+    if (!intent || intent.scope !== live) return;
     acquire?.('inbody-export');
     return () => release?.('inbody-export');
-  }, [intent, acquire, release]);
+  }, [intent, acquire, release, live]);
   const cancel = () => {
-    if (exporting.current) return;
-    current.current = null; setIntent(null);
+    current.current = null;
+    setIntent(null);
+    setPdf(null);
+    setFailure('');
+    setNotice('');
   };
   const request = () => {
-    if (!valid() || exporting.current || loading || failed || !data.sources.length) return;
-    const next = { data }; current.current = next; setIntent(next); setNotice('');
+    if (!valid() || exporting.current || !available) return;
+    const next = { data, scope: live };
+    current.current = next;
+    setIntent(next);
+    setPdf(null);
+    setFailure('');
+    setNotice('');
+    const active = () => current.current === next && valid();
+    void prepareInbodyPdf(data, active).then(prepared => {
+      if (active() && prepared) setPdf(prepared);
+    }).catch(() => {
+      if (active()) setFailure('Chưa tạo được phiếu. Vui lòng thử lại.');
+    });
   };
-  const confirm = async () => {
-    if (!valid() || exporting.current || !intent || current.current !== intent) return;
-    exporting.current = true; setBusy(true); setNotice('');
+  const send = async (action: PdfAction) => {
+    const active = () => !!intent && current.current === intent && valid();
+    if (!pdf || !active() || exporting.current) return;
+    exporting.current = true;
+    setBusy(true);
+    setNotice('');
     try {
-      const result = await exportInbodyPdf(intent.data, valid);
-      if (!valid()) return;
-      setNotice(result === 'unsupported' ? 'Thiết bị hiện chưa hỗ trợ chia sẻ PDF.' : result === 'exported' ? 'Đã mở thao tác xuất PDF từ số đo đã lưu.' : 'Đã hủy xuất PDF.');
-      if (result !== 'unsupported') { current.current = null; setIntent(null); }
-    } catch { if (valid()) setNotice('Chưa xuất được PDF. Kiểm tra kết nối và thử lại.'); }
-    finally { exporting.current = false; if (owner()) setBusy(false); }
+      const result = await exportInbodyPdf(pdf, active, action);
+      if (!active()) return;
+      if (result === 'unsupported') setNotice('Thiết bị chưa hỗ trợ chia sẻ tệp. Bạn có thể tải PDF.');
+      else if (result === 'exported' && action === 'download') setNotice('Đã gửi yêu cầu lưu PDF.');
+    } catch {
+      if (active()) setNotice('Chưa xuất được PDF. Vui lòng thử lại.');
+    } finally {
+      exporting.current = false;
+      if (owner()) setBusy(false);
+    }
   };
-  const disabled = !enabled || loading || failed || !data.sources.length;
-  const note = { ...typography.bodySmall, color: palette.textSecondary };
+  const disabled = !available || busy;
   return <>
-    {Trigger ? <Trigger request={request} busy={busy} disabled={disabled} enabled={enabled} onOpen={onOpen} /> : <>
-      <AppButton label="Xuất PDF từ số đo đã lưu" loading={busy} disabled={disabled} onPress={request} />
-      {!loading && !failed && !data.sources.length ? <Text style={note}>Chưa có số đo đã lưu phù hợp để xuất PDF.</Text> : null}
-    </>}
-    {notice && !intent ? <Text accessibilityRole="alert" style={note}>{notice}</Text> : null}
-    {intent && enabled ? <GymStarSheet title="Xuất phiếu InBody?" onClose={cancel} maxWidth={360}>
-      <Text style={note}>Tạo phiếu PDF từ các chỉ số đã lưu của bạn? Bản nhập chưa lưu không được đưa vào phiếu. Các chỉ số thiếu giữ dấu gạch; nguồn và thời điểm từng số đo được ghi trên phiếu.</Text>
-      {notice ? <Text accessibilityRole="alert" style={note}>{notice}</Text> : null}
-      {!available ? <Text accessibilityRole="alert" style={note}>Chưa xác minh được số đo. Tải lại dữ liệu trước khi xuất.</Text> : null}
-      <AppButton label="Hủy" variant="secondary" disabled={busy} onPress={cancel} />
-      <AppButton label={notice ? 'Thử xuất lại' : 'Xác nhận xuất PDF'} disabled={!available} loading={busy} onPress={() => void confirm()} />
-    </GymStarSheet> : null}
+    {Trigger ? <Trigger empty={empty} request={request} busy={busy} disabled={disabled} enabled={enabled} onOpen={onOpen} /> : (
+      <Pressable testID="inbody-pdf" accessibilityRole="button" accessibilityLabel="Xuất PDF từ số đo đã lưu"
+        accessibilityHint={empty ? 'Lưu ít nhất một chỉ số để xuất PDF.' : undefined}
+        accessibilityState={{ disabled, busy }} disabled={disabled} onPress={request}
+        style={({ pressed }) => [styles.export, disabled && styles.locked, pressed && { opacity: 0.75 }]}>
+        {busy ? <ActivityIndicator size="small" color={palette.primary} /> : (
+          <AppIcon name={disabled ? 'plannerLock' : 'summary'} size={16}
+            color={disabled ? palette.textSecondary : palette.primary} />
+        )}
+        <Text style={[styles.label, disabled && { color: palette.textSecondary }]}>Xuất PDF</Text>
+      </Pressable>
+    )}
+    {intent && intent.scope === live && enabled ? (
+      <InbodyPreview
+        name={intent.data.name}
+        date={String(intent.data.values.measuredAt ?? '').slice(0, 10).split('-').reverse().join('/')}
+        pdf={available ? pdf : null}
+        error={available ? failure : 'Chưa xác minh được số đo. Hãy đóng và thử lại.'}
+        notice={notice}
+        dirty={dirty}
+        busy={busy}
+        onClose={cancel}
+        retry={request}
+        send={send}
+      />
+    ) : null}
   </>;
 }
+
+const styles = StyleSheet.create({
+  export: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5,
+    minHeight: 44, borderRadius: 22, paddingHorizontal: 11, backgroundColor: palette.brandSoft },
+  locked: { backgroundColor: '#EEEDF4' },
+  label: { ...typography.label, color: palette.primary, fontSize: 13, fontWeight: '600' },
+});

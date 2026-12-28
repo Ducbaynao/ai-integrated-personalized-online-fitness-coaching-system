@@ -1,0 +1,29 @@
+.trainer-review.page-container { gap: 16px; color: #1e293b; }
+.trainer-review .card { padding: 18px; margin: 0; min-width: 0; }
+.trainer-review .details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.trainer-review .details-grid:empty { display: none; }
+.trainer-review .details-list { display: grid; grid-template-columns: minmax(100px, 32%) minmax(0, 1fr); gap: 10px 14px; margin: 0; }
+.trainer-review .details-list dt, .trainer-review .cell-detail, .trainer-review .text-muted, .trainer-review .breadcrumb, .trainer-review .review-header p { color: #475569; font-size: 14px; font-weight: 500; }
+.trainer-review .details-list dd, .trainer-review td { font-size: 15px; margin: 0; overflow-wrap: anywhere; color: #1e293b; }
+.trainer-review h2, .trainer-review .card-title { font-size: 18px; margin: 0 0 12px; font-weight: 650; }
+.trainer-review p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.review-header, .review-heading, .review-decision { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.review-header, .review-decision { justify-content: space-between; }
+.review-header > div { min-width: 0; }
+.review-heading .page-title { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
+.review-heading .badge { font-size: 14px; }
+.trainer-review .review-decision { scroll-margin-top: 90px; border-color: #c4b5fd; }
+.trainer-review .review-decision h2 { margin: 0; }
+.review-decision .header-actions { gap: 10px; }
+.review-decision button { min-height: 42px; }
+.review-decision button.review-reject { background: white; border: 1px solid #bc253a; color: #aa1d33; }
+.review-decision button.review-reject:hover { background: #fff1f2; }
+.trainer-review summary, .review-notes summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+.review-notes, .review-notes textarea { margin-top: 12px; }
+.review-warning { color: #854d0e; background: #fef3c7; padding: 10px 12px; border-radius: 8px; }
+.trainer-review .table-scroll + .table-scroll { margin-top: 12px; }
+@media (max-width: 520px) {
+  .trainer-review .details-list { grid-template-columns: 1fr; gap: 4px; }
+  .trainer-review .details-list dd { margin-bottom: 6px; }
+  .review-decision .header-actions { width: 100%; }
+}

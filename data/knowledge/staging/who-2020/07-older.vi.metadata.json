@@ -1,0 +1,62 @@
+{
+  "document_id": "WHO-PA-SB-2020-VI-07",
+  "source_id": "WHO-PA-SB-2020",
+  "title": "Vận động ở người từ 65 tuổi",
+  "language": "vi",
+  "version": "1.1.0",
+  "status": "DRAFT",
+  "reviewer": "Chủ dự án — xác nhận trực tiếp của người dùng",
+  "reviewed_at": "2026-12-26",
+  "prepared_at": "2026-12-26",
+  "source_publication_year": 2020,
+  "source_pdf_page_ranges": [
+    [
+      53,
+      56
+    ]
+  ],
+  "source_printed_page_ranges": [
+    [
+      "43",
+      "46"
+    ]
+  ],
+  "source_url": "https://www.who.int/publications/i/item/9789240015128",
+  "source_sha256": "50b66c44e7083cc3752849f301ae1d60d9360d511e34c0c948b39bdf6e13dc88",
+  "population_tags": [
+    "older_adults_65_plus"
+  ],
+  "content_role": "recommendation",
+  "recommendation_ids": [
+    "O01",
+    "O02",
+    "O03",
+    "O04",
+    "O05",
+    "O06",
+    "O07"
+  ],
+  "retrieval_enabled": false,
+  "license": "CC BY-NC-SA 3.0 IGO",
+  "official_translation": false,
+  "commercial_use_clearance": "NOT_CONFIRMED",
+  "source_currentness": "2020 edition; later updates not assessed in this normalization",
+  "translation_review_status": "PENDING",
+  "technical_checks": "PDF SHA-256, snapshot SHA-256, recommendation IDs, population, statement, conditions, grades, page references",
+  "source_pdf": "../../packages/who-2020-rag-normalized-v1/data/knowledge/raw/who-physical-activity-sedentary-behaviour-2020.pdf",
+  "technical_review_status": "TECHNICAL_REVIEW_PASSED",
+  "lineage": {
+    "base_document_id": "WHO-PA-SB-2020-VI-07",
+    "base_version": "1.0.0",
+    "base_package": "who-2020-rag-normalized-v1",
+    "base_content_path": "data/knowledge/curated/who-2020/07-older.vi.md",
+    "base_sha256": "144aa8edfea8a92228c854ba94daa15f3b74795f84c17b9244ee20c2b796f704",
+    "changelog": "Chuẩn hóa phiên bản, tiêu đề nhóm đối tượng, dấu câu, liên kết trang và trạng thái duyệt. Giữ nội dung khuyến nghị và điều kiện áp dụng."
+  },
+  "specialist_review_status": "APPROVED",
+  "publication_lifecycle": "DRAFT",
+  "technical_readiness": "TECHNICAL_VERIFICATION_PASSED",
+  "specialist_review_readiness": "TECHNICAL_VERIFICATION_PASSED",
+  "specialist_review_record": "data/knowledge/staging/who-2020/review-record.json",
+  "project_usage_policy": "V36.4 chỉ tra cứu kiến thức chung cho người từ 65 tuổi. Kiểm tra nhóm nguồn, chặn dấu hiệu nguy cơ và yêu cầu lập lịch cá nhân trong lượt có khai báo tuổi. Không xác nhận đủ sức khỏe hoặc dùng làm chỉ định."
+}

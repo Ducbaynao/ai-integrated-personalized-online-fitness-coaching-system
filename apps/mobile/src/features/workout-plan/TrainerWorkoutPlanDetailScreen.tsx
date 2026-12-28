@@ -1,9 +1,11 @@
+import { KeyboardAvoidingView, ScrollView, Text, View, SafeAreaView } from '@/design-system/surfaces';
 import { CoachHeading } from '@/features/coaching/CoachHeading';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, AccessibilityInfo, Modal, ScrollView, Text, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Platform, StyleSheet, AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';

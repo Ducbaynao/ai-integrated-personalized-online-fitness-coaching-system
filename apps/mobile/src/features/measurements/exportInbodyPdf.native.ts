@@ -1,23 +1,29 @@
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
-import { SavedInbodyData } from './inbodySavedData';
-import { generateSavedInbodyPdf } from './inbodyPdf';
-import { loadInbodyFonts } from './inbodyFont';
+import type { PreparedPdf, PdfAction } from './prepareInbodyPdf';
 
-export async function exportInbodyPdf(data: SavedInbodyData, isCurrent: () => boolean): Promise<'exported' | 'cancelled' | 'unsupported'> {
+export async function exportInbodyPdf(pdf: PreparedPdf, isCurrent: () => boolean, action: PdfAction) {
   if (!isCurrent()) return 'cancelled';
-  const available = await Sharing.isAvailableAsync();
-  if (!isCurrent()) return 'cancelled';
-  if (!available) return 'unsupported';
-  const fonts = await loadInbodyFonts(isCurrent);
-  if (!fonts) return 'cancelled';
-  const bytes = await generateSavedInbodyPdf(data, fonts[0], fonts[1]);
-  if (!isCurrent()) return 'cancelled';
-  const temporary = new File(Paths.cache, `gymstar-inbody-${Date.now()}.pdf`);
-  try {
-    temporary.write(bytes);
+  if (action === 'download') {
+    let directory: Directory;
+    try {
+      directory = await Directory.pickDirectoryAsync();
+    } catch (error) {
+      if (error instanceof Error && /cancel|dismiss/i.test(error.message)) return 'cancelled';
+      throw error;
+    }
     if (!isCurrent()) return 'cancelled';
-    await Sharing.shareAsync(temporary.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'Chia sẻ số đo đã lưu' });
+    const file = directory.createFile(pdf.filename, 'application/pdf');
+    file.write(pdf.bytes);
+    return 'exported';
+  }
+  if (!(await Sharing.isAvailableAsync())) return 'unsupported';
+  if (!isCurrent()) return 'cancelled';
+  const temporary = new File(Paths.cache, Date.now() + '-' + pdf.filename);
+  try {
+    temporary.write(pdf.bytes);
+    if (!isCurrent()) return 'cancelled';
+    await Sharing.shareAsync(temporary.uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'Chia sẻ phiếu InBody' });
     return isCurrent() ? 'exported' : 'cancelled';
-  } finally { try { temporary.delete(); } catch { /* Cleanup only this operation's cache file. */ } }
+  } finally { try { temporary.delete(); } catch { /* Only this operation's cache file. */ } }
 }

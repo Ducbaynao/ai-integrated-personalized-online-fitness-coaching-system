@@ -1,0 +1,177 @@
+{
+  "cases": 10,
+  "verified": 8,
+  "strict": 6,
+  "medianMs": 31235.0,
+  "stages": {
+    "verified": 6,
+    "WF_PROVIDER_INVALID_OUTPUT": 2,
+    "readback": 2
+  },
+  "failed": [
+    106,
+    107
+  ],
+  "checks": [
+    {
+      "id": 100,
+      "selection": "05f82f57-7c7b-4ea0-addf-14abd0cafb9c",
+      "seconds": [
+        3000,
+        3018,
+        3018,
+        3012
+      ],
+      "resistance": [
+        6,
+        2,
+        6,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 101,
+      "selection": "fb3e5a30-2a59-45eb-aa19-4cac9390083a",
+      "seconds": [
+        3000,
+        2991,
+        2970,
+        3036
+      ],
+      "resistance": [
+        5,
+        5,
+        5,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 102,
+      "selection": "9186bb5f-8ed8-4616-af33-44c1c3f08bd1",
+      "seconds": [
+        2610,
+        2748,
+        2601,
+        2595
+      ],
+      "resistance": [
+        5,
+        2,
+        4,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 103,
+      "selection": "220f3af8-dd61-4224-b68c-49e05a6e1855",
+      "seconds": [
+        2700,
+        2808,
+        2844,
+        2928
+      ],
+      "resistance": [
+        6,
+        5,
+        5,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 104,
+      "selection": "aee7bd56-01f8-4d97-a9ba-2de068efb5cb",
+      "seconds": [
+        2985,
+        2976,
+        2979,
+        2982
+      ],
+      "resistance": [
+        6,
+        2,
+        4,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 105,
+      "selection": "66a13d3b-8a49-4db4-a39d-65c0b5b36b05",
+      "seconds": [
+        3330,
+        3555,
+        3330,
+        3555
+      ],
+      "resistance": [
+        6,
+        2,
+        6,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 106,
+      "error": "WF_PROVIDER_INVALID_OUTPUT"
+    },
+    {
+      "id": 107,
+      "error": "WF_PROVIDER_INVALID_OUTPUT"
+    },
+    {
+      "id": 108,
+      "selection": "f2927925-0875-45e8-819c-a4c0a7add327",
+      "seconds": [
+        750,
+        810,
+        768,
+        810
+      ],
+      "resistance": [
+        3,
+        2,
+        2,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 4,
+      "quality": []
+    },
+    {
+      "id": 109,
+      "selection": "ee2b4b2c-703a-4970-87a7-6cc14c9d5387",
+      "seconds": [
+        1020,
+        1041,
+        1020,
+        1020
+      ],
+      "resistance": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 4,
+      "quality": []
+    }
+  ]
+}

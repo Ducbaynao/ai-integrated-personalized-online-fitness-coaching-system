@@ -28,19 +28,13 @@ test('measurement contract retains summaries and excludes retired photo paths, o
   assert.doesNotMatch(spec, /progress-photos|ProgressPhoto|Progress Photos|PROGRESS_PHOTOS/);
 });
 
-test('F06 estimate enforces item limit, candidate bounds and unique missing data', () => {
-  const validate = ajv.getSchema('https://fitness-coaching.local/schemas/ai/f06-food-text-estimate.schema.json');
-  const item = { detectedName: 'oats', candidateNames: ['a'.repeat(200)], quantity: null,
-    unitText: null, confidence: null, missingData: [], limitations: [] };
-  const output = (items, missingData = []) => ({ resultType: 'ESTIMATE', items, missingData, limitations: [] });
-  assert.equal(validate(output(Array(20).fill(item))), true);
-  assert.equal(validate(output(Array(21).fill(item))), false);
-  for (const candidateNames of [[''], ['a'.repeat(201)], ['oats', 'oats']]) {
-    assert.equal(validate(output([{ ...item, candidateNames }])), false);
-  }
-  assert.equal(validate(output([{ ...item, missingData: ['UNIT', 'UNIT'] }])), false);
-  assert.equal(validate(output([item], ['UNIT', 'UNIT'])), false);
+test('nutrition chart and catalog survive retirement of goal management and meal estimates', () => {
+  const spec = fs.readFileSync(path.join(root, 'contracts/openapi/openapi.yaml'), 'utf8');
+  assert.match(spec, /\/nutrition\/days\/\{day\}:/);
+  assert.match(spec, /\/nutrition\/catalog\/foods:/);
+  assert.doesNotMatch(spec, /\/nutrition\/(?:food-analyses|strategy)|FoodAnalysisDraft|NutritionStrategyGoal/);
 });
+
 const requestSchema = ajv.getSchema('https://fitness-coaching.local/schemas/ai/f01-knowledge-query-request.schema.json');
 const envelopeSchema = ajv.getSchema('https://fitness-coaching.local/schemas/ai/f01-internal-context-envelope.schema.json');
 const resultSchema = ajv.getSchema('https://fitness-coaching.local/schemas/ai/f01-knowledge-query-result.schema.json');
@@ -368,4 +362,17 @@ test('Planner contract exposes read routes, turn bounds and separate calendar ke
   for (const property of ['schemaVersion', 'templateKind', 'startDate', 'endExclusive', 'timezone', 'sourceMetadata']) {
     assert.ok(save.includes(property + ':'));
   }
+});
+
+test('QR and coaching contact reads preserve action, pair status, scope and period boundaries', () => {
+  const spec = fs.readFileSync(path.join(root, 'contracts/openapi/openapi.yaml'), 'utf8');
+  const identify = spec.slice(spec.indexOf('  /social-chat/qr/identify:'), spec.indexOf('  /social-chat/qr/identify:')+1700);
+  assert.match(identify, /enum: \[REQUEST, INVITE, FRIEND\]/);
+  assert.match(identify, /READY, ASSIGNED, UNAVAILABLE, NOT_ACCEPTING, PENDING, ACTIVE, PAUSED/);
+  assert.match(identify, /required: \[status, canSend\]/);
+  const list = spec.slice(spec.indexOf('  /coaching/relationships/me:'),spec.indexOf('  /coaching/relationships/me/current:'));
+  assert.match(list, /name: contacts[\s\S]*default: false/);
+  const relationship = spec.slice(spec.indexOf('    CoachingRelationship:'), spec.indexOf('    CoachingResumeRequest:'));
+  for(const field of ['periodId','workoutAccess','grantVersion','canAccept'])assert.ok(relationship.includes(field+':'));
+  assert.doesNotMatch(relationship,/otherTrainer|email|phone|publicCode/);
 });

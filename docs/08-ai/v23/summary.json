@@ -1,0 +1,90 @@
+{
+  "V22.1": {
+    "n": 100,
+    "passed": 44,
+    "calls": 101,
+    "local": 10,
+    "tokens": 184883,
+    "wrong_edit": 25,
+    "stops": {
+      "VALIDATED": 82,
+      "TRANSPORT": 4,
+      "": 10,
+      "ATTEMPT_LIMIT": 1,
+      "REPEATED_FAILURE": 3
+    },
+    "p50": 3.7,
+    "p95": 6.09
+  },
+  "V23": {
+    "n": 100,
+    "passed": 100,
+    "calls": 93,
+    "local": 10,
+    "tokens": 201581,
+    "wrong_edit": 0,
+    "stops": {
+      "VALIDATED": 90,
+      "": 10
+    },
+    "p50": 2.91,
+    "p95": 4.72
+  },
+  "release": {
+    "n": 100,
+    "passed": 98,
+    "calls": 94,
+    "local": 10,
+    "tokens": 203744,
+    "wrong_edit": 1,
+    "stops": {
+      "VALIDATED": 89,
+      "": 10,
+      "REPEATED_FAILURE": 1
+    },
+    "p50": 2.72,
+    "p95": 4.42
+  },
+  "verify": {
+    "n": 20,
+    "passed": 20,
+    "calls": 20,
+    "local": 0,
+    "tokens": 42675,
+    "wrong_edit": 0,
+    "stops": {
+      "VALIDATED": 20
+    },
+    "p50": 3.09,
+    "p95": 3.64
+  },
+  "before_fix": {
+    "n": 100,
+    "passed": 96,
+    "calls": 96,
+    "local": 10,
+    "tokens": 203814,
+    "wrong_edit": 0,
+    "stops": {
+      "VALIDATED": 86,
+      "TRANSPORT": 1,
+      "": 10,
+      "REPEATED_FAILURE": 3
+    },
+    "p50": 3.63,
+    "p95": 5.27
+  },
+  "fix": {
+    "n": 11,
+    "passed": 11,
+    "calls": 18,
+    "local": 0,
+    "tokens": 39929,
+    "wrong_edit": 0,
+    "stops": {
+      "VALIDATED": 11
+    },
+    "p50": 5.02,
+    "p95": 6.44
+  }
+}

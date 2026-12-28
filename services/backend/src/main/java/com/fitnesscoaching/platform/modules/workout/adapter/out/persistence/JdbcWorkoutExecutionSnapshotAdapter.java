@@ -23,14 +23,6 @@ public class JdbcWorkoutExecutionSnapshotAdapter implements WorkoutExecutionSnap
     private static Timestamp ts(Instant value) { return value == null ? null : Timestamp.from(value); }
 
     @Override public SnapshotOccurrence lockOccurrence(UUID id) {
-        return queryOccurrence(id, true);
-    }
-
-    @Override public SnapshotOccurrence findOccurrence(UUID id) {
-        return queryOccurrence(id, false);
-    }
-
-    private SnapshotOccurrence queryOccurrence(UUID id, boolean forUpdate) {
         String sql = """
                 SELECT pw.id,pw.student_id,v.workout_plan_id,v.id plan_version_id,pw.workout_plan_session_id,
                        pw.coaching_period_id,pw.planned_start_at,pw.planned_end_at,pw.original_planned_start_at,
@@ -40,7 +32,7 @@ public class JdbcWorkoutExecutionSnapshotAdapter implements WorkoutExecutionSnap
                 FROM fitness.planned_workouts pw
                 JOIN fitness.workout_plan_sessions s ON s.id=pw.workout_plan_session_id
                 JOIN fitness.workout_plan_versions v ON v.id=s.workout_plan_version_id
-                WHERE pw.id=?""" + (forUpdate ? " FOR UPDATE OF pw" : "");
+                WHERE pw.id=? FOR UPDATE OF pw""";
         return jdbc.query(sql, (rs, n) -> new SnapshotOccurrence(rs.getObject("id", UUID.class),
                 rs.getObject("student_id", UUID.class), rs.getObject("workout_plan_id", UUID.class),
                 rs.getObject("plan_version_id", UUID.class), rs.getObject("workout_plan_session_id", UUID.class),
@@ -55,11 +47,19 @@ public class JdbcWorkoutExecutionSnapshotAdapter implements WorkoutExecutionSnap
 
     @Override public List<SnapshotPrescription> prescriptions(UUID sessionId) {
         return jdbc.query("""
-                SELECT id,exercise_variation_id,sequence_number,target_sets,target_reps_min,target_reps_max,
-                       target_load,load_unit_id,target_rpe,target_rir,rest_seconds,tempo,duration_seconds,
-                       distance_value,distance_unit_id,instructions
-                FROM fitness.workout_plan_session_exercises
-                WHERE workout_plan_session_id=? ORDER BY sequence_number,id
+                SELECT x.id,x.exercise_variation_id,x.sequence_number,
+                       -- One recordable set for an open-ended imported exercise. Keep the original
+                       -- prescription and actual repetitions untouched, including explicit targets.
+                       CASE WHEN x.target_sets IS NULL AND EXISTS (
+                           SELECT 1 FROM fitness.workout_plan_sessions s
+                           JOIN fitness.workout_plan_versions v ON v.id=s.workout_plan_version_id
+                           WHERE s.id=x.workout_plan_session_id AND s.supervision_requirement='SELF_ALLOWED'
+                             AND v.change_reason='TRAINER_TEMPLATE_SNAPSHOT' AND v.lock_reason='APPROVED'
+                       ) THEN 1 ELSE x.target_sets END AS target_sets,
+                       x.target_reps_min,x.target_reps_max,x.target_load,x.load_unit_id,x.target_rpe,x.target_rir,
+                       x.rest_seconds,x.tempo,x.duration_seconds,x.distance_value,x.distance_unit_id,x.instructions
+                FROM fitness.workout_plan_session_exercises x
+                WHERE x.workout_plan_session_id=? ORDER BY x.sequence_number,x.id
                 """, (rs, n) -> new SnapshotPrescription(rs.getObject("id", UUID.class),
                 rs.getObject("exercise_variation_id", UUID.class), rs.getInt("sequence_number"),
                 (Integer) rs.getObject("target_sets"), (Integer) rs.getObject("target_reps_min"),

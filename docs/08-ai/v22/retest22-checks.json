@@ -1,0 +1,210 @@
+{
+  "cases": 8,
+  "median_ms": 30289.0,
+  "stages": {
+    "readback": 5,
+    "verified": 3
+  },
+  "applied": 8,
+  "strict": 3,
+  "verified_with_v21_rules": 8,
+  "rescheduled_meals": 31,
+  "checks": [
+    {
+      "id": 0,
+      "selection": "b79ef5de-1649-4810-8c16-0b3af22a5700",
+      "seconds": [
+        2189,
+        2181,
+        2160,
+        2173,
+        2173,
+        2168,
+        2181
+      ],
+      "resistance": [
+        6,
+        4,
+        0,
+        4,
+        3,
+        1,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    },
+    {
+      "id": 18,
+      "selection": "7de634f1-8d3a-4e51-a2c6-15ddf4a583fa",
+      "seconds": [
+        1644,
+        1641,
+        1623,
+        1626,
+        1644
+      ],
+      "resistance": [
+        5,
+        3,
+        0,
+        4,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 19,
+      "selection": "63afd589-b1e1-484d-a42a-a45f31575103",
+      "seconds": [
+        2160,
+        2165,
+        2175,
+        2189,
+        2160,
+        2165,
+        2160
+      ],
+      "resistance": [
+        5,
+        4,
+        1,
+        6,
+        2,
+        3,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 29,
+      "selection": "13aabc3d-7432-4915-9fc2-b39929db2fea",
+      "seconds": [
+        2178,
+        2181,
+        2173,
+        2173,
+        2165,
+        2168,
+        2178
+      ],
+      "resistance": [
+        6,
+        4,
+        2,
+        4,
+        2,
+        0,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    },
+    {
+      "id": 43,
+      "selection": "ea90f810-cec6-4382-8b5d-c2b411733c0d",
+      "seconds": [
+        2168,
+        2168,
+        2160,
+        2176,
+        2168
+      ],
+      "resistance": [
+        5,
+        5,
+        2,
+        6,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 5,
+      "quality": []
+    },
+    {
+      "id": 49,
+      "selection": "088d5a1e-880a-4bee-a687-15a1fc6aa931",
+      "seconds": [
+        2176,
+        2176,
+        2178,
+        2176,
+        2178,
+        2165,
+        2189
+      ],
+      "resistance": [
+        6,
+        5,
+        0,
+        4,
+        3,
+        0,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 63,
+      "selection": "5d76e10d-e775-49f1-a66e-3dc8530c4999",
+      "seconds": [
+        2186,
+        2186,
+        2160,
+        2186,
+        2186
+      ],
+      "resistance": [
+        6,
+        6,
+        0,
+        6,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 5,
+      "quality": []
+    },
+    {
+      "id": 80,
+      "selection": "abcfb330-e32e-4916-86a4-ce8b81c8d7b6",
+      "seconds": [
+        2181,
+        2197,
+        2160,
+        2176,
+        2173,
+        2160,
+        2181
+      ],
+      "resistance": [
+        5,
+        6,
+        0,
+        5,
+        6,
+        1,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    }
+  ],
+  "trace": {
+    "checks": 12,
+    "workouts": 8,
+    "local_repairs": 7,
+    "missing_resistance": 1,
+    "rechecked": 4,
+    "retry_pass": 4
+  }
+}

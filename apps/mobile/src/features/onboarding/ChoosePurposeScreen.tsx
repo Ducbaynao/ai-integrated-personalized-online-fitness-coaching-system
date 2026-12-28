@@ -1,11 +1,6 @@
+import { Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';

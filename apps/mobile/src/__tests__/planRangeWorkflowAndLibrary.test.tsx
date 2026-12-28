@@ -1,3 +1,4 @@
+import {dayEntries} from '@/features/chatbot/WorkoutPlanPreview';
 import { ApiError } from '@/services/apiClient';
 import { getTodayInTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React from 'react';
@@ -6,9 +7,12 @@ import renderer, { act } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { InlineWorkflowCard } from '@/features/chatbot/InlineWorkflowCard';
 import { rangeDraftMessage } from '@/features/chatbot/rangeClarification';
+import { setQuickTime, waitForReceipt } from '@/features/chatbot/workflowCommands';
+import { RequestProgress } from '@/features/chatbot/RequestProgress';
 import { turnPresentation } from '@/features/chatbot/chatbotPresentation';
 import { WorkflowDraftPreviewSheet } from '@/features/chatbot/WorkflowDraftPreviewSheet';
 import { LibraryFooter, PlannerLibrary, PlannerLibraryContent, usePlannerLibrary } from '@/features/daily-diary/components/PlannerLibrary';
+import { PlannerDayEditor } from '@/features/daily-diary/components/PlannerDayEditor';
 import {
   getDatedDropStatus,
   moveDatedDayPlan,
@@ -253,6 +257,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => { tree = renderer.create(<Harness />); });
     await act(async () => { await tree.root.findByProps({ testID: 'inline-chip-lim-knee' }).props.onPress(); });
     expect(mockedAiApi.clarifyWorkflowDraft).not.toHaveBeenCalled();
+    expect(tree.root.findAllByProps({ testID: 'range-limitations-custom' })).toHaveLength(0);
+    await act(async () => tree.root.findByProps({ testID: 'range-limitations-other' }).props.onPress());
     await act(async () => tree.root.findByProps({ testID: 'range-limitations-custom' }).props.onChangeText('Hạn chế nâng tay phải'));
     await act(async () => tree.root.findByProps({ testID: 'range-limitations-continue' }).props.onPress());
     expect(mockedAiApi.clarifyWorkflowDraft).toHaveBeenCalledWith(base.draftId, expect.objectContaining({
@@ -260,8 +266,10 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     }));
     expect(tree.root.findAllByProps({ testID: 'inline-chip-lim-none' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: 'inline-chip-lim-knee' })).toHaveLength(0);
-    expect(allText(tree)).toContain('Lưu giáo án');
-    expect(tree.root.findByProps({ testID: `inline-save-draft-${base.draftId}` }).props.disabled).toBe(true);
+    expect(tree.root.findAllByProps({ testID: 'inline-save-draft-' + base.draftId })).toHaveLength(0);
+    await act(async () => tree.root.findByProps({ testID: 'open-workflow-draft-' + base.draftId }).props.onPress());
+    expect(tree.root.findAllByProps({ testID: 'inline-save-draft-' + base.draftId })).toHaveLength(0);
+    await act(async()=>tree.root.findByProps({testID:'plan-notes'}).props.onPress());
     expect(allText(tree)).toContain('hạn chế vận động bạn đã khai báo');
     expect(mockedAiApi.decideWorkflowDraft).not.toHaveBeenCalled();
     const ready = { ...blocked, status: 'DRAFT_READY' as const, missingData: [], payload: { ...blocked.payload, limitations: ['Sau thời gian gián đoạn, hãy tập làm quen lại, không dùng ngay mức tạ cũ.'], validationStatus: 'PASSED', wf22ValidationPending: false } };
@@ -283,7 +291,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => { save().props.onPress(); save().props.onPress(); });
     expect(mockedAiApi.decideWorkflowDraft).toHaveBeenCalledTimes(1);
     expect(save().props.disabled).toBe(true);
-    expect(allText(tree)).toContain('Dữ liệu nguồn không khớp');
+    expect(allText(tree)).toContain('Thông tin đã thay đổi');
     expect(allText(tree)).not.toContain('thử lại trên bản mới nhất');
     const staleTurn = { resultType: 'CLARIFICATION_REQUIRED', clarificationQuestion: 'Bạn có thiết bị tập nào?', status: 'SUCCEEDED' };
     expect(turnPresentation(staleTurn as never, blocked).body).not.toContain('thiết bị');
@@ -462,7 +470,24 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       );
     });
     expect(cardTree.root.findByProps({ testID: 'inline-quick-time-draft-range-1' })).toBeTruthy();
-    expect(cardTree.root.findByProps({ testID: 'inline-save-draft-draft-range-1' }).props.disabled).toBe(true);
+    const chooseTime = jest.fn();
+    await act(async () => {
+      cardTree.update(
+        <InlineWorkflowCard
+          draft={missingTimeDraft}
+          summary={{ draftId: 'draft-range-1', draftType: 'PLAN_RANGE_CREATE', revision: 2, status: 'DRAFT_READY' }}
+          capabilities={capsEnabled}
+          reply={{ picks: [], busy: false, typing: false, choose: chooseTime }}
+          onDraftUpdated={onDraftUpdated}
+          onOpenDetails={jest.fn()}
+        />,
+      );
+    });
+    await act(async () => {
+      cardTree.root.findByProps({ testID: 'inline-chip-qtime-18:00' }).props.onPress();
+    });
+    expect(chooseTime.mock.calls[0][0]).toMatchObject({ label: '18:00', commit: expect.any(Function) });
+    expect(cardTree.root.findAllByProps({ testID: 'inline-save-draft-draft-range-1' })).toHaveLength(0);
     await act(async () => {
       cardTree.unmount();
     });
@@ -607,13 +632,25 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Bổ sung Lat pulldown (2026-12-09)' }).props.onPress();
     });
+    // The read-only timeline owns the full prescription. The editor uses compact rows.
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress(); });
+    const preview = allText(tree);
+    expect(preview).toContain('Lat pulldown · Wide Grip');
+    expect(preview).toContain('Bài ngoài thư viện');
+    expect(preview).toContain('Hướng dẫn chọn tải: Chọn mức tạ vừa sức (RIR 2–3)');
+    expect(preview).toContain('Nghỉ 90 giây');
+    expect(preview).toContain('50 kg');
+    expect(preview).toContain('Nghỉ 120 giây');
     await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await flush(10);
 
-    // Same editor as normal templates: editable Name input + calendar + Lưu giáo án + Apply (FROM_TODAY since 2026-12-09..11 still includes 2026-12-10)
+    // A saved range can be extended but its start and existing days are protected.
     expect(tree.root.findByProps({ testID: 'planner-dated-calendar' })).toBeTruthy();
-    expect(tree.root.findByProps({ label: 'Từ 09/12/2026' }).props.disabled).toBe(true);
-    expect(tree.root.findByProps({ label: 'Đến 10/12/2026' }).props.disabled).toBe(false);
+    await act(async () => { tree.root.findByProps({ label: '09/12/2026 → 10/12/2026 · 2 ngày' }).props.onPress(); });
+    expect(tree.root.findByProps({ testID: 'range-2026-12-09' }).props.disabled).toBe(true);
+    expect(tree.root.findByProps({ testID: 'range-2026-12-10' }).props.disabled).toBe(false);
+    expect(tree.root.findByProps({ testID: 'range-2026-12-11' }).props.disabled).toBe(false);
+    await act(async () => { tree.root.findByProps({ label: 'Xong' }).props.onPress(); });
     expect(tree.root.findAllByProps({ testID: 'template-detail-apply-tpl-dated-preserve' })).toHaveLength(0);
     expect(allText(tree)).not.toContain('WF-24');
 
@@ -629,14 +666,9 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress();
     });
     await flush(10);
-    const editorText = allText(tree);
-    expect(editorText).toContain('Ngày 09/12/2026');
-    expect(editorText).toContain('Lat pulldown (Wide Grip)');
-    expect(editorText).toContain('Bài ngoài thư viện');
-    expect(editorText).toContain('Hướng dẫn chọn tải: Chọn mức tạ vừa sức (RIR 2–3)');
-    expect(editorText).toContain('Nghỉ 90 giây');
-    expect(editorText).toContain('50 kg');
-    expect(editorText).toContain('Nghỉ 120 giây');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2026-12-09');
+    expect(allText(tree)).toContain('Thứ tư, 09/12');
+    expect(allText(tree)).toContain('Lat pulldown');
 
     // Edit Lat pulldown restSeconds from 90 -> 105 in the shared exercise form
     await act(async () => {
@@ -648,7 +680,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'confirm-item-form' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Nghỉ 105 giây');
+    expect(tree.root.findByType(PlannerDayEditor).props.draft.exercises[0].restSeconds).toBe(105);
 
     // Close PlannerDayEditor back to calendar grid & Save template -> sends full DATED_RANGE metadata
     await act(async () => {
@@ -685,11 +717,13 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Giáo án đẩy kéo đã sửa' }).props.onPress();
     });
-    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress();
     });
     expect(allText(tree)).toContain('Nghỉ 105 giây');
+    await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2026-12-09' }).props.onPress(); });
+    expect(tree.root.findByType(PlannerDayEditor).props.draft.exercises[0].restSeconds).toBe(105);
 
     await act(async () => {
       tree.unmount();
@@ -945,16 +979,20 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ accessibilityLabel: 'Xem giáo án Nhịp độ năm nhuận 2028' }).props.onPress();
     });
+    await act(async () => { tree.root.findByProps({ testID: 'planner-dated-day-2028-02-29' }).props.onPress(); });
+    expect(allText(tree)).toContain('29/02/2028');
+    expect(allText(tree)).toContain('Nghỉ 75 giây');
     await act(async () => { tree.root.findByProps({ testID: 'planner-library-edit' }).props.onPress(); });
     await flush(10);
     expect(tree.root.findByProps({ testID: 'planner-dated-day-2028-02-25' }).props.disabled).toBe(true);
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2028-02-29' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Ngày 29/02/2028');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2028-02-29');
+    expect(allText(tree)).toContain('Thứ ba, 29/02');
     expect(allText(tree)).toContain('Goblet Squat');
     expect(allText(tree)).toContain('Bữa sáng');
-    expect(allText(tree)).toContain('Nghỉ 75 giây');
+    expect(tree.root.findByType(PlannerDayEditor).props.draft.exercises[0].restSeconds).toBe(75);
     await act(async () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
     });
@@ -984,7 +1022,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2027-01-31' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Ngày 31/01/2027');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2027-01-31');
+    expect(allText(tree)).toContain('Chủ nhật, 31/01');
     expect(allText(tree)).toContain('Romanian Deadlift');
     await act(async () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
@@ -996,7 +1035,8 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'planner-dated-day-2027-02-28' }).props.onPress();
     });
-    expect(allText(tree)).toContain('Ngày 28/02/2027');
+    expect(tree.root.findByType(PlannerDayEditor).props.date).toBe('2027-02-28');
+    expect(allText(tree)).toContain('Chủ nhật, 28/02');
     expect(allText(tree)).toContain('Plank');
     await act(async () => {
       tree.root.findByProps({ testID: 'gymstar-sheet-close' }).props.onPress();
@@ -1020,7 +1060,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
       tree.root.findByProps({ testID: 'template-day-1' }).props.onPress();
     });
     await flush(10);
-    expect(allText(tree)).toContain('Ngày 1');
+    expect(allText(tree)).toContain('Ngày thứ 1 / 30');
     expect(allText(tree)).toContain('Push-up');
 
     await act(async () => {
@@ -1030,6 +1070,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
   });
 
   it('applies DATED_RANGE plan B replacing A with confirmation sheet, multi-month versions, CUSTOM params, and keeps prior state on error', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-24T03:00:00Z'), advanceTimers: true });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const tplA = {
       id: 'tpl-a',
@@ -1202,7 +1243,7 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     qc.clear();
   });
 
-  it('applies only the remaining dated workouts on the first tap', async () => {
+  it('applies only the remaining dated workouts after confirming the default date', async () => {
     jest.useFakeTimers({ now: new Date('2026-12-10T03:00:00Z'), advanceTimers: true });
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const tplMidMonth = {
@@ -1298,7 +1339,12 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     await act(async () => { tree.root.findByProps({ testID: 'template-open-tpl-mid-month' }).props.onPress(); });
     expect(tree.root.findByProps({ testID: 'template-detail-apply-tpl-mid-month' }).props.disabled).toBe(false);
 
-    const apply=tree.root.findByProps({testID:'template-detail-apply-tpl-mid-month'});
+    await act(async () => tree.root.findByProps({testID:'template-detail-apply-tpl-mid-month'}).props.onPress());
+    await flush(20);
+    expect(mockedPlannerApi.apply).not.toHaveBeenCalled();
+    expect(tree.root.findByProps({testID:'apply-date-2026-12-09'}).props.disabled).toBe(true);
+    expect(tree.root.findByProps({testID:'apply-date-2026-12-10'}).props.accessibilityState.selected).toBe(true);
+    const apply=tree.root.findByProps({testID:'planner-confirm-apply-btn'});
     await act(async()=>{apply.props.onPress();apply.props.onPress();});
     await flush(20);
     expect(tree.root.findAllByProps({testID:'planner-apply-confirm-sheet'})).toHaveLength(0);
@@ -1318,4 +1364,286 @@ describe('WF-23 Plan Range Workflow & DATED_RANGE PlannerLibrary', () => {
     });
     qc.clear();
   });
+});
+
+
+it('shows the current graph question after a UI update and replies through chat', async () => {
+  const onPlanReply = jest.fn();
+  const first = makeRangeNeedsInputDraft({
+    missingData: ['temporaryGoal', 'equipment'],
+    clarification: { graphAction: 'ASK_GOAL', message: 'Mục tiêu chung của bạn là gì?', clarificationType: 'PROVIDE_RANGE_PREFERENCES' },
+  });
+  const turn = { status: 'SUCCEEDED', assistantMessage: 'Đã cập nhật đề xuất.' } as never;
+  expect(turnPresentation(turn, first).body).toBe('Mục tiêu chung của bạn là gì?');
+  const renderCard = (draft: WorkflowDraftView) =>
+    <InlineWorkflowCard draft={draft} summary={{ draftId: draft.draftId, draftType: draft.workflowType,
+      revision: draft.revision, status: draft.status }} capabilities={capsEnabled} onPlanReply={onPlanReply}
+      onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />;
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => { tree = renderer.create(renderCard(first)); });
+  await act(async () => tree.root.findByProps({ accessibilityLabel: 'Tăng cơ' }).props.onPress());
+  expect(onPlanReply).toHaveBeenCalledWith('Tăng cơ');
+  const next = makeRangeNeedsInputDraft({
+    revision: 2, latestRevision: 2, missingData: [],
+    payload: { combinedRequested: true, validationStatus: 'PASSED', days: {
+      '2026-12-25': { date: '2026-12-25', isRestDay: true, exercises: [] },
+    } },
+    clarification: { graphAction: 'ASK_ALLERGY', message: 'Lịch tập đã có. Bạn có dị ứng không?',
+      reasonCode: 'WF_UNKNOWN_ALLERGIES', clarificationType: 'PROVIDE_DIETARY_PREFERENCES' },
+  });
+  await act(async () => { tree.update(renderCard(next)); });
+  expect(turnPresentation(turn, next).body).toBe(next.clarification?.message);
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'Tăng cơ' })).toHaveLength(0);
+  await act(async () => tree.root.findByProps({ accessibilityLabel: 'Không dị ứng' }).props.onPress());
+  expect(onPlanReply).toHaveBeenLastCalledWith('Không dị ứng');
+  const menu: WorkflowDraftView = { ...next, workflowType: 'NUTRITION_MEAL_PLAN', payload: {} };
+  await act(async () => { tree.update(renderCard(menu)); });
+  await act(async () => tree.root.findByProps({ accessibilityLabel: 'Không dị ứng' }).props.onPress());
+  expect(onPlanReply).toHaveBeenCalledTimes(3);
+  await act(async () => { tree.update(renderCard({ ...menu, latestRevision: menu.revision + 1 })); });
+  expect(tree.root.findAllByProps({ accessibilityLabel: 'Không dị ứng' })).toHaveLength(0);
+  await act(async () => { tree.unmount(); });
+});
+
+it('respects the remaining weekly capacity for a schedule clarification', async () => {
+  const draft = makeRangeNeedsInputDraft({
+    missingData: ['preferredDaysPerWeek'],
+    clarification: { graphAction: 'ASK_SCHEDULE', availableDays: 6,
+      message: 'Bạn muốn tập 6 buổi mỗi tuần hay bổ sung ngày tập?', clarificationType: 'PROVIDE_RANGE_PREFERENCES' },
+  });
+  const turn = { status: 'SUCCEEDED', clarificationQuestion: 'Bạn có dụng cụ gì?' } as never;
+  expect(turnPresentation(turn, draft).body).toBe(draft.clarification?.message);
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => { tree = renderer.create(
+    <InlineWorkflowCard draft={draft} summary={{ draftId: draft.draftId, draftType: draft.workflowType,
+      revision: draft.revision, status: draft.status }} capabilities={capsEnabled}
+      onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />
+  ); });
+  expect(tree.root.findAllByProps({ testID: 'inline-chip-days-7' })).toHaveLength(0);
+  expect(tree.root.findByProps({ testID: 'inline-chip-days-6' })).toBeTruthy();
+  expect(tree.root.findAllByProps({ testID: 'wf-pref-minutes-input' })).toHaveLength(0);
+  await act(async () => { tree.unmount(); });
+});
+
+it('only reports unchanged meals when the latest local edit and menu revisions agree', () => {
+  const draft = makeRangeNeedsInputDraft({
+    revision: 4, latestRevision: 4, status: 'DRAFT_READY',
+    payload: { combinedRequested: true, validationStatus: 'PASSED', validatedRevision: 4,
+      scheduleEdit: { kind: 'EXCLUDE_WEEKDAY', revision: 4, mealsPreserved: true },
+      nutritionPlan: { validatedRevision: 4, validationStatus: 'UNVERIFIED', mealPlanValidationPending: false } },
+    clarification: { graphAction: 'ASK_WORKOUT', message: 'Bạn có dụng cụ gì?' },
+  });
+  const turn = { status: 'SUCCEEDED', assistantMessage: 'Đã cập nhật đề xuất.' } as never;
+  expect(turnPresentation(turn, draft).body).toBe('Đã giảm còn 6 buổi tập mỗi tuần và giữ nguyên thực đơn.');
+  expect(turnPresentation(turn, { ...draft, latestRevision: 5 }).body).not.toContain('giữ nguyên thực đơn');
+  expect(turnPresentation(turn, { ...draft, payload: { ...draft.payload, nutritionPlan: undefined } }).body)
+    .not.toContain('giữ nguyên thực đơn');
+});
+
+it('shows elapsed waiting time and stops updates on unmount', async () => {
+  jest.useFakeTimers();
+  try {
+    let tree!: renderer.ReactTestRenderer;
+    await act(async () => { tree = renderer.create(<RequestProgress label="Đang cập nhật…" />); });
+    expect(tree.root.findByProps({ testID: 'request-progress' }).props.children).toBe('Đang cập nhật…');
+    await act(async () => { jest.advanceTimersByTime(5000); });
+    expect(tree.root.findByProps({ testID: 'request-progress' }).props.children).toContain('5 giây');
+    await act(async () => { jest.advanceTimersByTime(15000); });
+    expect(tree.root.findByProps({ testID: 'request-progress' }).props.children).toContain('không cần gửi lại');
+    await act(async () => { tree.unmount(); });
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('keeps the same operation pending until its receipt completes', async () => {
+  jest.useFakeTimers();
+  try {
+    const result = jest.fn()
+      .mockResolvedValueOnce({ operationStatus: 'IN_FLIGHT', status: 'DRAFT_READY', revision: 1 })
+      .mockResolvedValueOnce({ operationStatus: 'COMPLETED', status: 'SAVED_TO_LIBRARY', revision: 1 });
+    const receipt = waitForReceipt(result, () => true);
+    await jest.advanceTimersByTimeAsync(2000);
+    expect(result).toHaveBeenCalledTimes(2);
+    await expect(receipt).resolves.toMatchObject({ status: 'SAVED_TO_LIBRARY' });
+    result.mockResolvedValueOnce({ operationStatus: 'IN_FLIGHT' });
+    await expect(waitForReceipt(result, () => false)).resolves.toBeUndefined();
+    expect(result).toHaveBeenCalledTimes(3);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('sends all missing workout clocks in one patch, then validates the returned revision', async () => {
+  mockedAiApi.patchWorkflowDraft.mockReset().mockResolvedValueOnce({ revision: 7, operationStatus: 'COMPLETED' } as never);
+  mockedAiApi.clarifyWorkflowDraft.mockReset().mockResolvedValueOnce({ revision: 8 } as never);
+  const result = await setQuickTime('batch', 6, 'cmd', {
+    '2027-01-01': { exercises: [{ itemId: 'first' }, { itemId: 'keep', time: '12:00' }] },
+    '2027-01-02': { explicitOneOffSkip: true, isRestDay: true, exercises: [] },
+    '2027-01-03': { exercises: [{ itemId: 'last' }] },
+  }, '07:00', true);
+  expect(mockedAiApi.patchWorkflowDraft).toHaveBeenCalledTimes(1);
+  expect(mockedAiApi.patchWorkflowDraft.mock.calls[0][1].changes.rangeDayUpdates).toEqual([
+    { date: '2027-01-01', exerciseOps: [{ op: 'UPDATE_ITEM', itemId: 'first', time: '07:00' }] },
+    { date: '2027-01-03', exerciseOps: [{ op: 'UPDATE_ITEM', itemId: 'last', time: '07:00' }] },
+  ]);
+  expect(mockedAiApi.clarifyWorkflowDraft.mock.calls[0][1].expectedRevision).toBe(7);
+  expect(result.revision).toBe(8);
+});
+
+it('distinguishes optional workout and meal skips in the same calendar without claiming zero intake', async () => {
+  mockedAiApi.getWorkflowCapabilities.mockResolvedValue(capsEnabled);
+  mockedAiApi.getWorkflowDraft.mockResolvedValueOnce(makeRangeNeedsInputDraft({
+    status: 'DRAFT_READY', clarification: null, missingData: [],
+    payload: {
+      days: { '2026-12-25': { date: '2026-12-25', explicitOneOffSkip: true, isRestDay: true, exercises: [] } },
+      nutritionPlan: { days: { '2026-12-25': { date: '2026-12-25', explicitOneOffSkip: true, meals: [] } } },
+    },
+  }));
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => {
+    tree = renderer.create(<WorkflowDraftPreviewSheet visible draftId="draft-range-1" workflowType="PLAN_RANGE_CREATE" onClose={jest.fn()} />);
+  });
+  await flush();
+  expect(allText(tree)).toContain('Không lên thực đơn theo yêu cầu');
+  expect(allText(tree)).toContain('Nghỉ tập theo yêu cầu');
+  expect(allText(tree)).not.toMatch(/0 kcal|Chưa có kế hoạch/);
+  await act(async () => { tree.unmount(); });
+});
+
+it('shows the limitations question once, then the review action for the new report', async () => {
+  const first = makeRangeNeedsInputDraft({ missingData: ['limitations'],
+    clarification: { graphAction: 'ASK_WORKOUT', message: 'Bạn có hạn chế vận động nào?', clarificationType: 'PROVIDE_RANGE_PREFERENCES' },
+  });
+  const view = (draft: WorkflowDraftView) => <InlineWorkflowCard draft={draft}
+    summary={{ draftId: draft.draftId, draftType: draft.workflowType, status: draft.status, revision: draft.revision }}
+    capabilities={capsEnabled} onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />;
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => { tree = renderer.create(view(first)); });
+  expect(tree.root.findByProps({ testID: 'range-limitations-choices' })).toBeTruthy();
+  const next = { ...first, revision: 2, latestRevision: 2,
+    missingData: ['WF22_LIMITATIONS_REQUIRE_HUMAN_REVIEW'],
+    payload: { validationReport: { planDigest: 'a', catalogMetadataDigest: 'b' },
+      days: { '2026-12-25': { isRestDay: true, exercises: [] } } },
+  };
+  await act(async () => { tree.update(view(next)); });
+  expect(tree.root.findAllByProps({ testID: 'range-limitations-choices' })).toHaveLength(0);
+  await act(async () => tree.root.findByProps({ testID: 'open-workflow-draft-' + next.draftId }).props.onPress());
+  expect(tree.root.findAllByProps({testID:'range-review-reference'})).toHaveLength(0);
+  await act(async()=>tree.root.findByProps({testID:'review-before-save'}).props.onPress());
+  expect(tree.root.findByProps({ testID: 'range-review-reference' })).toBeTruthy();
+  await act(async () => { tree.unmount(); });
+});
+
+it('keeps unsent choices in place and suppresses duplicate loading indicators while a turn is pending', async () => {
+  const draft = makeRangeNeedsInputDraft();
+  const render = (suspended: boolean) => (
+    <InlineWorkflowCard draft={draft} summary={{ draftId: draft.draftId, draftType: draft.workflowType,
+      revision: draft.revision, status: draft.status }} capabilities={capsEnabled} suspended={suspended}
+      onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />
+  );
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => { tree = renderer.create(render(false)); });
+  const props = (testID: string) => tree.root.findByProps({ testID }).props;
+  await act(async () => props('inline-chip-eq-db').onPress());
+  await act(async () => props('inline-chip-eq-band').onPress());
+  await act(async () => tree.update(render(true)));
+  expect(props('range-equipment-continue').disabled).toBe(true);
+  expect(tree.root.findAllByProps({ testID: 'request-progress' })).toHaveLength(0);
+  expect(allText(tree)).toContain('Đã chọn 2 mục');
+  await act(async () => tree.update(render(false)));
+  expect(props('range-equipment-continue').disabled).toBe(false);
+  expect(props('inline-chip-eq-db').accessibilityState.checked).toBe(true);
+  expect(props('inline-chip-eq-band').accessibilityState.checked).toBe(true);
+  await act(async () => tree.unmount());
+});
+
+it('selects an explicit calendar date using the scoped day patch command', async () => {
+  const draft = makeRangeNeedsInputDraft({ workflowType: 'PLAN_DAY_PATCH', clarification: { clarificationType: 'SELECT_PERIOD' } });
+  let tree!: renderer.ReactTestRenderer;
+  mockedAiApi.clarifyWorkflowDraft.mockRejectedValueOnce(new Error('offline'));
+  await act(async () => {
+    tree = renderer.create(<InlineWorkflowCard draft={draft} summary={{ draftId: draft.draftId, draftType: draft.workflowType,
+      revision: draft.revision, status: draft.status }} capabilities={capsEnabled} onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />);
+  });
+  const props = (testID: string) => tree.root.findByProps({ testID }).props;
+  await act(async () => props('inline-chip-period-pick').onPress());
+  await act(async () => props('date-picker-day-2026-12-17').onPress());
+  await act(async () => props('date-picker-confirm-button').onPress());
+  expect(mockedAiApi.clarifyWorkflowDraft).toHaveBeenLastCalledWith(draft.draftId, expect.objectContaining({
+    clarificationType: 'SELECT_PERIOD', expectedRevision: 1, selection: { optionId: 'EXPLICIT_DATE', startDate: '2026-12-17' },
+  }));
+  expect(allText(tree)).toContain('Lỗi kết nối');
+  await act(async () => tree.unmount());
+});
+
+it('shows duration and nutrition caveats once, even after an in-place plan update', async () => {
+  const draft = makeRangeNeedsInputDraft({
+    status: 'DRAFT_READY', missingData: [], clarification: null,
+    payload: {
+      validationStatus: 'PASSED', preferences: { preferredSessionMinutes: 45 },
+      days: { '2026-12-25': { estimatedDurationMinutes: 25, exercises: [] } },
+      nutritionPlan: { validationStatus: 'UNVERIFIED' },
+    },
+  });
+  const render = (assistantText: string) => (
+    <InlineWorkflowCard draft={draft} summary={{ draftId: draft.draftId, draftType: draft.workflowType,
+      revision: draft.revision, status: draft.status }} capabilities={capsEnabled} assistantText={assistantText}
+      onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />
+  );
+  let tree!: renderer.ReactTestRenderer;
+  await act(async () => { tree = renderer.create(render('Đã cập nhật bản nháp.')); });
+  await act(async () => tree.root.findByProps({ testID: 'open-workflow-draft-' + draft.draftId }).props.onPress());
+  await act(async()=>tree.root.findByProps({testID:'plan-notes'}).props.onPress());
+  expect(allText(tree)).toContain('ước tính 25 phút');
+  expect(allText(tree)).toContain('Dinh dưỡng chưa được xác minh');
+  await act(async () => tree.update(render('Mỗi buổi ước tính 25 phút so với 45 phút bạn chọn. Dinh dưỡng chưa được xác minh.')));
+  expect(tree.root.findAllByProps({ testID: 'inline-duration-guidance' })).toHaveLength(0);
+  expect(tree.root.findAllByProps({ testID: 'inline-nutrition-guidance' })).toHaveLength(0);
+  await act(async () => tree.unmount());
+});
+
+it.each(['TRAINER','STUDENT'])('opens a cross-year plan, navigates to the final week and closes without saving for %s',async actorRole=>{
+  const draft=makeRangeNeedsInputDraft({
+    actorRole, status:'DRAFT_READY', resolvedPeriod:null, missingData:[], clarification:null,
+    payload:{validationStatus:'PASSED', days:{
+      '2026-12-23':{isRestDay:false, estimatedDurationMinutes:25, exercises:[{displayName:'Squat',time:'08:00'}]},
+      '2026-12-25':{isRestDay:true, estimatedDurationMinutes:80, exercises:[]},
+      '2027-01-01':{isRestDay:true, exercises:[]},
+      '2027-01-06':{isRestDay:false, estimatedDurationMinutes:15, exercises:[{displayName:'Lunge',time:'09:00'}]},
+    }},
+  });
+  const before=mockedAiApi.decideWorkflowDraft.mock.calls.length;
+  let tree!:renderer.ReactTestRenderer;
+  await act(async()=>{tree=renderer.create(<InlineWorkflowCard draft={draft}
+    summary={{draftId:draft.draftId, draftType:draft.workflowType, revision:draft.revision, status:draft.status}}
+    onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} capabilities={capsEnabled}/>);});
+  expect(allText(tree)).toContain('15 ngày · 2 buổi · 15–25 phút/buổi');
+  const tap=async(testID:string)=>{await act(async()=>tree.root.findByProps({testID}).props.onPress());};
+  await tap('open-workflow-draft-'+draft.draftId);
+  await tap('plan-week-1');
+  await tap('plan-date-2027-01-01');
+  expect(allText(tree)).toContain('Ngày nghỉ');
+  await tap('plan-week-2');
+  expect(allText(tree)).toContain('Lunge');
+  await tap('plan-close');
+  expect(tree.root.findAllByProps({testID:'plan-strip'})).toHaveLength(0);
+  expect(mockedAiApi.decideWorkflowDraft.mock.calls.length).toBe(before);
+  await act(async()=>tree.unmount());
+});
+
+it('interleaves meals and workouts and groups identical times without reordering exercises',()=>{
+  const ex=(time:string)=>({displayName:'Squat',source:'CATALOG',time});
+  const rows=dayEntries([ex('14:00'),ex('07:00'),ex('14:00')],{
+    meals:[{time:'19:00'},{suggestedTime:'12:00'}],
+  } as never);
+  expect(rows.map(r=>r.time)).toEqual(['07:00','12:00','14:00','19:00']);
+  expect(rows[2]).toMatchObject({items:[ex('14:00'),ex('14:00')]});
+});
+
+it('moves only conflicting suggestions and keeps explicit meal times reserved',()=>{
+  const meals=[{mealSlot:'BREAKFAST',suggestedTime:'07:00'},{time:'07:30'}];
+  const rows=dayEntries([{displayName:'Squat',source:'CATALOG',time:'07:00'}],{meals} as never);
+  expect(rows.map(r=>r.time)).toEqual(['07:00','07:30','08:00']);
+  expect(meals[0].suggestedTime).toBe('07:00');
 });

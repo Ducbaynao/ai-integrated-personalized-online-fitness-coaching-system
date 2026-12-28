@@ -39,7 +39,7 @@ final class PlanSchedule {
         if (prefs.containsKey("pendingExclusions")) return false;
         var blocked=prefs.get("unavailableWeekdays") instanceof List<?> list ? list : List.of();
         int frequency=prefs.get("preferredDaysPerWeek") instanceof Number n ? n.intValue() : 0;
-        int workouts=0, index=0;
+        int workouts=0, index=0, exceptions=0;
         LocalDate last=null;
         for (String key:days.keySet().stream().map(Object::toString).sorted().toList()) {
             LocalDate date;
@@ -48,14 +48,19 @@ final class PlanSchedule {
             if (last!=null && !last.plusDays(1).equals(date)) return false;
             last=date;
             if (!(days.get(key) instanceof Map<?,?> day)) return false;
+            if (PlanPatch.skipped(day)) {
+                if (!PlanPatch.workoutSkip(key).equals(day) || blocked.contains(date.getDayOfWeek().name())) return false;
+                exceptions++;
+            }
             if (day.get("exercises") instanceof List<?> items && !items.isEmpty()) {
                 if (blocked.contains(date.getDayOfWeek().name())) return false;
                 workouts++;
             }
-            if (frequency>0 && workouts>frequency) return false;
+            if (frequency>0 && workouts+exceptions>frequency) return false;
             if (++index%7==0) {
-                if (frequency>0 && workouts!=frequency) return false;
+                if (frequency>0 && workouts+exceptions!=frequency) return false;
                 workouts=0;
+                exceptions=0;
             }
         }
         return true;

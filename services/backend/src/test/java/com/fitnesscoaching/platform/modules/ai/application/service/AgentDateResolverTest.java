@@ -14,6 +14,15 @@ class AgentDateResolverTest {
 
     private final AgentDateResolver resolver = new AgentDateResolver();
 
+    @Test
+    void leavesRollingWindowsToTheirRespectiveReadTools() {
+        var tc = ctx("2026-12-07T16:30:00Z", "Asia/Ho_Chi_Minh", LocalDate.of(2026, 12, 7), "MONDAY");
+        for (String suffix : java.util.List.of("qua", "vừa qua", "vừa rồi", "trở lại đây")) {
+            var result = resolver.resolve("Xem tiến độ 14 ngày " + suffix + " và lịch 7 ngày tới", tc);
+            assertEquals(AgentResolvedPeriod.Status.NO_DATE_EXPRESSION, result.status());
+        }
+    }
+
     private static AgentTimeContext ctx(String instantIso, String tz, LocalDate localToday, String weekStartsOn) {
         Instant t = Instant.parse(instantIso);
         return new AgentTimeContext(t, tz, localToday, weekStartsOn, t);

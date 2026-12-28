@@ -1,0 +1,3 @@
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.fitnesscoaching.platform.modules.ai.application.service.WorkoutV21Test
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.155 s -- in com.fitnesscoaching.platform.modules.ai.application.service.WorkoutCandidateSelectorTest
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.897 s -- in com.fitnesscoaching.platform.modules.ai.application.service.PlanRangeGenerationServiceTest

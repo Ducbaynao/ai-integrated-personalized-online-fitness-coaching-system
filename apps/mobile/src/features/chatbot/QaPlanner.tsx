@@ -1,6 +1,7 @@
+import { SafeAreaView, ActivityIndicator, Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal } from 'react-native';
+
 import moment from 'moment-timezone';
 import { observeQaJob, qaJobsEnabled, qaJob, qaRequest, qaJobMessage } from '@/services/agentQa';
 import { monthlyPlannerApi, type PlannerDays } from '@/services/monthlyPlannerApi';
@@ -105,7 +106,7 @@ export function QaDraft({chat,confirm,edit,supplied,historical=false,onChanged}:
       <Action label="Quay lại hội thoại" onPress={()=>select('')}/>
       <ScrollView>
        <Text style={typography.body}>{plan.name}</Text>
-       <DatedRangeCalendar startDate={plan.start} endExclusive={end} selectedDate={selected}
+       <DatedRangeCalendar draftDays={plan.days} startDate={plan.start} endExclusive={end} selectedDate={selected}
          plannedByDate={Object.fromEntries(dates.map(k=>[k,Boolean(plan.days[k].meals.length||plan.days[k].exercises.length)]))}
          onSelectDate={select} readOnly/>
        {plan.days[selected]?.meals.length>0?<Text>Dinh dưỡng chưa xác minh</Text>:null}

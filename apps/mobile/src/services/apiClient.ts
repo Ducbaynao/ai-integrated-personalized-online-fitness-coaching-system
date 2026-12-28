@@ -63,6 +63,7 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   expectedCapabilityEpoch?: number;
   retryOn401?: boolean;
   shouldContinue?: () => boolean;
+  parseEventStream?: (response: Response, checkAccess: () => void) => Promise<unknown>;
 }
 
 function createAbortError(): Error {
@@ -209,6 +210,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     expectedCapabilityEpoch,
     retryOn401 = true,
     shouldContinue,
+    parseEventStream,
     headers = {},
     ...rest
   } = options;
@@ -259,7 +261,11 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     throw createAbortError();
   }
 
-  const url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+  // The LAN proxy rejects encoded slashes. Keep IANA zone separators literal
+  // in query values only, preserving path and other parameter encoding.
+  const endpoint = path.replace(/([?&]timezone=)([^&#]*)/gi,
+    (_, key: string, zone: string) => key + zone.replace(/%2f/gi, '/'));
+  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : '/' + endpoint}`;
 
   let response: Response;
   try {
@@ -316,6 +322,17 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     }
   }
 
+  if (parseEventStream && response.ok &&
+      response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() === 'text/event-stream') {
+    const checkAccess = () => {
+      if (requestEpoch !== tokenEpoch || !isSessionBindingValid()) throw staleAuthSessionError();
+      if (rest.signal?.aborted || (shouldContinue && !shouldContinue())) throw createAbortError();
+    };
+    checkAccess();
+    const result = await parseEventStream(response, checkAccess);
+    checkAccess();
+    return result as T;
+  }
   const result = await parseResponse<T>(response);
   if (privatePath && !isSessionBindingValid()) throw staleAuthSessionError();
   return result;
@@ -382,6 +399,34 @@ export const authApi = {
       method: 'POST',
       requiresAuth: false,
       body: data,
+    });
+  },
+
+  async requestPasswordReset(email: string): Promise<void> {
+    await request<void>('/auth/password-resets', {
+      method: 'POST', requiresAuth: false, body: { email },
+    });
+  },
+
+  async verifyResetCode(email: string, otp: string): Promise<string> {
+    const grant = await request<{ resetToken: string }>('/auth/password-resets/verifications', {
+      method: 'POST', requiresAuth: false, body: { email, otp },
+    });
+    if (!grant?.resetToken) throw new ApiError(500, 'Không thể xác minh mã.');
+    return grant.resetToken;
+  },
+
+  async resetPassword(email: string, resetToken: string, newPassword: string): Promise<void> {
+    await request<void>('/auth/password-resets/confirmations', {
+      method: 'POST', requiresAuth: false, body: { email, resetToken, newPassword },
+    });
+  },
+
+  async resendVerification(email: string): Promise<void> {
+    return request<void>('/auth/email-verifications/resends', {
+      method: 'POST',
+      requiresAuth: false,
+      body: { email },
     });
   },
 

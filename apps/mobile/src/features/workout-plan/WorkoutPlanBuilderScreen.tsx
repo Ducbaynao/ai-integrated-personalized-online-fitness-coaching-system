@@ -1,11 +1,13 @@
+import { Pressable, KeyboardAvoidingView, ScrollView, Text, TextInput, View, SafeAreaView } from '@/design-system/surfaces';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, KeyboardAvoidingView, Platform, AccessibilityInfo, Modal, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Platform, AccessibilityInfo, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';

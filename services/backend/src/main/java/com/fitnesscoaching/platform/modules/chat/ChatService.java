@@ -66,7 +66,7 @@ public class ChatService implements ChatOwnedExportQuery {
                           Instant sentAt, Instant deliveredAt, Instant readAt,
                           UUID attachmentId, String attachmentName, String attachmentContentType,
                           Long attachmentSize, String linkedResourceType, UUID linkedResourceId,
-                          UUID linkedResourceParentId, boolean linkedResourceAvailable, String contentKind, boolean revoked, boolean receiptAllowed) {}
+                          UUID linkedResourceParentId, boolean linkedResourceAvailable, String contentKind, boolean revoked, boolean receiptAllowed, UUID replyToMessageId) {}
     public record LinkedResource(String type, UUID resourceId, UUID parentId) {}
     public record Page<T>(List<T> items, int page, int size, boolean hasMore, String nextCursor) {
         public Page(List<T> items, int page, int size, boolean hasMore) {
@@ -95,7 +95,17 @@ public class ChatService implements ChatOwnedExportQuery {
         return sendContent(actor, student, body, commandKey, expectedCoachingPeriodId, null);
     }
 
+    @Transactional
+    public Message send(UUID actor, UUID student, String body, UUID commandKey, UUID expectedCoachingPeriodId, UUID replyToMessageId) {
+        return sendContent(actor, student, body, commandKey, expectedCoachingPeriodId, null, replyToMessageId);
+    }
+
     Message sendContent(UUID actor, UUID student, String body, UUID commandKey, UUID expectedCoachingPeriodId, String fingerprint) {
+        return sendContent(actor, student, body, commandKey, expectedCoachingPeriodId, fingerprint, null);
+    }
+
+    private Message sendContent(UUID actor, UUID student, String body, UUID commandKey, UUID expectedCoachingPeriodId,
+                                String fingerprint, UUID replyToMessageId) {
         if (commandKey == null || body == null || body.isBlank() || body.length() > 4000)
             throw fail("VALIDATION_FAILED", 400);
         String content = body.strip();
@@ -107,7 +117,8 @@ public class ChatService implements ChatOwnedExportQuery {
         // The period SHARE lock above also serializes this guard with period closure.
         if (expectedCoachingPeriodId != null && !expectedCoachingPeriodId.equals(context.periodId()))
             throw fail("CHAT_CONTEXT_CHANGED", 409);
-        String hash = contextHash(fingerprint == null ? student + ":" + body : "CONTENT:" + student + ":" + fingerprint, expectedCoachingPeriodId);
+        String payload = fingerprint == null ? student + ":" + body : "CONTENT:" + student + ":" + fingerprint;
+        String hash = contextHash(replyToMessageId == null ? payload : "REPLY:" + replyToMessageId + ":" + payload, expectedCoachingPeriodId);
         jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?::text,0))",
                 actor + ":" + commandKey);
         List<Receipt> receipts = jdbc.query("""
@@ -123,11 +134,15 @@ public class ChatService implements ChatOwnedExportQuery {
         }
         Conversation conversation = ensureConversation(context.periodId(), context.relationshipId(), student,
                 context.trainerId(), actor);
+        if (!ChatReplies.available(jdbc, conversation.id(), replyToMessageId)
+                && (expectedCoachingPeriodId==null || dialogueIds(actor,conversation.id()).stream()
+                    .noneMatch(id->ChatReplies.available(jdbc,id,replyToMessageId))))
+            throw fail("CHAT_REPLY_NOT_AVAILABLE", 409);
         UUID id = UUID.randomUUID();
         jdbc.update("""
-                INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type,body,status)
-                VALUES (?,?,?,'TEXT',?,'SENT')
-                """, id, conversation.id(), actor, content);
+                INSERT INTO fitness.messages(id,conversation_id,sender_id,message_type,body,status,reply_to_message_id)
+                VALUES (?,?,?,'TEXT',?,'SENT',?)
+                """, id, conversation.id(), actor, content, replyToMessageId);
         jdbc.update("UPDATE fitness.conversations SET updated_at=clock_timestamp() WHERE id=?", conversation.id());
         UUID recipient = actor.equals(student) ? context.trainerId() : student;
         jdbc.update("""
@@ -244,7 +259,7 @@ public class ChatService implements ChatOwnedExportQuery {
                 raw.deliveredAt(), raw.readAt(), raw.attachmentId(), raw.attachmentName(),
                 raw.attachmentContentType(), raw.attachmentSize(), raw.linkedResourceType(),
                 available ? raw.linkedResourceId() : null,
-                available ? raw.linkedResourceParentId() : null, available, raw.contentKind(), raw.revoked(), raw.receiptAllowed());
+                available ? raw.linkedResourceParentId() : null, available, raw.contentKind(), raw.revoked(), raw.receiptAllowed(), raw.replyToMessageId());
     }
 
     private boolean linkedAvailable(UUID actor, UUID student, Conversation conversation, Message raw) {
@@ -449,36 +464,112 @@ public class ChatService implements ChatOwnedExportQuery {
 
     @Transactional
     public Page<Message> messages(UUID actor, UUID conversationId, int page, int size, String cursor) {
-        validatePage(page, size);
-        TimestampUuidCursor parsedCursor = parseTimestampUuidCursor(cursor, conversationId);
-        Conversation conversation = detail(actor, conversationId);
+        detail(actor,conversationId);
+        return readMessages(actor,conversationId,page,size,cursor,new UUID[]{conversationId});
+    }
 
+    // A direct dialogue is identified by its participants. Source ids stay intact for
+    // consent, attachments, receipts and older notification links.
+    record Source(UUID id, UUID peer, UUID period, boolean current, boolean social) {}
+    public record Dialogue(UUID peer, UUID id, UUID socialId, List<UUID> sources,
+                           String lastMessage, Instant lastMessageAt, int unread) {}
+    public record Timeline(List<Message> items, int page, int size, boolean hasMore, String nextCursor, UUID socialId) {}
+
+    private List<Source> sources(UUID actor, UUID anchor) {
+        requireAccount(actor);
+        UUID[] periods = currentTrainerPeriods(actor).toArray(UUID[]::new);
+        return jdbc.query("""
+            WITH allowed AS (
+              SELECT c.id, c.coaching_period_id AS period,
+                CASE WHEN c.student_id=m.user_id THEN c.trainer_id WHEN c.trainer_id=m.user_id THEN c.student_id
+                     WHEN sc.user_low=m.user_id THEN sc.user_high ELSE sc.user_low END AS peer,
+                c.coaching_period_id=ANY(?) AS current_period, c.updated_at
+              FROM fitness.conversation_members m JOIN fitness.conversations c ON c.id=m.conversation_id
+              LEFT JOIN fitness.social_chat_threads t ON t.conversation_id=c.id AND t.kind='DIRECT'
+              LEFT JOIN fitness.social_connections sc ON sc.id=t.pair_id
+              WHERE m.user_id=? AND m.left_at IS NULL AND (
+                 (c.coaching_period_id IS NOT NULL AND ((c.student_id=m.user_id AND ?) OR
+                   (c.trainer_id=m.user_id AND c.coaching_period_id=ANY(?))))
+                 OR (t.kind='DIRECT' AND m.user_id IN (sc.user_low,sc.user_high) AND
+                     (sc.status='ACCEPTED' OR (sc.status='BLOCKED' AND sc.blocked_as_friends))))
+            )
+            SELECT id,peer,period,current_period FROM allowed
+            WHERE (?::uuid IS NULL OR peer=(SELECT peer FROM allowed WHERE id=?))
+            ORDER BY updated_at DESC,id DESC
+            """, (r,n)->new Source(r.getObject(1,UUID.class),r.getObject(2,UUID.class),
+                 r.getObject(3,UUID.class),r.getBoolean(4),r.getObject(3)==null),
+            periods,actor,studentProfile(actor),periods,anchor,anchor);
+    }
+
+    List<UUID> dialogueIds(UUID actor,UUID anchor) {
+        return sources(actor,anchor).stream().map(Source::id).toList();
+    }
+
+    @Transactional(readOnly=true)
+    public List<Dialogue> dialogues(UUID actor) {
+        var sources = sources(actor,null);
+        var summaries = ChatPreviews.summaries(jdbc,actor,sources.stream().map(Source::id).toList());
+        UUID current = studentProfile(actor) ? contexts.findEffectiveContext(actor,false)
+                .map(c -> c.periodId()).orElse(null) : null;
+        var groups = new java.util.LinkedHashMap<UUID,List<Source>>();
+        for (var s:sources) groups.computeIfAbsent(s.peer(), k->new ArrayList<>()).add(s);
+        List<Dialogue> result = new ArrayList<>();
+        groups.forEach((peer,parts)->{
+            var social = parts.stream().filter(Source::social).findFirst().orElse(null);
+            var preferred = parts.stream().filter(s->s.current() || current!=null && current.equals(s.period()))
+                    .findFirst().orElse(social!=null ? social : parts.getFirst());
+            var ids = parts.stream().map(Source::id).toList();
+            var previews = ids.stream().filter(summaries::containsKey).map(summaries::get).toList();
+            var latest = previews.stream().max(java.util.Comparator.comparing(ChatPreviews.Summary::sentAt))
+                    .orElse(ChatPreviews.EMPTY);
+            result.add(new Dialogue(peer,preferred.id(),social==null?null:social.id(),ids,latest.text(),latest.sentAt(),
+                    previews.stream().mapToInt(ChatPreviews.Summary::unread).sum()));
+        });
+        result.sort(java.util.Comparator.comparing(Dialogue::lastMessageAt,
+                java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder())));
+        return result;
+    }
+
+    @Transactional
+    public Timeline timeline(UUID actor, UUID anchor, int page, int size, String cursor) {
+        var parts = sources(actor,anchor);
+        if(parts.isEmpty()) throw fail("CHAT_CONVERSATION_NOT_FOUND",404);
+        var social = parts.stream().filter(Source::social).map(Source::id).findFirst().orElse(null);
+        var result = readMessages(actor,anchor,page,size,cursor,parts.stream().map(Source::id).toArray(UUID[]::new));
+        return new Timeline(result.items(),page,size,result.hasMore(),result.nextCursor(),social);
+    }
+
+    private Page<Message> readMessages(UUID actor,UUID conversationId,int page,int size,String cursor,UUID[] sources) {
+        validatePage(page,size);
+        TimestampUuidCursor parsedCursor=parseTimestampUuidCursor(cursor,conversationId);
         String baseSelect = """
                 SELECT m.id,m.conversation_id,m.sender_id,m.body,m.status::text,m.sent_at,
                        r.delivered_at,r.read_at,CASE WHEN mf.id IS NOT NULL THEN ma.id END,
                        mf.original_filename,mf.content_type,mf.size_bytes,
                        m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at,
-                       COALESCE(r.user_id=? AND m.sender_id IS DISTINCT FROM r.user_id, false) AS receipt_allowed
+                       COALESCE(r.user_id=? AND m.sender_id IS DISTINCT FROM r.user_id, false) AS receipt_allowed, m.reply_to_message_id
                 FROM fitness.messages m
                 LEFT JOIN fitness.message_read_receipts r ON r.message_id=m.id
                 LEFT JOIN fitness.message_attachments ma ON ma.message_id=m.id
                 LEFT JOIN fitness.media_files mf ON mf.id=ma.media_id AND mf.deleted_at IS NULL
-                WHERE m.conversation_id=?
+                WHERE m.conversation_id=ANY(?) AND (m.deleted_at IS NULL OR EXISTS (SELECT FROM fitness.conversations c WHERE c.id=m.conversation_id AND c.coaching_period_id IS NOT NULL))
                 """;
         List<Message> rows = parsedCursor != null
                 ? jdbc.query(baseSelect + " AND (m.sent_at,m.id)<(?,?) ORDER BY m.sent_at DESC,m.id DESC LIMIT ?",
                         (rs, row) -> mapMessage(rs),
-                        actor, conversationId, java.sql.Timestamp.from(parsedCursor.timestamp()), parsedCursor.id(), size + 1)
+                        actor, sources, java.sql.Timestamp.from(parsedCursor.timestamp()), parsedCursor.id(), size + 1)
                 : jdbc.query(baseSelect + " ORDER BY m.sent_at DESC,m.id DESC LIMIT ? OFFSET ?",
                         (rs, row) -> mapMessage(rs),
-                        actor, conversationId, size + 1, (long) page * size);
+                        actor, sources, size + 1, (long) page * size);
 
         boolean more = rows.size() > size;
         List<Message> taken = more ? rows.subList(0, size) : rows;
-        var visible = taken.stream()
-                .map(row -> visibleMessage(actor, conversation.studentId(), conversation.coachingPeriodId(),
-                        row, conversation, conversation.sendAllowed()))
-                .toList();
+        Map<UUID,Conversation> links = new HashMap<>();
+        var visible = taken.stream().map(row -> {
+            if (row.linkedResourceType()==null) return row;
+            var source = links.computeIfAbsent(row.conversationId(),id->detail(actor,id));
+            return visibleMessage(actor,source.studentId(),source.coachingPeriodId(),row,source,source.sendAllowed());
+        }).toList();
         String nextCursor = more && !visible.isEmpty()
                 ? conversationId + "|" + visible.getLast().sentAt() + "|" + visible.getLast().id()
                 : null;
@@ -553,7 +644,13 @@ public class ChatService implements ChatOwnedExportQuery {
             throw fail("CHAT_CONVERSATION_NOT_FOUND", 404);
     }
 
-    private void requireAccount(UUID actor) {
+    List<UUID> currentTrainerPeriods(UUID actor) {
+        return trainers.canCoach(actor) ? contexts.findCurrentHumanCoachPeriodIdsForTrainer(actor) : List.of();
+    }
+
+    boolean studentProfile(UUID actor) { return students.hasProfile(actor); }
+
+    void requireAccount(UUID actor) {
         if (accounts.getAccountStatus(actor).orElse(null) != AccountStatus.ACTIVE)
             throw fail("CHAT_CONVERSATION_NOT_FOUND", 404);
     }
@@ -598,7 +695,7 @@ public class ChatService implements ChatOwnedExportQuery {
                 SELECT m.id,m.conversation_id,m.sender_id,m.body,m.status::text,m.sent_at,
                        r.delivered_at,r.read_at,CASE WHEN mf.id IS NOT NULL THEN ma.id END,
                        mf.original_filename,mf.content_type,mf.size_bytes,
-                       m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at, false AS receipt_allowed
+                       m.shared_entity_type,m.shared_entity_id,m.shared_parent_id,m.content_kind,m.content_revoked_at, false AS receipt_allowed, m.reply_to_message_id
                 FROM fitness.messages m
                 LEFT JOIN fitness.message_read_receipts r ON r.message_id=m.id
                 LEFT JOIN fitness.message_attachments ma ON ma.message_id=m.id
@@ -616,7 +713,7 @@ public class ChatService implements ChatOwnedExportQuery {
                 rs.getTimestamp(8) == null ? null : rs.getTimestamp(8).toInstant(),
                 rs.getObject(9, UUID.class), rs.getString(10), rs.getString(11),
                 rs.getObject(12) == null ? null : rs.getLong(12), rs.getString(13),
-                rs.getObject(14, UUID.class), rs.getObject(15, UUID.class), rs.getString(13) != null, rs.getString(16), rs.getTimestamp(17) != null, rs.getBoolean("receipt_allowed"));
+                rs.getObject(14, UUID.class), rs.getObject(15, UUID.class), rs.getString(13) != null, rs.getString(16), rs.getTimestamp(17) != null, rs.getBoolean("receipt_allowed"),rs.getObject("reply_to_message_id", UUID.class));
     }
 
     private static void validatePage(int page, int size) {

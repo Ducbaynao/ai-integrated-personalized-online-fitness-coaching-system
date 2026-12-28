@@ -9,7 +9,7 @@ export const inbodyGroups: string[][] = [
   [
     "composition",
     "Thành phần cơ thể",
-    "Nhập lại kết quả đo. Mỡ cơ thể và cơ xương đã có được giữ nguyên."
+    "Nhập các chỉ số trên phiếu, bỏ trống mục chưa đo."
   ],
   [
     "references",

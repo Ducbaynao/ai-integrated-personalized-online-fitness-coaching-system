@@ -1,13 +1,6 @@
+import { ActivityIndicator, Pressable, TextInput, Text, View } from '@/design-system/surfaces';
 import React, { useLayoutEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Platform,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  Text,
-  View,
-} from "react-native";
+import { Platform, StyleSheet } from 'react-native';
 import { AppIcon } from "@/design-system/components/AppIcon";
 import { colors } from "@/design-system/tokens/colors";
 import { typography } from "@/design-system/tokens/typography";
@@ -18,27 +11,34 @@ export function ChatTextEntry({
   onSend,
   onEmoji,
   onFocus,
+  onBlur,
   locked,
   busy,
   retry,
-  inputTestID,
+  focusRef, inputTestID,
+  limit=4000,
 }: {
   value: string;
   onChange: (text: string) => void;
   onSend: () => void;
   onEmoji: () => void;
   onFocus?: () => void;
+  onBlur?: () => void;
   locked: boolean;
   busy: boolean;
   retry?: boolean;
+  limit?: number;
+  focusRef?: React.RefObject<React.ComponentRef<typeof TextInput>|null>;
   inputTestID?: string;
 }) {
   const [height, setHeight] = useState(40);
+  const [focused,setFocused]=useState(false);
   const input = useRef<unknown>(null);
   useLayoutEffect(() => {
     if (Platform.OS !== "web") return;
     const node = input.current as unknown as HTMLTextAreaElement | null;
     if (!node?.style) return;
+    node.style.outline="none";
     const measure = () => {
       // scrollHeight includes the current fixed height. Collapse only during measurement.
       node.style.height = "0px";
@@ -55,18 +55,19 @@ export function ChatTextEntry({
   }, [value]);
   return (
     <>
-      <View style={s.field}>
+      <View style={[s.field,focused&&{borderColor:colors.brand[500]}]}>
         <TextInput
-          ref={(node) => { input.current = node; }}
+          ref={(node) => { input.current = node; if(focusRef)focusRef.current=node; }}
           testID={inputTestID}
           accessibilityLabel="Nội dung tin nhắn"
           placeholder="Nhắn tin"
           value={value}
           onChangeText={onChange}
-          onFocus={onFocus}
+          onFocus={()=>{setFocused(true);onFocus?.();}}
+          onBlur={()=>{setFocused(false);onBlur?.();}}
           editable={!locked}
           multiline
-          maxLength={4000}
+          maxLength={limit}
           onContentSizeChange={(e) =>
             Platform.OS !== "web" && setHeight(
               value ? Math.max(40, Math.min(104, e.nativeEvent.contentSize.height)) : 40,
@@ -78,10 +79,10 @@ export function ChatTextEntry({
             };
             if (Platform.OS === "web" && key.key === "Enter" && !key.shiftKey) {
               e.preventDefault();
-              if (!busy && value.trim()) onSend();
+              if (!busy && value.length<=limit && value.trim()) onSend();
             }
           }}
-          style={[s.input, { height: value ? height : 40 }]}
+          style={[s.input, Platform.OS==='web' && {outlineWidth:0}, { height: value ? height : 40 }]}
         />
         <Pressable
           accessibilityRole="button"
@@ -103,16 +104,16 @@ export function ChatTextEntry({
               : "Gửi lượt thích"
         }
         accessibilityState={{ disabled: busy, busy }}
-        disabled={busy}
+        disabled={busy || value.length>limit}
         onPress={onSend}
-        style={s.icon}
+        style={[s.icon, (!!value.trim() || retry) && s.send]}
       >
         {busy ? (
-          <ActivityIndicator color={colors.brand[500]} />
+          <ActivityIndicator color={value.trim() ? "white" : colors.brand[500]} />
         ) : (
           <AppIcon
-            name={value.trim() ? "send" : "like"}
-            color={colors.brand[500]}
+            name={value.trim() || retry ? "send" : "like"}
+            color={value.trim() || retry ? "white" : colors.brand[500]}
             size={24}
           />
         )}
@@ -139,6 +140,7 @@ const s = StyleSheet.create({
     paddingVertical: 10,
     color: colors.neutral[900],
   },
+  send: { backgroundColor:colors.brand[500],borderRadius:22,marginHorizontal:4 },
   icon: {
     width: 44,
     height: 44,

@@ -2,7 +2,9 @@ import React from 'react';
 import renderer from 'react-test-renderer';
 import { Platform, Text } from 'react-native';
 import { StudentChatbotTabScreen } from '@/features/daily-diary/StudentChatbotTabScreen';
+import ChatbotRoute from '@/app/(app)/(tabs)/chatbot';
 import { ChatbotSessionProvider } from '@/features/chatbot/ChatbotSession';
+import { ChatAnswer } from '@/features/chatbot/ChatAnswer';
 import { StudentBottomNav } from '@/design-system/components/StudentBottomNav';
 import { useAuth } from '@/features/auth/AuthContext';
 import { aiAgentApi } from '@/services/aiAgentApi';
@@ -153,7 +155,7 @@ const settle = () =>
 function Harness({ visible = true, owner = 'student' }: { visible?: boolean; owner?: string }) {
   return (
     <ChatbotSessionProvider key={owner}>
-      {visible ? <StudentChatbotTabScreen /> : null}
+      {visible ? <ChatbotRoute /> : null}
     </ChatbotSessionProvider>
   );
 }
@@ -224,6 +226,105 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
     );
     await settle();
   };
+
+  it('queues multiple suggestions, removes one and sends the rest with free text exactly once', async ()=>{
+    const api=aiAgentApi.sendTurn as jest.Mock;
+    api.mockResolvedValueOnce({...makeTurn('clarify',1,'Tạo lịch',null,'SUCCEEDED','CLARIFICATION_REQUIRED'),
+      clarificationQuestion:'Bạn có dụng cụ tập nào?'});
+    draft('Tạo lịch');
+    renderer.act(()=>send()());
+    await settle();
+    const press=(testID:string)=>renderer.act(()=>tree.root.findByProps({testID}).props.onPress());
+    press('inline-chip-eq-db');
+    press('inline-chip-eq-band');
+    draft('Tôi còn có xà đơn');
+    press('reply-remove-eq-band');
+    expect(api).toHaveBeenCalledTimes(1);
+    renderer.act(()=>send()());
+    await settle();
+    expect(api).toHaveBeenCalledTimes(2);
+    expect(api.mock.calls[1][1]).toBe('Tạ đơn. Tôi còn có xà đơn');
+    expect(tree.root.findAllByProps({testID:'reply-remove-eq-db'})).toHaveLength(0);
+    expect(tree.root.findAllByProps({testID:'inline-chip-eq-db'})).toHaveLength(0);
+  });
+
+  it('keeps an active draft free of starter cards and hides unsupported voice actions', () => {
+    expect(tree.root.findByProps({ testID: 'chatbot-suggestion-0' })).toBeTruthy();
+    draft('Mình muốn tập tại nhà');
+    expect(tree.root.findAllByProps({ testID: 'chatbot-suggestion-0' })).toHaveLength(0);
+    expect(JSON.stringify(tree.toJSON())).not.toContain('giọng nói');
+  });
+
+  it('allows editing and regenerating a read-only answer without overwriting prior history', async () => {
+    draft('Hướng dẫn squat');
+    renderer.act(() => send()());
+    await settle();
+    expect(tree.root.findByProps({accessibilityLabel:'Sao chép câu hỏi'})).toBeTruthy();
+    expect(tree.root.findByProps({accessibilityLabel:'Sao chép câu trả lời'})).toBeTruthy();
+    renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Sửa câu hỏi'}).props.onPress());
+    expect(tree.root.findByProps({testID:'chatbot-draft'}).props.value).toBe('Hướng dẫn squat');
+    renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Trả lời lại'}).props.onPress());
+    expect(aiAgentApi.sendTurn).toHaveBeenCalledTimes(1);
+    renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Hủy sửa câu hỏi'}).props.onPress());
+    renderer.act(()=>tree.root.findByProps({accessibilityLabel:'Trả lời lại'}).props.onPress());
+    await settle();
+    const calls=(aiAgentApi.sendTurn as jest.Mock).mock.calls;
+    expect(calls).toHaveLength(2);
+    expect(calls[1][0]).toBe(calls[0][0]);
+    expect(calls[1][3].turnId).not.toBe(calls[0][3].turnId);
+    expect(calls[1][3].operationKey).not.toBe(calls[0][3].operationKey);
+    expect(calls[1][1]).toBe('Hướng dẫn squat');
+  });
+
+  it('caps the composer by Unicode code points and ignores late stream events after stopping', async () => {
+    draft('🏋'.repeat(1001));
+    expect(tree.root.findByProps({testID:'chatbot-draft'}).props.value).toBe('🏋'.repeat(1000));
+    (aiAgentApi.sendTurn as jest.Mock).mockReturnValueOnce(new Promise(()=>{}));
+    draft('Kiểm tra hiển thị dần');
+    renderer.act(()=>send()());
+    await settle();
+    const {onStream}=(aiAgentApi.sendTurn as jest.Mock).mock.calls[0][3];
+    renderer.act(()=>onStream({type:'text',text:'Nội dung trả lời'}));
+    expect(JSON.stringify(tree.toJSON())).toContain('Nội dung');
+    renderer.act(()=>tree.root.findByProps({testID:'chatbot-stop'}).props.onPress());
+    renderer.act(()=>onStream({type:'text',text:'Đến muộn'}));
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Đến muộn');
+    expect(JSON.stringify(tree.toJSON())).toContain('Đã dừng chờ');
+  });
+
+  it('keeps complete table rows stable while the next row is still streaming', () => {
+    const body = '## Lịch tập\n| Buổi | Thời gian |\n|---|---|\n| Thứ hai | 45 phút |\n| Thứ tư | ';
+    renderer.act(() => tree.update(<ChatAnswer body={body} streaming />));
+    const partial = JSON.stringify(tree.toJSON());
+    expect(partial).toContain('Thứ hai');
+    expect(partial).not.toContain('Thứ tư');
+    expect(partial).not.toContain('##');
+    expect(partial).not.toContain('|---');
+    renderer.act(() => tree.update(<ChatAnswer body={body + '30 phút |'} />));
+    expect(JSON.stringify(tree.toJSON())).toContain('Thứ tư');
+  });
+
+  it('rechecks a restored pending turn without reposting or borrowing a previous identical answer', async () => {
+    const summary = makeSummary('conv-old', 'Tập tại nhà', '2026-12-06T10:00:00Z');
+    const page = { nextCursor: null, hasMore: false };
+    const prior = makeTurn('first', 1, 'Squat', 'Phản hồi đầu');
+    (aiAgentApi.listConversationsPage as jest.Mock).mockResolvedValueOnce({ ...page, items: [summary] });
+    (aiAgentApi.getConversation as jest.Mock)
+      .mockResolvedValueOnce({ ...summary, ...page, turns: [prior, makeTurn('next', 2, 'Squat', null, 'PENDING')] })
+      .mockResolvedValueOnce({ ...summary, ...page, turns: [prior] })
+      .mockResolvedValueOnce({ ...summary, ...page, turns: [prior, makeTurn('next', 2, 'Squat', 'Phản hồi sau')] });
+    await openMenu();
+    renderer.act(() => tree.root.findByProps({ testID: 'chatbot-history-item-conv-old' }).props.onPress());
+    await settle();
+    expect(tree.root.findAllByProps({ testID: 'chatbot-stop' })).toHaveLength(0);
+    const check = () => tree.root.findByProps({ accessibilityLabel: 'Kiểm tra lại kết quả từ máy chủ' }).props.onPress();
+    renderer.act(check);
+    await settle();
+    renderer.act(check);
+    await settle();
+    expect(JSON.stringify(tree.toJSON())).toContain('Phản hồi sau');
+    expect(aiAgentApi.sendTurn).not.toHaveBeenCalled();
+  });
 
   it('displays ChatGiHiHi branding everywhere and strips tools/guidance from left menu', async () => {
     const screenJson = JSON.stringify(tree.toJSON());
@@ -599,11 +700,46 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
         await Promise.resolve();
       });
       expect(tree.root.findByProps({ testID: 'chatbot-send' }).props.disabled).toBe(true);
+      draft('Thử lại sau thời gian chờ');
+      expect(tree.root.findByProps({ testID: 'chatbot-send' }).props.disabled).toBe(true);
       renderer.act(() => jest.advanceTimersByTime(1000));
       expect(tree.root.findByProps({ testID: 'chatbot-send' }).props.disabled).toBe(false);
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('keeps the selected photo visible on gallery return and waits for session verification before upload', async () => {
+    await settle();
+    const auth = (useAuth as jest.Mock)();
+    const setGate = (privateGate: 'checking' | null) => {
+      (useAuth as jest.Mock).mockReturnValue({ ...auth, privateGate });
+      renderer.act(() => tree.update(<Harness />));
+    };
+    let finish!: (result: unknown) => void;
+    (ImagePicker.launchImageLibraryAsync as jest.Mock).mockReturnValueOnce(
+      new Promise(resolve => { finish = resolve; }),
+    );
+    const uri = 'file:///squat.jpg';
+    (prepareMediaPickerAssets as jest.Mock).mockResolvedValueOnce([
+      { uri, name: 'squat.jpg', mime: 'image/jpeg', sizeBytes: 4096, width: 1024, height: 768 },
+    ]);
+    renderer.act(() => tree.root.findByProps({ testID: 'chatbot-plus-button' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'chatbot-plus-gallery' }).props.onPress());
+    setGate('checking');
+    await renderer.act(async () => finish({ canceled: false, assets: [{ uri, width: 1024, height: 768 }] }));
+    expect(tree.root.findByProps({ testID: 'session-content' }).props.pointerEvents).toBe('auto');
+    expect(tree.root.findByProps({ testID: 'chatbot-selected-image-preview' })).toBeTruthy();
+    draft('Đây là bài tập gì?');
+    expect(tree.root.findByProps({ testID: 'chatbot-send' }).props.disabled).toBe(true);
+    renderer.act(() => send()());
+    expect(aiAgentApi.uploadExerciseImage).not.toHaveBeenCalled();
+    setGate(null);
+    expect(tree.root.findByProps({ testID: 'chatbot-draft' }).props.value).toBe('Đây là bài tập gì?');
+    renderer.act(() => send()());
+    await settle();
+    expect(aiAgentApi.uploadExerciseImage).toHaveBeenCalledTimes(1);
+    expect(aiAgentApi.sendTurn).toHaveBeenCalledTimes(1);
   });
 
   it('uploads a gallery image through the InBody endpoint when the message asks to read InBody', async () => {
@@ -765,7 +901,7 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
     expect(aiAgentApi.uploadExerciseImage).toHaveBeenCalledTimes(uploadCountBeforeCamera);
     expect(aiAgentApi.sendTurn).toHaveBeenCalledTimes(sendCountBeforeCamera);
     expect(tree.root.findByProps({ testID: 'chatbot-selected-image-preview' })).toBeTruthy();
-    expect(JSON.stringify(tree.toJSON())).toContain('Hãy nhập câu hỏi từ 5 ký tự.');
+    expect(JSON.stringify(tree.toJSON())).toContain('Hãy nhập tin nhắn.');
 
     // User types a question and sends captured photo together
     draft('Kiểm tra tư thế squat trong ảnh');
@@ -900,7 +1036,8 @@ describe('ChatGiHiHi UI, menu history, cursor pagination, and isolation', () => 
 
 describe('ChatGiHiHi presentation helpers', () => {
   it('validates Unicode code points and blocks malformed/sensitive source URLs', () => {
-    expect(questionIssue('abcd')).not.toBeNull();
+    expect(questionIssue('  ')).not.toBeNull();
+    for (const message of ['3', '60', 'OK', 'Có']) expect(questionIssue(message)).toBeNull();
     expect(questionIssue('🏋'.repeat(1000))).toBeNull();
     expect(questionIssue('a'.repeat(1001))).not.toBeNull();
     for (const value of [
@@ -1240,6 +1377,10 @@ describe('ChatGiHiHi presentation helpers', () => {
     const chipTomorrow = tree.root.findByProps({ testID: 'inline-chip-period-TOMORROW-1' });
     await renderer.act(async () => {
       chipTomorrow.props.onPress();
+    });
+    expect(mockClarify).not.toHaveBeenCalled();
+    await renderer.act(async () => {
+      tree.root.findByProps({testID:"chatbot-send"}).props.onPress();
       await Promise.resolve();
       await Promise.resolve();
     });

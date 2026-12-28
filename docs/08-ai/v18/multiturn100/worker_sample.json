@@ -1,0 +1,136 @@
+[
+  {
+    "version": 17,
+    "task": "WORKOUT",
+    "requested": 30,
+    "model": "gpt-4o-mini-2024-07-18",
+    "error": null,
+    "status": "GENERATED",
+    "review": null,
+    "usage": {
+      "modelCalls": 1,
+      "providerAttempts": 1,
+      "retryCount": 0,
+      "inputTokens": 2855,
+      "outputTokens": 218,
+      "totalTokens": 3073,
+      "tokensComplete": true
+    },
+    "durations": [
+      25,
+      25,
+      25
+    ]
+  },
+  {
+    "version": 18,
+    "task": "WORKOUT",
+    "requested": 30,
+    "model": "gpt-4o-mini-2024-07-18",
+    "error": null,
+    "status": "GENERATED",
+    "review": null,
+    "usage": {
+      "modelCalls": 1,
+      "providerAttempts": 1,
+      "retryCount": 0,
+      "inputTokens": 2125,
+      "outputTokens": 196,
+      "totalTokens": 2321,
+      "tokensComplete": true
+    },
+    "durations": [
+      30,
+      30,
+      30
+    ]
+  },
+  {
+    "version": 17,
+    "task": "WORKOUT",
+    "requested": 40,
+    "model": "gpt-4o-mini-2024-07-18",
+    "error": null,
+    "status": "GENERATED",
+    "review": null,
+    "usage": {
+      "modelCalls": 1,
+      "providerAttempts": 1,
+      "retryCount": 0,
+      "inputTokens": 2612,
+      "outputTokens": 242,
+      "totalTokens": 2854,
+      "tokensComplete": true
+    },
+    "durations": [
+      34,
+      34,
+      35
+    ]
+  },
+  {
+    "version": 18,
+    "task": "WORKOUT",
+    "requested": 40,
+    "model": "gpt-4o-mini-2024-07-18",
+    "error": null,
+    "status": "GENERATED",
+    "review": null,
+    "usage": {
+      "modelCalls": 1,
+      "providerAttempts": 1,
+      "retryCount": 0,
+      "inputTokens": 2125,
+      "outputTokens": 230,
+      "totalTokens": 2355,
+      "tokensComplete": true
+    },
+    "durations": [
+      40,
+      40,
+      40
+    ]
+  },
+  {
+    "version": 17,
+    "task": "MEALS",
+    "requested": null,
+    "model": "gpt-4o-mini-2024-07-18",
+    "error": null,
+    "status": "PROPOSED",
+    "review": null,
+    "usage": {
+      "modelCalls": 1,
+      "providerAttempts": 1,
+      "retryCount": 0,
+      "inputTokens": 1427,
+      "outputTokens": 527,
+      "totalTokens": 1954,
+      "tokensComplete": true
+    },
+    "meals": 21,
+    "ingredients": 84,
+    "estimates": 84
+  },
+  {
+    "version": 18,
+    "task": "MEALS",
+    "requested": null,
+    "model": "gpt-4o-mini-2024-07-18",
+    "error": null,
+    "status": "PROPOSED",
+    "review": null,
+    "usage": {
+      "modelCalls": 1,
+      "providerAttempts": 1,
+      "retryCount": 0,
+      "inputTokens": 1427,
+      "outputTokens": 523,
+      "totalTokens": 1950,
+      "tokensComplete": true
+    },
+    "meals": 21,
+    "ingredients": 84,
+    "estimates": 84
+  }
+]

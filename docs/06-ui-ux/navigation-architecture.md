@@ -14,7 +14,7 @@ Biểu tượng Kho giáo án ở header Cá nhân hóa điều hướng sang ro
 
 Mapping hiện hành của checkout này thay các danh sách bottom tabs lịch sử bên dưới: **Home → Cá nhân hóa → Chatbot → Tin nhắn → Cá nhân**, routes `/(app)/(tabs)` → `/personalize` → `/chatbot` → `/messages` → `/profile`. Student và Trainer dùng cùng shell; khả năng xem/ghi vẫn từ session/capabilities/backend. Quy tắc tự chọn Home theo tư cách HLV ở trên thay cho việc dùng chung màn Home học viên.
 
-Home chỉ xem planned workouts từ schedule và đúng plan version; calendar nằm trong popup, không kéo đổi lịch/ghi actual ở Home. Kcal vẫn là actual Food Log đã ghi có nhãn nguồn, vì chưa có meal-plan contract tương đương mẫu. Các route ghi nhật ký/nutrition/workout giữ nguyên; `/diary` giữ màn ngày cũ, điểm vào UI còn chờ chủ dự án chốt. Catalog `/exercises` và legacy `/coach` chuyển ra Stack; Tin nhắn mở inbox thật, QR/coaching đặt trong header inbox.
+Home chỉ xem planned workouts từ schedule và đúng plan version; calendar nằm trong popup, không kéo đổi lịch/ghi actual ở Home. Kcal vẫn là actual Food Log đã ghi có nhãn nguồn, vì chưa có meal-plan contract tương đương mẫu. Hai màn nhật ký cũ đã ngừng từ 19/12/2026. Catalog `/exercises` và legacy `/coach` chuyển ra Stack; Tin nhắn mở inbox thật, QR/coaching đặt trong header inbox.
 
 Giữ UI19-006: `routeNames` xác định thứ tự; `routes[index]` xác định route/content; JUMP_TO tạo lazy destination và giải quyết queued intent, kể cả same-tab; pager không tạo Stack cho mỗi tab. Web capture chặn click sau swipe, nhả lại cho tap/keyboard mới. Calendar/modal, Chatbot input và Trainer profile edit/upload giữ swipe lock có cleanup; bar vẫn bấm được. Focused tests không chứng minh browser hit-testing/animation. Browser của chat bị từ chối quyền; Web visual/native đều NOT RUN. [Ma trận/gate đầy đủ](../07-development/gymstar-v310-implementation.md).
 
@@ -28,19 +28,15 @@ From the Coaching relationship detail, Student and Trainer can open `/(app)/appo
 
 The mixed `/(app)/notifications` inbox gives only a generic preview for committed proposal, Coaching request and Appointment transitions. It deep-links to a resource only after an authoritative API refetch. On 409, the command retry is discarded and the user reviews fresh state; an uncertain network retry keeps the exact body and command key. On authority loss or account switch, the subject-scoped cache is cleared. Neither an inbox row nor a WebSocket invalidation grants read authority. Automatic recurrence, Appointment completion/no-show and external push remain outside this flow.
 
-## B07 basic nutrition runtime (13/10/2026)
+## Dinh dưỡng cá nhân và lịch tập — 19/12/2026
 
-Student Home opens `/(app)/nutrition` (ST-12/ST-13). Student must review and confirm the local date and IANA timezone before reading or writing a day. Private food nutrient values are explicitly USER_REPORTED; blank means unknown, never zero. An all-unknown private food stays DRAFT and cannot be selected for a quantified serving until Student enters at least one nutrient; missing other nutrients remain unknown. A description-only item is unquantified and makes its day nutrient total unknown. Known subtotals are labelled separately. Completion requires a separate confirmation, including explicit no-intake confirmation for an empty day. A correction uses item version and keeps history; network retry keeps its command key, while 409 requires review and a new decision.
+Trang chủ mở Tập luyện theo mặc định. Tiến độ tuần → Chi tiết → chọn buổi theo occurrenceId → Bắt đầu tập hoặc Tiếp tục tập tại `/workouts/current` nếu đủ điều kiện. Đóng bảng trở về ngày đang chọn. Cân nặng giữ ngày chung với lịch. Chạm ngày giữa hai mũi tên để chọn ngày trong tháng. Lịch ăn & tập hiển thị chi tiết trực tiếp và chỉ đọc. Soạn ngày ở tab Cá nhân hóa. Giữ các màn ước tính và mục tiêu dinh dưỡng ở trạng thái đã gỡ.
 
-Trainer opens read-only `/(app)/coaching/[relationshipId]/nutrition` from the Student relationship context. Backend checks current NUTRITION_LOGS VIEW and conceals the day after authority loss. This route does not create strategic targets or authorize Trainer edits. Catalog governance and AI estimation remain later scope. The SuperFit kit informs visual language only, not Nutrition product authority.
+Đã gỡ màn nhật ký dinh dưỡng, nhật ký tập luyện và các lệnh ghi tay tương ứng. Biểu đồ đọc lượng nạp thực tế đã lưu. Bữa ăn ở Cá nhân hóa là kế hoạch. Có thể sửa kế hoạch trong ngày đã tập. Kết quả tập, lịch sử và số đo vẫn được lưu độc lập.
 
-## B07 nutrition strategy runtime (15/10/2026)
+## Lập thực đơn trong Chatbot
 
-Student opens `/(app)/nutrition/strategy` from the nutrition log. The screen reads Goal types, nutrient identities and default unit presentation from backend catalogs. Student explicitly chooses NEW_GOAL or CHANGE_TARGET, an IANA target-calendar timezone, an effective date and at least one nutrient target, previews the full change, then confirms publication. Pausing, resuming and ending require a reason and current aggregate version. Proposals show all targets and require a separate ACCEPT/REJECT confirmation; stale 409 clears the pending retry and reloads state. A network-uncertain retry preserves the exact body and command key.
-
-Student day target preview in the same route is read-only until a log write or day confirmation freezes a snapshot. Explicit REST_DAY selection and a version-bound nutrient override require a separate action; a frozen day cannot be changed. Target values never replace actual Food Log or convert unknown intake to zero.
-
-Trainer opens `/(app)/coaching/[relationshipId]/nutrition-strategy` for the current Student. Current NUTRITION_GOAL VIEW permits read; current CONTRIBUTE/MANAGE and Coaching Period permit a proposal, not direct Goal mutation. The proposal remains pending until Student decision. The route hides Student data after authority loss. These B07 routes use the existing visual primitives; SuperFit is a visual reference, not a Nutrition contract. AI estimation and governed food catalog remain deferred.
+Chatbot hỏi mục đích của thực đơn khi còn thiếu. Dùng câu trả lời trong bản nháp hiện tại, không thiết lập mục tiêu tài khoản. Bữa ăn dự kiến được lưu qua luồng giáo án sau khi người dùng xác nhận.
 
 ## Common account và role switching
 
@@ -178,7 +174,7 @@ Draft-only detail follow-up: `/inbody` and `/coach-application` intercept route 
 
 ## GymStar v5.11 · Phạm vi huấn luyện
 
-Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch, nhật ký và Kho giáo án cá nhân.
+Quyết định của owner thay thế hướng dẫn cũ về điều hướng. Chi tiết học viên chỉ gồm Nhắn tin, Lịch tập, Đề xuất lịch tập, Tiến độ và số đo cùng thao tác vòng đời quan hệ. Giữ xác nhận khi tạm dừng hoặc kết thúc. Hai vai trò giữ lịch và Kho giáo án cá nhân. Từ 19/12/2026 đã gỡ hai màn nhật ký và API ghi tay. Đã gỡ ước tính bữa ăn và quản lý mục tiêu dinh dưỡng. Chatbot hỏi mục tiêu cho từng thực đơn. Giữ dữ liệu lịch sử, biểu đồ năng lượng và thực hiện buổi tập.
 
 HLV xây dựng bài tập trong Cá nhân hóa và Kho giáo án. Dùng Đề xuất lịch tập để tạo, chỉnh sửa và gửi lịch. Không mở lại Chương trình tập luyện riêng, lịch hẹn, đề xuất lặp mới, trang thay đổi riêng, lịch sử quan hệ, đánh giá, kiến thức AI, tóm tắt AI hay chức năng quản lý nhật ký và mục tiêu của học viên. Giữ chatbot, dữ liệu lịch sử, quyền truy cập và yêu cầu giám sát. Kiểm tra liên kết cũ, thông báo, lịch qua ngày, trang thấp và trạng thái chờ khi rà giao diện.
 

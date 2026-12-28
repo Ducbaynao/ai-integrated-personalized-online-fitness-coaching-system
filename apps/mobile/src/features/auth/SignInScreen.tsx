@@ -1,18 +1,9 @@
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
+import { useLoginTransition } from './LoginTransition';
 import { GymStarLogo } from '@/design-system/components/GymStarLogo';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useState } from 'react';
-import {
-  useWindowDimensions,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { useWindowDimensions, Keyboard, Platform, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -26,7 +17,7 @@ import { fontFamily, typography } from '@/design-system/tokens/typography';
 export function SignInScreen() {
   const compact = useWindowDimensions().height < 700;
   const router = useRouter();
-  const { login, sessionNotice } = useAuth();
+  const { login, sessionNotice, resendVerification } = useAuth();
   const isDark = useColorScheme() === 'dark';
 
   const [email, setEmail] = useState('');
@@ -36,6 +27,8 @@ export function SignInScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
+  const transition = useLoginTransition();
+  const logo = React.useRef<React.ComponentRef<typeof View>>(null);
   const submitting = React.useRef(false);
   const handleSignIn = async () => {
     if (submitting.current) return;
@@ -61,14 +54,31 @@ export function SignInScreen() {
     setIsSubmitting(true);
 
     try {
-      await login({
+      const origin: { current: { x:number; y:number; size:number } | null } = { current:null };
+      logo.current?.measureInWindow?.((x,y,w,h) => {
+        if (w > 0 && h > 0 && y >= 0) origin.current = { x:x+w/2, y:y+h/2, size:w };
+      });
+      Keyboard.dismiss();
+      const result = await login({
         email: email.trim(),
         password,
         deviceName: Platform.OS === 'android' ? 'Android Device' : 'iOS Device',
       });
-      // Navigation is handled automatically by auth state guard in layout
+      // The auth guard owns navigation. Only an explicit successful login starts the visual transition.
+      if (result?.user) transition?.begin(result.user, origin.current);
     } catch (err) {
       if (err instanceof ApiError) {
+        if (err.errorResponse?.errorCode === 'EMAIL_VERIFICATION_REQUIRED') {
+          setPassword('');
+          const registeredEmail = email.trim();
+          try {
+            await resendVerification(registeredEmail);
+            router.replace({ pathname: '/(auth)/verify-email', params: { registeredEmail, resume: '1' } });
+          } catch {
+            router.replace({ pathname: '/(auth)/verify-email', params: { registeredEmail, resume: 'retry' } });
+          }
+          return;
+        }
         if (err.errorResponse?.fieldErrors && err.errorResponse.fieldErrors.length > 0) {
           setFieldErrors(localizeFieldErrors(err.errorResponse.fieldErrors));
         }
@@ -97,7 +107,7 @@ export function SignInScreen() {
         contentContainerStyle={[styles.scrollContent, compact && {paddingVertical: 8}]}
         keyboardShouldPersistTaps="handled">
         <View style={{ alignItems: 'center', marginBottom: compact ? 10 : 24 }}>
-          <GymStarLogo variant={compact ? 'horizontal' : 'stacked'} size={compact ? 32 : 78} />
+          <GymStarLogo markRef={logo} variant={compact ? 'horizontal' : 'stacked'} size={compact ? 32 : 78} />
         </View>
         <View style={[styles.card, { backgroundColor: cardBg, borderColor }, compact && {paddingVertical: 12}]}>
           <Text style={[styles.title, { color: textColor }]}>Chào mừng bạn trở lại</Text>
@@ -192,6 +202,18 @@ export function SignInScreen() {
           </View>
 
           <Pressable
+            testID="link-to-forgot-password"
+            accessibilityRole="link"
+            onPress={() => {
+              setPassword('');
+              router.push({ pathname: '/(auth)/forgot-password', params: { registeredEmail: email.trim() } });
+            }}
+            style={[styles.linkButton, { alignSelf: 'flex-end' }]}
+            disabled={isSubmitting}>
+            <Text style={[styles.linkText, styles.linkTextBold, { color: themeColors.primary }]}>Quên mật khẩu?</Text>
+          </Pressable>
+
+          <Pressable
             testID="submit-sign-in"
             accessibilityRole="button"
             accessibilityLabel="Đăng nhập"
@@ -229,17 +251,6 @@ export function SignInScreen() {
               </Text>
             </Pressable>
 
-            <Pressable
-              testID="link-to-verify-email"
-              accessibilityRole="link"
-              accessibilityLabel="Đã có mã xác minh? Xác minh email"
-              onPress={() => router.push('/(auth)/verify-email')}
-              style={styles.linkButton}
-              disabled={isSubmitting}>
-              <Text style={[styles.linkText, { color: colors.brand[500] }]}>
-                Đã có mã xác minh? Xác minh email
-              </Text>
-            </Pressable>
           </View>
         </View>
       </ScrollView>

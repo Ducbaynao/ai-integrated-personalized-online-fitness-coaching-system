@@ -40,6 +40,7 @@ export type ActivePlannerSelection = {
   templateModifiedAfterApply: boolean;
   calendarModifiedAfterApply: boolean;
   syncStatus: ActivePlannerSelectionSyncStatus;
+  periods?: { selectionId: string; name: string; start: string; endExclusive: string }[];
 };
 export type PlannerMonth = {
   month: string;
@@ -69,14 +70,22 @@ export type PlannerApplyCommand = {
   startDate?: string;
   replaceConfirmed?: boolean;
   useSuggestedTimes?: boolean;
+  previewToken?: string;
+  savePersonalCopy?: boolean;
 };
 export const monthlyPlannerApi = {
+  previewProgram: (id:string, start:string, scope:AuthSessionBinding) =>
+    request<import('@/types/workoutScheduleProposal').AcceptancePreview>('/planner/templates/'+encodeURIComponent(id)+'/apply-preview?startDate='+encodeURIComponent(start),{method:'GET',...session(scope)}),
   applyNutrition: (id: string, body: PlannerApplyCommand) =>
     request<PlannerMonth>(`/planner/nutrition/${id}/apply`, { method: 'POST', body, ...session() }),
   templates: (scope?: AuthSessionBinding, options?: { includeDated?: boolean }) =>
     request<PlannerTemplate[]>(options?.includeDated ? '/planner/templates?includeDated=true' : '/planner/templates', {
       method: 'GET',
       ...session(scope),
+    }),
+  cancelSelection: (selectionId: string, expectedSelectionVersion: number, commandKey: string, scope: AuthSessionBinding) =>
+    request<ActivePlannerSelection>('/planner/active-selection/cancel', {
+      method: 'POST', body: { selectionId, expectedSelectionVersion, commandKey }, ...session(scope),
     }),
   activeSelection: (scope?: AuthSessionBinding) =>
     request<ActivePlannerSelection>('/planner/active-selection', { method: 'GET', ...session(scope) }),

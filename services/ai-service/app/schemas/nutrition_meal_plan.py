@@ -55,6 +55,7 @@ class ProposedMealItem(BaseModel):
     catalogKey: str | None = Field(default=None, max_length=40)
     foodNameQuery: str = Field(min_length=1, max_length=200)
     quantity: float = Field(gt=0, le=10000)
+    aiKcalPer100g: int | None = Field(default=None, ge=0, le=900, strict=True)
     basis: Literal["GRAM", "SERVING", "MILLILITRE"] = "GRAM"
     portionLabel: str | None = Field(default=None, max_length=100)
     preparationState: Literal["RAW", "COOKED", "UNSPECIFIED"] = "UNSPECIFIED"
@@ -105,6 +106,7 @@ class NutritionMealPlanUsageMetrics(BaseModel):
 
 
 class NutritionMealPlanProposeResponse(BaseModel):
+    reviewCode: str | None = Field(default=None, exclude_if=lambda v: v is None)
     model_config = ConfigDict(extra="forbid")
 
     status: Literal["PROPOSED", "INSUFFICIENT_DATA", "PROVIDER_ERROR"]

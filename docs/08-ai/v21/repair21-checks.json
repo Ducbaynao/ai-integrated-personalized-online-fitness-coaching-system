@@ -1,0 +1,323 @@
+{
+  "cases": 15,
+  "median_ms": 29437,
+  "stages": {
+    "verified": 6,
+    "readback": 7,
+    "NEEDS_INPUT": 1,
+    "WF_PROVIDER_INVALID_OUTPUT": 1
+  },
+  "applied": 13,
+  "strict": 6,
+  "verified_with_v21_rules": 13,
+  "rescheduled_meals": 43,
+  "checks": [
+    {
+      "id": 10,
+      "selection": "4970034b-39eb-4934-81dc-978a620dd922",
+      "seconds": [
+        2186,
+        2173,
+        2181,
+        2173,
+        2178,
+        2178,
+        2173
+      ],
+      "resistance": [
+        5,
+        3,
+        3,
+        3,
+        6,
+        2,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 19,
+      "selection": "c6d151e5-d0d0-4734-a4b3-3b62f9f3b9d8",
+      "seconds": [
+        2191,
+        2173,
+        2181,
+        2175,
+        2181,
+        2165,
+        2186
+      ],
+      "resistance": [
+        6,
+        3,
+        3,
+        4,
+        4,
+        1,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 24,
+      "selection": "8c33c3ef-8727-4b8b-94ad-684958781411",
+      "seconds": [
+        1641,
+        1590,
+        1590,
+        1641,
+        1590,
+        1623
+      ],
+      "resistance": [
+        5,
+        3,
+        2,
+        5,
+        3,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 6,
+      "quality": []
+    },
+    {
+      "id": 26,
+      "selection": "a6e1f42d-711f-4453-b6c0-23974a5aa507",
+      "seconds": [
+        1623,
+        1605,
+        1605,
+        1623
+      ],
+      "resistance": [
+        5,
+        2,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 40,
+      "selection": "f710a370-45fd-4ee6-bace-bc74d067e131",
+      "seconds": [
+        2181,
+        2176,
+        2160,
+        2178,
+        2178,
+        2160,
+        2181
+      ],
+      "resistance": [
+        5,
+        4,
+        0,
+        6,
+        6,
+        0,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 49,
+      "selection": "465e7c38-020a-4e52-8d53-f869c92acf5d",
+      "seconds": [
+        2186,
+        2170,
+        2165,
+        2186,
+        2165,
+        2160,
+        2181
+      ],
+      "resistance": [
+        6,
+        3,
+        0,
+        6,
+        2,
+        0,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    },
+    {
+      "id": 63,
+      "selection": "9b364964-5d3c-4b9f-9e09-6558324d0a66",
+      "seconds": [
+        2160,
+        2160,
+        2160,
+        2160,
+        2160
+      ],
+      "resistance": [
+        6,
+        6,
+        1,
+        6,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 5,
+      "quality": []
+    },
+    {
+      "id": 64,
+      "selection": "681ab93f-0712-4a86-991a-57439eb2af10",
+      "seconds": [
+        1623,
+        1623,
+        1605,
+        1590,
+        1623,
+        1605
+      ],
+      "resistance": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        0
+      ],
+      "meals": 21,
+      "changedTimes": 6,
+      "quality": []
+    },
+    {
+      "id": 68,
+      "selection": "5a5cd129-078d-4408-bd13-a38000b1fc94",
+      "seconds": [
+        1623,
+        1590,
+        1620,
+        1623,
+        1638
+      ],
+      "resistance": [
+        5,
+        3,
+        1,
+        5,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 83,
+      "selection": "7a91399f-b61b-4f5e-a2eb-1b858dbc97de",
+      "seconds": [
+        2168,
+        2181,
+        2173,
+        2168,
+        2181
+      ],
+      "resistance": [
+        4,
+        4,
+        1,
+        4,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 5,
+      "quality": []
+    },
+    {
+      "id": 89,
+      "selection": "f674d8ad-9fc8-4011-8432-a4a4812ac780",
+      "seconds": [
+        2160,
+        2173,
+        2160,
+        2160,
+        2160,
+        2160,
+        2165
+      ],
+      "resistance": [
+        6,
+        4,
+        2,
+        6,
+        6,
+        2,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    },
+    {
+      "id": 98,
+      "selection": "e6909466-0b63-407d-97c2-fc6b51e9529a",
+      "seconds": [
+        1623,
+        1638,
+        1638,
+        1590,
+        1608
+      ],
+      "resistance": [
+        4,
+        3,
+        2,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 99,
+      "selection": "0f03306e-8461-4c9b-aabd-d52f16c2137e",
+      "seconds": [
+        2186,
+        2173,
+        2160,
+        2181,
+        2160,
+        2160,
+        2178
+      ],
+      "resistance": [
+        5,
+        5,
+        3,
+        5,
+        4,
+        1,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    }
+  ],
+  "trace": {
+    "checks": 27,
+    "workouts": 15,
+    "local_repairs": 34,
+    "missing_resistance": 2,
+    "rechecked": 12,
+    "retry_pass": 11
+  }
+}

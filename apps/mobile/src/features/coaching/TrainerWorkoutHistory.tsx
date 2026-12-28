@@ -1,6 +1,7 @@
+import { SafeAreaView, View } from '@/design-system/surfaces';
 import React, { useEffect, useState } from 'react';
-import { AppState, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { AppState } from 'react-native';
+
 import { usePathname, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { AppButton } from '@/design-system/components/AppButton';

@@ -1,5 +1,6 @@
+import { Text, View } from '@/design-system/surfaces';
 import moment from 'moment-timezone';
-import { Text, View } from 'react-native';
+
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 

@@ -1,3 +1,4 @@
+import { Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { SessionOverview } from './SessionOverview';
 import moment from 'moment-timezone';
 import { screenBack } from '@/features/shared/screenBack';
@@ -5,7 +6,7 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

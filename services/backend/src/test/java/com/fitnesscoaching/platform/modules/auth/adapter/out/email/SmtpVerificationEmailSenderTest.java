@@ -3,7 +3,7 @@ package com.fitnesscoaching.platform.modules.auth.adapter.out.email;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.mail.SimpleMailMessage;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.MailSendException;
@@ -25,30 +25,55 @@ class SmtpVerificationEmailSenderTest {
     private final JavaMailSender mailSender = mock(JavaMailSender.class);
     private final SmtpVerificationEmailSender emailSender = new SmtpVerificationEmailSender(mailSender, "sender@example.com");
 
+    @org.junit.jupiter.api.BeforeEach
+    void setup() {
+        org.mockito.Mockito.when(mailSender.createMimeMessage()).thenReturn(new JavaMailSenderImpl().createMimeMessage());
+    }
+
     @Test
-    @DisplayName("Sends verification email via JavaMailSender with deep link and manual token")
-    void sendsVerificationEmailViaJavaMailSender() {
+    @DisplayName("Sends verification email via JavaMailSender with plain and HTML OTP")
+    void sendsVerificationEmailViaJavaMailSender() throws Exception {
         String recipient = "student@example.com";
-        String token = "raw-verification-token-12345";
+        String token = "012345";
 
         emailSender.sendVerificationEmail(recipient, token);
 
-        ArgumentCaptor<SimpleMailMessage> captor = ArgumentCaptor.forClass(SimpleMailMessage.class);
+        ArgumentCaptor<MimeMessage> captor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender).send(captor.capture());
 
-        SimpleMailMessage sent = captor.getValue();
-        assertThat(sent.getFrom()).isEqualTo("sender@example.com");
-        assertThat(sent.getTo()).containsExactly("student@example.com");
-        assertThat(sent.getSubject()).isEqualTo("Verify your email - AI Fitness Coaching");
-        assertThat(sent.getText()).contains("ai-fitness-coaching://verify-email?token=" + token);
-        assertThat(sent.getText()).contains(token);
-        assertThat(sent.getText()).contains("expires in 24 hours");
+        MimeMessage sent = captor.getValue();
+        assertThat(sent.getFrom()[0].toString()).contains("sender@example.com");
+        assertThat(sent.getAllRecipients()[0].toString()).isEqualTo(recipient);
+        assertThat(sent.getSubject()).contains("GymStar");
+        var root = (jakarta.mail.Multipart) sent.getContent();
+        var related = (jakarta.mail.Multipart) root.getBodyPart(0).getContent();
+        var alternatives = (jakarta.mail.Multipart) related.getBodyPart(0).getContent();
+        for (int i = 0; i < 2; i++) {
+            assertThat(alternatives.getBodyPart(i).getContent().toString())
+                    .contains(token, "5 phút").doesNotContain("token=", "24 hours");
+        }
+    }
+
+    @Test
+    void sendsDedicatedPasswordResetInstructions() throws Exception {
+        emailSender.sendPasswordResetEmail("student@example.com", "001234");
+        var captor = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mailSender).send(captor.capture());
+        var message = captor.getValue();
+        assertThat(message.getSubject()).contains("đặt lại mật khẩu");
+        var root = (jakarta.mail.Multipart) message.getContent();
+        var related = (jakarta.mail.Multipart) root.getBodyPart(0).getContent();
+        var alternatives = (jakarta.mail.Multipart) related.getBodyPart(0).getContent();
+        for (int i = 0; i < 2; i++) {
+            assertThat(alternatives.getBodyPart(i).getContent().toString())
+                    .contains("001234", "đặt mật khẩu mới", "5 phút").doesNotContain("kích hoạt tài khoản");
+        }
     }
 
     @Test
     void failureDoesNotLeakProviderMessageOrToken() {
         doThrow(new MailSendException("secret token and provider credentials"))
-                .when(mailSender).send(org.mockito.ArgumentMatchers.any(SimpleMailMessage.class));
+                .when(mailSender).send(org.mockito.ArgumentMatchers.any(MimeMessage.class));
         assertThatThrownBy(() -> emailSender.sendVerificationEmail("student@example.com", "raw-token"))
                 .isInstanceOf(MailSendException.class)
                 .hasMessage("Verification SMTP delivery failed; check SMTP availability, TLS and credentials.")

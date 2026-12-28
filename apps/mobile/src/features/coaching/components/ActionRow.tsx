@@ -1,5 +1,6 @@
+import { Pressable, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';

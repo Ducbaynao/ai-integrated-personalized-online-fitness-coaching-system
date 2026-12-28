@@ -16,8 +16,10 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -39,6 +41,16 @@ class V59BackupRestoreDrillIntegrationTest {
                     .withDatabaseName("digital_fitness_v59_drill")
                     .withUsername("fitness_app")
                     .withPassword("change-me");
+
+    static ProcessBuilder prepareScript(ProcessBuilder script, boolean windows) throws IOException {
+        script.command().addAll(0, List.of(windows ? "powershell.exe" : "pwsh",
+                "-NoProfile", "-ExecutionPolicy", "Bypass", "-File"));
+        if (windows) {
+            // Let Windows PowerShell 5.1 build its own module path instead of loading PowerShell 7 modules.
+            script.environment().keySet().removeIf("PSModulePath"::equalsIgnoreCase);
+        }
+        return script.directory(new File("../..").getCanonicalFile()).redirectErrorStream(true);
+    }
 
     @Test
     @DisplayName("V59 Backup and Restore drill: verifies full schema V59, representative business data, sequence continuity, and storage integrity after restore")
@@ -98,7 +110,7 @@ class V59BackupRestoreDrillIntegrationTest {
         String containerName = postgres.getContainerId();
         String tempBackupDir = new File(System.getProperty("java.io.tmpdir"), "v59_drill_backup_" + UUID.randomUUID()).getAbsolutePath();
 
-        String powerShell = System.getProperty("os.name").startsWith("Windows") ? "powershell.exe" : "pwsh";
+        boolean windows = System.getProperty("os.name").startsWith("Windows");
         String s3Endpoint = "http://" + s3.getHost() + ":" + s3.getMappedPort(9090);
         String objectKey = "verification-docs/" + UUID.randomUUID() + "/cert.pdf";
         byte[] media = "%PDF-1.4 V59 restore drill".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
@@ -107,7 +119,7 @@ class V59BackupRestoreDrillIntegrationTest {
         sourceStorage.storeFile(objectKey, media, "application/pdf");
 
         ProcessBuilder backupPb = new ProcessBuilder(
-                powerShell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/backup-system.ps1",
+                "tools/backup-system.ps1",
                 "-ContainerName", containerName,
                 "-DbName", "digital_fitness_v59_drill",
                 "-DbUser", "fitness_app",
@@ -115,9 +127,7 @@ class V59BackupRestoreDrillIntegrationTest {
                 "-S3Bucket", "fitness-media",
                 "-OutputDir", tempBackupDir
         );
-        backupPb.directory(new File("../..").getCanonicalFile());
-        backupPb.redirectErrorStream(true);
-        Process backupProc = backupPb.start();
+        Process backupProc = prepareScript(backupPb, windows).start();
 
         StringBuilder backupOutput = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(backupProc.getInputStream()))) {
@@ -137,7 +147,7 @@ class V59BackupRestoreDrillIntegrationTest {
 
         // Step 5: Run restore-system.ps1 into isolated restore DB
         ProcessBuilder restorePb = new ProcessBuilder(
-                powerShell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/restore-system.ps1",
+                "tools/restore-system.ps1",
                 "-BackupDir", tempBackupDir,
                 "-ContainerName", containerName,
                 "-TargetDbName", "digital_fitness_v59_restored",
@@ -145,9 +155,7 @@ class V59BackupRestoreDrillIntegrationTest {
                 "-TargetS3Endpoint", s3Endpoint,
                 "-TargetS3Bucket", "fitness-media-v59-restored"
         );
-        restorePb.directory(new File("../..").getCanonicalFile());
-        restorePb.redirectErrorStream(true);
-        Process restoreProc = restorePb.start();
+        Process restoreProc = prepareScript(restorePb, windows).start();
 
         StringBuilder restoreOutput = new StringBuilder();
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(restoreProc.getInputStream()))) {

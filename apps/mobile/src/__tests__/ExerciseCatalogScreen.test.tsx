@@ -162,7 +162,7 @@ describe('ExerciseCatalogScreen', () => {
     expect(root.findAllByType(Text).some((node) => node.props.children === 'Thư viện bài tập')).toBe(true);
     expect(root.findByProps({ testID: 'exercise-search-input' }).props).toEqual(
       expect.objectContaining({
-        placeholder: 'Tìm bài tập',
+        placeholder: 'Tìm bài tập hoặc nhóm cơ',
         accessibilityLabel: 'Tìm kiếm bài tập',
         accessibilityHint: 'Nhập tên hoặc từ khóa bài tập',
       })

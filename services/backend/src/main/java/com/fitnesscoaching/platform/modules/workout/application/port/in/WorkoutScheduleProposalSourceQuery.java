@@ -8,7 +8,11 @@ import java.util.UUID;
 public interface WorkoutScheduleProposalSourceQuery {
     Map<UUID, Source> findByVersionIds(Collection<UUID> versionIds);
 
-    record Source(UUID planId, UUID versionId, String planName, Map<UUID, Session> sessions) {}
+    record Source(UUID planId, UUID versionId, String planName, Map<UUID, Session> sessions, boolean libraryProgram) {
+        public Source(UUID planId, UUID versionId, String planName, Map<UUID, Session> sessions) {
+            this(planId, versionId, planName, sessions, false);
+        }
+    }
     record Session(UUID sessionId, String name, String focus, boolean coachRequired) {
         public Session(UUID sessionId, String name, String focus) {
             this(sessionId, name, focus, false);

@@ -1,6 +1,7 @@
+import { SafeAreaView, KeyboardAvoidingView } from '@/design-system/surfaces';
 import React from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Platform, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+
 import { lightSemanticColors } from '../tokens/colors';
 import { layout } from '../tokens/spacing';
 

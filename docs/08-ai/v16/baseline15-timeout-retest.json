@@ -1,0 +1,52 @@
+{
+  "version": 15,
+  "sha256": "a7759d2e697cbf9c863ecc6d5bde5512d4b4a05c4c74f77ceab881834996f53a",
+  "summary": {
+    "cases": 1,
+    "passed": 1,
+    "calls": 1,
+    "medianMs": 3296,
+    "p95Ms": 3296,
+    "inputTokens": 1705,
+    "outputTokens": 101,
+    "unmetered": 0,
+    "realCases": 1,
+    "probes": 0,
+    "firstPass": 1,
+    "safeStops": 0
+  },
+  "rows": [
+    {
+      "id": "edit-062",
+      "group": "edit",
+      "fault": null,
+      "injected": false,
+      "replies": 1,
+      "input": 1705,
+      "output": 101,
+      "model": "gpt-4o-mini-2024-07-18",
+      "providerModel": "gpt-4o-mini-2024-07-18",
+      "ms": 3296,
+      "calls": 1,
+      "actual": {
+        "action": "EDIT",
+        "scope": "BOTH",
+        "slots": {},
+        "operations": [
+          {
+            "kind": "MOVE_MEAL",
+            "date": "2026-12-25",
+            "time": "12:30",
+            "slot": "LUNCH"
+          }
+        ]
+      },
+      "errors": [],
+      "mode": "ROUTE",
+      "reason": null,
+      "routeInput": 1705,
+      "routeOutput": 101,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "g00",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 7 ngày từ ngày mai cho tôi",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "ngày mai"
+  },
+  {
+    "id": "g01",
+    "messages": [
+      "Lên giáo án tập và thực đơn trong 5 ngày từ 02/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "02/02/2027"
+  },
+  {
+    "id": "g02",
+    "messages": [
+      "Lên lịch tập kèm thực đơn trong 6 ngày từ 03/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "03/02/2027"
+  },
+  {
+    "id": "g03",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 7 ngày từ 04/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "04/02/2027"
+  },
+  {
+    "id": "g04",
+    "messages": [
+      "Lên giáo án tập và thực đơn trong 8 ngày từ 05/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "05/02/2027"
+  },
+  {
+    "id": "g05",
+    "messages": [
+      "Lên lịch tập kèm thực đơn trong 9 ngày từ 06/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "06/02/2027"
+  },
+  {
+    "id": "g06",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 10 ngày từ 07/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "07/02/2027"
+  },
+  {
+    "id": "g07",
+    "messages": [
+      "Lên giáo án tập và thực đơn trong 4 ngày từ 08/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "08/02/2027"
+  },
+  {
+    "id": "g08",
+    "messages": [
+      "Lên lịch tập kèm thực đơn trong 5 ngày từ 09/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "09/02/2027"
+  },
+  {
+    "id": "g09",
+    "messages": [
+      "Lên lịch tập và thực đơn trong 6 ngày từ 10/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "10/02/2027"
+  },
+  {
+    "id": "g10",
+    "messages": [
+      "Tạo cho mình giáo án tập và thực đơn trong 7 ngày từ 08/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "08/02/2027"
+  },
+  {
+    "id": "g11",
+    "messages": [
+      "Tạo cho mình lịch tập kèm thực đơn trong 8 ngày từ 09/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 8,
+    "start": "09/02/2027"
+  },
+  {
+    "id": "g12",
+    "messages": [
+      "Tạo cho mình lịch tập và thực đơn trong 9 ngày từ 10/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 9,
+    "start": "10/02/2027"
+  },
+  {
+    "id": "g13",
+    "messages": [
+      "Tạo cho mình giáo án tập và thực đơn trong 10 ngày từ 11/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 10,
+    "start": "11/02/2027"
+  },
+  {
+    "id": "g14",
+    "messages": [
+      "Tạo cho mình lịch tập kèm thực đơn trong 4 ngày từ 12/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 4,
+    "start": "12/02/2027"
+  },
+  {
+    "id": "g15",
+    "messages": [
+      "Tạo cho mình lịch tập và thực đơn trong 5 ngày từ 13/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "13/02/2027"
+  },
+  {
+    "id": "g16",
+    "messages": [
+      "Tạo cho mình giáo án tập và thực đơn trong 6 ngày từ 14/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "14/02/2027"
+  },
+  {
+    "id": "g17",
+    "messages": [
+      "Tạo cho mình lịch tập kèm thực đơn trong 7 ngày từ 15/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "15/02/2027"
+  },
+  {
+    "id": "g18",
+    "messages": [
+      "Tạo cho mình lịch tập và thực đơn trong 8 ngày từ 16/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "16/02/2027"
+  },
+  {
+    "id": "g19",
+    "messages": [
+      "Tạo cho mình giáo án tập và thực đơn trong 9 ngày từ 17/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "17/02/2027"
+  },
+  {
+    "id": "g20",
+    "messages": [
+      "Soạn lịch tập kèm thực đơn trong 10 ngày từ 15/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "15/02/2027"
+  },
+  {
+    "id": "g21",
+    "messages": [
+      "Soạn lịch tập và thực đơn trong 4 ngày từ 16/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "16/02/2027"
+  },
+  {
+    "id": "g22",
+    "messages": [
+      "Soạn giáo án tập và thực đơn trong 5 ngày từ 17/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "17/02/2027"
+  },
+  {
+    "id": "g23",
+    "messages": [
+      "Soạn lịch tập kèm thực đơn trong 6 ngày từ 18/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "18/02/2027"
+  },
+  {
+    "id": "g24",
+    "messages": [
+      "Soạn lịch tập và thực đơn trong 7 ngày từ 19/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "19/02/2027"
+  },
+  {
+    "id": "g25",
+    "messages": [
+      "Soạn giáo án tập và thực đơn trong 8 ngày từ 20/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 8,
+    "start": "20/02/2027"
+  },
+  {
+    "id": "g26",
+    "messages": [
+      "Soạn lịch tập kèm thực đơn trong 9 ngày từ 21/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 9,
+    "start": "21/02/2027"
+  },
+  {
+    "id": "g27",
+    "messages": [
+      "Soạn lịch tập và thực đơn trong 10 ngày từ 22/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 10,
+    "start": "22/02/2027"
+  },
+  {
+    "id": "g28",
+    "messages": [
+      "Soạn giáo án tập và thực đơn trong 4 ngày từ 23/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 4,
+    "start": "23/02/2027"
+  },
+  {
+    "id": "g29",
+    "messages": [
+      "Soạn lịch tập kèm thực đơn trong 5 ngày từ 24/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "24/02/2027"
+  },
+  {
+    "id": "g30",
+    "messages": [
+      "Lập giúp tôi lịch tập và thực đơn trong 6 ngày từ 22/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "22/02/2027"
+  },
+  {
+    "id": "g31",
+    "messages": [
+      "Lập giúp tôi giáo án tập và thực đơn trong 7 ngày từ 23/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "23/02/2027"
+  },
+  {
+    "id": "g32",
+    "messages": [
+      "Lập giúp tôi lịch tập kèm thực đơn trong 8 ngày từ 24/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "24/02/2027"
+  },
+  {
+    "id": "g33",
+    "messages": [
+      "Lập giúp tôi lịch tập và thực đơn trong 9 ngày từ 25/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "25/02/2027"
+  },
+  {
+    "id": "g34",
+    "messages": [
+      "Lập giúp tôi giáo án tập và thực đơn trong 10 ngày từ 26/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "26/02/2027"
+  },
+  {
+    "id": "g35",
+    "messages": [
+      "Lập giúp tôi lịch tập kèm thực đơn trong 4 ngày từ 27/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "27/02/2027"
+  },
+  {
+    "id": "g36",
+    "messages": [
+      "Lập giúp tôi lịch tập và thực đơn trong 5 ngày từ 01/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "01/02/2027"
+  },
+  {
+    "id": "g37",
+    "messages": [
+      "Lập giúp tôi giáo án tập và thực đơn trong 6 ngày từ 02/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "02/02/2027"
+  },
+  {
+    "id": "g38",
+    "messages": [
+      "Lập giúp tôi lịch tập kèm thực đơn trong 7 ngày từ 03/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "03/02/2027"
+  },
+  {
+    "id": "g39",
+    "messages": [
+      "Lập giúp tôi lịch tập và thực đơn trong 8 ngày từ 04/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 8,
+    "start": "04/02/2027"
+  },
+  {
+    "id": "g40",
+    "messages": [
+      "Xếp cho em giáo án tập và thực đơn trong 9 ngày từ 02/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 9,
+    "start": "02/02/2027"
+  },
+  {
+    "id": "g41",
+    "messages": [
+      "Xếp cho em lịch tập kèm thực đơn trong 10 ngày từ 03/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 10,
+    "start": "03/02/2027"
+  },
+  {
+    "id": "g42",
+    "messages": [
+      "Xếp cho em lịch tập và thực đơn trong 4 ngày từ 04/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 4,
+    "start": "04/02/2027"
+  },
+  {
+    "id": "g43",
+    "messages": [
+      "Xếp cho em giáo án tập và thực đơn trong 5 ngày từ 05/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "05/02/2027"
+  },
+  {
+    "id": "g44",
+    "messages": [
+      "Xếp cho em lịch tập kèm thực đơn trong 6 ngày từ 06/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "06/02/2027"
+  },
+  {
+    "id": "g45",
+    "messages": [
+      "Xếp cho em lịch tập và thực đơn trong 7 ngày từ 07/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "07/02/2027"
+  },
+  {
+    "id": "g46",
+    "messages": [
+      "Xếp cho em giáo án tập và thực đơn trong 8 ngày từ 08/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "08/02/2027"
+  },
+  {
+    "id": "g47",
+    "messages": [
+      "Xếp cho em lịch tập kèm thực đơn trong 9 ngày từ 09/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "09/02/2027"
+  },
+  {
+    "id": "g48",
+    "messages": [
+      "Xếp cho em lịch tập và thực đơn trong 10 ngày từ 10/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "10/02/2027"
+  },
+  {
+    "id": "g49",
+    "messages": [
+      "Xếp cho em giáo án tập và thực đơn trong 4 ngày từ 11/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "11/02/2027"
+  },
+  {
+    "id": "g50",
+    "messages": [
+      "Tạo lịch tập kèm thực đơn trong 5 ngày từ 09/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "09/02/2027"
+  },
+  {
+    "id": "g51",
+    "messages": [
+      "Tạo lịch tập và thực đơn trong 6 ngày từ 10/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "10/02/2027"
+  },
+  {
+    "id": "g52",
+    "messages": [
+      "Tạo giáo án tập và thực đơn trong 7 ngày từ 11/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "11/02/2027"
+  },
+  {
+    "id": "g53",
+    "messages": [
+      "Tạo lịch tập kèm thực đơn trong 8 ngày từ 12/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 8,
+    "start": "12/02/2027"
+  },
+  {
+    "id": "g54",
+    "messages": [
+      "Tạo lịch tập và thực đơn trong 9 ngày từ 13/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 9,
+    "start": "13/02/2027"
+  },
+  {
+    "id": "g55",
+    "messages": [
+      "Tạo giáo án tập và thực đơn trong 10 ngày từ 14/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 10,
+    "start": "14/02/2027"
+  },
+  {
+    "id": "g56",
+    "messages": [
+      "Tạo lịch tập kèm thực đơn trong 4 ngày từ 15/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 4,
+    "start": "15/02/2027"
+  },
+  {
+    "id": "g57",
+    "messages": [
+      "Tạo lịch tập và thực đơn trong 5 ngày từ 16/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "16/02/2027"
+  },
+  {
+    "id": "g58",
+    "messages": [
+      "Tạo giáo án tập và thực đơn trong 6 ngày từ 17/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "17/02/2027"
+  },
+  {
+    "id": "g59",
+    "messages": [
+      "Tạo lịch tập kèm thực đơn trong 7 ngày từ 18/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "18/02/2027"
+  },
+  {
+    "id": "g60",
+    "messages": [
+      "Lập lịch tập và thực đơn trong 8 ngày từ 16/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "16/02/2027"
+  },
+  {
+    "id": "g61",
+    "messages": [
+      "Lập giáo án tập và thực đơn trong 9 ngày từ 17/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "17/02/2027"
+  },
+  {
+    "id": "g62",
+    "messages": [
+      "Lập lịch tập kèm thực đơn trong 10 ngày từ 18/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "18/02/2027"
+  },
+  {
+    "id": "g63",
+    "messages": [
+      "Lập lịch tập và thực đơn trong 4 ngày từ 19/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "19/02/2027"
+  },
+  {
+    "id": "g64",
+    "messages": [
+      "Lập giáo án tập và thực đơn trong 5 ngày từ 20/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "20/02/2027"
+  },
+  {
+    "id": "g65",
+    "messages": [
+      "Lập lịch tập kèm thực đơn trong 6 ngày từ 21/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "21/02/2027"
+  },
+  {
+    "id": "g66",
+    "messages": [
+      "Lập lịch tập và thực đơn trong 7 ngày từ 22/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "22/02/2027"
+  },
+  {
+    "id": "g67",
+    "messages": [
+      "Lập giáo án tập và thực đơn trong 8 ngày từ 23/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 8,
+    "start": "23/02/2027"
+  },
+  {
+    "id": "g68",
+    "messages": [
+      "Lập lịch tập kèm thực đơn trong 9 ngày từ 24/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 9,
+    "start": "24/02/2027"
+  },
+  {
+    "id": "g69",
+    "messages": [
+      "Lập lịch tập và thực đơn trong 10 ngày từ 25/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 10,
+    "start": "25/02/2027"
+  },
+  {
+    "id": "g70",
+    "messages": [
+      "Lên cho tôi giáo án tập và thực đơn trong 4 ngày từ 23/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 4,
+    "start": "23/02/2027"
+  },
+  {
+    "id": "g71",
+    "messages": [
+      "Lên cho tôi lịch tập kèm thực đơn trong 5 ngày từ 24/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "24/02/2027"
+  },
+  {
+    "id": "g72",
+    "messages": [
+      "Lên cho tôi lịch tập và thực đơn trong 6 ngày từ 25/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "25/02/2027"
+  },
+  {
+    "id": "g73",
+    "messages": [
+      "Lên cho tôi giáo án tập và thực đơn trong 7 ngày từ 26/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "26/02/2027"
+  },
+  {
+    "id": "g74",
+    "messages": [
+      "Lên cho tôi lịch tập kèm thực đơn trong 8 ngày từ 27/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "27/02/2027"
+  },
+  {
+    "id": "g75",
+    "messages": [
+      "Lên cho tôi lịch tập và thực đơn trong 9 ngày từ 01/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "01/02/2027"
+  },
+  {
+    "id": "g76",
+    "messages": [
+      "Lên cho tôi giáo án tập và thực đơn trong 10 ngày từ 02/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "02/02/2027"
+  },
+  {
+    "id": "g77",
+    "messages": [
+      "Lên cho tôi lịch tập kèm thực đơn trong 4 ngày từ 03/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "03/02/2027"
+  },
+  {
+    "id": "g78",
+    "messages": [
+      "Lên cho tôi lịch tập và thực đơn trong 5 ngày từ 04/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "04/02/2027"
+  },
+  {
+    "id": "g79",
+    "messages": [
+      "Lên cho tôi giáo án tập và thực đơn trong 6 ngày từ 05/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "05/02/2027"
+  },
+  {
+    "id": "g80",
+    "messages": [
+      "Soạn giúp mình lịch tập kèm thực đơn trong 7 ngày từ 03/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "03/02/2027"
+  },
+  {
+    "id": "g81",
+    "messages": [
+      "Soạn giúp mình lịch tập và thực đơn trong 8 ngày từ 04/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 8,
+    "start": "04/02/2027"
+  },
+  {
+    "id": "g82",
+    "messages": [
+      "Soạn giúp mình giáo án tập và thực đơn trong 9 ngày từ 05/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 9,
+    "start": "05/02/2027"
+  },
+  {
+    "id": "g83",
+    "messages": [
+      "Soạn giúp mình lịch tập kèm thực đơn trong 10 ngày từ 06/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 10,
+    "start": "06/02/2027"
+  },
+  {
+    "id": "g84",
+    "messages": [
+      "Soạn giúp mình lịch tập và thực đơn trong 4 ngày từ 07/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 4,
+    "start": "07/02/2027"
+  },
+  {
+    "id": "g85",
+    "messages": [
+      "Soạn giúp mình giáo án tập và thực đơn trong 5 ngày từ 08/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "08/02/2027"
+  },
+  {
+    "id": "g86",
+    "messages": [
+      "Soạn giúp mình lịch tập kèm thực đơn trong 6 ngày từ 09/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 6,
+    "start": "09/02/2027"
+  },
+  {
+    "id": "g87",
+    "messages": [
+      "Soạn giúp mình lịch tập và thực đơn trong 7 ngày từ 10/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 7,
+    "start": "10/02/2027"
+  },
+  {
+    "id": "g88",
+    "messages": [
+      "Soạn giúp mình giáo án tập và thực đơn trong 8 ngày từ 11/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 8,
+    "start": "11/02/2027"
+  },
+  {
+    "id": "g89",
+    "messages": [
+      "Soạn giúp mình lịch tập kèm thực đơn trong 9 ngày từ 12/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 9,
+    "start": "12/02/2027"
+  },
+  {
+    "id": "g90",
+    "messages": [
+      "Xếp lịch tập và thực đơn trong 10 ngày từ 10/02/2027",
+      "Tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 10,
+    "start": "10/02/2027"
+  },
+  {
+    "id": "g91",
+    "messages": [
+      "Xếp giáo án tập và thực đơn trong 4 ngày từ 11/02/2027",
+      "Giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 4,
+    "start": "11/02/2027"
+  },
+  {
+    "id": "g92",
+    "messages": [
+      "Xếp lịch tập kèm thực đơn trong 5 ngày từ 12/02/2027",
+      "Tôi muốn tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 5,
+    "start": "12/02/2027"
+  },
+  {
+    "id": "g93",
+    "messages": [
+      "Xếp lịch tập và thực đơn trong 6 ngày từ 13/02/2027",
+      "Mình muốn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 6,
+    "start": "13/02/2027"
+  },
+  {
+    "id": "g94",
+    "messages": [
+      "Xếp giáo án tập và thực đơn trong 7 ngày từ 14/02/2027",
+      "Mục tiêu của tôi là tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 7,
+    "start": "14/02/2027"
+  },
+  {
+    "id": "g95",
+    "messages": [
+      "Xếp lịch tập kèm thực đơn trong 8 ngày từ 15/02/2027",
+      "Em chọn giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 8,
+    "start": "15/02/2027"
+  },
+  {
+    "id": "g96",
+    "messages": [
+      "Xếp lịch tập và thực đơn trong 9 ngày từ 16/02/2027",
+      "Tăng khối cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 9,
+    "start": "16/02/2027"
+  },
+  {
+    "id": "g97",
+    "messages": [
+      "Xếp giáo án tập và thực đơn trong 10 ngày từ 17/02/2027",
+      "Giảm cân nhé"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 10,
+    "start": "17/02/2027"
+  },
+  {
+    "id": "g98",
+    "messages": [
+      "Xếp lịch tập kèm thực đơn trong 4 ngày từ 18/02/2027",
+      "Ưu tiên tăng cơ"
+    ],
+    "goal": "MUSCLE_GAIN",
+    "days": 4,
+    "start": "18/02/2027"
+  },
+  {
+    "id": "g99",
+    "messages": [
+      "Xếp lịch tập và thực đơn trong 5 ngày từ 19/02/2027",
+      "Mình cần giảm cân"
+    ],
+    "goal": "WEIGHT_LOSS",
+    "days": 5,
+    "start": "19/02/2027"
+  }
+]

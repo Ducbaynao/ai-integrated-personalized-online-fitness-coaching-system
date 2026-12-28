@@ -1,5 +1,8 @@
+import { vibrationEnabled } from '@/design-system/feedback';
+import { useAppearance } from '@/design-system/appearance';
+import { Pressable, Text, View } from '@/design-system/surfaces';
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Platform, Pressable, StyleSheet, Text, Vibration, View, ViewStyle } from 'react-native';
+import { AppState, Platform, StyleSheet, Vibration, ViewStyle } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -10,7 +13,7 @@ import Animated, {
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { typography } from '@/design-system/tokens/typography';
-import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
+import { useTabCommands } from '@/features/daily-diary/StudentTabShellContext';
 import { bodyValueLabel } from './bodyMetricData';
 
 const dial = colors.weightDial;
@@ -32,6 +35,7 @@ const WeightTickStrip = memo(function WeightTickStrip({
   stripCenter: number;
   stripAnimatedStyle: ReturnType<typeof useAnimatedStyle>;
 }) {
+  const {dark} = useAppearance();
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, stripAnimatedStyle]}>
       {ticks.map((kg) => (
@@ -43,7 +47,7 @@ const WeightTickStrip = memo(function WeightTickStrip({
             {
               transform: [{ translateX: (kg - stripCenter) * PX_PER_KG - 0.5 }],
               height: kg % 5 === 0 ? 24 : kg % 1 === 0 ? 17 : 11,
-              backgroundColor: kg % 5 === 0 ? dial.major : dial.tick,
+              backgroundColor: dark ? (kg % 5 === 0 ? "#B6ADDF" : "#77769F") : kg % 5 === 0 ? dial.major : dial.tick,
             },
           ]}
         >
@@ -63,6 +67,7 @@ const HeightRailVisual = memo(function HeightRailVisual({
   liftedSV: SharedValue<number>;
   hideWhenLifted?: boolean;
 }) {
+  const {dark} = useAppearance();
   const railVisibilityStyle = useAnimatedStyle(() => ({
     opacity: hideWhenLifted && liftedSV.value > 0.5 ? 0 : 1,
   }));
@@ -85,12 +90,12 @@ const HeightRailVisual = memo(function HeightRailVisual({
     <Animated.View pointerEvents="none" style={[styles.heightRailInner, railVisibilityStyle]}>
       <View style={styles.heightTicksColumn}>
         {Array.from({ length: 24 }, (_, i) => (
-          <View key={i} style={[styles.heightTick, i % 5 === 0 && styles.heightTickMajor]} />
+          <View key={i} style={[styles.heightTick, i % 5 === 0 && styles.heightTickMajor, dark && {backgroundColor:i%5===0 ? "#C5B5FF" : "#7A789A"}]} />
         ))}
       </View>
-      <View style={styles.heightTrack} />
+      <View style={[styles.heightTrack,dark && {backgroundColor:"#928DBE"}]} />
       <Animated.View style={[styles.heightThumbHitArea, thumbWrapStyle]}>
-        <Animated.View style={[styles.heightThumb, thumbCircleStyle]} />
+        <Animated.View style={[styles.heightThumb, dark && {backgroundColor:"#C6B5FF", borderColor:"#524479"}, thumbCircleStyle]} />
       </Animated.View>
     </Animated.View>
   );
@@ -173,7 +178,9 @@ export function MetricRuler({
   onManual: () => void;
   onCommit: (value: number) => void;
 }) {
-  const tabShell = useStudentTabShell();
+  const { dark } = useAppearance();
+  const dialSurface = dark ? {top:"#24243D",highlight:"#363550",base:"#242437"} : dial;
+  const tabShell = useTabCommands();
   const setOverlay = tabShell?.setOverlay;
   const shellRef = tabShell?.shellRef;
   const owner = useMemo(() => ({ disabled }), [disabled]);
@@ -398,7 +405,7 @@ export function MetricRuler({
     dragSessionRef.current = { owner, start, changed: false, value: start };
     onPreviewLock(true);
     onScrollLock?.(true);
-    if (Platform.OS !== 'web') {
+    if (vibrationEnabled()) {
       try {
         Vibration.vibrate(12);
       } catch {
@@ -641,15 +648,15 @@ export function MetricRuler({
             if (event.nativeEvent.actionName === 'activate') onManual();
           }}
           accessibilityActions={[{ name: 'activate', label: 'Nhập chính xác' }]}
-          style={[vertical ? styles.vertical : styles.dial, Platform.OS === 'web' && webRulerStyle, disabled && { opacity: 0.5 }]}
+          style={[vertical ? styles.vertical : styles.dial, Platform.OS === 'web' && webRulerStyle, disabled && { opacity: dark ? 0.8 : 0.5 }]}
         >
           {!vertical ? (
             <Svg pointerEvents="none" width="100%" height="100%" style={StyleSheet.absoluteFill}>
               <Defs>
                 <LinearGradient id="weight-background" x1="0" y1="0" x2="0" y2="1">
-                  <Stop stopColor={dial.top} />
-                  <Stop offset={0.18} stopColor={dial.highlight} />
-                  <Stop offset={1} stopColor={dial.base} />
+                  <Stop stopColor={dialSurface.top} />
+                  <Stop offset={0.18} stopColor={dialSurface.highlight} />
+                  <Stop offset={1} stopColor={dialSurface.base} />
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#weight-background)" />
@@ -664,17 +671,17 @@ export function MetricRuler({
             <Svg pointerEvents="none" width="100%" height="100%" style={StyleSheet.absoluteFill}>
               <Defs>
                 <LinearGradient id="weight-fade">
-                  <Stop stopColor={dial.base} stopOpacity={0.86} />
-                  <Stop offset={0.2} stopColor={dial.base} stopOpacity={0} />
-                  <Stop offset={0.8} stopColor={dial.base} stopOpacity={0} />
-                  <Stop offset={1} stopColor={dial.base} stopOpacity={0.86} />
+                  <Stop stopColor={dialSurface.base} stopOpacity={0.86} />
+                  <Stop offset={0.2} stopColor={dialSurface.base} stopOpacity={0} />
+                  <Stop offset={0.8} stopColor={dialSurface.base} stopOpacity={0} />
+                  <Stop offset={1} stopColor={dialSurface.base} stopOpacity={0.86} />
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#weight-fade)" />
             </Svg>
           ) : null}
-          {!vertical ? <View pointerEvents="none" style={styles.needle} /> : null}
-          {!vertical ? <View pointerEvents="none" style={styles.needleTip} /> : null}
+          {!vertical && shown != null ? <View pointerEvents="none" style={styles.needle} /> : null}
+          {!vertical && shown != null ? <View pointerEvents="none" style={styles.needleTip} /> : null}
         </View>
       </GestureDetector>
       {vertical && localOverlayVisible && !setOverlay ? (
@@ -696,12 +703,12 @@ const styles = StyleSheet.create({
   container: { gap: 7, marginTop: 8, marginLeft: 12, marginRight: 35 },
   verticalContainer: { width: 44, alignItems: 'center', gap: 8, paddingTop: 4 },
   heightReadoutButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  heightLabel: { ...typography.caption, fontSize: 10, lineHeight: 13, color: '#B1A7BA', textAlign: 'center', marginBottom: 4 },
-  heightValue: { ...typography.h3, fontSize: 16, lineHeight: 20, fontWeight: '600', color: '#93869F', textAlign: 'center' },
-  heightUnit: { ...typography.caption, fontSize: 10, lineHeight: 13, color: '#B1A7BA', textAlign: 'center' },
-  weightLabel: { ...typography.caption, fontSize: 12, color: '#A297AD' },
-  weightValue: { ...typography.h3, fontSize: 19, fontWeight: '600', letterSpacing: -0.5, color: '#94869E' },
-  weightUnit: { ...typography.caption, fontSize: 11, color: '#B0A5B8', fontWeight: '400' },
+  heightLabel: { ...typography.caption, fontSize: 12, lineHeight: 15, color: '#625D76', textAlign: 'center', marginBottom: 4 },
+  heightValue: { ...typography.h3, fontSize: 16, lineHeight: 20, fontWeight: '600', color: '#564C6C', textAlign: 'center' },
+  heightUnit: { ...typography.caption, fontSize: 12, lineHeight: 15, color: '#625D76', textAlign: 'center' },
+  weightLabel: { ...typography.caption, fontSize: 12, color: '#625D76' },
+  weightValue: { ...typography.h3, fontSize: 19, fontWeight: '600', letterSpacing: -0.5, color: '#564C6C' },
+  weightUnit: { ...typography.caption, fontSize: 11, color: '#625D76', fontWeight: '400' },
   readout: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   readoutButton: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' },
   dial: { height: 70, overflow: 'hidden', borderRadius: 14, borderWidth: 1, borderColor: dial.border, backgroundColor: dial.base },

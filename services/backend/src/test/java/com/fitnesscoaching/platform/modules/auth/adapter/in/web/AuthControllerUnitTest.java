@@ -268,7 +268,7 @@ class AuthControllerUnitTest {
     void confirmEmailReturns204() throws Exception {
         doNothing().when(confirmEmailUseCase).confirmEmail(any(ConfirmEmailCommand.class));
 
-        ConfirmEmailRequest request = new ConfirmEmailRequest("valid-token-value-with-at-least-20-chars");
+        ConfirmEmailRequest request = new ConfirmEmailRequest("a@example.com", "012345");
 
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -280,7 +280,7 @@ class AuthControllerUnitTest {
     @Test
     @DisplayName("POST /api/v1/auth/email-verifications/confirmations returns 400 VALIDATION_FAILED when token is too short")
     void confirmEmailValidationFailed() throws Exception {
-        ConfirmEmailRequest request = new ConfirmEmailRequest("short-token"); // < 20 characters
+        ConfirmEmailRequest request = new ConfirmEmailRequest("a@example.com", "12345");
 
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -288,7 +288,7 @@ class AuthControllerUnitTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errorCode", is("VALIDATION_FAILED")))
                 .andExpect(jsonPath("$.fieldErrors", hasSize(1)))
-                .andExpect(jsonPath("$.fieldErrors[0].field", is("token")));
+                .andExpect(jsonPath("$.fieldErrors[0].field", is("otp")));
     }
 
     @Test
@@ -297,7 +297,7 @@ class AuthControllerUnitTest {
         doThrow(new InvalidOrExpiredTokenException("The verification token is invalid, expired, or has already been used."))
                 .when(confirmEmailUseCase).confirmEmail(any(ConfirmEmailCommand.class));
 
-        ConfirmEmailRequest request = new ConfirmEmailRequest("unknown-or-expired-token-value-12345");
+        ConfirmEmailRequest request = new ConfirmEmailRequest("a@example.com", "012345");
 
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -453,7 +453,7 @@ class AuthControllerUnitTest {
         webLogger.addAppender(listAppender);
 
         String passwordSentinel = "password-secret-sentinel-xyz";
-        String verificationTokenSentinel = "verification-token-secret-sentinel-xyz";
+        String verificationTokenSentinel = "081653";
         String refreshTokenSentinel = "refresh-token-secret-sentinel-xyz";
         String accessTokenSentinel = "access-token-secret-sentinel-xyz";
 
@@ -473,7 +473,7 @@ class AuthControllerUnitTest {
             doNothing().when(confirmEmailUseCase).confirmEmail(any());
             mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(verificationTokenSentinel))))
+                            .content(objectMapper.writeValueAsString(new ConfirmEmailRequest("a@example.com", verificationTokenSentinel))))
                     .andExpect(status().isNoContent());
 
             // 3. Login returning token pair with secret sentinels

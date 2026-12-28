@@ -24,6 +24,9 @@ import com.fitnesscoaching.platform.modules.auth.application.port.in.RegisterUse
 import com.fitnesscoaching.platform.modules.auth.application.port.in.RegisterUserUseCase;
 import com.fitnesscoaching.platform.modules.auth.application.port.in.TokenPairResult;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -88,9 +91,17 @@ public class AuthController {
         return ResponseEntity.created(location).body(RegistrationResponse.of(userSummary));
     }
 
+    public record ResendVerificationRequest(@NotBlank @Email @Size(max = 320) String email) {}
+
+    @PostMapping("/email-verifications/resends")
+    public ResponseEntity<Void> resendVerification(@Valid @RequestBody ResendVerificationRequest request) {
+        confirmEmailUseCase.resendVerification(request.email());
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/email-verifications/confirmations")
     public ResponseEntity<Void> confirmEmail(@Valid @RequestBody ConfirmEmailRequest request) {
-        ConfirmEmailCommand command = new ConfirmEmailCommand(request.token());
+        ConfirmEmailCommand command = new ConfirmEmailCommand(request.email(), request.otp());
         confirmEmailUseCase.confirmEmail(command);
         return ResponseEntity.noContent().build();
     }

@@ -49,6 +49,26 @@ public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtoc
         }
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void marksChanged(ChatMarksController.MarksChanged change) {
+        if (!social.active(change.actor())) return;
+        for (var entry : sessions.entrySet()) {
+            var session = entry.getValue();
+            if (!inboxSubscriptions.contains(entry.getKey())
+                    || !change.actor().equals(session.getAttributes().get("actor"))) continue;
+            try {
+                synchronized (session) {
+                    if (session.isOpen() && !expired(session, presenceNow())) {
+                        session.sendMessage(new TextMessage("{\"type\":\"MARKS_UPDATED\"}"));
+                    }
+                }
+            } catch (IOException | RuntimeException unavailable) {
+                // One disconnected device must not prevent delivery to the other sessions.
+                try { session.close(CloseStatus.SERVER_ERROR); } catch (IOException ignored) { }
+            }
+        }
+    }
+
     @Override public void afterConnectionEstablished(WebSocketSession session) { sessions.put(session.getId(), session); }
     @Override public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         sessions.remove(session.getId()); subscriptions.remove(session.getId()); inboxSubscriptions.remove(session.getId());
@@ -102,8 +122,10 @@ public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtoc
             }
             if ("SUBSCRIBE_INBOX".equals(json.path("type").asText())) {
                 chat.conversations(actor, 0, 1);
-                inboxSubscriptions.add(session.getId());
-                session.sendMessage(new TextMessage("{\"type\":\"SUBSCRIBED\"}"));
+                synchronized (session) {
+                    inboxSubscriptions.add(session.getId());
+                    session.sendMessage(new TextMessage("{\"type\":\"SUBSCRIBED\"}"));
+                }
                 return;
             }
             if (!"SUBSCRIBE".equals(json.path("type").asText())) throw new IllegalArgumentException();
@@ -138,6 +160,22 @@ public class ChatUpdatesSocket extends TextWebSocketHandler implements SubProtoc
                 try { session.close(CloseStatus.POLICY_VIOLATION); } catch (IOException ignored) { }
             }
         }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void coachingChanged(com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingLifecycleUseCase.Changed event) {
+        sessions.forEach((id, session) -> {
+            if (!inboxSubscriptions.contains(id) || !session.isOpen()) return;
+            Object actor = session.getAttributes().get("actor");
+            if (!event.student().equals(actor) && !event.trainer().equals(actor)) return;
+            try {
+                synchronized (session) {
+                    if (session.isOpen()) session.sendMessage(new TextMessage("{\"type\":\"COACHING_UPDATED\"}"));
+                }
+            } catch (IOException ignored) {
+                inboxSubscriptions.remove(id);
+            }
+        });
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

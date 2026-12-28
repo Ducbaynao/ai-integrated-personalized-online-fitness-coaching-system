@@ -45,15 +45,26 @@ public class ChatPreviews {
         return result;
     }
 
-    static final String ELIGIBLE_PENDING = """
-        (c.status='PENDING' AND
-              (SELECT count(*) FROM fitness.users u JOIN fitness.student_profiles s ON s.user_id=u.id
-               WHERE u.id IN (c.user_low,c.user_high) AND u.status='ACTIVE'
-                AND EXISTS (SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON ur.role_id=r.id
-                            WHERE ur.user_id=u.id AND ur.revoked_at IS NULL AND r.code='STUDENT')
-                AND NOT EXISTS (SELECT FROM fitness.user_roles ur JOIN fitness.roles r ON ur.role_id=r.id
-                            WHERE ur.user_id=u.id AND ur.revoked_at IS NULL AND r.code='TRAINER'))=2)
+    // Both accounts must qualify, and at least one must be a student without a trainer role.
+    // No coaching period, capacity or permission grant is required for friendship.
+    static final String FRIEND_PAIR = """
+        (SELECT count(*)=2 AND bool_or(NOT roles.trainer)
+           FROM fitness.users u
+           CROSS JOIN LATERAL (
+             SELECT count(*) FILTER (WHERE r.code='TRAINER')>0 AS trainer,
+                    count(*) FILTER (WHERE r.code='STUDENT')>0 AS student
+               FROM fitness.user_roles ur JOIN fitness.roles r ON r.id=ur.role_id
+              WHERE ur.user_id=u.id AND ur.revoked_at IS NULL
+           ) roles
+          WHERE u.id IN (c.user_low,c.user_high) AND u.status='ACTIVE'
+            AND CASE WHEN roles.trainer THEN EXISTS (
+                  SELECT FROM fitness.trainer_profiles t WHERE t.user_id=u.id AND t.is_active
+                    AND t.verification_status='VERIFIED' AND t.activity_status='ACTIVE')
+                ELSE roles.student AND EXISTS (
+                  SELECT FROM fitness.student_profiles s WHERE s.user_id=u.id)
+                END)
         """;
+    static final String ELIGIBLE_PENDING = "(c.status='PENDING' AND " + FRIEND_PAIR + ")";
     public static final String INBOX_FILTER = """
         AND (related_entity_type <> 'SOCIAL_CONNECTION' OR EXISTS (
             SELECT FROM fitness.social_connections c WHERE c.id=notifications.related_entity_id

@@ -35,8 +35,7 @@ Configure API endpoint in `apps/mobile/.env` (or pass `EXPO_PUBLIC_API_BASE_URL`
 - iOS Simulator / Web: `EXPO_PUBLIC_API_BASE_URL=http://127.0.0.1:8080/api/v1`
 - Physical Device (same Wi-Fi): `EXPO_PUBLIC_API_BASE_URL=http://<YOUR_LAN_IP>:8080/api/v1`
 
-Deep linking scheme `ai-fitness-coaching` routes email verifications:
-`ai-fitness-coaching://verify-email?token=<token>`
+Enter the six-digit registration code in the app.
 
 ```powershell
 npm run dev:mobile
@@ -98,9 +97,12 @@ For personal Gmail use `smtp.gmail.com`, port `587`, STARTTLS, and your Gmail ad
 
 To return to Mailpit set `VERIFICATION_EMAIL_MODE=mailpit`, remove the real SMTP variables, and run the existing `dev` launcher. Defaults: localhost:1025, no auth/TLS, From `no-reply@fitnesscoaching.local`. Existing `SPRING_MAIL_HOST`/`SPRING_MAIL_PORT` overrides still work.
 
-Email contains the existing manual token and optional `ai-fitness-coaching://` link. Enter the token on the current form; custom links depend on the installed app and are not guaranteed in Expo Go. Token generation/hash/storage, 24-hour expiry, single use, account lifecycle and sessions are unchanged.
+Verification email includes HTML and plain text. POST the registered email and
+six-digit OTP as strings to `/api/v1/auth/email-verifications/confirmations`.
+Use the most recent code within five minutes. Five failed attempts invalidate it.
+Registration and manual resends share a one-minute cooldown and five issuances per hour.
 
-Delivery remains synchronous **after registration commits**. The adapter reports SMTP acceptance only after `send` returns. Failure propagates to the existing application-service handler, which increments `auth.email.verification.delivery.failures` and warns; registration still returns its existing response and the account/token remain pending. HTTP 201 is not a delivery receipt. Do not automatically repeat registration: duplicate-email guards remain active. No retry, resend, queue or outbox is introduced. Provider exceptions are sanitized before that handler logs them because failed-mail exceptions can retain the raw token/message.
+Delivery remains synchronous **after registration commits**. The adapter reports SMTP acceptance only after `send` returns. Failure propagates to the existing application-service handler, which increments `auth.email.verification.delivery.failures` and warns; registration still returns its existing response and the account/token remain pending. HTTP 201 is not a delivery receipt. Do not automatically repeat registration: duplicate-email guards remain active. Use the manual resend action for pending accounts. Provider exceptions are sanitized before that handler logs them because failed-mail exceptions can retain the raw token/message.
 
 For live verification use a separate disposable database/runtime and a fresh QA account at an explicitly approved recipient. Record SMTP acceptance separately from the recipient's Inbox/Spam confirmation, then confirm through the existing API/form. Never publish the token. Without credentials or mailbox confirmation, real inbox delivery and end-to-end verification remain unverified.
 

@@ -1,5 +1,6 @@
+import { Text, View } from '@/design-system/surfaces';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Button, Text, View } from 'react-native';
+import { AppState, Button } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as SecureStore from 'expo-secure-store';
 import * as SplashScreen from 'expo-splash-screen';
@@ -88,7 +89,7 @@ export function AgentQaRoot({ready}:{ready:boolean}){
      capabilities:{hasStudentProfile:true,hasTrainerProfile:false,canCoach:false},
      settings:{weekStartsOn:1,measurementSystem:'METRIC',accessibilityPreferences:{},privacyPreferences:{}}},
    activeCapability:'STUDENT',status:'AUTHENTICATED',isLoading:false,restoreError:null,sessionNotice:null,
-   login:disabled,register:disabled,confirmEmail:disabled,refreshUser:disabled,setActiveCapability:disabled,retrySessionRestore:disabled,
+   login:disabled,register:disabled,confirmEmail:disabled,resendVerification:disabled,refreshUser:disabled,setActiveCapability:disabled,retrySessionRestore:disabled,
    logout:async()=>{const job=revokeQa(session).catch(()=>undefined);await clear('Đã thoát trên thiết bị.');await job;}
  }}><StudentChatbotTabScreen /></AuthContext.Provider>;
 

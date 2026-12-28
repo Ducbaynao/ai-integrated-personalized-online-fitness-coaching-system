@@ -161,8 +161,8 @@ TOOL_OPENAI_DEFINITIONS: list[dict[str, Any]] = [
         "function": {
             "name": "get_current_plan",
             "description": (
-                "Đọc kế hoạch tập luyện đang hoạt động hiện tại của học viên trong phạm vi quyền được cấp. "
-                "Lưu ý: nếu trả về NOT_FOUND chỉ có nghĩa chưa có giáo án đang hoạt động, KHÔNG chứng minh lịch tập tương lai trống; "
+                "Đọc lịch Cá nhân hóa tháng hiện tại, bài tập và bữa ăn hôm nay, tên mẫu trong kho riêng. "
+                "Mẫu chưa chắc đã được áp dụng. NOT_FOUND không chứng minh lịch tương lai trống. Nếu "
                 "muốn kiểm tra lịch N ngày tới phải gọi get_availability."
             ),
             "strict": True,
@@ -179,7 +179,7 @@ TOOL_OPENAI_DEFINITIONS: list[dict[str, Any]] = [
         "function": {
             "name": "get_progress_summary",
             "description": (
-                "Đọc tóm tắt tiến độ LỊCH SỬ (chỉ cửa sổ quá khứ từ fromDate đến toDate kết thúc tại hôm nay) từ Progress Engine. "
+                "Đọc tóm tắt tiến độ LỊCH SỬ (chỉ cửa sổ quá khứ từ fromDate đến toDate kết thúc tại hôm nay) từ check-in theo ngày. Chưa check-in không có nghĩa là đã nghỉ tập. "
                 "Tool này KHÔNG chứa lịch tập tương lai; muốn biết lịch tập N ngày tới bắt buộc phải gọi get_availability."
             ),
             "strict": True,

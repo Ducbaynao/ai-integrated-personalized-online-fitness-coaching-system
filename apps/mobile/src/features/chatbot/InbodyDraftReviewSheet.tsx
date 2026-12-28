@@ -1,19 +1,10 @@
+import { SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Image, Platform, StyleSheet } from 'react-native';
+
 import { useAuth } from '@/features/auth/AuthContext';
+import { InbodyRating } from '@/features/measurements/InbodyRating';
 import { InbodyField, inbodyFields, inbodyGroups } from '@/features/measurements/inbodySchema';
 import { aiAgentApi } from '@/services/aiAgentApi';
 import { ApiError, getAuthSessionBinding } from '@/services/apiClient';
@@ -684,28 +675,14 @@ export function InbodyDraftReviewSheet({
         {isEditingThis ? (
           <View style={styles.inlineEditor} testID={`inbody-inline-editor-${field.key}`}>
             {field.type === 'select' && field.options ? (
-              <View style={styles.optionRow}>
-                {field.options.map(([optVal, optLabel]) => (
-                  <Pressable
-                    key={optVal}
-                    disabled={busy}
-                    onPress={() => setEditingValue(optVal)}
-                    style={[
-                      styles.optionChip,
-                      editingValue === optVal && styles.optionChipActive,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.optionChipText,
-                        editingValue === optVal && styles.optionChipTextActive,
-                      ]}
-                    >
-                      {optLabel}
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
+              <InbodyRating
+                stateKey={field.key}
+                options={field.options}
+                label={field.label}
+                disabled={busy}
+                value={editingValue}
+                onChange={setEditingValue}
+              />
             ) : (
               <TextInput
                 editable={!busy}
@@ -1042,18 +1019,6 @@ const styles = StyleSheet.create({
     color: palette.textPrimary,
     backgroundColor: palette.canvas,
   },
-  optionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  optionChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.canvas,
-  },
-  optionChipActive: { borderColor: palette.primary, backgroundColor: palette.brandSoft },
-  optionChipText: { ...typography.caption, color: palette.textPrimary },
-  optionChipTextActive: { color: palette.primary, fontWeight: '600' },
   historyRow: {
     borderTopWidth: 1,
     borderTopColor: palette.border,

@@ -16,6 +16,9 @@ public interface UserAccountJpaRepository extends JpaRepository<UserAccountEntit
     @Query(value = "SELECT * FROM fitness.users WHERE email = :email", nativeQuery = true)
     Optional<UserAccountEntity> findByEmailIgnoreCase(@Param("email") String email);
 
+    @Query(value = "SELECT * FROM fitness.users WHERE email = :email AND status = 'PENDING_VERIFICATION' FOR UPDATE", nativeQuery = true)
+    Optional<UserAccountEntity> lockPendingByEmail(@Param("email") String email);
+
     @Query(value = "SELECT EXISTS(SELECT 1 FROM fitness.users WHERE email = :email)", nativeQuery = true)
     boolean existsByEmailIgnoreCase(@Param("email") String email);
 
@@ -24,6 +27,16 @@ public interface UserAccountJpaRepository extends JpaRepository<UserAccountEntit
     int activatePendingUser(@Param("userId") UUID userId, @Param("now") Instant now);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query(value = "UPDATE fitness.users SET last_login_at = :now, updated_at = :now WHERE id = :userId", nativeQuery = true)
-    int updateLastLogin(@Param("userId") UUID userId, @Param("now") Instant now);
+    @Query(value = """
+            UPDATE fitness.users SET last_login_at = GREATEST(last_login_at, :now),
+                                     updated_at = GREATEST(updated_at, :now)
+            WHERE id = :userId AND status = 'ACTIVE' AND password_hash = :expectedHash
+            """, nativeQuery = true)
+    int updateLastLoginIfActive(UUID userId, String expectedHash, Instant now);
+
+    @Query(value = """
+            SELECT * FROM fitness.users WHERE email = :email AND status = 'ACTIVE'
+                AND email_verified_at IS NOT NULL AND password_hash IS NOT NULL FOR UPDATE
+            """, nativeQuery = true)
+    Optional<UserAccountEntity> lockVerifiedByEmail(String email);
 }

@@ -12,6 +12,9 @@ import { ChoosePurposeScreen } from '@/features/onboarding/ChoosePurposeScreen';
 import { TrainerOnboardingScreen } from '@/features/trainer/TrainerOnboardingScreen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
+const mockConfirm = jest.fn();
+const mockResend = jest.fn();
+
 // Mock AuthContext for rendering screens
 jest.mock('@/features/auth/AuthContext', () => ({
   useAuth: () => ({
@@ -33,7 +36,8 @@ jest.mock('@/features/auth/AuthContext', () => ({
     },
     login: jest.fn(),
     register: jest.fn(),
-    confirmEmail: jest.fn(),
+    confirmEmail: mockConfirm,
+    resendVerification: mockResend,
     logout: jest.fn(),
     refreshUser: jest.fn(),
     isLoading: false,
@@ -59,7 +63,7 @@ describe('Design Tokens & Semantic Colors', () => {
     expect(dark.canvas).toBe(colors.neutral[950]);
     expect(dark.surface).toBe(colors.neutral[850]);
     expect(dark.textPrimary).toBe(colors.neutral[0]);
-    expect(dark.textSecondary).toBe(colors.neutral[600]);
+    expect(dark.textSecondary).toBe('#BABBD2');
     expect(dark.border).toBe(colors.neutral[800]);
     expect(dark.primary).toBe(colors.brand[500]);
     expect(dark.dangerPressed).toBe(colors.danger[700]);
@@ -118,9 +122,8 @@ describe('Accessibility Attributes on Auth Screens', () => {
     const registerLink = root.findByProps({ testID: 'link-to-register' });
     expect(registerLink.props.accessibilityRole).toBe('link');
 
-    // Verify Email Link
-    const verifyLink = root.findByProps({ testID: 'link-to-verify-email' });
-    expect(verifyLink.props.accessibilityRole).toBe('link');
+    expect(root.findAllByProps({ testID: 'link-to-verify-email' })).toHaveLength(0);
+    expect(root.findByProps({ testID: 'link-to-forgot-password' }).props.accessibilityRole).toBe('link');
   });
 
   it('RegisterScreen defines proper accessibility roles and labels', () => {
@@ -154,7 +157,22 @@ describe('Accessibility Attributes on Auth Screens', () => {
     expect(signInLink.props.accessibilityRole).toBe('link');
   });
 
-  it('VerifyEmailScreen defines proper accessibility roles and labels', () => {
+  it('requests another code for the entered email and disables repeated taps', async () => {
+    let tree: renderer.ReactTestRenderer;
+    renderer.act(() => {
+      tree = renderer.create(<VerifyEmailScreen />);
+    });
+    const root = tree!.root;
+    renderer.act(() => root.findByProps({ testID: 'resend-email' }).props.onChangeText(' pending@example.com '));
+    await renderer.act(async () => {
+      await root.findByProps({ testID: 'resend-code' }).props.onPress();
+    });
+    expect(mockResend).toHaveBeenCalledWith('pending@example.com');
+    expect(root.findByProps({ testID: 'resend-code' }).props.disabled).toBe(true);
+    renderer.act(() => tree!.unmount());
+  });
+
+  it('accepts pasted OTP with a leading zero and exposes accessible controls', async () => {
     let tree: renderer.ReactTestRenderer;
     renderer.act(() => {
       tree = renderer.create(<VerifyEmailScreen />);
@@ -170,11 +188,17 @@ describe('Accessibility Attributes on Auth Screens', () => {
     const submitBtn = root.findByProps({ testID: 'submit-verify' });
     expect(submitBtn.props.accessibilityRole).toBe('button');
     expect(submitBtn.props.accessibilityLabel).toBe('Xác nhận mã xác minh');
-    expect(submitBtn.props.accessibilityState).toEqual({ disabled: false, busy: false });
+    expect(submitBtn.props.accessibilityState).toEqual({ disabled: true, busy: false });
+    renderer.act(() => root.findByProps({ testID: 'resend-email' }).props.onChangeText(' test@example.com '));
+    renderer.act(() => tokenInput.props.onChangeText('012 345'));
+    expect(submitBtn.props.disabled).toBe(false);
 
     // Back to Sign In Link
     const backLink = root.findByProps({ testID: 'back-to-sign-in' });
     expect(backLink.props.accessibilityRole).toBe('link');
+    await renderer.act(async () => { await submitBtn.props.onPress(); });
+    expect(mockConfirm).toHaveBeenCalledWith('test@example.com', '012345');
+    renderer.act(() => tree!.unmount());
   });
 
   it('StudentProfileFooterHub defines proper accessibility role and state for logout action', () => {

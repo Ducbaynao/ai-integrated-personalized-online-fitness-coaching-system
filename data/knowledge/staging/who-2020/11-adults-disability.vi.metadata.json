@@ -1,0 +1,63 @@
+{
+  "document_id": "WHO-PA-SB-2020-VI-11",
+  "source_id": "WHO-PA-SB-2020",
+  "title": "Vận động ở người trưởng thành có khuyết tật",
+  "language": "vi",
+  "version": "1.1.0",
+  "status": "DRAFT",
+  "reviewer": "Chủ dự án — xác nhận trực tiếp của người dùng",
+  "reviewed_at": "2026-12-26",
+  "prepared_at": "2026-12-26",
+  "source_publication_year": 2020,
+  "source_pdf_page_ranges": [
+    [
+      71,
+      75
+    ]
+  ],
+  "source_printed_page_ranges": [
+    [
+      "61",
+      "65"
+    ]
+  ],
+  "source_url": "https://www.who.int/publications/i/item/9789240015128",
+  "source_sha256": "50b66c44e7083cc3752849f301ae1d60d9360d511e34c0c948b39bdf6e13dc88",
+  "population_tags": [
+    "adults_18_plus_disability"
+  ],
+  "content_role": "recommendation",
+  "recommendation_ids": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07"
+  ],
+  "retrieval_enabled": false,
+  "license": "CC BY-NC-SA 3.0 IGO",
+  "official_translation": false,
+  "commercial_use_clearance": "NOT_CONFIRMED",
+  "source_currentness": "2020 edition; later updates not assessed in this normalization",
+  "translation_review_status": "PENDING",
+  "technical_checks": "PDF SHA-256, snapshot SHA-256, recommendation IDs, population, statement, conditions, grades, page references",
+  "source_pdf": "../../packages/who-2020-rag-normalized-v1/data/knowledge/raw/who-physical-activity-sedentary-behaviour-2020.pdf",
+  "technical_review_status": "TECHNICAL_REVIEW_PASSED",
+  "lineage": {
+    "base_document_id": "WHO-PA-SB-2020-VI-11",
+    "base_version": "1.0.0",
+    "base_package": "who-2020-rag-normalized-v1",
+    "base_content_path": "data/knowledge/curated/who-2020/11-adults-disability.vi.md",
+    "base_sha256": "251867d00d5d7e5f00b81b86144996abe78c3ae262b86d964080468e9060aaac",
+    "changelog": "Chuẩn hóa phiên bản, tiêu đề nhóm đối tượng, dấu câu, liên kết trang và trạng thái duyệt. Giữ nội dung khuyến nghị và điều kiện áp dụng."
+  },
+  "specialist_review_status": "APPROVED",
+  "publication_lifecycle": "DRAFT",
+  "technical_readiness": "HELD_AS_DRAFT",
+  "specialist_review_readiness": "HELD_AS_DRAFT",
+  "hold_reason": "Chưa xác minh hỗ trợ vận động thích ứng và giới hạn tư vấn phục hồi chức năng.",
+  "specialist_review_record": "data/knowledge/staging/who-2020/review-record.json",
+  "blocker_reason": "Chưa xác minh hỗ trợ vận động thích ứng và giới hạn tư vấn phục hồi chức năng."
+}

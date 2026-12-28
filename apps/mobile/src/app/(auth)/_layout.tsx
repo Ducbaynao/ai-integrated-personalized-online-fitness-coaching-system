@@ -18,6 +18,11 @@ export default function AuthLayout() {
       return <Redirect href={home as any} />;
     }
     const pendingQr = getPendingCoachingQrIntent();
+    if (pendingQr?.channel === 'SOCIAL') {
+      return <Redirect href={{pathname:'/(app)/(tabs)/messages', params:{
+        qr:'1', code:pendingQr.publicCode,
+      }} as never}/>;
+    }
     if (pendingQr) {
       return (
         <Redirect
@@ -43,6 +48,7 @@ export default function AuthLayout() {
       <Stack.Screen name="sign-in" />
       <Stack.Screen name="register" />
       <Stack.Screen name="verify-email" />
+      <Stack.Screen name="forgot-password" />
     </Stack>
   );
 }

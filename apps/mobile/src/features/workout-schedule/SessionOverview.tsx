@@ -1,5 +1,6 @@
+import { Pressable, Text, View } from '@/design-system/surfaces';
 import moment from 'moment-timezone';
-import { Pressable, Text, View } from 'react-native';
+
 import { useRouter } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { getSemanticColors } from '@/design-system/tokens/colors';

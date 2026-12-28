@@ -1,5 +1,7 @@
+import { useMotion } from '@/design-system/feedback';
+import { ActivityIndicator, Pressable, Text } from '@/design-system/surfaces';
 import React, { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { colors, getSemanticColors } from '../tokens/colors';
 import { radius } from '../tokens/radius';
@@ -25,6 +27,7 @@ type AppButtonProps = {
 };
 
 export function AppButton({ label, onPress, variant = 'primary', disabled = false, loading = false, icon, accessibilityLabel, testID, size = 'medium', accessibilityHint, tone = 'brand', style, isDark: darkOverride }: AppButtonProps) {
+  const motion = useMotion();
   const systemDark = useColorScheme() === 'dark';
   const isDark = darkOverride ?? systemDark;
   const theme = getSemanticColors(isDark);
@@ -52,7 +55,7 @@ export function AppButton({ label, onPress, variant = 'primary', disabled = fals
         borderColor: focused ? theme.textPrimary : disabled ? theme.border
           : variant === 'secondary' ? (destructive ? dangerForeground : theme.borderStrong) : 'transparent',
         opacity: pressed && variant === 'danger' ? 0.85 : 1,
-      }, backOnly && {width:44,height:44,minHeight:44,paddingHorizontal:0,paddingVertical:0,alignSelf:'flex-start'}, style]}>
+      }, motion && pressed && !unavailable && {transform:[{scale:0.98}]}, backOnly && {width:44,height:44,minHeight:44,paddingHorizontal:0,paddingVertical:0,alignSelf:'flex-start'}, style]}>
       {loading ? <ActivityIndicator color={foreground} /> : icon ? <AppIcon name={icon} color={foreground} size={backOnly ? iconSize.medium : iconSize.small} /> : null}
       {!backOnly ? <Text style={[styles.label, { color: foreground }]}>{label}</Text> : null}
     </Pressable>

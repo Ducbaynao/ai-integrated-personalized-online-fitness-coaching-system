@@ -1,3 +1,1 @@
-export function useColorScheme(): 'light' | 'dark' {
-  return 'light';
-}
+export { useColorScheme } from '@/design-system/appearance';

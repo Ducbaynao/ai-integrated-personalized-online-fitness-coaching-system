@@ -1,0 +1,272 @@
+[
+  {
+    "run": "37101805-b7eb-4ec9-bf32-2082edf9c05c",
+    "turn": 1,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 10610,
+    "input": 5726,
+    "output": 290,
+    "steps": [
+      [
+        "LLM_GENERATOR",
+        null,
+        "SUCCEEDED"
+      ],
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "WORKOUT"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "WORKOUT",
+        "gpt-4o-mini-2024-07-18",
+        "GENERATED"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "PASS"
+      ]
+    ],
+    "revision": 1,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ],
+    "workouts": {
+      "2027-02-15": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-17": [
+        24,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-19": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {},
+    "daysDigest": "9796c0c286ff85f893bb906444291c922b7efb4b0d2170c13a5519b00b26ed0c",
+    "nonTimeDigest": "c8e73cfa0cb9cea791b19c0b15ea2feee58803868be66165266cc07fac565db9"
+  },
+  {
+    "run": "a3fd36c9-812e-4680-8934-ac9bd7362b1b",
+    "turn": 2,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 1131,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "PASS"
+      ]
+    ],
+    "revision": 2,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ],
+    "workouts": {
+      "2027-02-15": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-17": [
+        24,
+        [
+          "16:15",
+          "16:20",
+          "16:25",
+          "16:30",
+          "16:35"
+        ]
+      ],
+      "2027-02-19": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {},
+    "daysDigest": "fd9ae753424e2ed5820317947a5482fd257dc9e734c6b33c532c3bfd8adab1c6",
+    "nonTimeDigest": "c8e73cfa0cb9cea791b19c0b15ea2feee58803868be66165266cc07fac565db9"
+  },
+  {
+    "run": "1f3620e5-0c0f-4c74-8432-4a77c8a7e62b",
+    "turn": 3,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 424,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "PASS"
+      ]
+    ],
+    "revision": null
+  },
+  {
+    "run": "6274d4cf-601d-40a3-ba20-e920285a5ca1",
+    "turn": 4,
+    "result": "PROPOSAL_DRAFT",
+    "reason": "NONE",
+    "ms": 1105,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ],
+      [
+        "WORKOUT_CHECK",
+        null,
+        "PASS"
+      ],
+      [
+        "FINAL_CHECK",
+        null,
+        "PASS"
+      ]
+    ],
+    "revision": 3,
+    "preferences": {
+      "preferredDaysPerWeek": 3,
+      "preferredSessionMinutes": 30,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [
+      "preferredDaysPerWeek",
+      "preferredSessionMinutes"
+    ],
+    "workouts": {
+      "2027-02-15": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ],
+      "2027-02-17": [
+        24,
+        [
+          "18:30",
+          "18:35",
+          "18:40",
+          "18:45",
+          "18:50"
+        ]
+      ],
+      "2027-02-19": [
+        25,
+        [
+          "07:00",
+          "07:05",
+          "07:10",
+          "07:15",
+          "07:20"
+        ]
+      ]
+    },
+    "meals": {},
+    "daysDigest": "ccbabd8b2b214a8c6612cbacc0ed98c53c89eab85e007c8c25773917bffe84cc",
+    "nonTimeDigest": "c8e73cfa0cb9cea791b19c0b15ea2feee58803868be66165266cc07fac565db9"
+  }
+]

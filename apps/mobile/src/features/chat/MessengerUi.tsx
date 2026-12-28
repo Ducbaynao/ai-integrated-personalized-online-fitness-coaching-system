@@ -1,5 +1,8 @@
+import { useAppearance } from '@/design-system/appearance';
+import { nightColor } from '@/design-system/nightPalette';
+import { View } from '@/design-system/surfaces';
 import React, { useId } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { colors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -9,14 +12,15 @@ import { ChatAvatar } from './ConversationUi';
 
 /** Native and web share the prototype's purple wash. No web-only backgroundImage. */
 export function MessengerBackground() {
+  const { dark } = useAppearance();
   const id = useId().replace(/:/g, '');
   return <View pointerEvents="none" accessible={false} style={StyleSheet.absoluteFill}>
     <Svg width="100%" height={290}>
       <Defs><LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-        <Stop offset="0" stopColor={colors.brand[500]} />
-        <Stop offset="0.35" stopColor={colors.dashboard.gradientMid} />
-        <Stop offset="0.72" stopColor={colors.dashboard.gradientEnd} />
-        <Stop offset="1" stopColor={colors.neutral[50]} />
+        <Stop offset="0" stopColor={dark ? nightColor(colors.brand[500], 'gradient') : colors.brand[500]} />
+        <Stop offset="0.35" stopColor={dark ? nightColor(colors.dashboard.gradientMid, 'gradient') : colors.dashboard.gradientMid} />
+        <Stop offset="0.72" stopColor={dark ? nightColor(colors.dashboard.gradientEnd, 'gradient') : colors.dashboard.gradientEnd} />
+        <Stop offset="1" stopColor={dark ? nightColor(colors.neutral[50], 'gradient') : colors.neutral[50]} />
       </LinearGradient></Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
     </Svg>

@@ -1,5 +1,6 @@
+import { Text } from '@/design-system/surfaces';
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Text } from 'react-native';
+
 import { usePreventRemove } from 'expo-router';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';

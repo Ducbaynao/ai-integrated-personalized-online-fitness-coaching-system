@@ -1,0 +1,1142 @@
+[
+  {
+    "id": "c001",
+    "group": "weekday",
+    "messages": [
+      "Bạn lập giúp tôi kế hoạch tập trong 7 ngày bắt đầu từ 01/08/2027, mình đi làm bằng tàu điện, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:05 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:10 nha",
+      "Xem lại bản nháp này nhé",
+      "Chuyển buổi đó qua 17:15",
+      "Đổi lại như cũ"
+    ]
+  },
+  {
+    "id": "c002",
+    "group": "weekday",
+    "messages": [
+      "Tôi muốn lên kế hoạch tập trong 14 ngày bắt đầu từ 02/08/2027, mình vừa đổi ca làm, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:10 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:15 nha",
+      "Cho tôi xem lại giáo án đi",
+      "Chuyển buổi đó qua 17:20",
+      "Thôi hoàn tác"
+    ]
+  },
+  {
+    "id": "c003",
+    "group": "weekday",
+    "messages": [
+      "Soạn hộ mình kế hoạch tập trong 13 ngày bắt đầu từ 03/08/2027, mình làm tại văn phòng, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:15 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:20 nha",
+      "Xem lại bản nháp đi",
+      "Chuyển buổi đó qua 17:25",
+      "Hoàn tác."
+    ]
+  },
+  {
+    "id": "c004",
+    "group": "weekday",
+    "messages": [
+      "Tạo giúp em kế hoạch tập trong 12 ngày bắt đầu từ 04/08/2027, mình đang học xa nhà, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:20 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:25 nha",
+      "Cho mình xem lại bản nháp này",
+      "Chuyển buổi đó qua 17:30",
+      "Undo"
+    ]
+  },
+  {
+    "id": "c005",
+    "group": "weekday",
+    "messages": [
+      "Mình cần kế hoạch tập trong 11 ngày bắt đầu từ 05/08/2027, nhà mình khá nhỏ, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:25 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:30 nha",
+      "Xem lại bản nháp này nhé",
+      "Chuyển buổi đó qua 17:35",
+      "Đổi lại như cũ"
+    ]
+  },
+  {
+    "id": "c006",
+    "group": "weekday",
+    "messages": [
+      "Cho tôi xin kế hoạch tập trong 10 ngày bắt đầu từ 06/08/2027, mình làm việc linh hoạt, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:30 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:35 nha",
+      "Cho tôi xem lại giáo án đi",
+      "Chuyển buổi đó qua 17:40",
+      "Thôi hoàn tác"
+    ]
+  },
+  {
+    "id": "c007",
+    "group": "weekday",
+    "messages": [
+      "Làm giúp mình kế hoạch tập trong 9 ngày bắt đầu từ 07/08/2027, mình mới tập trở lại, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:35 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:40 nha",
+      "Xem lại bản nháp đi",
+      "Chuyển buổi đó qua 17:45",
+      "Hoàn tác."
+    ]
+  },
+  {
+    "id": "c008",
+    "group": "weekday",
+    "messages": [
+      "Bạn xếp giúp kế hoạch tập trong 8 ngày bắt đầu từ 08/08/2027, mình hay phải trực, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:40 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:45 nha",
+      "Cho mình xem lại bản nháp này",
+      "Chuyển buổi đó qua 17:50",
+      "Undo"
+    ]
+  },
+  {
+    "id": "c009",
+    "group": "weekday",
+    "messages": [
+      "Mình muốn thử một kế hoạch tập trong 7 ngày bắt đầu từ 09/08/2027, mình sắp đi du lịch, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:45 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:50 nha",
+      "Xem lại bản nháp này nhé",
+      "Chuyển buổi đó qua 17:55",
+      "Đổi lại như cũ"
+    ]
+  },
+  {
+    "id": "c010",
+    "group": "weekday",
+    "messages": [
+      "Lập cho mình kế hoạch tập trong 14 ngày bắt đầu từ 10/08/2027, mình làm việc theo dự án, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:50 giúp mình",
+      "Buổi tập ấy đổi lại thành 16:55 nha",
+      "Cho tôi xem lại giáo án đi",
+      "Chuyển buổi đó qua 17:00",
+      "Thôi hoàn tác"
+    ]
+  },
+  {
+    "id": "c011",
+    "group": "meal-repeat",
+    "messages": [
+      "Bạn lập giúp tôi thực đơn trong 13 ngày bắt đầu từ 11/08/2027, mình vừa đổi ca làm, tăng cơ, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 11/08/2027 sang 12:10 nhé",
+      "Cho tôi xem lại giáo án đi",
+      "Cho mình đổi bữa đó sang 13:05",
+      "Đổi lại như cũ",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c012",
+    "group": "meal-repeat",
+    "messages": [
+      "Tôi muốn lên thực đơn trong 12 ngày bắt đầu từ 12/08/2027, mình làm tại văn phòng, giảm cân, thích canh rau, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 14/08/2027 sang 19:15 nhé",
+      "Xem lại bản nháp đi",
+      "Cho mình đổi bữa đó sang 20:10",
+      "Thôi hoàn tác",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c013",
+    "group": "meal-repeat",
+    "messages": [
+      "Soạn hộ mình thực đơn trong 11 ngày bắt đầu từ 13/08/2027, mình đang học xa nhà, giảm mỡ, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 17/08/2027 sang 07:20 nhé",
+      "Cho mình xem lại bản nháp này",
+      "Cho mình đổi bữa đó sang 08:15",
+      "Hoàn tác.",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c014",
+    "group": "meal-repeat",
+    "messages": [
+      "Tạo giúp em thực đơn trong 10 ngày bắt đầu từ 14/08/2027, nhà mình khá nhỏ, tăng cơ, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 14/08/2027 sang 12:25 nhé",
+      "Xem lại bản nháp này nhé",
+      "Cho mình đổi bữa đó sang 13:20",
+      "Undo",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c015",
+    "group": "meal-repeat",
+    "messages": [
+      "Mình cần thực đơn trong 9 ngày bắt đầu từ 15/08/2027, mình làm việc linh hoạt, giảm cân, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 17/08/2027 sang 19:30 nhé",
+      "Cho tôi xem lại giáo án đi",
+      "Cho mình đổi bữa đó sang 20:25",
+      "Đổi lại như cũ",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c016",
+    "group": "meal-repeat",
+    "messages": [
+      "Cho tôi xin thực đơn trong 8 ngày bắt đầu từ 16/08/2027, mình mới tập trở lại, giảm mỡ, thích canh rau, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 20/08/2027 sang 07:35 nhé",
+      "Xem lại bản nháp đi",
+      "Cho mình đổi bữa đó sang 08:30",
+      "Thôi hoàn tác",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c017",
+    "group": "meal-repeat",
+    "messages": [
+      "Làm giúp mình thực đơn trong 7 ngày bắt đầu từ 17/08/2027, mình hay phải trực, tăng cơ, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 17/08/2027 sang 12:40 nhé",
+      "Cho mình xem lại bản nháp này",
+      "Cho mình đổi bữa đó sang 13:35",
+      "Hoàn tác.",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c018",
+    "group": "meal-repeat",
+    "messages": [
+      "Bạn xếp giúp thực đơn trong 14 ngày bắt đầu từ 18/08/2027, mình sắp đi du lịch, giảm cân, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 20/08/2027 sang 19:45 nhé",
+      "Xem lại bản nháp này nhé",
+      "Cho mình đổi bữa đó sang 20:40",
+      "Undo",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c019",
+    "group": "meal-repeat",
+    "messages": [
+      "Mình muốn thử một thực đơn trong 13 ngày bắt đầu từ 19/08/2027, mình làm việc theo dự án, giảm mỡ, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 23/08/2027 sang 07:50 nhé",
+      "Cho tôi xem lại giáo án đi",
+      "Cho mình đổi bữa đó sang 08:45",
+      "Đổi lại như cũ",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c020",
+    "group": "meal-repeat",
+    "messages": [
+      "Lập cho mình thực đơn trong 12 ngày bắt đầu từ 20/08/2027, mình đi làm bằng tàu điện, tăng cơ, thích canh rau, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 20/08/2027 sang 12:55 nhé",
+      "Xem lại bản nháp đi",
+      "Cho mình đổi bữa đó sang 13:50",
+      "Thôi hoàn tác",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c021",
+    "group": "cross-slot",
+    "messages": [
+      "Bạn lập giúp tôi lịch tập kèm thực đơn trong 11 ngày bắt đầu từ 21/08/2027, mình làm tại văn phòng, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:05 giúp mình",
+      "Đổi bữa tối ngày ấy thành 19:10",
+      "Bữa đó chuyển sang 20:05 đi",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c022",
+    "group": "cross-slot",
+    "messages": [
+      "Tôi muốn lên lịch tập kèm thực đơn trong 10 ngày bắt đầu từ 22/08/2027, mình đang học xa nhà, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:10 giúp mình",
+      "Đổi bữa sáng ngày ấy thành 07:15",
+      "Bữa đó chuyển sang 08:10 đi",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c023",
+    "group": "cross-slot",
+    "messages": [
+      "Soạn hộ mình lịch tập kèm thực đơn trong 9 ngày bắt đầu từ 23/08/2027, nhà mình khá nhỏ, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:15 giúp mình",
+      "Đổi bữa trưa ngày ấy thành 12:20",
+      "Bữa đó chuyển sang 13:15 đi",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c024",
+    "group": "cross-slot",
+    "messages": [
+      "Tạo giúp em lịch tập kèm thực đơn trong 8 ngày bắt đầu từ 24/08/2027, mình làm việc linh hoạt, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:20 giúp mình",
+      "Đổi bữa tối ngày ấy thành 19:25",
+      "Bữa đó chuyển sang 20:20 đi",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c025",
+    "group": "cross-slot",
+    "messages": [
+      "Mình cần lịch tập kèm thực đơn trong 7 ngày bắt đầu từ 25/08/2027, mình mới tập trở lại, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:25 giúp mình",
+      "Đổi bữa sáng ngày ấy thành 07:30",
+      "Bữa đó chuyển sang 08:25 đi",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c026",
+    "group": "cross-slot",
+    "messages": [
+      "Cho tôi xin lịch tập kèm thực đơn trong 14 ngày bắt đầu từ 26/08/2027, mình hay phải trực, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:30 giúp mình",
+      "Đổi bữa trưa ngày ấy thành 12:35",
+      "Bữa đó chuyển sang 13:30 đi",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c027",
+    "group": "cross-slot",
+    "messages": [
+      "Làm giúp mình lịch tập kèm thực đơn trong 13 ngày bắt đầu từ 27/08/2027, mình sắp đi du lịch, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:35 giúp mình",
+      "Đổi bữa tối ngày ấy thành 19:40",
+      "Bữa đó chuyển sang 20:35 đi",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c028",
+    "group": "cross-slot",
+    "messages": [
+      "Bạn xếp giúp lịch tập kèm thực đơn trong 12 ngày bắt đầu từ 28/08/2027, mình làm việc theo dự án, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:40 giúp mình",
+      "Đổi bữa sáng ngày ấy thành 07:45",
+      "Bữa đó chuyển sang 08:40 đi",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c029",
+    "group": "cross-slot",
+    "messages": [
+      "Mình muốn thử một lịch tập kèm thực đơn trong 11 ngày bắt đầu từ 29/08/2027, mình đi làm bằng tàu điện, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:45 giúp mình",
+      "Đổi bữa trưa ngày ấy thành 12:50",
+      "Bữa đó chuyển sang 13:45 đi",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c030",
+    "group": "cross-slot",
+    "messages": [
+      "Lập cho mình lịch tập kèm thực đơn trong 10 ngày bắt đầu từ 30/08/2027, mình vừa đổi ca làm, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:50 giúp mình",
+      "Đổi bữa tối ngày ấy thành 19:55",
+      "Bữa đó chuyển sang 20:50 đi",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c031",
+    "group": "undo",
+    "messages": [
+      "Bạn lập giúp tôi kế hoạch tập trong 9 ngày bắt đầu từ 31/08/2027, mình đang học xa nhà, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:05 giúp mình",
+      "Dời buổi tập đó qua 16:10 giúp tôi",
+      "Đổi lại như cũ",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c032",
+    "group": "undo",
+    "messages": [
+      "Tôi muốn lên kế hoạch tập trong 8 ngày bắt đầu từ 01/09/2027, nhà mình khá nhỏ, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:10 giúp mình",
+      "Dời buổi tập đó qua 16:15 giúp tôi",
+      "Thôi hoàn tác",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c033",
+    "group": "undo",
+    "messages": [
+      "Soạn hộ mình kế hoạch tập trong 7 ngày bắt đầu từ 02/09/2027, mình làm việc linh hoạt, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:15 giúp mình",
+      "Dời buổi tập đó qua 16:20 giúp tôi",
+      "Hoàn tác.",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c034",
+    "group": "undo",
+    "messages": [
+      "Tạo giúp em kế hoạch tập trong 14 ngày bắt đầu từ 03/09/2027, mình mới tập trở lại, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:20 giúp mình",
+      "Dời buổi tập đó qua 16:25 giúp tôi",
+      "Undo",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c035",
+    "group": "undo",
+    "messages": [
+      "Mình cần kế hoạch tập trong 13 ngày bắt đầu từ 04/09/2027, mình hay phải trực, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:25 giúp mình",
+      "Dời buổi tập đó qua 16:30 giúp tôi",
+      "Đổi lại như cũ",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c036",
+    "group": "undo",
+    "messages": [
+      "Cho tôi xin kế hoạch tập trong 12 ngày bắt đầu từ 05/09/2027, mình sắp đi du lịch, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:30 giúp mình",
+      "Dời buổi tập đó qua 16:35 giúp tôi",
+      "Thôi hoàn tác",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c037",
+    "group": "undo",
+    "messages": [
+      "Làm giúp mình kế hoạch tập trong 11 ngày bắt đầu từ 06/09/2027, mình làm việc theo dự án, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:35 giúp mình",
+      "Dời buổi tập đó qua 16:40 giúp tôi",
+      "Hoàn tác.",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c038",
+    "group": "undo",
+    "messages": [
+      "Bạn xếp giúp kế hoạch tập trong 10 ngày bắt đầu từ 07/09/2027, mình đi làm bằng tàu điện, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:40 giúp mình",
+      "Dời buổi tập đó qua 16:45 giúp tôi",
+      "Undo",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c039",
+    "group": "undo",
+    "messages": [
+      "Mình muốn thử một kế hoạch tập trong 9 ngày bắt đầu từ 08/09/2027, mình vừa đổi ca làm, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:45 giúp mình",
+      "Dời buổi tập đó qua 16:50 giúp tôi",
+      "Đổi lại như cũ",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c040",
+    "group": "undo",
+    "messages": [
+      "Lập cho mình kế hoạch tập trong 8 ngày bắt đầu từ 09/09/2027, mình làm tại văn phòng, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:50 giúp mình",
+      "Dời buổi tập đó qua 16:55 giúp tôi",
+      "Thôi hoàn tác",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c041",
+    "group": "negated",
+    "messages": [
+      "Bạn lập giúp tôi thực đơn trong 7 ngày bắt đầu từ 10/09/2027, nhà mình khá nhỏ, tăng cơ, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 10/09/2027 sang 12:10 nhé",
+      "Khoan đổi bữa ấy sang 13:05 nhé",
+      "Xem lại bản nháp này nhé",
+      "Đặt lại bữa trưa ngày 10/09/2027 lúc 13:05"
+    ]
+  },
+  {
+    "id": "c042",
+    "group": "negated",
+    "messages": [
+      "Tôi muốn lên thực đơn trong 14 ngày bắt đầu từ 11/09/2027, mình làm việc linh hoạt, giảm cân, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 13/09/2027 sang 19:15 nhé",
+      "Khoan đổi bữa ấy sang 20:10 nhé",
+      "Cho tôi xem lại giáo án đi",
+      "Đặt lại bữa tối ngày 13/09/2027 lúc 20:10"
+    ]
+  },
+  {
+    "id": "c043",
+    "group": "negated",
+    "messages": [
+      "Soạn hộ mình thực đơn trong 13 ngày bắt đầu từ 12/09/2027, mình mới tập trở lại, giảm mỡ, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 16/09/2027 sang 07:20 nhé",
+      "Khoan đổi bữa ấy sang 08:15 nhé",
+      "Xem lại bản nháp đi",
+      "Đặt lại bữa sáng ngày 16/09/2027 lúc 08:15"
+    ]
+  },
+  {
+    "id": "c044",
+    "group": "negated",
+    "messages": [
+      "Tạo giúp em thực đơn trong 12 ngày bắt đầu từ 13/09/2027, mình hay phải trực, tăng cơ, thích canh rau, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 13/09/2027 sang 12:25 nhé",
+      "Khoan đổi bữa ấy sang 13:20 nhé",
+      "Cho mình xem lại bản nháp này",
+      "Đặt lại bữa trưa ngày 13/09/2027 lúc 13:20"
+    ]
+  },
+  {
+    "id": "c045",
+    "group": "negated",
+    "messages": [
+      "Mình cần thực đơn trong 11 ngày bắt đầu từ 14/09/2027, mình sắp đi du lịch, giảm cân, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 16/09/2027 sang 19:30 nhé",
+      "Khoan đổi bữa ấy sang 20:25 nhé",
+      "Xem lại bản nháp này nhé",
+      "Đặt lại bữa tối ngày 16/09/2027 lúc 20:25"
+    ]
+  },
+  {
+    "id": "c046",
+    "group": "negated",
+    "messages": [
+      "Cho tôi xin thực đơn trong 10 ngày bắt đầu từ 15/09/2027, mình làm việc theo dự án, giảm mỡ, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 19/09/2027 sang 07:35 nhé",
+      "Khoan đổi bữa ấy sang 08:30 nhé",
+      "Cho tôi xem lại giáo án đi",
+      "Đặt lại bữa sáng ngày 19/09/2027 lúc 08:30"
+    ]
+  },
+  {
+    "id": "c047",
+    "group": "negated",
+    "messages": [
+      "Làm giúp mình thực đơn trong 9 ngày bắt đầu từ 16/09/2027, mình đi làm bằng tàu điện, tăng cơ, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 16/09/2027 sang 12:40 nhé",
+      "Khoan đổi bữa ấy sang 13:35 nhé",
+      "Xem lại bản nháp đi",
+      "Đặt lại bữa trưa ngày 16/09/2027 lúc 13:35"
+    ]
+  },
+  {
+    "id": "c048",
+    "group": "negated",
+    "messages": [
+      "Bạn xếp giúp thực đơn trong 8 ngày bắt đầu từ 17/09/2027, mình vừa đổi ca làm, giảm cân, thích canh rau, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 19/09/2027 sang 19:45 nhé",
+      "Khoan đổi bữa ấy sang 20:40 nhé",
+      "Cho mình xem lại bản nháp này",
+      "Đặt lại bữa tối ngày 19/09/2027 lúc 20:40"
+    ]
+  },
+  {
+    "id": "c049",
+    "group": "negated",
+    "messages": [
+      "Mình muốn thử một thực đơn trong 7 ngày bắt đầu từ 18/09/2027, mình làm tại văn phòng, giảm mỡ, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 22/09/2027 sang 07:50 nhé",
+      "Khoan đổi bữa ấy sang 08:45 nhé",
+      "Xem lại bản nháp này nhé",
+      "Đặt lại bữa sáng ngày 22/09/2027 lúc 08:45"
+    ]
+  },
+  {
+    "id": "c050",
+    "group": "negated",
+    "messages": [
+      "Lập cho mình thực đơn trong 14 ngày bắt đầu từ 19/09/2027, mình đang học xa nhà, tăng cơ, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 19/09/2027 sang 12:55 nhé",
+      "Khoan đổi bữa ấy sang 13:50 nhé",
+      "Cho tôi xem lại giáo án đi",
+      "Đặt lại bữa trưa ngày 19/09/2027 lúc 13:50"
+    ]
+  },
+  {
+    "id": "c051",
+    "group": "range",
+    "messages": [
+      "Bạn lập giúp tôi lịch tập kèm thực đơn trong 13 ngày bắt đầu từ 20/09/2027, mình làm việc linh hoạt, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:05 giúp mình",
+      "Đổi bữa tối ngày 06/10/2027 sang 19:10",
+      "Cho tôi xem lại giáo án đi",
+      "Đổi giờ bữa tối ngày 20/09/2027 sang 19:10 nhé"
+    ]
+  },
+  {
+    "id": "c052",
+    "group": "range",
+    "messages": [
+      "Tôi muốn lên lịch tập kèm thực đơn trong 12 ngày bắt đầu từ 21/09/2027, mình mới tập trở lại, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:10 giúp mình",
+      "Đổi bữa sáng ngày 06/10/2027 sang 07:15",
+      "Xem lại bản nháp đi",
+      "Đổi giờ bữa sáng ngày 23/09/2027 sang 07:15 nhé"
+    ]
+  },
+  {
+    "id": "c053",
+    "group": "range",
+    "messages": [
+      "Soạn hộ mình lịch tập kèm thực đơn trong 11 ngày bắt đầu từ 22/09/2027, mình hay phải trực, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:15 giúp mình",
+      "Đổi bữa trưa ngày 06/10/2027 sang 12:20",
+      "Cho mình xem lại bản nháp này",
+      "Đổi giờ bữa trưa ngày 26/09/2027 sang 12:20 nhé"
+    ]
+  },
+  {
+    "id": "c054",
+    "group": "range",
+    "messages": [
+      "Tạo giúp em lịch tập kèm thực đơn trong 10 ngày bắt đầu từ 23/09/2027, mình sắp đi du lịch, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:20 giúp mình",
+      "Đổi bữa tối ngày 06/10/2027 sang 19:25",
+      "Xem lại bản nháp này nhé",
+      "Đổi giờ bữa tối ngày 23/09/2027 sang 19:25 nhé"
+    ]
+  },
+  {
+    "id": "c055",
+    "group": "range",
+    "messages": [
+      "Mình cần lịch tập kèm thực đơn trong 9 ngày bắt đầu từ 24/09/2027, mình làm việc theo dự án, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:25 giúp mình",
+      "Đổi bữa sáng ngày 06/10/2027 sang 07:30",
+      "Cho tôi xem lại giáo án đi",
+      "Đổi giờ bữa sáng ngày 26/09/2027 sang 07:30 nhé"
+    ]
+  },
+  {
+    "id": "c056",
+    "group": "range",
+    "messages": [
+      "Cho tôi xin lịch tập kèm thực đơn trong 8 ngày bắt đầu từ 25/09/2027, mình đi làm bằng tàu điện, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:30 giúp mình",
+      "Đổi bữa trưa ngày 06/10/2027 sang 12:35",
+      "Xem lại bản nháp đi",
+      "Đổi giờ bữa trưa ngày 29/09/2027 sang 12:35 nhé"
+    ]
+  },
+  {
+    "id": "c057",
+    "group": "range",
+    "messages": [
+      "Làm giúp mình lịch tập kèm thực đơn trong 7 ngày bắt đầu từ 26/09/2027, mình vừa đổi ca làm, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:35 giúp mình",
+      "Đổi bữa tối ngày 06/10/2027 sang 19:40",
+      "Cho mình xem lại bản nháp này",
+      "Đổi giờ bữa tối ngày 26/09/2027 sang 19:40 nhé"
+    ]
+  },
+  {
+    "id": "c058",
+    "group": "range",
+    "messages": [
+      "Bạn xếp giúp lịch tập kèm thực đơn trong 14 ngày bắt đầu từ 27/09/2027, mình làm tại văn phòng, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:40 giúp mình",
+      "Đổi bữa sáng ngày 14/10/2027 sang 07:45",
+      "Xem lại bản nháp này nhé",
+      "Đổi giờ bữa sáng ngày 29/09/2027 sang 07:45 nhé"
+    ]
+  },
+  {
+    "id": "c059",
+    "group": "range",
+    "messages": [
+      "Mình muốn thử một lịch tập kèm thực đơn trong 13 ngày bắt đầu từ 28/09/2027, mình đang học xa nhà, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:45 giúp mình",
+      "Đổi bữa trưa ngày 14/10/2027 sang 12:50",
+      "Cho tôi xem lại giáo án đi",
+      "Đổi giờ bữa trưa ngày 02/10/2027 sang 12:50 nhé"
+    ]
+  },
+  {
+    "id": "c060",
+    "group": "range",
+    "messages": [
+      "Lập cho mình lịch tập kèm thực đơn trong 12 ngày bắt đầu từ 29/09/2027, nhà mình khá nhỏ, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:50 giúp mình",
+      "Đổi bữa tối ngày 14/10/2027 sang 19:55",
+      "Xem lại bản nháp đi",
+      "Đổi giờ bữa tối ngày 29/09/2027 sang 19:55 nhé"
+    ]
+  },
+  {
+    "id": "c061",
+    "group": "switch-target",
+    "messages": [
+      "Bạn lập giúp tôi lịch tập kèm thực đơn trong 11 ngày bắt đầu từ 30/09/2027, mình mới tập trở lại, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 30/09/2027 sang 07:10 nhé",
+      "Chuyển buổi tập số 1 sang 14:05 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:10",
+      "Xem lại bản nháp đi",
+      "Đổi lại như cũ"
+    ]
+  },
+  {
+    "id": "c062",
+    "group": "switch-target",
+    "messages": [
+      "Tôi muốn lên lịch tập kèm thực đơn trong 10 ngày bắt đầu từ 01/10/2027, mình hay phải trực, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 03/10/2027 sang 12:15 nhé",
+      "Chuyển buổi tập số 2 sang 14:10 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:15",
+      "Cho mình xem lại bản nháp này",
+      "Thôi hoàn tác"
+    ]
+  },
+  {
+    "id": "c063",
+    "group": "switch-target",
+    "messages": [
+      "Soạn hộ mình lịch tập kèm thực đơn trong 9 ngày bắt đầu từ 02/10/2027, mình sắp đi du lịch, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 06/10/2027 sang 19:20 nhé",
+      "Chuyển buổi tập số 3 sang 14:15 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:20",
+      "Xem lại bản nháp này nhé",
+      "Hoàn tác."
+    ]
+  },
+  {
+    "id": "c064",
+    "group": "switch-target",
+    "messages": [
+      "Tạo giúp em lịch tập kèm thực đơn trong 8 ngày bắt đầu từ 03/10/2027, mình làm việc theo dự án, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 03/10/2027 sang 07:25 nhé",
+      "Chuyển buổi tập số 1 sang 14:20 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:25",
+      "Cho tôi xem lại giáo án đi",
+      "Undo"
+    ]
+  },
+  {
+    "id": "c065",
+    "group": "switch-target",
+    "messages": [
+      "Mình cần lịch tập kèm thực đơn trong 7 ngày bắt đầu từ 04/10/2027, mình đi làm bằng tàu điện, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 06/10/2027 sang 12:30 nhé",
+      "Chuyển buổi tập số 2 sang 14:25 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:30",
+      "Xem lại bản nháp đi",
+      "Đổi lại như cũ"
+    ]
+  },
+  {
+    "id": "c066",
+    "group": "switch-target",
+    "messages": [
+      "Cho tôi xin lịch tập kèm thực đơn trong 14 ngày bắt đầu từ 05/10/2027, mình vừa đổi ca làm, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 09/10/2027 sang 19:35 nhé",
+      "Chuyển buổi tập số 3 sang 14:30 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:35",
+      "Cho mình xem lại bản nháp này",
+      "Thôi hoàn tác"
+    ]
+  },
+  {
+    "id": "c067",
+    "group": "switch-target",
+    "messages": [
+      "Làm giúp mình lịch tập kèm thực đơn trong 13 ngày bắt đầu từ 06/10/2027, mình làm tại văn phòng, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 06/10/2027 sang 07:40 nhé",
+      "Chuyển buổi tập số 1 sang 14:35 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:40",
+      "Xem lại bản nháp này nhé",
+      "Hoàn tác."
+    ]
+  },
+  {
+    "id": "c068",
+    "group": "switch-target",
+    "messages": [
+      "Bạn xếp giúp lịch tập kèm thực đơn trong 12 ngày bắt đầu từ 07/10/2027, mình đang học xa nhà, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Đổi giờ bữa trưa ngày 09/10/2027 sang 12:45 nhé",
+      "Chuyển buổi tập số 2 sang 14:40 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:45",
+      "Cho tôi xem lại giáo án đi",
+      "Undo"
+    ]
+  },
+  {
+    "id": "c069",
+    "group": "switch-target",
+    "messages": [
+      "Mình muốn thử một lịch tập kèm thực đơn trong 11 ngày bắt đầu từ 08/10/2027, nhà mình khá nhỏ, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Đổi giờ bữa tối ngày 12/10/2027 sang 19:50 nhé",
+      "Chuyển buổi tập số 3 sang 14:45 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:50",
+      "Xem lại bản nháp đi",
+      "Đổi lại như cũ"
+    ]
+  },
+  {
+    "id": "c070",
+    "group": "switch-target",
+    "messages": [
+      "Lập cho mình lịch tập kèm thực đơn trong 10 ngày bắt đầu từ 09/10/2027, mình làm việc linh hoạt, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Đổi giờ bữa sáng ngày 09/10/2027 sang 07:55 nhé",
+      "Chuyển buổi tập số 1 sang 14:50 giúp mình",
+      "Buổi đó cho tôi chuyển sang 16:55",
+      "Cho mình xem lại bản nháp này",
+      "Thôi hoàn tác"
+    ]
+  },
+  {
+    "id": "c071",
+    "group": "no-anchor",
+    "messages": [
+      "Bạn lập giúp tôi thực đơn trong 9 ngày bắt đầu từ 10/10/2027, mình hay phải trực, tăng cơ, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Cho mình xem lại bản nháp này",
+      "Dời bữa đó sang 13:05 giúp mình",
+      "Đổi giờ bữa trưa ngày 10/10/2027 sang 12:10 nhé",
+      "Đổi bữa ấy thành 13:05 nhé"
+    ]
+  },
+  {
+    "id": "c072",
+    "group": "no-anchor",
+    "messages": [
+      "Tôi muốn lên thực đơn trong 8 ngày bắt đầu từ 11/10/2027, mình sắp đi du lịch, giảm cân, thích canh rau, không dị ứng thực phẩm.",
+      "Xem lại bản nháp này nhé",
+      "Dời bữa đó sang 20:10 giúp mình",
+      "Đổi giờ bữa tối ngày 13/10/2027 sang 19:15 nhé",
+      "Đổi bữa ấy thành 20:10 nhé"
+    ]
+  },
+  {
+    "id": "c073",
+    "group": "no-anchor",
+    "messages": [
+      "Soạn hộ mình thực đơn trong 7 ngày bắt đầu từ 12/10/2027, mình làm việc theo dự án, giảm mỡ, thích món hấp, không dị ứng thực phẩm.",
+      "Cho tôi xem lại giáo án đi",
+      "Dời bữa đó sang 08:15 giúp mình",
+      "Đổi giờ bữa sáng ngày 16/10/2027 sang 07:20 nhé",
+      "Đổi bữa ấy thành 08:15 nhé"
+    ]
+  },
+  {
+    "id": "c074",
+    "group": "no-anchor",
+    "messages": [
+      "Tạo giúp em thực đơn trong 14 ngày bắt đầu từ 13/10/2027, mình đi làm bằng tàu điện, tăng cơ, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Xem lại bản nháp đi",
+      "Dời bữa đó sang 13:20 giúp mình",
+      "Đổi giờ bữa trưa ngày 13/10/2027 sang 12:25 nhé",
+      "Đổi bữa ấy thành 13:20 nhé"
+    ]
+  },
+  {
+    "id": "c075",
+    "group": "no-anchor",
+    "messages": [
+      "Mình cần thực đơn trong 13 ngày bắt đầu từ 14/10/2027, mình vừa đổi ca làm, giảm cân, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Cho mình xem lại bản nháp này",
+      "Dời bữa đó sang 20:25 giúp mình",
+      "Đổi giờ bữa tối ngày 16/10/2027 sang 19:30 nhé",
+      "Đổi bữa ấy thành 20:25 nhé"
+    ]
+  },
+  {
+    "id": "c076",
+    "group": "no-anchor",
+    "messages": [
+      "Cho tôi xin thực đơn trong 12 ngày bắt đầu từ 15/10/2027, mình làm tại văn phòng, giảm mỡ, thích canh rau, không dị ứng thực phẩm.",
+      "Xem lại bản nháp này nhé",
+      "Dời bữa đó sang 08:30 giúp mình",
+      "Đổi giờ bữa sáng ngày 19/10/2027 sang 07:35 nhé",
+      "Đổi bữa ấy thành 08:30 nhé"
+    ]
+  },
+  {
+    "id": "c077",
+    "group": "no-anchor",
+    "messages": [
+      "Làm giúp mình thực đơn trong 11 ngày bắt đầu từ 16/10/2027, mình đang học xa nhà, tăng cơ, thích món hấp, không dị ứng thực phẩm.",
+      "Cho tôi xem lại giáo án đi",
+      "Dời bữa đó sang 13:35 giúp mình",
+      "Đổi giờ bữa trưa ngày 16/10/2027 sang 12:40 nhé",
+      "Đổi bữa ấy thành 13:35 nhé"
+    ]
+  },
+  {
+    "id": "c078",
+    "group": "no-anchor",
+    "messages": [
+      "Bạn xếp giúp thực đơn trong 10 ngày bắt đầu từ 17/10/2027, nhà mình khá nhỏ, giảm cân, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Xem lại bản nháp đi",
+      "Dời bữa đó sang 20:40 giúp mình",
+      "Đổi giờ bữa tối ngày 19/10/2027 sang 19:45 nhé",
+      "Đổi bữa ấy thành 20:40 nhé"
+    ]
+  },
+  {
+    "id": "c079",
+    "group": "no-anchor",
+    "messages": [
+      "Mình muốn thử một thực đơn trong 9 ngày bắt đầu từ 18/10/2027, mình làm việc linh hoạt, giảm mỡ, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Cho mình xem lại bản nháp này",
+      "Dời bữa đó sang 08:45 giúp mình",
+      "Đổi giờ bữa sáng ngày 22/10/2027 sang 07:50 nhé",
+      "Đổi bữa ấy thành 08:45 nhé"
+    ]
+  },
+  {
+    "id": "c080",
+    "group": "no-anchor",
+    "messages": [
+      "Lập cho mình thực đơn trong 8 ngày bắt đầu từ 19/10/2027, mình mới tập trở lại, tăng cơ, thích canh rau, không dị ứng thực phẩm.",
+      "Xem lại bản nháp này nhé",
+      "Dời bữa đó sang 13:50 giúp mình",
+      "Đổi giờ bữa trưa ngày 19/10/2027 sang 12:55 nhé",
+      "Đổi bữa ấy thành 13:50 nhé"
+    ]
+  },
+  {
+    "id": "c081",
+    "group": "ask-after-undo",
+    "messages": [
+      "Bạn lập giúp tôi kế hoạch tập trong 7 ngày bắt đầu từ 20/10/2027, mình sắp đi du lịch, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:05 giúp mình",
+      "Đổi lại như cũ",
+      "Buổi tập đó đổi sang 16:10 nhé",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c082",
+    "group": "ask-after-undo",
+    "messages": [
+      "Tôi muốn lên kế hoạch tập trong 14 ngày bắt đầu từ 21/10/2027, mình làm việc theo dự án, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:10 giúp mình",
+      "Thôi hoàn tác",
+      "Buổi tập đó đổi sang 16:15 nhé",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c083",
+    "group": "ask-after-undo",
+    "messages": [
+      "Soạn hộ mình kế hoạch tập trong 13 ngày bắt đầu từ 22/10/2027, mình đi làm bằng tàu điện, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:15 giúp mình",
+      "Hoàn tác.",
+      "Buổi tập đó đổi sang 16:20 nhé",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c084",
+    "group": "ask-after-undo",
+    "messages": [
+      "Tạo giúp em kế hoạch tập trong 12 ngày bắt đầu từ 23/10/2027, mình vừa đổi ca làm, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:20 giúp mình",
+      "Undo",
+      "Buổi tập đó đổi sang 16:25 nhé",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c085",
+    "group": "ask-after-undo",
+    "messages": [
+      "Mình cần kế hoạch tập trong 11 ngày bắt đầu từ 24/10/2027, mình làm tại văn phòng, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:25 giúp mình",
+      "Đổi lại như cũ",
+      "Buổi tập đó đổi sang 16:30 nhé",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c086",
+    "group": "ask-after-undo",
+    "messages": [
+      "Cho tôi xin kế hoạch tập trong 10 ngày bắt đầu từ 25/10/2027, mình đang học xa nhà, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:30 giúp mình",
+      "Thôi hoàn tác",
+      "Buổi tập đó đổi sang 16:35 nhé",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c087",
+    "group": "ask-after-undo",
+    "messages": [
+      "Làm giúp mình kế hoạch tập trong 9 ngày bắt đầu từ 26/10/2027, nhà mình khá nhỏ, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:35 giúp mình",
+      "Hoàn tác.",
+      "Buổi tập đó đổi sang 16:40 nhé",
+      "Xem lại bản nháp đi"
+    ]
+  },
+  {
+    "id": "c088",
+    "group": "ask-after-undo",
+    "messages": [
+      "Bạn xếp giúp kế hoạch tập trong 8 ngày bắt đầu từ 27/10/2027, mình làm việc linh hoạt, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 2 sang 14:40 giúp mình",
+      "Undo",
+      "Buổi tập đó đổi sang 16:45 nhé",
+      "Cho mình xem lại bản nháp này"
+    ]
+  },
+  {
+    "id": "c089",
+    "group": "ask-after-undo",
+    "messages": [
+      "Mình muốn thử một kế hoạch tập trong 7 ngày bắt đầu từ 28/10/2027, mình mới tập trở lại, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 3 sang 14:45 giúp mình",
+      "Đổi lại như cũ",
+      "Buổi tập đó đổi sang 16:50 nhé",
+      "Xem lại bản nháp này nhé"
+    ]
+  },
+  {
+    "id": "c090",
+    "group": "ask-after-undo",
+    "messages": [
+      "Lập cho mình kế hoạch tập trong 14 ngày bắt đầu từ 29/10/2027, mình hay phải trực, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương.",
+      "Chuyển buổi tập số 1 sang 14:50 giúp mình",
+      "Thôi hoàn tác",
+      "Buổi tập đó đổi sang 16:55 nhé",
+      "Cho tôi xem lại giáo án đi"
+    ]
+  },
+  {
+    "id": "c091",
+    "group": "dual-context",
+    "messages": [
+      "Bạn lập giúp tôi lịch tập kèm thực đơn trong 13 ngày bắt đầu từ 30/10/2027, mình làm việc theo dự án, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:05 giúp mình",
+      "Đổi giờ bữa sáng ngày 30/10/2027 sang 07:10 nhé",
+      "Đổi buổi ấy thành 17:15",
+      "Cho tôi xem lại giáo án đi",
+      "Chuyển buổi tập ngày 30/10/2027 sang 17:15"
+    ]
+  },
+  {
+    "id": "c092",
+    "group": "dual-context",
+    "messages": [
+      "Tôi muốn lên lịch tập kèm thực đơn trong 12 ngày bắt đầu từ 31/10/2027, mình đi làm bằng tàu điện, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:10 giúp mình",
+      "Đổi giờ bữa trưa ngày 02/11/2027 sang 12:15 nhé",
+      "Đổi buổi ấy thành 17:20",
+      "Xem lại bản nháp đi",
+      "Chuyển buổi tập ngày 02/11/2027 sang 17:20"
+    ]
+  },
+  {
+    "id": "c093",
+    "group": "dual-context",
+    "messages": [
+      "Soạn hộ mình lịch tập kèm thực đơn trong 11 ngày bắt đầu từ 01/11/2027, mình vừa đổi ca làm, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:15 giúp mình",
+      "Đổi giờ bữa tối ngày 05/11/2027 sang 19:20 nhé",
+      "Đổi buổi ấy thành 17:25",
+      "Cho mình xem lại bản nháp này",
+      "Chuyển buổi tập ngày 05/11/2027 sang 17:25"
+    ]
+  },
+  {
+    "id": "c094",
+    "group": "dual-context",
+    "messages": [
+      "Tạo giúp em lịch tập kèm thực đơn trong 10 ngày bắt đầu từ 02/11/2027, mình làm tại văn phòng, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:20 giúp mình",
+      "Đổi giờ bữa sáng ngày 02/11/2027 sang 07:25 nhé",
+      "Đổi buổi ấy thành 17:30",
+      "Xem lại bản nháp này nhé",
+      "Chuyển buổi tập ngày 02/11/2027 sang 17:30"
+    ]
+  },
+  {
+    "id": "c095",
+    "group": "dual-context",
+    "messages": [
+      "Mình cần lịch tập kèm thực đơn trong 9 ngày bắt đầu từ 03/11/2027, mình đang học xa nhà, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:25 giúp mình",
+      "Đổi giờ bữa trưa ngày 05/11/2027 sang 12:30 nhé",
+      "Đổi buổi ấy thành 17:35",
+      "Cho tôi xem lại giáo án đi",
+      "Chuyển buổi tập ngày 05/11/2027 sang 17:35"
+    ]
+  },
+  {
+    "id": "c096",
+    "group": "dual-context",
+    "messages": [
+      "Cho tôi xin lịch tập kèm thực đơn trong 8 ngày bắt đầu từ 04/11/2027, nhà mình khá nhỏ, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:30 giúp mình",
+      "Đổi giờ bữa tối ngày 08/11/2027 sang 19:35 nhé",
+      "Đổi buổi ấy thành 17:40",
+      "Xem lại bản nháp đi",
+      "Chuyển buổi tập ngày 08/11/2027 sang 17:40"
+    ]
+  },
+  {
+    "id": "c097",
+    "group": "dual-context",
+    "messages": [
+      "Làm giúp mình lịch tập kèm thực đơn trong 7 ngày bắt đầu từ 05/11/2027, mình làm việc linh hoạt, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, thích món hấp, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:35 giúp mình",
+      "Đổi giờ bữa sáng ngày 05/11/2027 sang 07:40 nhé",
+      "Đổi buổi ấy thành 17:45",
+      "Cho mình xem lại bản nháp này",
+      "Chuyển buổi tập ngày 05/11/2027 sang 17:45"
+    ]
+  },
+  {
+    "id": "c098",
+    "group": "dual-context",
+    "messages": [
+      "Bạn xếp giúp lịch tập kèm thực đơn trong 14 ngày bắt đầu từ 06/11/2027, mình mới tập trở lại, tăng cơ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, ưu tiên rau xanh, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 2 sang 14:40 giúp mình",
+      "Đổi giờ bữa trưa ngày 08/11/2027 sang 12:45 nhé",
+      "Đổi buổi ấy thành 17:50",
+      "Xem lại bản nháp này nhé",
+      "Chuyển buổi tập ngày 08/11/2027 sang 17:50"
+    ]
+  },
+  {
+    "id": "c099",
+    "group": "dual-context",
+    "messages": [
+      "Mình muốn thử một lịch tập kèm thực đơn trong 13 ngày bắt đầu từ 07/11/2027, mình hay phải trực, giảm cân, tập tại nhà 3 buổi/tuần mỗi buổi 30 phút, không cần dụng cụ, không chấn thương, chuộng bữa sáng nhẹ, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 3 sang 14:45 giúp mình",
+      "Đổi giờ bữa tối ngày 11/11/2027 sang 19:50 nhé",
+      "Đổi buổi ấy thành 17:55",
+      "Cho tôi xem lại giáo án đi",
+      "Chuyển buổi tập ngày 11/11/2027 sang 17:55"
+    ]
+  },
+  {
+    "id": "c100",
+    "group": "dual-context",
+    "messages": [
+      "Lập cho mình lịch tập kèm thực đơn trong 12 ngày bắt đầu từ 08/11/2027, mình sắp đi du lịch, giảm mỡ, tập tại nhà 3 buổi/tuần mỗi buổi 40 phút, không cần dụng cụ, không chấn thương, thích canh rau, không dị ứng thực phẩm.",
+      "Chuyển buổi tập số 1 sang 14:50 giúp mình",
+      "Đổi giờ bữa sáng ngày 08/11/2027 sang 07:55 nhé",
+      "Đổi buổi ấy thành 17:00",
+      "Xem lại bản nháp đi",
+      "Chuyển buổi tập ngày 08/11/2027 sang 17:00"
+    ]
+  }
+]

@@ -6,7 +6,10 @@ export type ChatConversation = {
   id: string; coachingPeriodId: string; studentId: string; trainerId: string;
   createdAt: string; updatedAt: string; sendAllowed: boolean; counterpartyCanCoach?: boolean; counterpartyName?: string | null;
 };
+export type Dialogue = { peer:string; id:string; socialId:string|null; sources:string[]; lastMessage:string|null; lastMessageAt:string|null; unread:number };
 export type ChatMessage = {
+  social?: boolean;
+  replyToMessageId?: string | null;
   id: string; conversationId: string; senderId: string; body: string;
   status: 'SENT' | 'DELIVERED' | 'READ'; sentAt: string;
   receiptAllowed?: boolean; deliveredAt: string | null; readAt: string | null;
@@ -26,7 +29,7 @@ export type ChatNotification = {
   messageId: string | null; relatedEntityType: string | null; relatedEntityId: string | null;
   coachingPeriodId: string | null; createdAt: string; readAt: string | null;
 };
-export type SendChatBody = { body: string; commandKey: string; expectedCoachingPeriodId?: string };
+export type SendChatBody = { replyToMessageId?: string; body: string; commandKey: string; expectedCoachingPeriodId?: string };
 export type ChatScope = AuthSessionBinding & { shouldContinue: () => boolean };
 const options = (scope?: ChatScope) => scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch, shouldContinue: scope.shouldContinue } : {};
 function assertScope(scope: ChatScope) {
@@ -34,7 +37,15 @@ function assertScope(scope: ChatScope) {
   if (!scope.shouldContinue() || now.authEpoch !== scope.authEpoch || now.capabilityEpoch !== scope.capabilityEpoch) throw new Error('Phiên hội thoại đã thay đổi.');
 }
 
+export type InboxMark = { conversationId: string; pinned: boolean; needsReply: boolean };
 export const chatApi = {
+  dialogues(scope:ChatScope) { return request<Dialogue[]>('/chat/dialogues',options(scope)); },
+  marks(scope: ChatScope, signal: AbortSignal) {
+    return request<InboxMark[]>('/chat/marks', { ...options(scope), signal });
+  },
+  setMark(id: string, body: { pinned?: boolean; needsReply?: boolean; importOnly?: boolean }, scope: ChatScope) {
+    return request<InboxMark>('/chat/marks/' + encodeURIComponent(id), { method: 'PUT', body, ...options(scope) });
+  },
   openCurrent(student: string, period: string, scope: ChatScope) {
     return request<ChatConversation>(`/chat/students/${encodeURIComponent(student)}/conversation?expectedCoachingPeriodId=${encodeURIComponent(period)}`, {method:'POST',...options(scope)});
   },
@@ -45,9 +56,10 @@ export const chatApi = {
   conversation(id: string) {
     return request<ChatConversation>(`/chat/conversations/${encodeURIComponent(id)}`);
   },
-  messages(id: string, page = 0, cursor?: string | null) {
+  async messages(id: string, page = 0, cursor?: string | null, scope?:ChatScope) {
     const suffix = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
-    return request<ChatPage<ChatMessage>>(`/chat/conversations/${encodeURIComponent(id)}/messages?page=${page}&size=30${suffix}`);
+    const result = await request<ChatPage<ChatMessage> & {socialId?:string}>(`/chat/dialogues/${encodeURIComponent(id)}/messages?page=${page}&size=30${suffix}`,options(scope));
+    return {...result,items:result.items.map(row=>({...row,social:!!result.socialId && row.conversationId===result.socialId}))};
   },
   send(studentId: string, body: SendChatBody, scope?: ChatScope) {
     return request<ChatMessage>(`/chat/students/${encodeURIComponent(studentId)}/messages`, { method: 'POST', body, ...options(scope) });
@@ -85,6 +97,9 @@ export const chatApi = {
   notifications(page = 0, unreadOnly = false) {
     return request<ChatPage<ChatNotification> & { unreadCount?: number }>(
       `/notifications/me?page=${page}&size=20${unreadOnly ? '&unreadOnly=true' : ''}`);
+  },
+  readAllNotifications(through: string) {
+    return request<number>('/notifications/me/read-all?through='+encodeURIComponent(through),{method:'POST'});
   },
   readNotification(id: string) {
     return request<ChatNotification>(`/notifications/me/${encodeURIComponent(id)}/read`, { method: 'POST' });

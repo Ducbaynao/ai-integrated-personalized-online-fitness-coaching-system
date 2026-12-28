@@ -89,7 +89,7 @@ class AuthSessionServiceTest {
         UserAccountRecord user = activeUser();
         CurrentUserView projection = userProjection(user.id(), List.of("STUDENT"));
         when(userAccountPort.findByEmailIgnoreCase("athlete@example.com")).thenReturn(Optional.of(user));
-        when(userAccountPort.lockStatusForSessionIssue(user.id())).thenReturn(Optional.of(AccountStatus.ACTIVE));
+        when(userAccountPort.updateLastLoginIfActive(user.id(), user.passwordHash(), NOW)).thenReturn(1);
         when(passwordEncoder.matches("StrongPassword123!", user.passwordHash())).thenReturn(true);
         when(currentUserQuery.findCurrentUserById(user.id())).thenReturn(Optional.of(projection));
         when(accessTokenIssuer.issue(projection, NOW))
@@ -110,7 +110,7 @@ class AuthSessionServiceTest {
                 .isEqualTo(TokenHasher.sha256Hex(result.refreshToken()))
                 .doesNotContain(result.refreshToken());
         assertThat(storedToken.getValue().deviceName()).isEqualTo("Pixel 9");
-        verify(userAccountPort).updateLastLogin(user.id(), NOW);
+        verify(userAccountPort).updateLastLoginIfActive(user.id(), user.passwordHash(), NOW);
     }
 
     @Test
@@ -119,7 +119,7 @@ class AuthSessionServiceTest {
         UserAccountRecord user = activeUser();
         when(userAccountPort.findByEmailIgnoreCase(user.email())).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("StrongPassword123!", user.passwordHash())).thenReturn(true);
-        when(userAccountPort.lockStatusForSessionIssue(user.id())).thenReturn(Optional.of(AccountStatus.DISABLED));
+        when(userAccountPort.updateLastLoginIfActive(user.id(), user.passwordHash(), NOW)).thenReturn(0);
 
         assertThatThrownBy(() -> service.login(new LoginCommand(user.email(), "StrongPassword123!", null)))
                 .isInstanceOf(AccountUnavailableException.class);

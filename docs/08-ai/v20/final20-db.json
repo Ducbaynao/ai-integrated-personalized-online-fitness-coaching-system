@@ -1,0 +1,7002 @@
+[
+  {
+    "cid": "00f6d489-94d3-4338-82eb-54282744230e",
+    "idx": 1,
+    "run": "437816fc-9015-4ec8-baf8-cfd560f075cb",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2901,
+        "modelCalls": 1,
+        "inputTokens": 702,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "8399c157-cbb4-477f-a093-8b89303a6d8b"
+  },
+  {
+    "cid": "00f6d489-94d3-4338-82eb-54282744230e",
+    "idx": 2,
+    "run": "44e70701-3fd1-4cab-bf4c-3e1e9efb2027",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "8399c157-cbb4-477f-a093-8b89303a6d8b"
+  },
+  {
+    "cid": "014f9100-a8f7-4c90-ba8b-f6e63946f191",
+    "idx": 1,
+    "run": "af950acc-1bf3-46f4-add7-e6bd14fb84c5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 1991,
+        "modelCalls": 1,
+        "inputTokens": 703,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "328bbe0f-0ca1-412e-96c5-1ecc48583ce0"
+  },
+  {
+    "cid": "014f9100-a8f7-4c90-ba8b-f6e63946f191",
+    "idx": 2,
+    "run": "d57d53a8-f7a6-42b6-9211-25a356a22663",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 8,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "328bbe0f-0ca1-412e-96c5-1ecc48583ce0"
+  },
+  {
+    "cid": "019d2506-ad4c-446a-bf2d-907750f6b3c1",
+    "idx": 1,
+    "run": "5e76faee-0bac-4a93-9922-cb6a003306e0",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2089,
+        "modelCalls": 1,
+        "inputTokens": 695,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-07",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "245654da-fbc2-46c6-900b-2de78a7404d3"
+  },
+  {
+    "cid": "019d2506-ad4c-446a-bf2d-907750f6b3c1",
+    "idx": 2,
+    "run": "51eeb2fc-b4eb-4c0b-94e2-551cd4d9695f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-07",
+    "days": 7,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "245654da-fbc2-46c6-900b-2de78a7404d3"
+  },
+  {
+    "cid": "0385210b-452f-4978-bed1-918e99aa1055",
+    "idx": 1,
+    "run": "1300890d-26f5-41ab-a9ed-f1072a214b57",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3214,
+        "modelCalls": 1,
+        "inputTokens": 682,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2026-12-24",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "e06d4437-5d0d-4233-91eb-bcfed4f606d6"
+  },
+  {
+    "cid": "0385210b-452f-4978-bed1-918e99aa1055",
+    "idx": 2,
+    "run": "b98d8b8b-ad2e-4f1b-8cb1-9de9cecd7e55",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2026-12-24",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "e06d4437-5d0d-4233-91eb-bcfed4f606d6"
+  },
+  {
+    "cid": "0467242a-871f-4e4d-be59-525b4ed38f22",
+    "idx": 1,
+    "run": "7db0b2b4-a6a0-408b-82f3-6946f0e086db",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2580,
+        "modelCalls": 1,
+        "inputTokens": 701,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "54395396-09f1-46e1-841b-50322aebd8fb"
+  },
+  {
+    "cid": "0467242a-871f-4e4d-be59-525b4ed38f22",
+    "idx": 2,
+    "run": "2cdbb4f0-0a4d-4148-95cc-3501e0ba3225",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 8,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "54395396-09f1-46e1-841b-50322aebd8fb"
+  },
+  {
+    "cid": "09efe81d-fdb8-4e98-81a9-2422efe83509",
+    "idx": 1,
+    "run": "42523732-d2a6-416c-af22-f02fe58bca43",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2491,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-22",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "8d8d97b5-9c74-45f6-b9f4-437b8e5a10d3"
+  },
+  {
+    "cid": "09efe81d-fdb8-4e98-81a9-2422efe83509",
+    "idx": 2,
+    "run": "9e0f1845-7e14-4d9c-bc9d-fbf02ba69576",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-22",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "8d8d97b5-9c74-45f6-b9f4-437b8e5a10d3"
+  },
+  {
+    "cid": "0a2329ab-289f-484d-972f-d70866f31a80",
+    "idx": 1,
+    "run": "3e8d8959-fbca-4663-b444-315f36fcaabc",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2875,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-07",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "253c075c-9d01-44d7-a6ab-218688a2d461"
+  },
+  {
+    "cid": "0a2329ab-289f-484d-972f-d70866f31a80",
+    "idx": 2,
+    "run": "b82ba637-0846-4153-8a40-7f3fde82e536",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-07",
+    "days": 10,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "253c075c-9d01-44d7-a6ab-218688a2d461"
+  },
+  {
+    "cid": "0aa0a78c-e724-41b2-a958-c448a748d692",
+    "idx": 1,
+    "run": "5a0da38d-6d7e-413c-8533-5c0f8242b4ff",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3078,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-13",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "376ca2bc-2519-4b95-9997-61cfbdd53611"
+  },
+  {
+    "cid": "0aa0a78c-e724-41b2-a958-c448a748d692",
+    "idx": 2,
+    "run": "086616d9-c353-4100-af4e-76447e3de73d",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-13",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "376ca2bc-2519-4b95-9997-61cfbdd53611"
+  },
+  {
+    "cid": "0de2fbfa-70bf-4191-89a4-04cab403d1b4",
+    "idx": 1,
+    "run": "503126ca-ca93-48bf-beee-46e9e18c48e8",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2716,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "cebe300a-0dfa-4e79-b5ef-dea88b13cbf0"
+  },
+  {
+    "cid": "0de2fbfa-70bf-4191-89a4-04cab403d1b4",
+    "idx": 2,
+    "run": "0a5b3cd6-6f8c-4177-b8d0-f3ab5102e0d6",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 13,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 6,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "cebe300a-0dfa-4e79-b5ef-dea88b13cbf0"
+  },
+  {
+    "cid": "0fa6e8e1-38b0-44b5-8981-3c56b91a5145",
+    "idx": 1,
+    "run": "083c102f-1ea5-4e9e-a4c2-9ebda1b64cab",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2414,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "68a5f3b9-05e0-4d31-a937-b9326472b9b4"
+  },
+  {
+    "cid": "0fa6e8e1-38b0-44b5-8981-3c56b91a5145",
+    "idx": 2,
+    "run": "b5becb68-46ec-499f-8df4-2c9a2bf5b610",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 12,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 7,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "68a5f3b9-05e0-4d31-a937-b9326472b9b4"
+  },
+  {
+    "cid": "109bded3-add8-4fd5-a6a2-6328067d864d",
+    "idx": 1,
+    "run": "21ad9fb0-29f3-4df4-b6a8-e3f93e67cac6",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2565,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "f4c324a0-499f-446f-806d-8b0658fdf7c2"
+  },
+  {
+    "cid": "109bded3-add8-4fd5-a6a2-6328067d864d",
+    "idx": 2,
+    "run": "0184ac1e-e260-4bf5-8030-96c80da731cb",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 8,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "f4c324a0-499f-446f-806d-8b0658fdf7c2"
+  },
+  {
+    "cid": "10b79926-a153-41f5-82c8-476ee67d28ee",
+    "idx": 1,
+    "run": "920f94d4-0055-4e28-a268-2b9bc7dc80d9",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 1877,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-01",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "84853ce0-f548-407d-803a-13aaf69413b1"
+  },
+  {
+    "cid": "10b79926-a153-41f5-82c8-476ee67d28ee",
+    "idx": 2,
+    "run": "037a255d-396b-4cee-be7c-f1dd0fbeed1f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-01",
+    "days": 5,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "84853ce0-f548-407d-803a-13aaf69413b1"
+  },
+  {
+    "cid": "10ec501f-4089-40fb-b955-9bf30a218e61",
+    "idx": 1,
+    "run": "85b19053-94b8-4f89-a48c-9744a72cbbd3",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2340,
+        "modelCalls": 1,
+        "inputTokens": 702,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-26",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "22161a8f-9fc4-4a4d-8979-9f37f7af987b"
+  },
+  {
+    "cid": "10ec501f-4089-40fb-b955-9bf30a218e61",
+    "idx": 2,
+    "run": "2a7e6802-22f9-40a9-9ee8-bbea8b5ad71d",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-26",
+    "days": 7,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "22161a8f-9fc4-4a4d-8979-9f37f7af987b"
+  },
+  {
+    "cid": "11bc561b-5b17-47e0-8a60-78837a1f5066",
+    "idx": 1,
+    "run": "cf4e7372-b1bc-41d8-a0ae-a6d8fb997673",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2233,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "4290c75d-be8a-4cc6-83b0-0b0db425a14d"
+  },
+  {
+    "cid": "11bc561b-5b17-47e0-8a60-78837a1f5066",
+    "idx": 2,
+    "run": "786902a7-bcbc-4bdd-8732-b3fd1b97181b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "4290c75d-be8a-4cc6-83b0-0b0db425a14d"
+  },
+  {
+    "cid": "1445cdd7-97fd-4618-a700-8517db000635",
+    "idx": 1,
+    "run": "d2cdc981-856f-4018-8423-90d66a3acfb5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2777,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "51468373-9d88-4995-b22e-2da9fd4c451f"
+  },
+  {
+    "cid": "1445cdd7-97fd-4618-a700-8517db000635",
+    "idx": 2,
+    "run": "be6de042-7b73-4db2-b0b1-cee53775b2f9",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 10,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "51468373-9d88-4995-b22e-2da9fd4c451f"
+  },
+  {
+    "cid": "1650a92c-670b-4454-8637-97c3a0b54c06",
+    "idx": 1,
+    "run": "293c686c-2848-4036-960e-049047b4baf5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3848,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "fd4adb73-bbb7-48ea-93ed-826719285c4d"
+  },
+  {
+    "cid": "1650a92c-670b-4454-8637-97c3a0b54c06",
+    "idx": 2,
+    "run": "ab3081da-ba8b-42a3-9799-79cfd41317c3",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 10,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "fd4adb73-bbb7-48ea-93ed-826719285c4d"
+  },
+  {
+    "cid": "18d88529-9fd9-4974-a096-ca9694d711eb",
+    "idx": 1,
+    "run": "7eb1c1f5-70ac-417f-8ec7-38c9b874c815",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2039,
+        "modelCalls": 1,
+        "inputTokens": 703,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "b592bf8c-43e9-403c-a353-8ebd2b997046"
+  },
+  {
+    "cid": "18d88529-9fd9-4974-a096-ca9694d711eb",
+    "idx": 2,
+    "run": "5045ccee-ca06-45d9-8026-22b78185bfab",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "b592bf8c-43e9-403c-a353-8ebd2b997046"
+  },
+  {
+    "cid": "1de83831-8f39-4f0c-8b51-bf31a8185a50",
+    "idx": 1,
+    "run": "5a2d957e-aff9-4b5d-bf27-dedc8a86feae",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2582,
+        "modelCalls": 1,
+        "inputTokens": 703,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-26",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "3b2f3bb4-a425-4955-ac04-0b81c1bc4ed5"
+  },
+  {
+    "cid": "1de83831-8f39-4f0c-8b51-bf31a8185a50",
+    "idx": 2,
+    "run": "deb94095-f453-4e1c-9e23-f83283083d73",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-26",
+    "days": 10,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "3b2f3bb4-a425-4955-ac04-0b81c1bc4ed5"
+  },
+  {
+    "cid": "1dfb4a44-5875-4192-9f1b-8a18a981b274",
+    "idx": 1,
+    "run": "1541eb2d-3ec4-4800-9cfe-eb95edb576db",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2499,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-20",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "bd5c82e4-1d7c-4d51-9847-91592c2827c2"
+  },
+  {
+    "cid": "1dfb4a44-5875-4192-9f1b-8a18a981b274",
+    "idx": 2,
+    "run": "dbcef025-6d50-48ed-aee2-e4d4ac26f78c",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-20",
+    "days": 5,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "bd5c82e4-1d7c-4d51-9847-91592c2827c2"
+  },
+  {
+    "cid": "1f2631ac-2819-4e3f-82cc-fd7a71eef010",
+    "idx": 1,
+    "run": "159c5f03-c4b7-4740-b698-37a0a806427a",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2021,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-07",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "c2aba69f-26c1-4b55-a115-34181cd20e40"
+  },
+  {
+    "cid": "1f2631ac-2819-4e3f-82cc-fd7a71eef010",
+    "idx": 2,
+    "run": "b2d2e521-8cf1-49b8-b336-cda79aa176ea",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 126,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-07",
+    "days": 4,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "c2aba69f-26c1-4b55-a115-34181cd20e40"
+  },
+  {
+    "cid": "2138bcf8-1175-4ddc-947a-3cac86716031",
+    "idx": 1,
+    "run": "f2852277-f2c3-44a1-8dc0-f5793780e1c6",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3494,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "cbb7b2ac-59e0-4c30-8f5d-19a4d70fb07a"
+  },
+  {
+    "cid": "2138bcf8-1175-4ddc-947a-3cac86716031",
+    "idx": 2,
+    "run": "64bab146-01a8-4c10-9b4e-659c3c0cddbc",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 8,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "cbb7b2ac-59e0-4c30-8f5d-19a4d70fb07a"
+  },
+  {
+    "cid": "21511ba3-9fc5-4608-b2ed-e526f44be54e",
+    "idx": 1,
+    "run": "ab771fa9-7ebf-48a0-861d-fdd0be00c347",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2122,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "bbb2048f-cdca-493d-bc39-15af61c56ac0"
+  },
+  {
+    "cid": "21511ba3-9fc5-4608-b2ed-e526f44be54e",
+    "idx": 2,
+    "run": "fc0a8297-b312-41da-afb4-ff3ab692378c",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 241,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 4,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "bbb2048f-cdca-493d-bc39-15af61c56ac0"
+  },
+  {
+    "cid": "217af409-50c9-4fb1-b7cb-b74334395eaa",
+    "idx": 1,
+    "run": "9753a6a5-5f92-4ac8-916c-c70459a830eb",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 1947,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "67a865b0-175c-478c-b428-e3819bcaf083"
+  },
+  {
+    "cid": "217af409-50c9-4fb1-b7cb-b74334395eaa",
+    "idx": 2,
+    "run": "935bd029-4996-473f-88c5-46a666f36590",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "67a865b0-175c-478c-b428-e3819bcaf083"
+  },
+  {
+    "cid": "26e78eff-02ed-49b4-a3ca-78d041703609",
+    "idx": 1,
+    "run": "3a43b4d1-dce2-4a5e-94de-41e039a0c87d",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2706,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "951ee97a-d9f8-4450-a3b4-5f89abfe76d9"
+  },
+  {
+    "cid": "26e78eff-02ed-49b4-a3ca-78d041703609",
+    "idx": 2,
+    "run": "c6725af0-71c3-4e17-94c3-583502dc36d9",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 6,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "951ee97a-d9f8-4450-a3b4-5f89abfe76d9"
+  },
+  {
+    "cid": "2ee0a0e2-6e2c-49fa-9afa-09f54687f4f3",
+    "idx": 1,
+    "run": "189f1005-c73b-459b-b40f-aba85d9c050f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3254,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-19",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "2d805da0-c923-44a3-9eea-5b9fe9c01dc2"
+  },
+  {
+    "cid": "2ee0a0e2-6e2c-49fa-9afa-09f54687f4f3",
+    "idx": 2,
+    "run": "84d5b993-02ac-4fcc-9daf-91f098289d10",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-19",
+    "days": 4,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "2d805da0-c923-44a3-9eea-5b9fe9c01dc2"
+  },
+  {
+    "cid": "2f6b2a33-dd4c-4db7-a6be-8a1b7568994d",
+    "idx": 1,
+    "run": "e6dc1150-2e63-42ee-9ff1-793b4589ae3b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2818,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "0078f074-c900-493e-b6ac-64265f21c81a"
+  },
+  {
+    "cid": "2f6b2a33-dd4c-4db7-a6be-8a1b7568994d",
+    "idx": 2,
+    "run": "35180da4-43ce-401e-a94f-ec4111487bb2",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 8,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "0078f074-c900-493e-b6ac-64265f21c81a"
+  },
+  {
+    "cid": "2fe05fb0-facb-479c-a53c-4c74e0690f3f",
+    "idx": 1,
+    "run": "01232b2b-a081-4cbb-9752-1960f89a3257",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2522,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "f10da5c6-f721-475b-9b1c-8ccd282bfcd0"
+  },
+  {
+    "cid": "2fe05fb0-facb-479c-a53c-4c74e0690f3f",
+    "idx": 2,
+    "run": "6e15a69d-3fe7-4324-a6dd-3833cce79fd9",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 8,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "f10da5c6-f721-475b-9b1c-8ccd282bfcd0"
+  },
+  {
+    "cid": "37b75765-46f5-436e-bd0e-0d70ad9a436f",
+    "idx": 1,
+    "run": "a51f96c1-a592-4d1f-9b51-149c1473a528",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2033,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-14",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "20892e29-8852-4768-87f5-d90d80e7d905"
+  },
+  {
+    "cid": "37b75765-46f5-436e-bd0e-0d70ad9a436f",
+    "idx": 2,
+    "run": "b230a249-7e0d-4c6f-8c3f-d889010d931e",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-14",
+    "days": 10,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "20892e29-8852-4768-87f5-d90d80e7d905"
+  },
+  {
+    "cid": "3ad8dd15-fb2e-4863-baa9-145de192fe75",
+    "idx": 1,
+    "run": "8b608ffd-b82f-403f-a6e6-05db8b0db4f2",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 1794,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "77ea67e3-3958-4ab5-8bc0-dc17bcdd8017"
+  },
+  {
+    "cid": "3ad8dd15-fb2e-4863-baa9-145de192fe75",
+    "idx": 2,
+    "run": "99059953-5127-42ce-ac3c-de285c860940",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 4,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "77ea67e3-3958-4ab5-8bc0-dc17bcdd8017"
+  },
+  {
+    "cid": "3b2e5202-4f70-4db2-a742-a96af964f21a",
+    "idx": 1,
+    "run": "1054f153-2b2d-448f-a400-87cd4352fee8",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2244,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-22",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "de46b461-06cb-45cd-b871-9efd984e8c94"
+  },
+  {
+    "cid": "3b2e5202-4f70-4db2-a742-a96af964f21a",
+    "idx": 2,
+    "run": "429e87df-f575-48c2-bb4e-bc320cce3316",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-22",
+    "days": 10,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "de46b461-06cb-45cd-b871-9efd984e8c94"
+  },
+  {
+    "cid": "4346ccb6-4dde-4626-96c1-2b41e68cddb5",
+    "idx": 1,
+    "run": "4082666c-a112-4da5-a37d-15723722a67d",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3275,
+        "modelCalls": 1,
+        "inputTokens": 702,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "ac2e119b-bb94-43c9-9664-7b8acd1a37b9"
+  },
+  {
+    "cid": "4346ccb6-4dde-4626-96c1-2b41e68cddb5",
+    "idx": 2,
+    "run": "53e1288d-8757-42b1-b76f-341fd78ea5af",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 10,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "ac2e119b-bb94-43c9-9664-7b8acd1a37b9"
+  },
+  {
+    "cid": "44fa6a11-879f-4305-9279-a2b0ebbd1529",
+    "idx": 1,
+    "run": "59e46e1d-62b5-47d8-b2f5-e371021e9388",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2758,
+        "modelCalls": 1,
+        "inputTokens": 703,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "2283c971-9251-47a3-b920-03f6f331895f"
+  },
+  {
+    "cid": "44fa6a11-879f-4305-9279-a2b0ebbd1529",
+    "idx": 2,
+    "run": "1d1cefb1-7d4a-4ebe-bfaf-da28c0b80638",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 15,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 9,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "2283c971-9251-47a3-b920-03f6f331895f"
+  },
+  {
+    "cid": "454cd389-2db3-42cb-81b3-ad7f946cb258",
+    "idx": 1,
+    "run": "dcb42078-ed89-4184-aafd-d3648663cf97",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2219,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "f7dd8dd5-9e29-453e-99a3-4b620cf07582"
+  },
+  {
+    "cid": "454cd389-2db3-42cb-81b3-ad7f946cb258",
+    "idx": 2,
+    "run": "8b02757c-13d9-4ff0-b45b-87b303f78711",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 5,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "f7dd8dd5-9e29-453e-99a3-4b620cf07582"
+  },
+  {
+    "cid": "45951e9e-bba0-4a00-b1db-26f117822a71",
+    "idx": 1,
+    "run": "9adeb545-0251-4df3-88de-7433562e3373",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2365,
+        "modelCalls": 1,
+        "inputTokens": 701,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "c621d7cd-e3d2-4efa-b22a-54a554985b30"
+  },
+  {
+    "cid": "45951e9e-bba0-4a00-b1db-26f117822a71",
+    "idx": 2,
+    "run": "fb7db3b1-3fa9-4ff7-924b-0e34d8ef05c5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 4,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "c621d7cd-e3d2-4efa-b22a-54a554985b30"
+  },
+  {
+    "cid": "4bb2d522-2f75-4a64-96ac-511e8edcdf94",
+    "idx": 1,
+    "run": "8d72ba97-2186-409e-9522-e67aa8b00abf",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2089,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-06",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "adb9f222-f58f-4c04-9b6e-f05836cd4a85"
+  },
+  {
+    "cid": "4bb2d522-2f75-4a64-96ac-511e8edcdf94",
+    "idx": 2,
+    "run": "055e4516-25e4-404a-a337-5edaf9f0f3bd",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 19,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-06",
+    "days": 9,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "adb9f222-f58f-4c04-9b6e-f05836cd4a85"
+  },
+  {
+    "cid": "4c415bdb-b7e1-45c9-99eb-03ec770c4426",
+    "idx": 1,
+    "run": "9296bcde-b095-4672-b5a4-8258c92c71dc",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2532,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "c10ddbfa-8f13-47d8-95c2-832c2f730001"
+  },
+  {
+    "cid": "4c415bdb-b7e1-45c9-99eb-03ec770c4426",
+    "idx": 2,
+    "run": "5ebb60b3-f8c2-4215-a795-7ddf355fc502",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 10,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "c10ddbfa-8f13-47d8-95c2-832c2f730001"
+  },
+  {
+    "cid": "51270631-ace0-4a52-97b8-dcc84296d97e",
+    "idx": 1,
+    "run": "fe02e06c-6856-4782-b882-498231ed8248",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2249,
+        "modelCalls": 1,
+        "inputTokens": 695,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "efa9f837-9efb-49d9-8257-4e663d37e47a"
+  },
+  {
+    "cid": "51270631-ace0-4a52-97b8-dcc84296d97e",
+    "idx": 2,
+    "run": "b39045c6-f08b-4cb5-884e-893ae363fcf1",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 4,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "efa9f837-9efb-49d9-8257-4e663d37e47a"
+  },
+  {
+    "cid": "577c3e21-67a0-4571-b991-f527ffaaab0e",
+    "idx": 1,
+    "run": "fc4e2b87-5a51-4fe3-85de-79779b03cc9d",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2698,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "6522f776-d0f4-444c-965d-3e36e28bdb41"
+  },
+  {
+    "cid": "577c3e21-67a0-4571-b991-f527ffaaab0e",
+    "idx": 2,
+    "run": "35ef6c61-002c-409f-819f-a26734408a49",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 9,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "6522f776-d0f4-444c-965d-3e36e28bdb41"
+  },
+  {
+    "cid": "58559424-52d0-4f4d-81bf-9625172dc1fc",
+    "idx": 1,
+    "run": "6c8b1899-76b9-4d05-8971-161c1463056a",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2159,
+        "modelCalls": 1,
+        "inputTokens": 702,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "cf8c61b4-b7f9-4e44-8ea8-c5da8fffbf05"
+  },
+  {
+    "cid": "58559424-52d0-4f4d-81bf-9625172dc1fc",
+    "idx": 2,
+    "run": "e9123e42-0a07-4396-8139-50bdc7bd2329",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 4,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "cf8c61b4-b7f9-4e44-8ea8-c5da8fffbf05"
+  },
+  {
+    "cid": "5894f3e7-3f5e-4b6a-9f2d-edf64bf9fcd0",
+    "idx": 1,
+    "run": "978105d4-3a1f-4bff-8640-d5cd9d2c0887",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 3130,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "5aa0c9cd-9b75-4cc9-a151-6db784770c5f"
+  },
+  {
+    "cid": "5894f3e7-3f5e-4b6a-9f2d-edf64bf9fcd0",
+    "idx": 2,
+    "run": "4dcd8077-7bc0-4c53-803b-e265eb80b367",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 4,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "5aa0c9cd-9b75-4cc9-a151-6db784770c5f"
+  },
+  {
+    "cid": "5ab5b61d-d969-4d58-ae62-f91a0c8caf48",
+    "idx": 1,
+    "run": "4c524eab-16f8-4c21-a91a-ce5e614403d8",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2501,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "862ef8af-b1b0-4a9d-be9e-0850769f57fb"
+  },
+  {
+    "cid": "5ab5b61d-d969-4d58-ae62-f91a0c8caf48",
+    "idx": 2,
+    "run": "9bcc88ba-0725-4de5-99e2-bca8bf53e2b5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 5,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "862ef8af-b1b0-4a9d-be9e-0850769f57fb"
+  },
+  {
+    "cid": "5f315e28-4783-4b48-b830-aa13c26235b0",
+    "idx": 1,
+    "run": "63a496c3-df39-465c-ad2e-0473fb5acf7e",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2526,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-13",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "37e1a325-1c40-434a-bb66-56f00bf39fff"
+  },
+  {
+    "cid": "5f315e28-4783-4b48-b830-aa13c26235b0",
+    "idx": 2,
+    "run": "9528ea17-44bd-4b78-b7a7-19b758beb4c8",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-13",
+    "days": 6,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "37e1a325-1c40-434a-bb66-56f00bf39fff"
+  },
+  {
+    "cid": "6125e4c7-756c-458c-b57b-3964908e7a2e",
+    "idx": 1,
+    "run": "3248dcef-a724-40e0-85f0-2ccf50eb561a",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2152,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "a791bdd2-1dab-424c-9fc3-9c85d17709f1"
+  },
+  {
+    "cid": "6125e4c7-756c-458c-b57b-3964908e7a2e",
+    "idx": 2,
+    "run": "8d229dca-d857-4a9f-bdc0-886177ece59e",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 6,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "a791bdd2-1dab-424c-9fc3-9c85d17709f1"
+  },
+  {
+    "cid": "618bc3cd-98a6-4d98-9da5-b281da67e5da",
+    "idx": 1,
+    "run": "d31f74cf-2e41-41bf-aba1-4193b871d65c",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 1972,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "c90e7228-9b26-49fa-8920-84949f04e0b2"
+  },
+  {
+    "cid": "618bc3cd-98a6-4d98-9da5-b281da67e5da",
+    "idx": 2,
+    "run": "847746a0-d35c-4186-99a7-3f1010d0a5b2",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 7,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "c90e7228-9b26-49fa-8920-84949f04e0b2"
+  },
+  {
+    "cid": "62523b1f-4dbd-40dd-a102-3831a827a74a",
+    "idx": 1,
+    "run": "8efca748-2131-48a7-969a-14f34d0a58c9",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2780,
+        "modelCalls": 1,
+        "inputTokens": 702,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-14",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "e828aad6-9e24-4993-90af-ae4b8107843a"
+  },
+  {
+    "cid": "62523b1f-4dbd-40dd-a102-3831a827a74a",
+    "idx": 2,
+    "run": "4edfbad8-7405-4510-a3ab-c1332bf9ce00",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-14",
+    "days": 6,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "e828aad6-9e24-4993-90af-ae4b8107843a"
+  },
+  {
+    "cid": "628e7262-422b-4275-83bd-45b3339a1dbc",
+    "idx": 1,
+    "run": "c4fc38bb-2410-4344-b9b7-68d9d882ad82",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2283,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "e55a9dd8-b31a-466a-802e-7046a398b5c9"
+  },
+  {
+    "cid": "628e7262-422b-4275-83bd-45b3339a1dbc",
+    "idx": 2,
+    "run": "7f295fec-8889-4249-80ae-6134478990ba",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 9,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "e55a9dd8-b31a-466a-802e-7046a398b5c9"
+  },
+  {
+    "cid": "648c8582-69fe-4bd2-85cd-f83a65ee38c2",
+    "idx": 1,
+    "run": "b881b23a-83e6-4d06-8763-a4cc5f61f19f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 5552,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "1659410b-55ea-4560-b2ee-421a0eadba46"
+  },
+  {
+    "cid": "648c8582-69fe-4bd2-85cd-f83a65ee38c2",
+    "idx": 2,
+    "run": "0fd2aacd-8b23-473a-8ab0-1d410c302053",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 9,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "1659410b-55ea-4560-b2ee-421a0eadba46"
+  },
+  {
+    "cid": "6651148a-85de-437d-a6f7-e0dd43493a1e",
+    "idx": 1,
+    "run": "6ffd9a2a-4160-45d4-9a57-28d32408d11c",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2152,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "86cd9352-1091-402b-9d06-6bb175a85b32"
+  },
+  {
+    "cid": "6651148a-85de-437d-a6f7-e0dd43493a1e",
+    "idx": 2,
+    "run": "b5560311-156d-4072-b9d2-c9315ca102ce",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 10,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "86cd9352-1091-402b-9d06-6bb175a85b32"
+  },
+  {
+    "cid": "67e89727-a4b4-40f2-a743-7046122ae8fc",
+    "idx": 1,
+    "run": "539ae491-105a-463e-a068-ade959de0ead",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2678,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-06",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "d0b3b98c-2403-49bf-9282-90a5b64073b5"
+  },
+  {
+    "cid": "67e89727-a4b4-40f2-a743-7046122ae8fc",
+    "idx": 2,
+    "run": "b555c0c7-c5ca-42c2-80f1-c52321bf6334",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 6,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-06",
+    "days": 6,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "d0b3b98c-2403-49bf-9282-90a5b64073b5"
+  },
+  {
+    "cid": "688e0893-3219-4f0e-9ab9-f29ac014e1ae",
+    "idx": 1,
+    "run": "a33fefd3-469b-4e97-8ca1-eb7e1c7f87b6",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2763,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "14f136d6-32c2-4280-a27d-9201aa650b60"
+  },
+  {
+    "cid": "688e0893-3219-4f0e-9ab9-f29ac014e1ae",
+    "idx": 2,
+    "run": "e16f8239-0546-416e-8b1f-7eb069c35bbf",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 445,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 10,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "14f136d6-32c2-4280-a27d-9201aa650b60"
+  },
+  {
+    "cid": "69e4388e-91b0-40b4-9727-57c887c88ce1",
+    "idx": 1,
+    "run": "dc54412d-021d-4192-a912-8db5e0230404",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3034,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-25",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "a3341460-49ae-49c5-b6b9-9b72b78fd87b"
+  },
+  {
+    "cid": "69e4388e-91b0-40b4-9727-57c887c88ce1",
+    "idx": 2,
+    "run": "e30ed0b4-c1ca-45cd-adae-bbc2c7fed2b4",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-25",
+    "days": 6,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "a3341460-49ae-49c5-b6b9-9b72b78fd87b"
+  },
+  {
+    "cid": "6ba7da64-3e43-4c1c-92c5-74e1e777ebed",
+    "idx": 1,
+    "run": "948c2d9d-4c73-4563-a5e5-50abfe2d331e",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2516,
+        "modelCalls": 1,
+        "inputTokens": 701,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "18db6e0d-0325-40f7-b121-b223a8445bf5"
+  },
+  {
+    "cid": "6ba7da64-3e43-4c1c-92c5-74e1e777ebed",
+    "idx": 2,
+    "run": "3b7750b7-c253-4c51-86ac-c799d71d58f6",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "18db6e0d-0325-40f7-b121-b223a8445bf5"
+  },
+  {
+    "cid": "6cf78906-f9ca-4bb4-a173-4b408bef5147",
+    "idx": 1,
+    "run": "12100ceb-cc23-45f5-b930-929487c4d8c9",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2020,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-21",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "694a3c52-ae0f-434a-a506-47bd959cfec2"
+  },
+  {
+    "cid": "6cf78906-f9ca-4bb4-a173-4b408bef5147",
+    "idx": 2,
+    "run": "b0fda66f-7b94-4b92-83ec-3fc7245e2c24",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-21",
+    "days": 9,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "694a3c52-ae0f-434a-a506-47bd959cfec2"
+  },
+  {
+    "cid": "6d8411fe-cc90-4df9-8003-6109af7ac127",
+    "idx": 1,
+    "run": "b9c63b90-1063-419e-b429-7ededf956957",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2491,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "3c2a2ac2-c5e4-4d26-94a6-ed6658b0d5e7"
+  },
+  {
+    "cid": "6d8411fe-cc90-4df9-8003-6109af7ac127",
+    "idx": 2,
+    "run": "fd0dbf4f-5afc-46ec-a6f0-b3d19113b363",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 14,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 8,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "3c2a2ac2-c5e4-4d26-94a6-ed6658b0d5e7"
+  },
+  {
+    "cid": "6ee27d87-5bdf-4716-bf0e-e8473383da5e",
+    "idx": 1,
+    "run": "b01cbd61-8867-4546-9f6d-74d35e87983f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 1904,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "32e19c10-b7b9-4fd6-8da3-0941cc8966cc"
+  },
+  {
+    "cid": "6ee27d87-5bdf-4716-bf0e-e8473383da5e",
+    "idx": 2,
+    "run": "c4084320-f37a-4d8c-a2df-c96b2dfe87d0",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 272,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 8,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "32e19c10-b7b9-4fd6-8da3-0941cc8966cc"
+  },
+  {
+    "cid": "719a6309-47cf-46c0-a310-41165fd3017d",
+    "idx": 1,
+    "run": "9f9f62b4-2e48-42d1-8d27-5231d1207a17",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2404,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-19",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "129e798c-7f90-48d6-9b11-040263d67e2b"
+  },
+  {
+    "cid": "719a6309-47cf-46c0-a310-41165fd3017d",
+    "idx": 2,
+    "run": "ed43b76e-9beb-4234-b3ec-f6f27df4d7f2",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-19",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "129e798c-7f90-48d6-9b11-040263d67e2b"
+  },
+  {
+    "cid": "77c73e80-414c-471c-a46f-87e2837c431c",
+    "idx": 1,
+    "run": "90147543-f12b-4a66-ac45-ab0964ee84c2",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2249,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "f9eba7e2-c2e2-4524-8fda-58064f04630f"
+  },
+  {
+    "cid": "77c73e80-414c-471c-a46f-87e2837c431c",
+    "idx": 2,
+    "run": "3997bc39-1d10-48c5-b80d-ccf7c2bdea6e",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "f9eba7e2-c2e2-4524-8fda-58064f04630f"
+  },
+  {
+    "cid": "7d623924-3dab-44e1-be7a-f7adc4f00825",
+    "idx": 1,
+    "run": "f2597310-67b8-4957-b974-94f29f887218",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2006,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "3319fc44-58c3-4b3c-a6b7-3c4558450300"
+  },
+  {
+    "cid": "7d623924-3dab-44e1-be7a-f7adc4f00825",
+    "idx": 2,
+    "run": "3fb07f00-30d6-4f4e-839b-6e5f9a28da28",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 361,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-24",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "3319fc44-58c3-4b3c-a6b7-3c4558450300"
+  },
+  {
+    "cid": "7e7daf43-73d7-4178-8ace-46d3e24c1833",
+    "idx": 1,
+    "run": "eab980f2-be80-45ca-a685-850ce26dd697",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 1877,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "c771b494-4393-478d-8c39-450801dff75c"
+  },
+  {
+    "cid": "7e7daf43-73d7-4178-8ace-46d3e24c1833",
+    "idx": 2,
+    "run": "fe522265-18c8-4d62-a282-53bb3a7fbf31",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 4,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "c771b494-4393-478d-8c39-450801dff75c"
+  },
+  {
+    "cid": "7fed2283-8d5c-4a17-a2be-cc8c17dea6ed",
+    "idx": 1,
+    "run": "53017e3b-cc17-42c2-8aae-9d276d288668",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2154,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "c528745a-c1d9-449e-8467-7e91d297ce93"
+  },
+  {
+    "cid": "7fed2283-8d5c-4a17-a2be-cc8c17dea6ed",
+    "idx": 2,
+    "run": "0d7eb76b-cf0f-4552-8ddc-165038b913af",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 8,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "c528745a-c1d9-449e-8467-7e91d297ce93"
+  },
+  {
+    "cid": "82c8465c-e67f-492a-8036-2b2009552fd1",
+    "idx": 1,
+    "run": "63b5e544-fc81-4c54-87f2-80b0a9c2e210",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2806,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-25",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "9cb9b87d-79f4-4e75-9399-a33f991236b1"
+  },
+  {
+    "cid": "82c8465c-e67f-492a-8036-2b2009552fd1",
+    "idx": 2,
+    "run": "1cde84fd-54e9-41ce-aead-e8285203368f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 16,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-25",
+    "days": 10,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "9cb9b87d-79f4-4e75-9399-a33f991236b1"
+  },
+  {
+    "cid": "840c3603-865b-4a55-9da5-b7cc2e6a69b6",
+    "idx": 1,
+    "run": "ca64ca31-3185-4712-89b0-02047b96c8e1",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2167,
+        "modelCalls": 1,
+        "inputTokens": 699,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "62f233ed-5f9b-4911-a64a-dee39e8d248b"
+  },
+  {
+    "cid": "840c3603-865b-4a55-9da5-b7cc2e6a69b6",
+    "idx": 2,
+    "run": "04666792-615d-4db4-849a-dca748288845",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 6,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "62f233ed-5f9b-4911-a64a-dee39e8d248b"
+  },
+  {
+    "cid": "8875ddff-0b9b-467c-9675-623a310f7677",
+    "idx": 1,
+    "run": "8a58e87e-3a8d-4133-8110-94a6e78a8c35",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2531,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "d53bd7e2-8f52-418a-bb7f-bbb13c5363fe"
+  },
+  {
+    "cid": "8875ddff-0b9b-467c-9675-623a310f7677",
+    "idx": 2,
+    "run": "13ee8998-28d1-4e1e-8852-36cab2720629",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 6,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "d53bd7e2-8f52-418a-bb7f-bbb13c5363fe"
+  },
+  {
+    "cid": "8db7507b-5eea-4bdb-8f7a-e08bbb6ab175",
+    "idx": 1,
+    "run": "3924a2fb-470f-4705-8761-d3eba3f24b30",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2747,
+        "modelCalls": 1,
+        "inputTokens": 702,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "ae593f22-1adb-4b4b-9b1c-a247f8e0fe5c"
+  },
+  {
+    "cid": "8db7507b-5eea-4bdb-8f7a-e08bbb6ab175",
+    "idx": 2,
+    "run": "c9c4e732-6af0-42d9-aa13-d2e096d50e41",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-05",
+    "days": 6,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "ae593f22-1adb-4b4b-9b1c-a247f8e0fe5c"
+  },
+  {
+    "cid": "8df8aea8-05fe-4ba3-b77a-031563b6c458",
+    "idx": 1,
+    "run": "14f5282c-f73e-4481-9993-376d874124a2",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2127,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "be81d57c-3995-4c80-b8a3-2c8e13709fe1"
+  },
+  {
+    "cid": "8df8aea8-05fe-4ba3-b77a-031563b6c458",
+    "idx": 2,
+    "run": "4f703af5-91c5-4d93-bc21-d614629fa7b2",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-11",
+    "days": 4,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "be81d57c-3995-4c80-b8a3-2c8e13709fe1"
+  },
+  {
+    "cid": "97e06c73-dd9f-46d0-a25d-1c5b2e19d3bb",
+    "idx": 1,
+    "run": "7e716adc-b9dd-4839-9b45-90b8be5dbd45",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2569,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-01",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "65925040-dac3-4bc5-8398-11d211b7a8fe"
+  },
+  {
+    "cid": "97e06c73-dd9f-46d0-a25d-1c5b2e19d3bb",
+    "idx": 2,
+    "run": "68cc21f1-1c49-4d74-9a1e-8411f837b419",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-01",
+    "days": 9,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "65925040-dac3-4bc5-8398-11d211b7a8fe"
+  },
+  {
+    "cid": "9bc6f1a0-bfb7-447c-a236-a24c89d2d00e",
+    "idx": 1,
+    "run": "2d9e9371-bc35-45ba-a578-9d5c9b52fc66",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2681,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "a6bc84b7-b382-497c-96b4-75e2c3a24f46"
+  },
+  {
+    "cid": "9bc6f1a0-bfb7-447c-a236-a24c89d2d00e",
+    "idx": 2,
+    "run": "5d946de0-0086-4875-af79-1d1a4e7d4dd3",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 77,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 6,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "a6bc84b7-b382-497c-96b4-75e2c3a24f46"
+  },
+  {
+    "cid": "9d5c574c-7368-42d6-9b2b-5cf8991898d9",
+    "idx": 1,
+    "run": "5baddd84-e5a7-4f25-bed4-8093c222d40a",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2157,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "14eaf939-90e8-4d3d-b585-a5636b3f3c54"
+  },
+  {
+    "cid": "9d5c574c-7368-42d6-9b2b-5cf8991898d9",
+    "idx": 2,
+    "run": "3d33d40a-e83c-4751-84a7-bb3ea131ffd4",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "14eaf939-90e8-4d3d-b585-a5636b3f3c54"
+  },
+  {
+    "cid": "9e9782d7-8f0e-48e8-94e7-ff5ef018c306",
+    "idx": 1,
+    "run": "e3e39dcb-6ff6-4bd9-b145-20d4e418eb32",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2497,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "5714be3d-af54-437d-bd0b-674c738e71ef"
+  },
+  {
+    "cid": "9e9782d7-8f0e-48e8-94e7-ff5ef018c306",
+    "idx": 2,
+    "run": "3906cedf-c4bd-44ba-889d-7900cbf5a9f0",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 9,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "5714be3d-af54-437d-bd0b-674c738e71ef"
+  },
+  {
+    "cid": "9f090721-655f-4678-a375-ab1fc707a458",
+    "idx": 1,
+    "run": "8a0e8bab-6a47-4106-967f-ebcfa26d5e94",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2282,
+        "modelCalls": 1,
+        "inputTokens": 696,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "dbc49469-7167-4f16-9ab4-e407398289cf"
+  },
+  {
+    "cid": "9f090721-655f-4678-a375-ab1fc707a458",
+    "idx": 2,
+    "run": "483476b8-860b-40e6-8276-e3f93b55b1e1",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 5,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "dbc49469-7167-4f16-9ab4-e407398289cf"
+  },
+  {
+    "cid": "a0388f4b-cf39-407f-b034-4767944ab107",
+    "idx": 1,
+    "run": "31294e27-517c-432a-abfc-fc78f71a6574",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2691,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "8585aae0-b4de-44c0-998b-f9369eed021a"
+  },
+  {
+    "cid": "a0388f4b-cf39-407f-b034-4767944ab107",
+    "idx": 2,
+    "run": "c62e18f0-699f-4a31-9243-1b5c069759a4",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "8585aae0-b4de-44c0-998b-f9369eed021a"
+  },
+  {
+    "cid": "a21074dd-0f0e-42cd-91f2-2650557df406",
+    "idx": 1,
+    "run": "8234700b-ba63-42ba-9598-abfc4aa6d423",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2968,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "e39596f5-c0d9-476d-bebd-2724f8127de8"
+  },
+  {
+    "cid": "a21074dd-0f0e-42cd-91f2-2650557df406",
+    "idx": 2,
+    "run": "7e61729f-ea47-4203-ac6d-96d2da484666",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 5,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "e39596f5-c0d9-476d-bebd-2724f8127de8"
+  },
+  {
+    "cid": "a2499356-8126-46b1-8c26-2ed13924c6f3",
+    "idx": 1,
+    "run": "610849be-ff04-46e8-b6c0-d92e8548c9e5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2224,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-13",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "564a2b23-ca95-4b9d-9832-dc83e89fbd9e"
+  },
+  {
+    "cid": "a2499356-8126-46b1-8c26-2ed13924c6f3",
+    "idx": 2,
+    "run": "ad2330aa-362b-42d4-848e-162b8d335636",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-13",
+    "days": 9,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "564a2b23-ca95-4b9d-9832-dc83e89fbd9e"
+  },
+  {
+    "cid": "a3eaa064-63c7-4330-9f1d-574861c98da6",
+    "idx": 1,
+    "run": "5b99b86b-13a6-4e87-a0b7-b93799cd7ad0",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2002,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "5c5a3b0e-6dfc-4844-a35b-8a25ace9e3b7"
+  },
+  {
+    "cid": "a3eaa064-63c7-4330-9f1d-574861c98da6",
+    "idx": 2,
+    "run": "403720ff-82ac-4645-a3db-12a72c87814f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 9,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "5c5a3b0e-6dfc-4844-a35b-8a25ace9e3b7"
+  },
+  {
+    "cid": "a65010ec-c935-4430-945b-ef8d6b2bb907",
+    "idx": 1,
+    "run": "7f501a6f-ebf7-4b73-96b8-ad96febe24eb",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2706,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "99e3b9db-aa94-4255-81d3-0c2805eb67a4"
+  },
+  {
+    "cid": "a65010ec-c935-4430-945b-ef8d6b2bb907",
+    "idx": 2,
+    "run": "0a708b92-a132-488e-aae3-98a28aa870ba",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-08",
+    "days": 4,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "99e3b9db-aa94-4255-81d3-0c2805eb67a4"
+  },
+  {
+    "cid": "ae800ce4-87f0-4dbf-9be9-6af691ee139d",
+    "idx": 1,
+    "run": "df2297a2-8ec8-48a4-b877-9882ab25e798",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2696,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "78a2d487-aa6d-4514-84e1-af7049249383"
+  },
+  {
+    "cid": "ae800ce4-87f0-4dbf-9be9-6af691ee139d",
+    "idx": 2,
+    "run": "819ccaea-7682-445f-843b-c334cec0e79a",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 17,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-12",
+    "days": 9,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "78a2d487-aa6d-4514-84e1-af7049249383"
+  },
+  {
+    "cid": "b5b80e2a-a667-400c-aa16-46af2fe1d80b",
+    "idx": 1,
+    "run": "4a17cf09-c6f2-4bec-82e2-0d25fba9581b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2200,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-14",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "f4c63a1e-fd7a-43e0-aa35-b5b48d0cda1b"
+  },
+  {
+    "cid": "b5b80e2a-a667-400c-aa16-46af2fe1d80b",
+    "idx": 2,
+    "run": "261f9395-6c15-400f-9167-f8af79066956",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-14",
+    "days": 7,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "f4c63a1e-fd7a-43e0-aa35-b5b48d0cda1b"
+  },
+  {
+    "cid": "b5f4876d-6d11-4742-a8e3-28dbc65999fb",
+    "idx": 1,
+    "run": "f77dbad4-34c6-4e73-a45d-f4329bef4e5b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2197,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-22",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "e2590bcb-25f0-4f97-baf7-f6f0195be73d"
+  },
+  {
+    "cid": "b5f4876d-6d11-4742-a8e3-28dbc65999fb",
+    "idx": 2,
+    "run": "f9f4f010-ea40-4c86-bca4-59d0e832ae7b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 176,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-22",
+    "days": 6,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "e2590bcb-25f0-4f97-baf7-f6f0195be73d"
+  },
+  {
+    "cid": "b6ab6934-1385-435a-a6b1-1d49a5c3c40c",
+    "idx": 1,
+    "run": "140bc7fe-03eb-435f-a727-5229911357f0",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2039,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-20",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "35cb9be1-2785-4704-829e-f8cd4f5e55f6"
+  },
+  {
+    "cid": "b6ab6934-1385-435a-a6b1-1d49a5c3c40c",
+    "idx": 2,
+    "run": "fdbce8ec-5912-440d-acf1-aed8095c0747",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 11,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-20",
+    "days": 8,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "35cb9be1-2785-4704-829e-f8cd4f5e55f6"
+  },
+  {
+    "cid": "b8dfece8-dff8-4880-b835-e2ab1d990272",
+    "idx": 1,
+    "run": "705f43ff-d314-474a-a7b3-5286ecce7a61",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2313,
+        "modelCalls": 1,
+        "inputTokens": 681,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "06746a2b-58bb-4936-bc88-702c635edfab"
+  },
+  {
+    "cid": "b8dfece8-dff8-4880-b835-e2ab1d990272",
+    "idx": 2,
+    "run": "08bf44d5-f3fe-42fe-906d-0989a1df251c",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 12,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 10,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "06746a2b-58bb-4936-bc88-702c635edfab"
+  },
+  {
+    "cid": "ba3113bb-dcaa-4756-8edf-68ffd01199d3",
+    "idx": 1,
+    "run": "29f52e9d-2073-4559-a0b6-514f5418cfa8",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2171,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 57,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-27",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "a954708d-eeb2-4128-9a61-a8a0a2400def"
+  },
+  {
+    "cid": "ba3113bb-dcaa-4756-8edf-68ffd01199d3",
+    "idx": 2,
+    "run": "9f0ba4a7-201f-4e5f-99ec-c87196eea814",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-27",
+    "days": 8,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "a954708d-eeb2-4128-9a61-a8a0a2400def"
+  },
+  {
+    "cid": "bfcfc7b4-cddc-4868-a5d1-1e2ae4a89c3c",
+    "idx": 1,
+    "run": "c6ad9906-0583-4725-a691-fb08286e3789",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 1935,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-27",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "aeeeaf83-6f4d-43fe-8f77-0673cc3f5dcf"
+  },
+  {
+    "cid": "bfcfc7b4-cddc-4868-a5d1-1e2ae4a89c3c",
+    "idx": 2,
+    "run": "971ec817-430d-413c-b117-9e81d9e8a7eb",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-27",
+    "days": 4,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "aeeeaf83-6f4d-43fe-8f77-0673cc3f5dcf"
+  },
+  {
+    "cid": "cba210c3-7a72-447d-a4bc-f418235b26db",
+    "idx": 1,
+    "run": "8a5a96dc-0bd1-4c8b-a248-8fa83fa71b6f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 1971,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-25",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "b89ded0f-9b7e-40b8-899d-613c22544c7b"
+  },
+  {
+    "cid": "cba210c3-7a72-447d-a4bc-f418235b26db",
+    "idx": 2,
+    "run": "db8188de-0f77-4af5-b845-b6ef7868aed1",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 201,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-25",
+    "days": 9,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "b89ded0f-9b7e-40b8-899d-613c22544c7b"
+  },
+  {
+    "cid": "cc6f4598-be40-4e61-af30-f09fc41968ab",
+    "idx": 1,
+    "run": "2946d261-5c01-4c64-b758-1af1dc25339b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2205,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "1680df6c-c80a-45eb-9354-71487ec7eb92"
+  },
+  {
+    "cid": "cc6f4598-be40-4e61-af30-f09fc41968ab",
+    "idx": 2,
+    "run": "9762525b-d309-4e97-ad7d-230b44858d04",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 273,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 8,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "1680df6c-c80a-45eb-9354-71487ec7eb92"
+  },
+  {
+    "cid": "cd9f241a-090e-48d3-bdee-26879a2aacfc",
+    "idx": 1,
+    "run": "a065ef13-5401-434d-992a-824637ec45e5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2320,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-21",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "33540320-3348-4bfd-8c93-53c3af6d6a29"
+  },
+  {
+    "cid": "cd9f241a-090e-48d3-bdee-26879a2aacfc",
+    "idx": 2,
+    "run": "563165c9-4d53-4d35-80af-0998360517b4",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-21",
+    "days": 6,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "33540320-3348-4bfd-8c93-53c3af6d6a29"
+  },
+  {
+    "cid": "cf2106c5-1f23-4c9c-bfbb-9a0a9b6a586f",
+    "idx": 1,
+    "run": "40e22f40-8022-4808-a4d9-b145af40eb2e",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2743,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "16863b42-569d-4710-a569-90cb4a0ad7a8"
+  },
+  {
+    "cid": "cf2106c5-1f23-4c9c-bfbb-9a0a9b6a586f",
+    "idx": 2,
+    "run": "cb01464c-07f8-46f9-9458-3d96fc99d85b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 18,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-04",
+    "days": 7,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "16863b42-569d-4710-a569-90cb4a0ad7a8"
+  },
+  {
+    "cid": "d07e9090-7640-4b43-83c4-0443248e205a",
+    "idx": 1,
+    "run": "c18ced6c-89bf-4aee-9ae4-478b88ffb008",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2471,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "897c2287-ebe0-481c-96e3-34a0c8787f97"
+  },
+  {
+    "cid": "d07e9090-7640-4b43-83c4-0443248e205a",
+    "idx": 2,
+    "run": "cfb4f7ea-b7bc-488d-be7d-b598441c552f",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 9,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-10",
+    "days": 10,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "897c2287-ebe0-481c-96e3-34a0c8787f97"
+  },
+  {
+    "cid": "d6b719be-ae96-4c5b-a84c-c38d06038338",
+    "idx": 1,
+    "run": "c2e1e2c9-6a56-4229-9ddf-916e9f197279",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2962,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "29076f50-4332-4588-a26a-ebfbe51403f5"
+  },
+  {
+    "cid": "d6b719be-ae96-4c5b-a84c-c38d06038338",
+    "idx": 2,
+    "run": "9020c968-2cf4-4f8d-891b-4a43107d0247",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 4,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "29076f50-4332-4588-a26a-ebfbe51403f5"
+  },
+  {
+    "cid": "d7745df3-4711-4d55-a6cd-c450c89bd586",
+    "idx": 1,
+    "run": "83987204-8e7d-4f78-aa41-64ccbb9c9c93",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2539,
+        "modelCalls": 1,
+        "inputTokens": 691,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "2b81e09c-2b5f-470c-aba6-c5d5eac1ab8b"
+  },
+  {
+    "cid": "d7745df3-4711-4d55-a6cd-c450c89bd586",
+    "idx": 2,
+    "run": "c8456130-6139-4b6a-8409-954248f4ba08",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 174,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 8,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "2b81e09c-2b5f-470c-aba6-c5d5eac1ab8b"
+  },
+  {
+    "cid": "d7a08cb2-3c6f-4c72-86e4-86c02b2fae8e",
+    "idx": 1,
+    "run": "e3c32515-b3d6-4abb-b8a8-46646d779bcb",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2145,
+        "modelCalls": 1,
+        "inputTokens": 703,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "a492835e-d3f9-40c0-8e72-52a9c1059c0b"
+  },
+  {
+    "cid": "d7a08cb2-3c6f-4c72-86e4-86c02b2fae8e",
+    "idx": 2,
+    "run": "1971ace2-b15f-44ff-83a9-1945fd508ea3",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-23",
+    "days": 7,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "a492835e-d3f9-40c0-8e72-52a9c1059c0b"
+  },
+  {
+    "cid": "da51080d-69c3-4170-9af9-580f2c4ffbbb",
+    "idx": 1,
+    "run": "db8277b6-a544-4778-9114-8ed63ef3c9d7",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 1815,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 7,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "19dde59c-d708-45bd-8a9d-665154072d45"
+  },
+  {
+    "cid": "da51080d-69c3-4170-9af9-580f2c4ffbbb",
+    "idx": 2,
+    "run": "d35d6da9-e12b-4a5e-940f-7afeea8725d7",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-18",
+    "days": 7,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "19dde59c-d708-45bd-8a9d-665154072d45"
+  },
+  {
+    "cid": "e23370a1-23d1-4937-865f-4d345d3a1fa6",
+    "idx": 1,
+    "run": "e3ca8474-a3cd-4fb0-970f-62313041f48e",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2526,
+        "modelCalls": 1,
+        "inputTokens": 698,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-06",
+    "days": 10,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "f5d861d9-1047-42d9-86b3-387d416916cd"
+  },
+  {
+    "cid": "e23370a1-23d1-4937-865f-4d345d3a1fa6",
+    "idx": 2,
+    "run": "e637e665-fc06-419e-8acb-5b58d55a50f4",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-06",
+    "days": 10,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "f5d861d9-1047-42d9-86b3-387d416916cd"
+  },
+  {
+    "cid": "e5a22cf7-8e4c-485a-afde-3c902c58b13d",
+    "idx": 1,
+    "run": "8c5e63fb-b507-4c95-95aa-8c4c0751e7ab",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 3250,
+        "modelCalls": 1,
+        "inputTokens": 702,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "fab993c8-1a6d-4d6c-934a-08ab3542de01"
+  },
+  {
+    "cid": "e5a22cf7-8e4c-485a-afde-3c902c58b13d",
+    "idx": 2,
+    "run": "bb4cdde1-7df6-413f-b098-9eed9d8d35b5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-17",
+    "days": 9,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "fab993c8-1a6d-4d6c-934a-08ab3542de01"
+  },
+  {
+    "cid": "e9baef22-802d-4e9e-8cfa-5596634ef070",
+    "idx": 1,
+    "run": "b9f1b643-4ea0-4599-924e-93ff365ef892",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2083,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-19",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "5f1546b2-9492-4ed2-8b3b-9112be66c0c9"
+  },
+  {
+    "cid": "e9baef22-802d-4e9e-8cfa-5596634ef070",
+    "idx": 2,
+    "run": "e9a4f425-b4dd-4ff3-a81b-c651782f58ad",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-19",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "5f1546b2-9492-4ed2-8b3b-9112be66c0c9"
+  },
+  {
+    "cid": "ee74b14c-7736-43c2-8ca9-c03925fd6f35",
+    "idx": 1,
+    "run": "f90951ee-9f68-4012-9553-e722e9886c63",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2515,
+        "modelCalls": 1,
+        "inputTokens": 685,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 8,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "c7a81ee7-bf9e-4e26-9f04-0d4dd63523d9"
+  },
+  {
+    "cid": "ee74b14c-7736-43c2-8ca9-c03925fd6f35",
+    "idx": 2,
+    "run": "dff16f36-67c4-40d4-98a2-85ef7c1663d8",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-16",
+    "days": 8,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "c7a81ee7-bf9e-4e26-9f04-0d4dd63523d9"
+  },
+  {
+    "cid": "f27c0362-58d1-442c-bf15-d6f920e3cee6",
+    "idx": 1,
+    "run": "4384865e-f4e7-4bdb-9371-cbf97d2cfda9",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2318,
+        "modelCalls": 1,
+        "inputTokens": 697,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 9,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "2bd11f5e-fc3a-42a6-a3d6-9029969ebbb0"
+  },
+  {
+    "cid": "f27c0362-58d1-442c-bf15-d6f920e3cee6",
+    "idx": 2,
+    "run": "73bcf434-fa7f-4821-9512-d9fc8c0b8929",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 8,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 9,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "2bd11f5e-fc3a-42a6-a3d6-9029969ebbb0"
+  },
+  {
+    "cid": "f344db0b-fa75-40f9-9047-8db1d0872077",
+    "idx": 1,
+    "run": "9735c22a-c2bf-46f9-b662-a3256ff4a25d",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2579,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 6,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "094da42f-4b00-4706-a651-c252338da52d"
+  },
+  {
+    "cid": "f344db0b-fa75-40f9-9047-8db1d0872077",
+    "idx": 2,
+    "run": "68f217f7-7864-46af-948e-8bdfd1aafdb8",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 12,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-03",
+    "days": 6,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "094da42f-4b00-4706-a651-c252338da52d"
+  },
+  {
+    "cid": "f411820f-e164-4a26-8115-37e3cd59e625",
+    "idx": 1,
+    "run": "750a3871-5267-40f4-96a4-5f0d554ba5be",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2067,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 4,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "3fd9b65f-9955-4d6a-8666-4ed5fa3f5807"
+  },
+  {
+    "cid": "f411820f-e164-4a26-8115-37e3cd59e625",
+    "idx": 2,
+    "run": "f7062d14-6b6b-46d1-919c-a29d377a82b5",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 7,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-15",
+    "days": 4,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "3fd9b65f-9955-4d6a-8666-4ed5fa3f5807"
+  },
+  {
+    "cid": "f78bec4b-feca-4ee5-948a-a3d34592867b",
+    "idx": 1,
+    "run": "ccba073d-b43c-4374-b818-f5198291c28b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "SERIAL",
+        "version": 14,
+        "planMode": "SERIAL",
+        "latencyMs": 2309,
+        "modelCalls": 1,
+        "inputTokens": 686,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "67fc2262-395a-482a-9a3c-229c71991b70"
+  },
+  {
+    "cid": "f78bec4b-feca-4ee5-948a-a3d34592867b",
+    "idx": 2,
+    "run": "8b9df9ec-7d00-456f-8d9d-b2e15620e89c",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 16,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-09",
+    "days": 5,
+    "combined": true,
+    "goal": "MUSCLE_GAIN",
+    "preferences": [
+      "Tăng cơ"
+    ],
+    "rev": 2,
+    "draft": "67fc2262-395a-482a-9a3c-229c71991b70"
+  },
+  {
+    "cid": "f7d5eb6c-b182-448f-a022-b282166603ab",
+    "idx": 1,
+    "run": "c66c97c7-5500-45a4-8095-54da6b995e6b",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "gpt-4o-mini-2024-07-18",
+        "action": "PLANNER",
+        "status": "INDEPENDENT",
+        "version": 14,
+        "planMode": "INDEPENDENT",
+        "latencyMs": 2639,
+        "modelCalls": 1,
+        "inputTokens": 687,
+        "outputTokens": 49,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "PASS",
+        "version": 14,
+        "stopReason": "CREATE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 5,
+    "combined": true,
+    "goal": null,
+    "preferences": null,
+    "rev": 1,
+    "draft": "51aa9efb-80fd-44b1-9f08-f9a0ef506b28"
+  },
+  {
+    "cid": "f7d5eb6c-b182-448f-a022-b282166603ab",
+    "idx": 2,
+    "run": "01c0411c-cb6f-4db8-bf8b-30fd2d7b2dc1",
+    "day": "2026-12-23",
+    "steps": [
+      {
+        "step": 1,
+        "model": "NONE",
+        "action": "PLANNER",
+        "status": "LOCAL",
+        "version": 14,
+        "planMode": "LOCAL",
+        "latencyMs": 10,
+        "modelCalls": 0,
+        "promptVersion": "v14"
+      },
+      {
+        "step": 2,
+        "action": "PLAN_CHECK",
+        "status": "SKIP",
+        "version": 14,
+        "stopReason": "CONTINUE"
+      }
+    ],
+    "period": "2027-02-02",
+    "days": 5,
+    "combined": true,
+    "goal": "WEIGHT_LOSS",
+    "preferences": [
+      "Giảm cân"
+    ],
+    "rev": 2,
+    "draft": "51aa9efb-80fd-44b1-9f08-f9a0ef506b28"
+  }
+]

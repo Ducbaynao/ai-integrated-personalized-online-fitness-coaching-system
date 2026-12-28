@@ -1,9 +1,11 @@
+import { Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { visibleExerciseFilters, uniqueOptions } from '../filterLabels';
 import { useExerciseCatalog } from '../exerciseQueries';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { StyleSheet } from 'react-native';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
@@ -21,6 +23,7 @@ type FilterArrayKey = 'muscleGroupCodes' | 'equipmentCodes';
 
 interface ExerciseFilterModalProps {
   visible: boolean;
+  section?: FilterArrayKey;
   search?: string;
   filters: ExerciseCatalogFilters;
   metadata?: ExerciseFilterMetadata;
@@ -42,7 +45,7 @@ function PreviewCount({draft, search}:{draft: ExerciseCatalogFilters; search:str
 
 export function ExerciseFilterModal({
   visible,
-  filters, search,
+  filters, search, section,
   metadata,
   isLoading,
   isError,
@@ -178,8 +181,8 @@ export function ExerciseFilterModal({
 
           {metadata && (
             <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={styles.scrollContent}>
-              {renderSection('Nhóm cơ', 'muscleGroupCodes', metadata.muscleGroups)}
-              {renderSection('Thiết bị', 'equipmentCodes', metadata.equipment)}
+              {section!=='equipmentCodes' && renderSection('Nhóm cơ', 'muscleGroupCodes', metadata.muscleGroups)}
+              {section!=='muscleGroupCodes' && renderSection('Dụng cụ', 'equipmentCodes', metadata.equipment)}
             </ScrollView>
           )}
 

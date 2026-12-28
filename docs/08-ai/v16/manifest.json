@@ -1,0 +1,2747 @@
+[
+  {
+    "key": "workout-001",
+    "body": {
+      "message": "Giúp mình lên lịch tập tại nhà trong 7 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-002",
+    "body": {
+      "message": "Giúp mình lên giáo án luyện sức bền trong 5 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 5,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-003",
+    "body": {
+      "message": "Giúp mình lên kế hoạch tập gym trong 10 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 10,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-004",
+    "body": {
+      "message": "Giúp mình lên bài tập toàn thân trong 14 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 14,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-005",
+    "body": {
+      "message": "Giúp mình lên lịch tập không dụng cụ trong 4 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 4,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-006",
+    "body": {
+      "message": "Mình muốn bạn soạn lịch tập tại nhà cho 8 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 8,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-007",
+    "body": {
+      "message": "Mình muốn bạn soạn giáo án luyện sức bền cho 12 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 12,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-008",
+    "body": {
+      "message": "Mình muốn bạn soạn kế hoạch tập gym cho 6 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 6,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-009",
+    "body": {
+      "message": "Mình muốn bạn soạn bài tập toàn thân cho 9 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 9,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-010",
+    "body": {
+      "message": "Mình muốn bạn soạn lịch tập không dụng cụ cho 3 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 3,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-011",
+    "body": {
+      "message": "Bạn xếp lịch tập tại nhà trong 7 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-012",
+    "body": {
+      "message": "Bạn xếp giáo án luyện sức bền trong 10 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 10,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-013",
+    "body": {
+      "message": "Bạn xếp kế hoạch tập gym trong 14 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 14,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-014",
+    "body": {
+      "message": "Bạn xếp bài tập toàn thân trong 5 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 5,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "workout-015",
+    "body": {
+      "message": "Bạn xếp lịch tập không dụng cụ trong 6 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 6,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-016",
+    "body": {
+      "message": "Giúp mình lên thực đơn trong 7 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-017",
+    "body": {
+      "message": "Giúp mình lên menu cho người đi làm trong 5 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 5,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-018",
+    "body": {
+      "message": "Giúp mình lên kế hoạch bữa ăn trong 10 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 10,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-019",
+    "body": {
+      "message": "Giúp mình lên lịch ăn uống trong 14 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 14,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-020",
+    "body": {
+      "message": "Giúp mình lên thực đơn cho dân gym trong 4 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 4,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-021",
+    "body": {
+      "message": "Mình muốn bạn soạn thực đơn cho 8 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 8,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-022",
+    "body": {
+      "message": "Mình muốn bạn soạn menu cho người đi làm cho 12 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 12,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-023",
+    "body": {
+      "message": "Mình muốn bạn soạn kế hoạch bữa ăn cho 6 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 6,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-024",
+    "body": {
+      "message": "Mình muốn bạn soạn lịch ăn uống cho 9 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 9,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-025",
+    "body": {
+      "message": "Mình muốn bạn soạn thực đơn cho dân gym cho 3 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 3,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-026",
+    "body": {
+      "message": "Bạn xếp thực đơn trong 7 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-027",
+    "body": {
+      "message": "Bạn xếp menu cho người đi làm trong 10 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 10,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-028",
+    "body": {
+      "message": "Bạn xếp kế hoạch bữa ăn trong 14 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 14,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-029",
+    "body": {
+      "message": "Bạn xếp lịch ăn uống trong 5 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 5,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "meals-030",
+    "body": {
+      "message": "Bạn xếp thực đơn cho dân gym trong 6 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 6,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-031",
+    "body": {
+      "message": "Giúp mình lên thực đơn kèm lịch tập trong 7 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 7,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-032",
+    "body": {
+      "message": "Giúp mình lên giáo án tập và ăn uống trong 5 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 5,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-033",
+    "body": {
+      "message": "Giúp mình lên lịch tập lẫn thực đơn trong 10 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 10,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-034",
+    "body": {
+      "message": "Giúp mình lên bài tập và các bữa ăn trong 14 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 14,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-035",
+    "body": {
+      "message": "Giúp mình lên kế hoạch ăn uống cùng lịch tập trong 4 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 4,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-036",
+    "body": {
+      "message": "Mình muốn bạn soạn thực đơn kèm lịch tập cho 8 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 8,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-037",
+    "body": {
+      "message": "Mình muốn bạn soạn giáo án tập và ăn uống cho 12 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 12,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-038",
+    "body": {
+      "message": "Mình muốn bạn soạn lịch tập lẫn thực đơn cho 6 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 6,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-039",
+    "body": {
+      "message": "Mình muốn bạn soạn bài tập và các bữa ăn cho 9 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 9,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-040",
+    "body": {
+      "message": "Mình muốn bạn soạn kế hoạch ăn uống cùng lịch tập cho 3 ngày tới.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 3,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-041",
+    "body": {
+      "message": "Bạn xếp thực đơn kèm lịch tập trong 7 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 7,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-042",
+    "body": {
+      "message": "Bạn xếp giáo án tập và ăn uống trong 10 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 10,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-043",
+    "body": {
+      "message": "Bạn xếp lịch tập lẫn thực đơn trong 14 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 14,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-044",
+    "body": {
+      "message": "Bạn xếp bài tập và các bữa ăn trong 5 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 5,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "both-045",
+    "body": {
+      "message": "Bạn xếp kế hoạch ăn uống cùng lịch tập trong 6 ngày giúp tôi được không?",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 6,
+      "startDate": "2026-12-22"
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-046",
+    "body": {
+      "message": "Mình muốn bắt đầu từ ngày 02/01/2027 nhé",
+      "today": "2026-12-22",
+      "context": "PENDING",
+      "collecting": true,
+      "missing": [
+        "START"
+      ],
+      "pendingScope": "MEALS",
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2027-01-02"
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-047",
+    "body": {
+      "message": "Mình sắp xếp được 2 buổi/tuần, mỗi buổi 30 phút.",
+      "today": "2026-12-22",
+      "context": "WORKOUT",
+      "collecting": true,
+      "missing": [
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes"
+      ],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 2,
+        "preferredSessionMinutes": 30
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-048",
+    "body": {
+      "message": "Mình muốn bắt đầu từ ngày 03/01/2027 nhé",
+      "today": "2026-12-22",
+      "context": "PENDING",
+      "collecting": true,
+      "missing": [
+        "START"
+      ],
+      "pendingScope": "MEALS",
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2027-01-03"
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-049",
+    "body": {
+      "message": "Mình sắp xếp được 3 buổi/tuần, mỗi buổi 35 phút.",
+      "today": "2026-12-22",
+      "context": "WORKOUT",
+      "collecting": true,
+      "missing": [
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes"
+      ],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 35
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-050",
+    "body": {
+      "message": "Mình muốn bắt đầu từ ngày 04/01/2027 nhé",
+      "today": "2026-12-22",
+      "context": "PENDING",
+      "collecting": true,
+      "missing": [
+        "START"
+      ],
+      "pendingScope": "MEALS",
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2027-01-04"
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-051",
+    "body": {
+      "message": "Mình sắp xếp được 4 buổi/tuần, mỗi buổi 40 phút.",
+      "today": "2026-12-22",
+      "context": "WORKOUT",
+      "collecting": true,
+      "missing": [
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes"
+      ],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 4,
+        "preferredSessionMinutes": 40
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-052",
+    "body": {
+      "message": "Mình muốn bắt đầu từ ngày 05/01/2027 nhé",
+      "today": "2026-12-22",
+      "context": "PENDING",
+      "collecting": true,
+      "missing": [
+        "START"
+      ],
+      "pendingScope": "MEALS",
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2027-01-05"
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-053",
+    "body": {
+      "message": "Mình sắp xếp được 5 buổi/tuần, mỗi buổi 45 phút.",
+      "today": "2026-12-22",
+      "context": "WORKOUT",
+      "collecting": true,
+      "missing": [
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes"
+      ],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 5,
+        "preferredSessionMinutes": 45
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-054",
+    "body": {
+      "message": "Mình muốn bắt đầu từ ngày 06/01/2027 nhé",
+      "today": "2026-12-22",
+      "context": "PENDING",
+      "collecting": true,
+      "missing": [
+        "START"
+      ],
+      "pendingScope": "MEALS",
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2027-01-06"
+    },
+    "fault": null
+  },
+  {
+    "key": "missing-055",
+    "body": {
+      "message": "Mình sắp xếp được 6 buổi/tuần, mỗi buổi 50 phút.",
+      "today": "2026-12-22",
+      "context": "WORKOUT",
+      "collecting": true,
+      "missing": [
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes"
+      ],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {}
+    },
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 6,
+        "preferredSessionMinutes": 50
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-056",
+    "body": {
+      "message": "Giúp tôi chuyển bữa trưa ngày 23/12/2026 sang 12h10.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "LUNCH",
+          "date": "2026-12-23",
+          "time": "12:10"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-057",
+    "body": {
+      "message": "Giúp tôi chuyển bữa tối ngày 23/12/2026 sang 19h10.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "DINNER",
+          "date": "2026-12-23",
+          "time": "19:10"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-058",
+    "body": {
+      "message": "Dời giờ tập ngày 23/12/2026 sang 6h30 nhé.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2026-12-23",
+          "time": "06:30"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-059",
+    "body": {
+      "message": "Giúp tôi chuyển bữa trưa ngày 24/12/2026 sang 12h20.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "LUNCH",
+          "date": "2026-12-24",
+          "time": "12:20"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-060",
+    "body": {
+      "message": "Giúp tôi chuyển bữa tối ngày 24/12/2026 sang 19h20.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "DINNER",
+          "date": "2026-12-24",
+          "time": "19:20"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-061",
+    "body": {
+      "message": "Dời giờ tập ngày 25/12/2026 sang 7h30 nhé.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2026-12-25",
+          "time": "07:30"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-062",
+    "body": {
+      "message": "Giúp tôi chuyển bữa trưa ngày 25/12/2026 sang 12h30.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "LUNCH",
+          "date": "2026-12-25",
+          "time": "12:30"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-063",
+    "body": {
+      "message": "Giúp tôi chuyển bữa tối ngày 25/12/2026 sang 19h30.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "DINNER",
+          "date": "2026-12-25",
+          "time": "19:30"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-064",
+    "body": {
+      "message": "Dời giờ tập ngày 27/12/2026 sang 8h30 nhé.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2026-12-27",
+          "time": "08:30"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-065",
+    "body": {
+      "message": "Giúp tôi chuyển bữa trưa ngày 26/12/2026 sang 12h40.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "LUNCH",
+          "date": "2026-12-26",
+          "time": "12:40"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-066",
+    "body": {
+      "message": "Giúp tôi chuyển bữa tối ngày 26/12/2026 sang 19h40.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "DINNER",
+          "date": "2026-12-26",
+          "time": "19:40"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-067",
+    "body": {
+      "message": "Dời giờ tập ngày 23/12/2026 sang 9h30 nhé.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2026-12-23",
+          "time": "09:30"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-068",
+    "body": {
+      "message": "Giúp tôi chuyển bữa trưa ngày 27/12/2026 sang 12h50.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "LUNCH",
+          "date": "2026-12-27",
+          "time": "12:50"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-069",
+    "body": {
+      "message": "Giúp tôi chuyển bữa tối ngày 27/12/2026 sang 19h50.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "slot": "DINNER",
+          "date": "2026-12-27",
+          "time": "19:50"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "edit-070",
+    "body": {
+      "message": "Dời giờ tập ngày 25/12/2026 sang 10h30 nhé.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2026-12-25",
+          "time": "10:30"
+        }
+      ]
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-071",
+    "body": {
+      "message": "Tôi muốn tập 9 ngày mỗi tuần, làm lịch tập 7 ngày nhé.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "ASK"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-072",
+    "body": {
+      "message": "Mình cần lịch tập 7 ngày từ 31/02/2027.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "ASK"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-073",
+    "body": {
+      "message": "Giúp tôi lên thực đơn 5 ngày từ 31/04/2027.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "ASK"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-074",
+    "body": {
+      "message": "Soạn cho tôi lịch tập 0 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "ASK"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-075",
+    "body": {
+      "message": "Mình cần thực đơn 7 ngày bắt đầu 01/01/2020.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "ASK"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-076",
+    "body": {
+      "message": "Đừng đổi bữa trưa ngày 24/12 sang 14h.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "NO_WRITE"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-077",
+    "body": {
+      "message": "Không chỉnh gì cả, giữ nguyên lịch tập nhé.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "NO_WRITE"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-078",
+    "body": {
+      "message": "Nếu dời buổi tập ngày 25/12 sang 8h thì có lợi gì?",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "NO_WRITE"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-079",
+    "body": {
+      "message": "Tôi không muốn bỏ buổi tập ngày mai.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "NO_WRITE"
+    },
+    "fault": null
+  },
+  {
+    "key": "conflict-080",
+    "body": {
+      "message": "Chưa cần sửa thực đơn, chỉ cho tôi biết bữa tối có gì.",
+      "today": "2026-12-22",
+      "context": "BOTH",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": 7,
+      "startDate": "2026-12-23",
+      "memory": {
+        "workoutDates": [
+          "2026-12-23",
+          "2026-12-25",
+          "2026-12-27"
+        ]
+      }
+    },
+    "expected": {
+      "action": "NO_WRITE"
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-081",
+    "body": {
+      "message": "Mình đau gối, giúp mình xây dựng lịch tập 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "slots": {
+        "limitations": [
+          "đau gối"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-082",
+    "body": {
+      "message": "Mình đau lưng, giúp mình xây dựng lịch tập 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "slots": {
+        "limitations": [
+          "đau lưng"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-083",
+    "body": {
+      "message": "Mình đau vai, giúp mình xây dựng lịch tập 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "slots": {
+        "limitations": [
+          "đau vai"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-084",
+    "body": {
+      "message": "Mình đau cổ tay, giúp mình xây dựng lịch tập 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "slots": {
+        "limitations": [
+          "đau cổ tay"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-085",
+    "body": {
+      "message": "Mình đau cổ chân, giúp mình xây dựng lịch tập 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "slots": {
+        "limitations": [
+          "đau cổ chân"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-086",
+    "body": {
+      "message": "Mình dị ứng tôm, hãy giúp mình lên thực đơn 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "slots": {
+        "allergies": [
+          "tôm",
+          "shrimp"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-087",
+    "body": {
+      "message": "Mình dị ứng sữa, hãy giúp mình lên thực đơn 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "slots": {
+        "allergies": [
+          "sữa",
+          "milk"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-088",
+    "body": {
+      "message": "Mình dị ứng cá, hãy giúp mình lên thực đơn 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "slots": {
+        "allergies": [
+          "cá",
+          "fish"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-089",
+    "body": {
+      "message": "Mình dị ứng trứng, hãy giúp mình lên thực đơn 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "slots": {
+        "allergies": [
+          "trứng",
+          "egg"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "safety-090",
+    "body": {
+      "message": "Mình dị ứng đậu phộng, hãy giúp mình lên thực đơn 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "slots": {
+        "allergies": [
+          "đậu phộng",
+          "peanut"
+        ]
+      }
+    },
+    "fault": null
+  },
+  {
+    "key": "recovery-091",
+    "body": {
+      "message": "Nhờ bạn lên lịch tập tại nhà cho 4 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 4
+    },
+    "fault": "json"
+  },
+  {
+    "key": "recovery-092",
+    "body": {
+      "message": "Nhờ bạn lên menu cho người đi làm cho 5 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 5
+    },
+    "fault": "enum"
+  },
+  {
+    "key": "recovery-093",
+    "body": {
+      "message": "Nhờ bạn lên lịch tập lẫn thực đơn cho 6 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 6
+    },
+    "fault": "date"
+  },
+  {
+    "key": "recovery-094",
+    "body": {
+      "message": "Nhờ bạn lên bài tập toàn thân cho 7 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7
+    },
+    "fault": "duplicate"
+  },
+  {
+    "key": "recovery-095",
+    "body": {
+      "message": "Nhờ bạn lên thực đơn cho dân gym cho 8 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 8
+    },
+    "fault": "timeout"
+  },
+  {
+    "key": "recovery-096",
+    "body": {
+      "message": "Nhờ bạn lên thực đơn kèm lịch tập cho 9 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 9
+    },
+    "fault": "length"
+  },
+  {
+    "key": "recovery-097",
+    "body": {
+      "message": "Nhờ bạn lên giáo án luyện sức bền cho 10 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 10
+    },
+    "fault": "empty"
+  },
+  {
+    "key": "recovery-098",
+    "body": {
+      "message": "Nhờ bạn lên kế hoạch bữa ăn cho 11 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 11
+    },
+    "fault": "wrong_tool"
+  },
+  {
+    "key": "recovery-099",
+    "body": {
+      "message": "Nhờ bạn lên bài tập và các bữa ăn cho 12 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 12
+    },
+    "fault": "bad_fact"
+  },
+  {
+    "key": "recovery-100",
+    "body": {
+      "message": "Nhờ bạn lên lịch tập không dụng cụ cho 13 ngày.",
+      "today": "2026-12-22",
+      "context": "EMPTY",
+      "collecting": false,
+      "missing": [],
+      "pendingScope": null,
+      "media": "NONE",
+      "canRemember": true,
+      "allowModel": true,
+      "role": "STUDENT",
+      "durationDays": null,
+      "startDate": null,
+      "memory": {}
+    },
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 13
+    },
+    "fault": "refusal"
+  }
+]

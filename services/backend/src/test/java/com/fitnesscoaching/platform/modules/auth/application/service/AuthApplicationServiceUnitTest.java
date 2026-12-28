@@ -14,7 +14,6 @@ import com.fitnesscoaching.platform.modules.auth.application.port.out.UserAccoun
 import com.fitnesscoaching.platform.modules.auth.application.port.out.VerificationEmailPort;
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.auth.domain.OneTimeTokenRecord;
-import com.fitnesscoaching.platform.modules.auth.domain.TokenHasher;
 import com.fitnesscoaching.platform.modules.auth.domain.UserAccountRecord;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -88,6 +87,7 @@ class AuthApplicationServiceUnitTest {
                 auditService,
                 objectMapper,
                 fixedClock,
+                org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.auth.application.port.out.RefreshTokenPort.class),
                 meterRegistry
         );
     }
@@ -104,7 +104,7 @@ class AuthApplicationServiceUnitTest {
         );
 
         when(userAccountPort.existsByEmailIgnoreCase("user.test@example.com")).thenReturn(false);
-        when(passwordEncoder.encode("SecureP@ss123")).thenReturn("$2a$12$hashedPasswordValue");
+        when(passwordEncoder.encode(any())).thenReturn("$2a$12$hashedPasswordValue");
 
         UUID generatedUserId = UUID.randomUUID();
         when(userAccountPort.saveAndFlush(any(UserAccountRecord.class))).thenAnswer(invocation -> {
@@ -138,8 +138,8 @@ class AuthApplicationServiceUnitTest {
         OneTimeTokenRecord persistedToken = tokenCaptor.getValue();
         assertThat(persistedToken.userId()).isEqualTo(generatedUserId);
         assertThat(persistedToken.tokenType()).isEqualTo(OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION);
-        assertThat(persistedToken.tokenHash()).matches("^[a-f0-9]{64}$");
-        assertThat(persistedToken.expiresAt()).isEqualTo(now.plus(Duration.ofHours(24)));
+        assertThat(persistedToken.tokenHash()).isEqualTo("$2a$12$hashedPasswordValue");
+        assertThat(persistedToken.expiresAt()).isEqualTo(now.plus(Duration.ofMinutes(5)));
 
         // Verify audit and security logging were called with structured JSON
         verify(auditService).recordSecurityEvent(any(SecurityEventRecord.class));
@@ -284,8 +284,8 @@ class AuthApplicationServiceUnitTest {
     @Test
     @DisplayName("Confirm email succeeds for pending verification user")
     void confirmEmailSuccess() {
-        String rawToken = "valid-secret-token-12345678901234567890";
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
+        String rawToken = "012345";
+        String tokenHash = "stored-code-hash";
         UUID userId = UUID.randomUUID();
         UUID tokenId = UUID.randomUUID();
 
@@ -299,12 +299,12 @@ class AuthApplicationServiceUnitTest {
                 now.minus(Duration.ofHours(1))
         );
 
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
-                .thenReturn(Optional.of(token));
+        givenPendingCode(token);
+        when(passwordEncoder.matches(rawToken, tokenHash)).thenReturn(true);
         when(oneTimeTokenPort.consumeToken(tokenId, now)).thenReturn(1);
         when(userAccountPort.activatePendingUser(userId, now)).thenReturn(1);
 
-        authService.confirmEmail(new ConfirmEmailCommand(rawToken));
+        authService.confirmEmail(new ConfirmEmailCommand("a@example.com", rawToken));
 
         verify(oneTimeTokenPort).consumeToken(tokenId, now);
         verify(userAccountPort).activatePendingUser(userId, now);
@@ -315,9 +315,9 @@ class AuthApplicationServiceUnitTest {
     @Test
     @DisplayName("Confirm email rejects non-existent token with indistinguishable error")
     void confirmEmailNonExistentTokenThrows() {
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(anyString(), anyString())).thenReturn(Optional.empty());
+        when(userAccountPort.lockPendingByEmail(anyString())).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("non-existent-token-12345678901234567890")))
+        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("a@example.com", "012345")))
                 .isInstanceOf(InvalidOrExpiredTokenException.class)
                 .hasMessage("The verification token is invalid, expired, or has already been used.");
     }
@@ -325,8 +325,8 @@ class AuthApplicationServiceUnitTest {
     @Test
     @DisplayName("Confirm email rejects already consumed token")
     void confirmEmailAlreadyConsumedTokenThrows() {
-        String rawToken = "already-consumed-token-12345678901234567890";
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
+        String rawToken = "012345";
+        String tokenHash = "stored-code-hash";
 
         OneTimeTokenRecord token = new OneTimeTokenRecord(
                 UUID.randomUUID(),
@@ -338,10 +338,9 @@ class AuthApplicationServiceUnitTest {
                 now.minus(Duration.ofHours(1))
         );
 
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
-                .thenReturn(Optional.of(token));
+        givenPendingCode(token);
 
-        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand(rawToken)))
+        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("a@example.com", rawToken)))
                 .isInstanceOf(InvalidOrExpiredTokenException.class)
                 .hasMessage("The verification token is invalid, expired, or has already been used.");
 
@@ -351,8 +350,8 @@ class AuthApplicationServiceUnitTest {
     @Test
     @DisplayName("Confirm email boundary: token expiring exactly at current time is treated as expired")
     void confirmEmailTokenExpiringExactlyAtNowThrows() {
-        String rawToken = "exact-expiry-token-12345678901234567890";
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
+        String rawToken = "012345";
+        String tokenHash = "stored-code-hash";
 
         // expiresAt equals exactly 'now'
         OneTimeTokenRecord token = new OneTimeTokenRecord(
@@ -365,10 +364,9 @@ class AuthApplicationServiceUnitTest {
                 now.minus(Duration.ofHours(24))
         );
 
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
-                .thenReturn(Optional.of(token));
+        givenPendingCode(token);
 
-        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand(rawToken)))
+        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("a@example.com", rawToken)))
                 .isInstanceOf(InvalidOrExpiredTokenException.class)
                 .hasMessage("The verification token is invalid, expired, or has already been used.");
 
@@ -378,8 +376,8 @@ class AuthApplicationServiceUnitTest {
     @Test
     @DisplayName("Confirm email rejects expired token")
     void confirmEmailExpiredTokenThrows() {
-        String rawToken = "expired-token-12345678901234567890";
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
+        String rawToken = "012345";
+        String tokenHash = "stored-code-hash";
 
         OneTimeTokenRecord token = new OneTimeTokenRecord(
                 UUID.randomUUID(),
@@ -391,10 +389,9 @@ class AuthApplicationServiceUnitTest {
                 now.minus(Duration.ofHours(24))
         );
 
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
-                .thenReturn(Optional.of(token));
+        givenPendingCode(token);
 
-        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand(rawToken)))
+        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("a@example.com", rawToken)))
                 .isInstanceOf(InvalidOrExpiredTokenException.class)
                 .hasMessage("The verification token is invalid, expired, or has already been used.");
 
@@ -404,8 +401,8 @@ class AuthApplicationServiceUnitTest {
     @Test
     @DisplayName("Confirm email rejects when atomic consume updates 0 rows (concurrency race lost)")
     void confirmEmailAtomicConsumeLostThrows() {
-        String rawToken = "race-token-12345678901234567890";
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
+        String rawToken = "012345";
+        String tokenHash = "stored-code-hash";
         UUID tokenId = UUID.randomUUID();
 
         OneTimeTokenRecord token = new OneTimeTokenRecord(
@@ -418,11 +415,11 @@ class AuthApplicationServiceUnitTest {
                 now.minus(Duration.ofHours(1))
         );
 
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
-                .thenReturn(Optional.of(token));
+        givenPendingCode(token);
+        when(passwordEncoder.matches(rawToken, tokenHash)).thenReturn(true);
         when(oneTimeTokenPort.consumeToken(tokenId, now)).thenReturn(0);
 
-        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand(rawToken)))
+        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("a@example.com", rawToken)))
                 .isInstanceOf(InvalidOrExpiredTokenException.class)
                 .hasMessage("The verification token is invalid, expired, or has already been used.");
 
@@ -433,8 +430,8 @@ class AuthApplicationServiceUnitTest {
     @EnumSource(value = AccountStatus.class, names = {"SUSPENDED", "DISABLED", "DELETION_PENDING", "DELETED"})
     @DisplayName("Confirm email refuses to reactivate unavailable account states")
     void confirmEmailRefusesToReactivateUnavailableAccounts(AccountStatus unavailableStatus) {
-        String rawToken = "token-for-unavailable-12345678901234567890";
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
+        String rawToken = "012345";
+        String tokenHash = "stored-code-hash";
         UUID userId = UUID.randomUUID();
         UUID tokenId = UUID.randomUUID();
 
@@ -448,12 +445,12 @@ class AuthApplicationServiceUnitTest {
                 now.minus(Duration.ofHours(1))
         );
 
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
-                .thenReturn(Optional.of(token));
+        givenPendingCode(token);
+        when(passwordEncoder.matches(rawToken, tokenHash)).thenReturn(true);
         when(oneTimeTokenPort.consumeToken(tokenId, now)).thenReturn(1);
         when(userAccountPort.activatePendingUser(userId, now)).thenReturn(0);
 
-        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand(rawToken)))
+        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("a@example.com", rawToken)))
                 .isInstanceOf(InvalidOrExpiredTokenException.class)
                 .hasMessage("The verification token is invalid, expired, or has already been used.");
 
@@ -463,8 +460,8 @@ class AuthApplicationServiceUnitTest {
     @Test
     @DisplayName("Audit failure during confirmation propagates exception to trigger rollback")
     void auditFailureDuringConfirmationThrows() {
-        String rawToken = "audit-fail-token-12345678901234567890";
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
+        String rawToken = "012345";
+        String tokenHash = "stored-code-hash";
         UUID userId = UUID.randomUUID();
         UUID tokenId = UUID.randomUUID();
 
@@ -478,15 +475,23 @@ class AuthApplicationServiceUnitTest {
                 now.minus(Duration.ofHours(1))
         );
 
-        when(oneTimeTokenPort.findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
-                .thenReturn(Optional.of(token));
+        givenPendingCode(token);
+        when(passwordEncoder.matches(rawToken, tokenHash)).thenReturn(true);
         when(oneTimeTokenPort.consumeToken(tokenId, now)).thenReturn(1);
         when(userAccountPort.activatePendingUser(userId, now)).thenReturn(1);
 
         doThrow(new DataAccessException("Security events DB connection failed") {})
                 .when(auditService).recordSecurityEvent(any(SecurityEventRecord.class));
 
-        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand(rawToken)))
+        assertThatThrownBy(() -> authService.confirmEmail(new ConfirmEmailCommand("a@example.com", rawToken)))
                 .isInstanceOf(DataAccessException.class);
+    }
+
+    private void givenPendingCode(OneTimeTokenRecord token) {
+        var pending = org.mockito.Mockito.mock(UserAccountRecord.class);
+        when(pending.id()).thenReturn(token.userId());
+        when(userAccountPort.lockPendingByEmail("a@example.com")).thenReturn(Optional.of(pending));
+        when(oneTimeTokenPort.findLatestUnused(token.userId(), OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION))
+                .thenReturn(Optional.of(token));
     }
 }

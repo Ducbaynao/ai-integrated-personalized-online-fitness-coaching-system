@@ -1,16 +1,23 @@
+import { useAppearance } from '@/design-system/appearance';
+import { Pressable, Text, View } from '@/design-system/surfaces';
 import React, { useEffect, useMemo, useState } from 'react';
-import { type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
+import { type LayoutChangeEvent } from 'react-native';
 import { type Gesture } from 'react-native-gesture-handler';
 import { ScheduleDayCell, type ScheduleDayDragAppearance, scheduleCalendarStyles } from './ReadOnlyScheduleCalendar';
 import { type TemplateDropStatus } from './templateCalendarDrag';
 import {
-  daysInMonth,
+  addDaysIso,formatDisplayDateVi,daysInMonth,
   enumerateIsoRange,
   formatIsoDateParts,
   groupIsoDatesByMonth,
   isoWeekdayMonZero,
   parseIsoDateParts,
 } from '@/features/chatbot/planRangeDateUtils';
+
+import {GymStarSheet} from './GymStarSheet';
+import {Choice} from './PlannerMealForm';
+import {AppButton} from '@/design-system/components/AppButton';
+import {plannerColors as c} from './plannerColors';
 
 type ViewRef = React.ComponentRef<typeof View>;
 
@@ -37,7 +44,7 @@ export interface DatedRangeDragBindings {
 export function DatedRangeCalendar({
   startDate,
   endExclusive,
-  plannedByDate,
+  plannedByDate, draftDays,
   selectedDate,
   onSelectDate,
   onBeforeSelectDate,
@@ -50,6 +57,7 @@ export function DatedRangeCalendar({
 }: {
   startDate: string;
   endExclusive: string;
+  draftDays?: Record<string, unknown>;
   plannedByDate: Record<string, boolean>;
   selectedDate: string | null;
   onSelectDate: (isoDate: string) => void;
@@ -187,7 +195,7 @@ export function DatedRangeCalendar({
             return (
               <ScheduleDayCell
                 key={iso}
-                dayNumber={dayNum}
+                dayNumber={dayNum} draftDay={draftDays ? draftDays[iso] ?? null : undefined}
                 testID={`${testIdPrefix}-day-${iso}`}
                 accessibilityLabel={
                   inRange
@@ -215,4 +223,55 @@ export function DatedRangeCalendar({
       </View>
     </View>
   );
+}
+
+/** Pick civil dates inclusively. Only the caller converts the final day to an exclusive end. */
+export function TemplateRangePicker({start,end,locked,cancel,accept}:{
+  start:string;end:string;locked:boolean;cancel:()=>void;accept:(first:string,last:string)=>void;
+}) {
+  const [first,setFirst]=useState(start);
+  const [last,setLast]=useState(end);
+  const [chooseLast,selectEnd]=useState(locked);
+  const {dark} = useAppearance();
+  const [month,setMonth]=useState(()=>locked?end.slice(0,7):start.slice(0,7));
+  const [year,m]=month.split('-').map(Number);
+  const prev=addDaysIso(month+'-01',-1)?.slice(0,7);
+  const next=addDaysIso(month+'-01',daysInMonth(year,m))?.slice(0,7);
+  const max=addDaysIso(first,89)??first;
+  const days=last?enumerateIsoRange(first,addDaysIso(last,1)!).length:0;
+  const step=(to?:string|null)=>{if(to && to>='2000-01' && to<='2100-12')setMonth(to);};
+  return <GymStarSheet bottom title="Theo ngày cụ thể" onClose={cancel}
+    footer={<View style={{padding:12,flexDirection:'row',gap:10}}>
+      <Choice label="Hủy" press={cancel}/>
+      <AppButton label="Xong" disabled={!days} onPress={()=>accept(first,last)}/>
+    </View>}>
+    <Text>{formatDisplayDateVi(first)} → {last?formatDisplayDateVi(last):'…'} · {days} ngày</Text>
+    <Text>{chooseLast?'Chọn ngày cuối (tối đa 90 ngày)':'Chọn ngày đầu'}</Text>
+    <View style={{flexDirection:'row',alignItems:'center',gap:14}}>
+      <Choice label="‹" id="range-prev" press={()=>step(prev)}/>
+      <Text>Tháng {m}/{year}</Text>
+      <Choice label="›" id="range-next" press={()=>step(next)}/>
+    </View>
+    <View style={{flexDirection:'row',flexWrap:'wrap'}}>
+      {['T2','T3','T4','T5','T6','T7','CN'].map(day=><Text key={day} style={{width:'14.285%',textAlign:'center'}}>{day}</Text>)}
+      {Array.from({length:isoWeekdayMonZero(year,m,1)},(_,i)=><View key={i} style={{width:'14.285%'}}/>)}
+      {Array.from({length:daysInMonth(year,m)},(_,i)=>{
+        const iso=formatIsoDateParts(year,m,i+1);
+        const edge=iso===first || iso===last;
+        const selected=edge || (iso>first && iso<last);
+        const disabled=chooseLast && (iso>max || (locked && iso<end));
+        return <Pressable key={iso} testID={'range-'+iso} accessibilityRole="button"
+          accessibilityLabel={formatDisplayDateVi(iso)+(iso===first?', ngày đầu':iso===last?', ngày cuối':'')}
+          accessibilityState={{disabled,selected}} disabled={disabled}
+          onPress={()=>{
+            if(!chooseLast || iso<first){setFirst(iso);setLast('');selectEnd(true);}
+            else{setLast(iso);selectEnd(locked);}
+          }}
+          style={{width:'14.285%',minHeight:44,alignItems:'center',justifyContent:'center',borderRadius:edge?14:0,
+            backgroundColor:edge?c.violet:selected?c.soft:undefined}}>
+          <Text style={{color:edge?'white':disabled?c.dim:c.ink,opacity:disabled&&!selected?(dark?0.8:0.45):1}}>{i+1}</Text>
+        </Pressable>;
+      })}
+    </View>
+  </GymStarSheet>;
 }

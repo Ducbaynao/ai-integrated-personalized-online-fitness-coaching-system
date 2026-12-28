@@ -1,5 +1,6 @@
+import { ScrollView, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { colors } from '@/design-system/tokens/colors';
 
 export function ShareSheetBody({ children, actions, error }: {

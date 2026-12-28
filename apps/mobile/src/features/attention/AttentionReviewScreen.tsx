@@ -1,12 +1,14 @@
+import { SafeAreaView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { workoutExecutionApi } from '@/services/workoutExecutionApi';
 import { CoachHeading } from '@/features/coaching/CoachHeading';
 import { layout } from '@/design-system/tokens/spacing';
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import moment from 'moment-timezone';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';

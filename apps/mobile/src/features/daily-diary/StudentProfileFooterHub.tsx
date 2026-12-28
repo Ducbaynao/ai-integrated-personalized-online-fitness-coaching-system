@@ -1,5 +1,7 @@
+import { Pressable, Text, View } from '@/design-system/surfaces';
 import React, { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { AppButton } from '@/design-system/components/AppButton';
@@ -85,14 +87,7 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
         />
       </AppCard>
 
-      <AppCard isDark={isDark} title="Số đo và dinh dưỡng" icon="goal">
-        <NavigationAction isDark={isDark}
-          testID="profile-nav-nutrition"
-          title="Nhật ký dinh dưỡng"
-          accessibilityLabel="Mở nhật ký dinh dưỡng"
-          icon="nutrition"
-          onPress={() => router.push('/nutrition' as never)}
-        />
+      <AppCard isDark={isDark} title="Số đo cơ thể" icon="goal">
         <NavigationAction isDark={isDark}
           testID="profile-nav-measurements"
           title="Số đo cơ thể"
@@ -172,7 +167,7 @@ export function StudentProfileFooterHub({ logoutFirst = false, headerContent, is
               Bạn muốn đăng xuất?
             </Text>
             <Text style={styles.modalBody}>
-              Bạn sẽ thoát khỏi phiên hiện tại và trở về màn hình đăng nhập. Hồ sơ và nhật ký trên máy chủ vẫn được giữ lại.
+              Bạn sẽ thoát khỏi phiên hiện tại và trở về màn hình đăng nhập. Hồ sơ và lịch sử trên máy chủ vẫn được giữ lại.
             </Text>
             <View style={styles.modalActions}>
               <View style={styles.modalActionItem}>

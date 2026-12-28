@@ -5,6 +5,9 @@ description: Design or implement Nutrition Goals, proposals, target versions, da
 
 # Fitness Nutrition
 
+> **Điều chỉnh phạm vi ngày 19/12/2026.** Theo quyết định mới của chủ dự án, ngừng nhật ký ăn và tập, ước tính bữa ăn F06/F07 và quản lý chỉ tiêu dinh dưỡng riêng. Nội dung về các luồng này bên dưới là tài liệu lịch sử. Chatbot thu nhận mục đích thực đơn trong nháp, người dùng xác nhận trước khi lưu giáo án. Giữ phân quyền, dữ liệu lịch sử, danh mục và cơ chế xóa dữ liệu tài khoản. Không ghi lượng ăn thực tế hoặc tự tạo chỉ tiêu từ hội thoại.
+
+
 Read `digital-fitness-core` first.
 
 ## Goal and target lifecycle

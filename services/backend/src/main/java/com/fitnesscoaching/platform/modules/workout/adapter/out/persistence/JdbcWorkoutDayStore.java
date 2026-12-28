@@ -24,7 +24,7 @@ public class JdbcWorkoutDayStore implements WorkoutDayStore {
      WHERE b.confirmation_source<>'STUDENT_DIRECT') AS adjusted
    FROM fitness.planned_workouts p LEFT JOIN fitness.workout_plan_sessions s ON s.id=p.workout_plan_session_id
    LEFT JOIN fitness.workout_plan_versions v ON v.id=s.workout_plan_version_id
-   WHERE p.student_id=? AND p.planned_start_at>=? AND p.planned_start_at<? AND p.status='SCHEDULED'
+   WHERE p.student_id=? AND p.planned_start_at>=? AND p.planned_start_at<? AND p.planner_replaced_at IS NULL AND p.status='SCHEDULED'
    ORDER BY p.planned_start_at,p.id
    """,(r,n)->{
     UUID sid=r.getObject("sid",UUID.class);

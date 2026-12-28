@@ -1,3 +1,4 @@
+import {markProposalSent} from '@/features/workout-schedule-proposals/proposalReceipt';
 import React from 'react';
 import renderer from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,6 +11,7 @@ import { useTrainerWorkoutScheduleProposals, useTrainerWorkoutScheduleProposalDe
 import { TrainerScheduleProposalsScreen } from '@/features/workout-schedule-proposals/TrainerScheduleProposalsScreen';
 import { TrainerScheduleProposalDetailScreen } from '@/features/workout-schedule-proposals/TrainerScheduleProposalDetailScreen';
 import type { WorkoutScheduleProposal } from '@/types/workoutScheduleProposal';
+import { workoutPlanQueryKeys } from '@/features/workout-plan/workoutPlanQueries';
 
 const mockPush = jest.fn();
 jest.mock('@/features/workout-schedule-change-proposals/workoutScheduleChangeProposalQueries', () => ({
@@ -58,6 +60,50 @@ describe('Trainer schedule proposals', () => {
   beforeEach(() => { jest.clearAllMocks(); setup(); });
   afterEach(() => clients.splice(0).forEach((client) => client.clear()));
 
+  it('hides cached historical exercises after revocation without hiding the pending schedule', () => {
+    const sharing = (useSharingSummary as jest.Mock)().data;
+    sharing.items.push({dataScope:'WORKOUT_PLAN_HISTORY',state:'ALLOWED',accessLevel:'VIEW'});
+    const {tree,client} = render(null);
+    client.setQueryData(workoutPlanQueryKeys.version(proposal.studentId,proposal.planId,proposal.sourcePlanVersionId), {
+      version:{id:proposal.sourcePlanVersionId,readContext:'HISTORICAL',effectiveFrom:'2026-10-11T00:00:00Z'},
+      sessions:[{id:'session-1',prescriptions:[{id:'p',exercise:{exerciseName:'Private exercise'}}]}],
+    });
+    const show = () => renderer.act(()=>tree.update(<QueryClientProvider client={client}>
+      <TrainerScheduleProposalDetailScreen relationshipId="relationship-1" proposalId="proposal-1"/>
+    </QueryClientProvider>));
+    show();
+    expect(tree.root.findByProps({testID:'proposal-item-item-1'})).toBeTruthy();
+    expect(JSON.stringify(tree.toJSON())).toContain('Private exercise');
+    sharing.items[1].state='REVOKED';
+    show();
+    const text = JSON.stringify(tree.toJSON());
+    expect(text).not.toContain('Private exercise');
+    expect(text).not.toContain('Thử tải lại bài tập');
+    expect(text).toContain('Chi tiết bài tập chưa được chia sẻ.');
+    expect(text).toContain('Chỉnh sửa');
+    renderer.act(()=>tree.unmount());
+  });
+
+  it('shows the same earliest date and consumes send feedback once, separately from acceptance',async()=>{
+    const value={...proposal,items:['2026-12-30','2026-12-28','2027-01-01'].map(day=>({...proposal.items[0],
+      clientItemId:day,localStart:day+'T18:00:00',localEnd:day+'T19:00:00'}))};
+    (useTrainerWorkoutScheduleProposals as jest.Mock).mockReturnValue({data:{pages:[{items:[value]}]}});
+    (useTrainerWorkoutScheduleProposalDetail as jest.Mock).mockReturnValue({data:value});
+    const {tree,client}=render(<TrainerScheduleProposalsScreen relationshipId="relationship-1"/>);
+    expect(JSON.stringify(tree.toJSON())).toContain('28/12/2026 – 01/01/2027');
+    markProposalSent(client,'trainer-1','relationship-1','proposal-1');
+    const show=(key:string)=>renderer.act(()=>tree.update(<QueryClientProvider client={client}>
+      <TrainerScheduleProposalDetailScreen key={key} relationshipId="relationship-1" proposalId="proposal-1"/>
+    </QueryClientProvider>));
+    await renderer.act(async()=>{show('sent');});
+    expect(JSON.stringify(tree.toJSON())).toContain('Đã gửi · Chờ phản hồi');
+    expect(JSON.stringify(tree.toJSON())).toContain('Học viên An');
+    await renderer.act(async()=>{show('history');});
+    expect(JSON.stringify(tree.toJSON())).not.toContain('Đã gửi');
+    expect(JSON.stringify(tree.toJSON())).toContain('Chờ phản hồi');
+    renderer.act(()=>tree.unmount());
+  });
+
   it('forwards the selected civil date only to creation', () => {
     const {tree} = render(<TrainerScheduleProposalsScreen relationshipId="relationship-1" date="2027-01-03" />);
     renderer.act(() => tree.root.findByProps({testID:'open-create-proposal'}).props.onPress());
@@ -93,6 +139,16 @@ describe('Trainer schedule proposals', () => {
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Tải thêm' }).props.onPress());
     expect(fetchNextPage).toHaveBeenCalledTimes(1);
     renderer.act(() => tree.unmount());
+  });
+
+  it('cancels withdrawal without writing',()=>{
+    const {tree}=render(<TrainerScheduleProposalDetailScreen relationshipId="relationship-1" proposalId="proposal-1"/>);
+    renderer.act(()=>tree.root.findByProps({testID:'trainer-proposal-withdraw'}).props.onPress());
+    expect(workoutScheduleProposalApi.withdraw).not.toHaveBeenCalled();
+    renderer.act(()=>tree.root.findByProps({testID:'gymstar-sheet-close'}).props.onPress());
+    expect(tree.root.findAllByProps({testID:'trainer-proposal-confirm-withdraw'})).toHaveLength(0);
+    expect(workoutScheduleProposalApi.withdraw).not.toHaveBeenCalled();
+    renderer.act(()=>tree.unmount());
   });
 
   it('withdraws with actual version and stable retry key', async () => {

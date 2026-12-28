@@ -1,17 +1,10 @@
-import { MuscleStrip } from './MuscleStrip';
+import { SafeAreaView, ActivityIndicator, FlatList, Pressable, Text, View } from '@/design-system/surfaces';
+import {getAuthSessionBinding} from '@/services/apiClient';
 import { visibleExerciseFilters } from '../filterLabels';
 import React, { ReactElement, ReactNode, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { iconSize, layout, spacing } from '@/design-system/tokens/spacing';
@@ -25,10 +18,20 @@ import {
   isExerciseAccessError,
 } from '../exerciseMessages';
 import { ExerciseFilterModal } from './ExerciseFilterModal';
+import {AppButton} from '@/design-system/components/AppButton';
 import { SearchAndFilterBar } from './SearchAndFilterBar';
 
 type ArrayFilterKey = 'muscleGroupCodes' | 'equipmentCodes';
-const FILTER_LABELS = { muscleGroupCodes: 'Nhóm cơ', equipmentCodes: 'Thiết bị' };
+const FILTER_LABELS = { muscleGroupCodes: 'Nhóm cơ', equipmentCodes: 'Dụng cụ' };
+let recentScope='';
+let recentItems:ExerciseCatalogItem[]=[];
+export function rememberExercise(item:ExerciseCatalogItem) {
+  const binding=getAuthSessionBinding();
+  const scope=JSON.stringify([binding.authEpoch,binding.capabilityEpoch]);
+  if(scope!==recentScope)recentItems=[];
+  recentScope=scope;
+  recentItems=[item,...recentItems.filter(x=>x.id!==item.id)].slice(0,20);
+}
 
 function optionName(metadata: ExerciseFilterMetadata | undefined, key: ArrayFilterKey, code: string) {
   const options = key === 'equipmentCodes' ? metadata?.equipment : metadata?.muscleGroups;
@@ -66,6 +69,13 @@ export interface ExerciseCatalogContentProps {
   title: string;
   subtitle?: string;
   backLabel: string;
+  inputRef?:React.Ref<React.ComponentRef<typeof import('react-native').TextInput>>;
+  embedded?:boolean;
+  initialSearch?:string;
+  onSearch?:(query:string)=>void;
+  excluded?:readonly string[];
+  manual?:(name:string)=>void;
+  plannerHeader?:ReactNode;
   headerMode?: 'stacked' | 'compact-inline';
   onBack: () => void;
   renderExercise: (exercise: ExerciseCatalogItem, isDark: boolean) => ReactElement | null;
@@ -78,6 +88,7 @@ export function ExerciseCatalogContent({
   title,
   subtitle,
   backLabel,
+  plannerHeader, inputRef, embedded, excluded, manual, initialSearch='', onSearch,
   headerMode = 'stacked',
   onBack,
   renderExercise,
@@ -87,7 +98,9 @@ export function ExerciseCatalogContent({
 }: ExerciseCatalogContentProps) {
   const isDark = useColorScheme() === 'dark';
   const colors = getSemanticColors(isDark);
-  const [search, setSearch] = useState('');
+  const [recent,setRecent]=useState(false);
+  const [section,setSection]=useState<ArrayFilterKey>();
+  const [search, setSearch] = useState(initialSearch);
   const [storedFilters, setFilters] = useState<ExerciseCatalogFilters>({});
   const filters = useMemo(() => visibleExerciseFilters(storedFilters), [storedFilters]);
   const [filterModalVisible, setFilterModalVisible] = useState(false);
@@ -98,8 +111,14 @@ export function ExerciseCatalogContent({
   );
   const catalog = useExerciseCatalog(queryFilters);
   const metadata = useExerciseFilterMetadata();
-  const exercises = useMemo(() => catalog.data?.pages.flatMap((page) => page.items) ?? [], [catalog.data]);
+  const results = useMemo(() => catalog.data?.pages.flatMap((page) => page.items) ?? [], [catalog.data]);
 
+  const binding=getAuthSessionBinding();
+  const history=recentScope===JSON.stringify([binding.authEpoch,binding.capabilityEpoch])?recentItems:[];
+  const ids=history.map(item=>item.id);
+  const recentOnly=recent && !debouncedSearch.trim() && !Object.values(filters).some(value=>value?.length);
+  const exercises=(recentOnly?history:results).filter(item=>!excluded?.includes(item.id) && (!recent || ids.includes(item.id)));
+  if(recent)exercises.sort((x,y)=>ids.indexOf(x.id)-ids.indexOf(y.id));
   const chips = useMemo(
     () =>
       (Object.entries(filters) as [ArrayFilterKey, readonly string[]][]).flatMap(([key, values]) =>
@@ -122,6 +141,7 @@ export function ExerciseCatalogContent({
   };
 
   const clearSearchAndFilters = () => {
+    setRecent(false);
     setSearch('');
     setFilters({});
   };
@@ -137,8 +157,8 @@ export function ExerciseCatalogContent({
   const accessError = isExerciseAccessError(catalog.error);
 
   const header = (
-    <View testID="exercise-catalog-header" style={styles.headerContent}>
-      {headerMode === 'compact-inline' ? (
+    <View testID="exercise-catalog-header" style={[styles.headerContent,!!plannerHeader && {paddingVertical:0,gap:3}]}>
+      {embedded ? null : plannerHeader ?? (headerMode === 'compact-inline' ? (
         <View style={styles.inlineHeaderRow}>
           <Pressable
             testID="exercise-catalog-back"
@@ -166,21 +186,31 @@ export function ExerciseCatalogContent({
           </Text>
           {subtitle ? <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text> : null}
         </View>
-      )}
-      <SearchAndFilterBar
+      ))}
+      <SearchAndFilterBar inputRef={inputRef}
         value={search}
-        onChangeText={setSearch}
-        onOpenFilters={() => setFilterModalVisible(true)}
+        onChangeText={text=>{setSearch(text);onSearch?.(text);}}
+        onOpenFilters={() => {setSection(undefined);setFilterModalVisible(true);}}
         filtersExpanded={filterModalVisible}
         filterCount={chips.length}
-        chips={chips.filter(chip => !chip.key.startsWith('muscleGroupCodes:'))}
+        chips={chips}
         onRemoveChip={removeChip}
         colors={colors}
       />
-      <MuscleStrip groups={metadata.data?.muscleGroups} filters={filters} onChange={setFilters} />
+
+      <View style={{flexDirection:'row',gap:5}}>
+        {(['recent','muscleGroupCodes','equipmentCodes'] as const).map(key=>{
+          const selected=key==='recent'?recent:!!filters[key]?.length;
+          return <Pressable key={key} accessibilityRole="button" accessibilityState={{selected}}
+            style={{flex:1,minHeight:44,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:selected?colors.brandSoft:colors.surfaceSubtle}}
+            onPress={()=>{if(key==='recent')setRecent(!recent);else{setSection(key);setFilterModalVisible(true);}}}>
+            <Text style={{fontSize:13,color:selected?colors.primary:colors.textPrimary}}>{selected?'✓ ':''}{key==='recent'?'Gần đây':FILTER_LABELS[key]}</Text>
+          </Pressable>;
+        })}
+      </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       {chips.length ? <Pressable accessibilityRole="button" style={{minHeight:44,justifyContent:'center'}} onPress={() => setFilters({})}><Text style={{color:colors.primary}}>Xóa lọc ({chips.length})</Text></Pressable> : null}
-      {!accessError && catalog.data?.pages[0]?.totalItems !== undefined ? <Text style={{color:colors.textSecondary}}>{catalog.data.pages[0].totalItems} bài tập</Text> : null}
+      {!plannerHeader && !accessError && catalog.data?.pages[0]?.totalItems !== undefined ? <Text style={{color:colors.textSecondary}}>{catalog.data.pages[0].totalItems} bài tập</Text> : null}
       </View>
       {catalog.isRefetchError && exercises.length > 0 && !catalog.isFetchNextPageError && !accessError && (
         <View
@@ -204,7 +234,7 @@ export function ExerciseCatalogContent({
 
   const filterModal = filterModalVisible ? (
     <ExerciseFilterModal
-      visible={filterModalVisible}
+      section={section} visible={filterModalVisible}
       search={debouncedSearch} filters={filters}
       metadata={metadata.data}
       isLoading={metadata.isPending}
@@ -221,9 +251,21 @@ export function ExerciseCatalogContent({
   const renderBottomContent = (interactionDisabled: boolean) =>
     typeof bottomContent === 'function' ? bottomContent({ interactionDisabled }) : bottomContent;
 
+  if (embedded) return <View style={{gap:5}}>
+    {header}
+    {catalog.isPending ? <ActivityIndicator/> : catalog.isError ? <Pressable accessibilityRole="button" style={{minHeight:44}}
+      onPress={()=>void catalog.refetch()}><Text>{errorCopy.title} · Thử lại</Text></Pressable> :
+      exercises.length ? exercises.map(item=><React.Fragment key={item.id}>{renderExercise(item,isDark)}</React.Fragment>) :
+        <Text>{recent?'Chưa có bài gần đây':results.length?'Đã chọn hết bài trong trang này':'Không tìm thấy bài tập phù hợp'}</Text>}
+    {!recentOnly && catalog.hasNextPage && !accessError && <Pressable accessibilityRole="button" style={{minHeight:44}} onPress={loadMore}>
+      <Text style={{color:colors.primary}}>Xem thêm bài tập</Text></Pressable>}
+    {manual && !accessError && !catalog.isPending && !exercises.length && !!search.trim() && <AppButton label={'Tự nhập “'+search.trim()+'”'} variant="secondary" onPress={()=>manual(search.trim())}/>}
+    {filterModal}
+  </View>;
+
   if (catalog.isPending) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.canvas }]}>
+      <SafeAreaView edges={plannerHeader?[]:undefined} style={[styles.container, { backgroundColor: plannerHeader?colors.surface:colors.canvas }]}>
         <View testID="exercise-catalog-standalone-header" style={styles.standaloneHeader}>
           {header}
         </View>
@@ -236,7 +278,7 @@ export function ExerciseCatalogContent({
 
   if (catalog.isError && (exercises.length === 0 || accessError)) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.canvas }]}>
+      <SafeAreaView edges={plannerHeader?[]:undefined} style={[styles.container, { backgroundColor: plannerHeader?colors.surface:colors.canvas }]}>
         <View testID="exercise-catalog-standalone-header" style={styles.standaloneHeader}>
           {header}
         </View>
@@ -265,15 +307,17 @@ export function ExerciseCatalogContent({
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.canvas }]}>
+    <SafeAreaView edges={plannerHeader?[]:undefined} style={[styles.container, { backgroundColor: plannerHeader?colors.surface:colors.canvas }]}>
+      {plannerHeader && <View style={styles.standaloneHeader}>{header}</View>}
       <FlatList
         testID="exercise-catalog-list"
         data={exercises}
         extraData={listExtraData}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => renderExercise(item, isDark)}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListHeaderComponent={header}
+        ItemSeparatorComponent={plannerHeader?undefined:() => <View style={styles.separator} />}
+        ListHeaderComponent={plannerHeader?undefined:header}
+        keyboardShouldPersistTaps={plannerHeader?'handled':undefined}
         contentContainerStyle={[
           styles.listContent,
           contentBottomInset > 0 ? { paddingBottom: contentBottomInset } : null,
@@ -285,7 +329,7 @@ export function ExerciseCatalogContent({
             tintColor={colors.primary}
           />
         }
-        onEndReached={loadMore}
+        onEndReached={recentOnly?undefined:loadMore}
         onEndReachedThreshold={0.35}
         ListEmptyComponent={
           <View testID={isNoResult ? 'exercise-no-results' : 'exercise-empty-catalog'} style={styles.centerState}>

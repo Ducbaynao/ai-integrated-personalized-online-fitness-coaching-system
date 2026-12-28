@@ -1,7 +1,7 @@
 import { QaJobError, qaJobMessage } from '@/services/agentQa';
 import { ApiError } from '@/types/auth';
 import { AiConversationTurn, WorkflowDraftView } from '@/types/aiAgent';
-import { rangeDraftMessage } from './rangeClarification';
+import { concisePlanPrompt, graphPrompt, rangeDraftMessage, scheduleEditMessage } from './rangeClarification';
 import { F01KnowledgeQueryResponse } from '@/types/aiKnowledge';
 import { AiKnowledgeValidationError, countCodePoints } from '@/services/aiKnowledgeApi';
 // Plan follow-ups reuse one draft. History keeps every message, but only the
@@ -23,26 +23,44 @@ export function supersededPlanTurns(turns: readonly (AiConversationTurn | null |
   return superseded;
 }
 
-export function processingMessage(question: string, editing: boolean) {
+export function processingMessage(question: string, editing: boolean, image?: 'EXERCISE' | 'INBODY' | null) {
+  if (image === 'INBODY') return 'Đang đọc phiếu InBody…';
+  if (image === 'EXERCISE') return 'Đang xem ảnh bài tập…';
   if (/thử lại|retry/i.test(question)) return 'Đang thử lại…';
-  if (/(tạo|lập|lên).*(giáo án|lịch tập|thực đơn|giao an)/i.test(question)) return 'Đang tạo giáo án…';
+  if (/(tạo|lập|lên|soạn|xây dựng|sắp xếp)/i.test(question)) {
+    const food = /thực đơn|thuc don|kế hoạch ăn|phần ăn|lịch ăn/i.test(question);
+    const workout = /giáo án|lịch tập|giao an|lich tap/i.test(question);
+    if (food && workout) return 'Đang chuẩn bị lịch tập và thực đơn…';
+    if (food) return 'Đang chuẩn bị thực đơn…';
+    if (workout) return 'Đang tạo giáo án…';
+  }
   return editing ? 'Đang cập nhật…' : 'Đang chờ kết quả...';
 }
 
+type DraftState = Pick<WorkflowDraftView, 'draftId' | 'revision' | 'status'>;
+
+// Saving or cancelling transitions the same revision to a terminal state.
+// A delayed draft read must never reactivate controls for that revision.
+export function canReplaceDraft(previous: DraftState | undefined, next: DraftState) {
+  if (!previous) return true;
+  if (previous.draftId !== next.draftId || next.revision < previous.revision) return false;
+  if (previous.status === next.status) return true;
+  if (previous.status !== 'NEEDS_INPUT' && previous.status !== 'DRAFT_READY') return false;
+  return next.revision > previous.revision || (next.status !== 'NEEDS_INPUT' && next.status !== 'DRAFT_READY');
+}
+
 export function currentDraft(view: WorkflowDraftView | undefined, summary: NonNullable<AiConversationTurn['workflowDraftSummary']>) {
-  if (!view || view.draftId !== summary.draftId || view.revision < summary.revision ||
-    view.revision < (view.latestRevision ?? view.revision) ||
-    (view.revision === summary.revision && view.status !== summary.status)) return null;
+  if (!view || !canReplaceDraft(summary, view) || view.revision < (view.latestRevision ?? view.revision)) return null;
   return view;
 }
 
 export function questionIssue(question: string): string | null {
   const size = countCodePoints(question.trim());
-  return size < 5 ? 'Hãy nhập câu hỏi từ 5 ký tự.' : size > 1000 ? 'Câu hỏi tối đa 1.000 ký tự.' : null;
+  return size === 0 ? 'Hãy nhập tin nhắn.' : size > 1000 ? 'Câu hỏi tối đa 1.000 ký tự.' : null;
 }
 export function chatbotError(error: unknown): string {
   if (error instanceof QaJobError) return qaJobMessage(error.job);
-  if (error instanceof AiKnowledgeValidationError) return 'Câu hỏi cần từ 5 đến 1.000 ký tự.';
+  if (error instanceof AiKnowledgeValidationError) return 'Tin nhắn cần từ 1 đến 1.000 ký tự.';
   if (error instanceof ApiError) {
     if (error.status === 401) return 'Phiên đăng nhập cần được xác thực lại. Hãy đăng nhập rồi mở lại ChatGiHiHi.';
     if (error.status === 403) return 'Bạn không có quyền tiếp tục cuộc trò chuyện này. Hãy kiểm tra tài khoản hoặc mở cuộc trò chuyện mới.';
@@ -71,15 +89,33 @@ export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraft
   if (!rangeEnabled && draft?.workflowType === 'PLAN_RANGE_CREATE' && draft.status === 'NEEDS_INPUT') {
     return { title: provenance, body: 'Bản nháp đang chờ bổ sung thông tin.', provenance, information: false, failed: false };
   }
+  const next = scheduleEditMessage(draft) ?? graphPrompt(draft);
+  if (turn.status === 'SUCCEEDED' && next) {
+    return { title: provenance, body: next, provenance, information: true, failed: false };
+  }
+  if (turn.status === 'SUCCEEDED' && (draft?.status === 'SAVED_TO_LIBRARY' || draft?.status === 'MEAL_PLAN_SAVED')) {
+    const body = draft.status === 'MEAL_PLAN_SAVED' ? 'Đã lưu thực đơn vào kho.' : 'Đã lưu giáo án vào kho.';
+    return { title: provenance, body, provenance, information: true, failed: false };
+  }
   if (turn.status === 'SUCCEEDED' && turn.assistantMessage?.startsWith('Đã cập nhật đề xuất')) {
     return { title: provenance, body: turn.assistantMessage, provenance, information: true, failed: false };
   }
   if (turn.status === 'SUCCEEDED' && draft?.workflowType === 'PLAN_RANGE_CREATE' &&
-    (draft.status === 'DRAFT_READY' || draft.status === 'SAVED_TO_LIBRARY' ||
+    (draft.status === 'DRAFT_READY' ||
       (draft.status === 'NEEDS_INPUT' &&
         (draft.clarification?.clarificationType === 'PROVIDE_RANGE_PREFERENCES' ||
           draft.missingData?.some(key => key.startsWith('WF22_')))))) {
-    return { title: 'ChatGiHiHi', body: rangeDraftMessage(draft), provenance, information: true, failed: false };
+    // A revision made from a chip can supersede the original message. Preserve the
+    // server's detailed summary (including duration and nutrition caveats) only
+    // for the current proposal, never for a previously answered question.
+    const summary = turn.workflowDraftSummary;
+    const useSummary = draft.status === 'DRAFT_READY' && summary?.status === draft.status &&
+      summary.draftId === draft.draftId && summary.revision === draft.revision &&
+      (!draft.latestRevision || draft.latestRevision === draft.revision) &&
+      (!draft.sourceAiRunId || !turn.aiRunId || draft.sourceAiRunId === turn.aiRunId) &&
+      turn.resultType !== 'CLARIFICATION_REQUIRED' && !turn.clarificationQuestion;
+    const body = (useSummary && turn.assistantMessage?.trim()) || rangeDraftMessage(draft);
+    return { title: 'ChatGiHiHi', body, provenance, information: true, failed: false };
   }
   if (turn.status === 'CANCELLED') {
     return {
@@ -88,6 +124,15 @@ export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraft
       provenance,
       information: false,
       failed: false,
+    };
+  }
+  if ((turn.status === 'FAILED' || turn.resultType === 'BLOCKED') && turn.reasonCode === 'UNVERIFIED_CITATION') {
+    return {
+      title: 'Chưa xác minh được nguồn tham khảo',
+      body: 'Mình chưa xác minh được nguồn cho câu trả lời này. Bạn có thể hỏi cụ thể hơn hoặc thử lại sau.',
+      provenance,
+      information: false,
+      failed: turn.status === 'FAILED',
     };
   }
   if (turn.status === 'FAILED') {
@@ -109,7 +154,7 @@ export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraft
         failed: true,
       };
     }
-    if (turn.reasonCode === 'WF_GENERATOR_OUTPUT_INVALID' || turn.reasonCode === 'WF_BUDGET_EXCEEDED') {
+    if (turn.reasonCode === 'WF_PROVIDER_INVALID_OUTPUT' || turn.reasonCode === 'WF_GENERATOR_OUTPUT_INVALID' || turn.reasonCode === 'WF_BUDGET_EXCEEDED') {
       return { title: 'Chưa thể tạo giáo án', body: 'Bạn có thể thử lại với thông tin đã nhập.',
         provenance, information: false, failed: true };
     }
@@ -117,7 +162,7 @@ export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraft
       ? 'Hết thời gian xử lý yêu cầu. Bạn có thể thử gửi lại bằng lượt mới.'
       : turn.reasonCode === 'PROVIDER_ERROR' || turn.reasonCode === 'WF_PROVIDER_ERROR'
         ? 'Dịch vụ AI hiện đang bận hoặc gặp gián đoạn. Vui lòng thử lại sau.'
-        : 'Lượt tra cứu chưa hoàn tất hợp lệ. Bạn có thể thử lại.';
+        : 'Mình chưa nhận được kết quả. Bạn có thể thử lại.';
     return { title: 'Chưa xác nhận được câu trả lời', body, provenance, information: false, failed: true };
   }
   if (turn.resultType === 'BLOCKED') {
@@ -158,6 +203,15 @@ export function turnPresentation(turn: AiConversationTurn, draft?: WorkflowDraft
       information: false,
       failed: false,
     };
+  }
+  const plan = turn.workflowDraftSummary?.draftType;
+  if (!draft && turn.status === 'SUCCEEDED' && turn.resultType !== 'INSUFFICIENT_DATA' &&
+      (plan === 'PLAN_RANGE_CREATE' || plan === 'NUTRITION_MEAL_PLAN')) {
+    const message = turn.clarificationQuestion?.trim() || turn.assistantMessage?.trim();
+    const body = message && concisePlanPrompt(message);
+    if (body && body !== message) {
+      return { title: provenance, body, provenance, information: true, failed: false };
+    }
   }
   if (turn.resultType === 'CLARIFICATION_REQUIRED') {
     return {

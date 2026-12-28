@@ -11,6 +11,10 @@ public interface TrainerCoachingEligibilityQuery {
 
     CoachingEligibility getCoachingEligibility(UUID userId);
 
+    default boolean isVerifiedTrainer(UUID userId) {
+        return canCoach(userId);
+    }
+
     default boolean canCoach(UUID userId) {
         return getCoachingEligibility(userId).eligible();
     }

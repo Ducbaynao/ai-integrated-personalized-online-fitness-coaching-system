@@ -1,15 +1,9 @@
+import { ScrollView, Text, TextInput, TouchableOpacity, View } from '@/design-system/surfaces';
 import { ModalSurface } from '@/design-system/components/ModalSurface';
 import { fontFamily } from '@/design-system/tokens/typography';
 import React, { useState, useEffect } from 'react';
-import {
-  Modal,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { aiRecommendationStatusLabels } from '@/localization/displayLabels';

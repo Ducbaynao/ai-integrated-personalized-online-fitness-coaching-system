@@ -1,3 +1,4 @@
+import { InbodyBackdrop } from '@/features/measurements/InbodyBackdrop';
 import React from 'react';
 import { Redirect } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -9,5 +10,5 @@ export default function InbodyRoute() {
   if (isLoading) return null;
   if (activeCapability !== 'STUDENT' || !user?.capabilities?.hasStudentProfile) return <Redirect href="/profile" />;
   const binding = getAuthSessionBinding();
-  return <InbodyScreen key={`${user.id}:${binding.authEpoch}:${binding.capabilityEpoch}`} />;
+  return <InbodyBackdrop><InbodyScreen key={`${user.id}:${binding.authEpoch}:${binding.capabilityEpoch}`} /></InbodyBackdrop>;
 }

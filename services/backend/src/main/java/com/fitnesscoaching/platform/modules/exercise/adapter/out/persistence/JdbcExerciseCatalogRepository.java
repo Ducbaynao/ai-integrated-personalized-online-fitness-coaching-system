@@ -273,6 +273,15 @@ public class JdbcExerciseCatalogRepository implements ExerciseCatalogRepository 
                         OR replace(regexp_replace(normalize(lower(e.code), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
                         OR replace(regexp_replace(normalize(lower(COALESCE(e.description, '')), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
                         OR EXISTS (
+                            SELECT 1 FROM fitness.exercise_variations mv
+                            JOIN fitness.exercise_muscles em ON em.exercise_variation_id = mv.id
+                            JOIN fitness.muscle_groups mg ON mg.id = em.muscle_group_id
+                            WHERE mv.exercise_id = e.id AND mv.is_active = true AND (
+                                lower(mg.code) IN (:muscles)
+                                OR replace(regexp_replace(normalize(lower(mg.name), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
+                            )
+                        )
+                        OR EXISTS (
                             SELECT 1 FROM fitness.exercise_variations sv
                             WHERE sv.exercise_id = e.id AND sv.is_active = true
                               AND (replace(regexp_replace(normalize(lower(sv.name), NFD), U&'[\\0300-\\036f]', '', 'g'), 'đ', 'd') LIKE :search ESCAPE '!'
@@ -280,7 +289,19 @@ public class JdbcExerciseCatalogRepository implements ExerciseCatalogRepository 
                         )
                     )
                     """);
-            parameters.addValue("search", "%" + escapeLike(foldSearch(query.query())) + "%");
+            String term = foldSearch(query.query());
+            parameters.addValue("search", "%" + escapeLike(term) + "%");
+            parameters.addValue("muscles", switch (term) {
+                case "nguc", "co nguc", "chest", "pecs" -> List.of("chest", "pectorals", "pectoralis_major", "pecs");
+                case "lung", "back" -> List.of("back", "lats", "upper_back", "lower_back");
+                case "vai", "shoulders" -> List.of("shoulders", "deltoids");
+                case "bung", "abs" -> List.of("abs", "abdominals", "core");
+                case "chan", "legs" -> List.of("quadriceps", "hamstrings", "calves", "glutes");
+                case "mong" -> List.of("glutes");
+                case "tay truoc" -> List.of("biceps");
+                case "tay sau" -> List.of("triceps");
+                default -> List.of(term);
+            });
         }
         addDirectFilter(where, parameters, "categoryCodes", query.categoryCodes(),
                 "EXISTS (SELECT 1 FROM fitness.exercise_categories fc WHERE fc.id = e.category_id AND upper(fc.code) IN (:categoryCodes))");

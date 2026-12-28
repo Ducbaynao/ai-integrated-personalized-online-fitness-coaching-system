@@ -1,0 +1,35 @@
+{
+  "cid": "813aa790-590d-4018-bd37-17582cd03f12",
+  "draft": "93558ee0-0ef0-4c6b-9026-197ad763855a",
+  "revision": 5,
+  "turns": [
+    [
+      "Thử lại",
+      "bcb3113d-d51f-48ed-a55c-665f9c3efa1d",
+      "WF_CONTEXT_NEEDS_INPUT",
+      6,
+      "NEEDS_INPUT"
+    ],
+    [
+      "Không dị ứng thực phẩm",
+      "eac91d2e-6350-435f-86de-1f808bb26b76",
+      "NONE",
+      7,
+      "DRAFT_READY"
+    ]
+  ],
+  "ok": true,
+  "version": 4,
+  "selection": "966a087e-7acf-45ea-a235-172292a18978",
+  "exercises": [
+    5,
+    5,
+    0,
+    5,
+    0,
+    5,
+    0
+  ],
+  "meals": 21,
+  "template": "1fa70a00-eff8-3c8a-bb27-1653800ce979"
+}

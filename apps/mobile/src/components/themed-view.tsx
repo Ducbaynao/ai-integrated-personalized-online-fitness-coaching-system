@@ -1,4 +1,5 @@
-import { View, type ViewProps } from 'react-native';
+import { View } from '@/design-system/surfaces';
+import { type ViewProps } from 'react-native';
 
 import { ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';

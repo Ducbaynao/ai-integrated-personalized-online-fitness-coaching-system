@@ -50,10 +50,10 @@ it('keeps a sent library plan compact and opens its calendar only on tap',async(
  await act(async()=>{tree=renderer.create(<ChatContentCard target={target} id="plan-message" kind="PLAN" mine={false} onChange={jest.fn()}/>);});
  expect(tree.root.findAllByProps({testID:'shared-template-calendar'})).toHaveLength(0);
  await press('Xem lịch');
- expect(tree.root.findAllByProps({testID:'shared-template-calendar'}).filter(node=>typeof node.type!=='function')).toHaveLength(1);
+ expect(tree.root.findAllByProps({testID:'shared-template-calendar'}).filter(node=>typeof node.type==='string')).toHaveLength(1);
  expect(JSON.stringify(tree.toJSON())).not.toContain('Kế hoạch · 30 ngày');
  expect(JSON.stringify(tree.toJSON())).not.toContain('Chia sẻ lúc');
- await press('Đóng Lịch được chia sẻ');
+ await press('Đóng Giáo án được chia sẻ');
  expect(tree.root.findAllByProps({testID:'shared-template-calendar'})).toHaveLength(0);
  expect(button('Xem lịch')).toBeDefined();
  expect(contentApi.bytes).not.toHaveBeenCalled();

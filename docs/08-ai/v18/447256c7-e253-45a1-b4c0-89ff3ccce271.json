@@ -1,0 +1,24 @@
+[
+  {
+    "run": "447256c7-e253-45a1-b4c0-89ff3ccce271",
+    "turn": 1,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_CONTEXT_NEEDS_INPUT",
+    "ms": 63,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ]
+    ],
+    "revision": null
+  }
+]

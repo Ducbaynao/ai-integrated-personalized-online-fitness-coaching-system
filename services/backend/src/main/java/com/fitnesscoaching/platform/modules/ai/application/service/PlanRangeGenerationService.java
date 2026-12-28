@@ -11,7 +11,6 @@ import com.fitnesscoaching.platform.modules.ai.domain.PlanRangeValidationModels.
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.EquipmentStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.ReadinessStatus;
 import com.fitnesscoaching.platform.modules.ai.domain.WorkflowRangeContextModels.WorkflowRangeContextEnvelope;
-import com.fitnesscoaching.platform.modules.exercise.application.model.ExerciseCatalogPage;
 import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseCatalogQuery;
 import com.fitnesscoaching.platform.modules.exercise.application.port.in.ExerciseCatalogUseCase;
 import com.fitnesscoaching.platform.modules.exercise.domain.ExerciseCatalogDetail;
@@ -51,6 +50,10 @@ public class PlanRangeGenerationService {
 
 
     private static final int MAX_SEARCH_ITEMS = 15;
+    @org.springframework.beans.factory.annotation.Value("${AI_AGENT_V2_ENABLED:false}")
+    private boolean agentV2Enabled;
+    @Value("${AI_AGENT_V21_ENABLED:false}")
+    private boolean workoutV21Enabled;
     private static final int MAX_DETAIL_ITEMS = 10;
     private static final int MAX_CANDIDATE_VARIATIONS = 25;
     private static final int DEFAULT_MAX_COMPLETION_TOKENS = 2500;
@@ -207,10 +210,8 @@ public class PlanRangeGenerationService {
         // Output completion token budget (per-attempt/operation output cap; not input+output because no local tokenizer).
         // If prior steps in the same operation recorded known outputTokens, subtract them; if prior usage is unknown,
         // keep configuredMaxCompletionTokens as per-attempt cap without claiming cumulative completeness.
-        int effectiveCompletionTokenBudget = configuredMaxCompletionTokens;
-        if (budget != null && budget.outputTokens() != null) {
-            effectiveCompletionTokenBudget = Math.max(0, configuredMaxCompletionTokens - budget.outputTokens());
-        }
+        int effectiveCompletionTokenBudget = budget == null ? configuredMaxCompletionTokens
+                : budget.outputAllowance(configuredMaxCompletionTokens);
         if (effectiveCompletionTokenBudget < MIN_VIABLE_COMPLETION_TOKENS) {
             return GenerationOutcome.nonGenerated("BUDGET_EXCEEDED", "WF_INSUFFICIENT_TOKEN_BUDGET",
                     "Ngân sách output token không đủ để sinh giáo án hợp lệ.");
@@ -223,7 +224,8 @@ public class PlanRangeGenerationService {
         Set<String> confirmedCustomNames = new LinkedHashSet<>();
 
         projectCandidates(envelope, imageConstraints != null ? imageConstraints : List.of(),
-                candidatePayload, candidateMap, imageConstraintPayload, confirmedCustomNames);
+                candidatePayload, candidateMap, imageConstraintPayload, confirmedCustomNames,
+                String.valueOf(slots.get("temporaryGoal")));
 
         if (candidatePayload.isEmpty() && confirmedCustomNames.isEmpty()) {
             return GenerationOutcome.nonGenerated("INSUFFICIENT_DATA", "NO_SUITABLE_EXERCISE_CANDIDATES",
@@ -244,6 +246,18 @@ public class PlanRangeGenerationService {
         for (String key : List.of("temporaryGoal","trainingLocation","preferredTime","preferredWeekdays",
                 "unavailableWeekdays","excludedEquipment","dumbbellQuantity","weightPerDumbbellKg")) {
             if (slots.containsKey(key)) projection.put(key,slots.get(key));
+        }
+        // Transient generation hint only. Never write an inferred preference into user memory.
+        var schedule = envelope.futureSchedule();
+        if (Boolean.parseBoolean(System.getenv("AI_AGENT_V24_ENABLED")) && projection.get("preferredTime")==null
+                && schedule!=null && schedule.firstStarts()!=null && !schedule.firstStarts().isEmpty()
+                && schedule.firstStarts().keySet().containsAll(schedule.upcomingWorkoutDates())
+                && envelope.preferences()!=null && envelope.preferences().preferredSessionMinutes()!=null) {
+            int minutes = envelope.preferences().preferredSessionMinutes();
+            var first = java.util.Collections.min(schedule.firstStarts().values());
+            int candidate = Math.min(22*60, (first.toSecondOfDay()/60-minutes)/30*30);
+            if (minutes>0 && candidate>=360)
+                projection.put("preferredTime",java.time.LocalTime.ofSecondOfDay(candidate*60L).toString());
         }
         reqBody.put("modelContext",projection);
         reqBody.put("candidates", candidatePayload);
@@ -325,6 +339,10 @@ public class PlanRangeGenerationService {
         }
         if (budget != null) {
             budget.recordModelUsage(modelCalls, 0, 0, 0, attempts, retries, inTok, outTok, totTok);
+            if (budget.trace != null) budget.trace.model("WORKOUT", model, promptVersion,
+                    modelCalls, inTok, outTok, elapsedMs(t0), respStatus);
+            if (budget.trace != null) budget.trace.recovery("WORKOUT", retries,
+                    str(rawResp.get("reviewCode")), "GENERATED".equals(respStatus));
             budget.addStep(new WorkflowStepMetric(
                     budget.steps().size() + 1, WorkflowStepType.LLM_GENERATOR, WorkflowRoute.PLAN_RANGE_CREATE,
                     ResolutionMethod.CODE, modelCalls, 0, 0, 0, attempts, retries,
@@ -343,7 +361,7 @@ public class PlanRangeGenerationService {
             return new GenerationOutcome(
                     "PROVIDER_ERROR",
                     errCode != null ? errCode : "WF_PROVIDER_ERROR",
-                    "Chưa tạo được giáo án. Bạn có thể thử lại.",
+                    workoutFailure(errCode, str(rawResp.get("errorMessage"))),
                     providerSource, model, promptVersion,
                     Map.of(), null, List.of(), List.of(), List.of(), List.of(), List.of(),
                     modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete, null
@@ -390,7 +408,8 @@ public class PlanRangeGenerationService {
             List<Map<String, Object>> candidatePayload,
             Map<String, CandidateTarget> candidateMap,
             List<Map<String, Object>> imageConstraintPayload,
-            Set<String> confirmedCustomNames
+            Set<String> confirmedCustomNames,
+            String goal
     ) {
         ExerciseCatalogUseCase catalog = exerciseCatalogProvider != null
                 ? exerciseCatalogProvider.getIfAvailable()
@@ -447,11 +466,23 @@ public class PlanRangeGenerationService {
             }
         }
 
-        ExerciseCatalogPage page = catalog.search(new ExerciseCatalogQuery(
-                null, null, null, equipmentFilter, null, null, null, 0, MAX_SEARCH_ITEMS));
+        List<ExerciseCatalogItem> items = agentV2Enabled
+                ? WorkoutCandidateSelector.select(catalog, equipmentFilter, goal)
+                : catalog.search(new ExerciseCatalogQuery(
+                        null, null, null, equipmentFilter, null, null, null, 0, MAX_SEARCH_ITEMS)).items();
+        // Keep recovery candidates in the bounded projection on dense weeks.
+        if (agentV2Enabled && workoutV21Enabled && envelope.preferences() != null
+                && envelope.preferences().preferredDaysPerWeek() != null
+                && envelope.preferences().preferredDaysPerWeek() >= 5) {
+            items = new ArrayList<>(items);
+            Set<String> light = Set.of("MOBILITY", "CORE_STABILITY", "BALANCE", "LOCOMOTION");
+            items.subList(Math.min(8, items.size()), items.size()).sort(
+                    java.util.Comparator.comparing(item -> !light.contains(String.valueOf(item.movementPattern()))));
+        }
         int detailsLoaded = 0;
-        for (ExerciseCatalogItem item : page.items()) {
-            if (detailsLoaded >= MAX_DETAIL_ITEMS || candidatePayload.size() >= MAX_CANDIDATE_VARIATIONS) {
+        for (ExerciseCatalogItem item : items) {
+            if (detailsLoaded >= (agentV2Enabled ? 32 : MAX_DETAIL_ITEMS)
+                    || candidatePayload.size() >= (agentV2Enabled ? 18 : MAX_CANDIDATE_VARIATIONS)) {
                 break;
             }
             detailsLoaded++;
@@ -464,6 +495,7 @@ public class PlanRangeGenerationService {
                     if (compatibleCandidate(envelope, detail, v) && seenVariationIds.add(v.id())) {
                         String key = "cand-" + (idx++);
                         addCandidate(key, detail, v, candidatePayload, candidateMap);
+                        if (agentV2Enabled) break;
                     }
                 }
             } catch (Exception ignored) {
@@ -511,7 +543,7 @@ public class PlanRangeGenerationService {
         if (!alternatives.isEmpty() && alternatives.stream().noneMatch(available::contains)) return false;
         if (!required && alternatives.isEmpty() && !available.contains("BODYWEIGHT")) return false;
         String difficulty = variation.difficulty() != null ? variation.difficulty() : detail.difficulty();
-        if ("BEGINNER".equalsIgnoreCase(prefs.trainingExperienceLevel()) && difficulty != null
+        if ((prefs.trainingExperienceLevel() == null || "BEGINNER".equalsIgnoreCase(prefs.trainingExperienceLevel())) && difficulty != null
                 && !"BEGINNER".equalsIgnoreCase(difficulty)) return false;
         return !"INTERMEDIATE".equalsIgnoreCase(prefs.trainingExperienceLevel()) || !"ADVANCED".equalsIgnoreCase(difficulty);
     }
@@ -845,5 +877,23 @@ public class PlanRangeGenerationService {
                 "stage=OUTPUT_VALIDATION reason={} expectedDays={} actualDays={} error=WF_GENERATOR_OUTPUT_INVALID",
                 reason, expected, actual);
         return GenerationOutcome.nonGenerated("VALIDATION_FAILED", "WF_GENERATOR_OUTPUT_INVALID", message);
+    }
+
+    static String workoutFailure(String code, String detail) {
+        if (!"WF_PROVIDER_INVALID_OUTPUT".equals(code)) {
+            return "Chưa tạo được giáo án. Bạn có thể thử lại.";
+        }
+        // Only fixed local labels are public. Never echo provider or user text.
+        String reason = "dữ liệu buổi tập chưa hợp lệ";
+        if (detail != null && detail.startsWith("Workout validation failed: ")) {
+            if (detail.contains("SESSION_CAPACITY")) reason = "thời lượng yêu cầu vượt giới hạn của mẫu buổi tập hiện tại. Hãy chọn thời lượng ngắn hơn";
+            else if (detail.contains("MISSING_RESISTANCE")) reason = "có buổi chính thiếu bài kháng lực";
+            else if (detail.contains("RECOVERY_LOAD")) reason = "buổi phục hồi chưa đủ nhẹ";
+            else if (detail.contains("INVALID_SELECTION")) reason = "có buổi thiếu bài hoặc lặp bài tập";
+            else if (detail.contains("SET_LIMIT")) reason = "số hiệp vượt giới hạn";
+            else if (detail.contains("TOO_SHORT")) reason = "có buổi chưa đủ thời lượng";
+            else if (detail.contains("TOO_LONG")) reason = "có buổi vượt thời lượng";
+        }
+        return "Chưa tạo được giáo án vì " + reason + ". Chưa áp dụng vào lịch. Bạn có thể thử lại.";
     }
 }

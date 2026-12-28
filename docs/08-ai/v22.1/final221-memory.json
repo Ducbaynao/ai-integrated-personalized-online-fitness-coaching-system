@@ -1,0 +1,135 @@
+{
+  "actionDepth": {
+    "1": 10,
+    "2": 40,
+    "3": 10,
+    "4": 10,
+    "5": 9,
+    "6": 9
+  },
+  "actions": {
+    "ASK_ALLERGY": 9,
+    "ASK_GOAL": 10,
+    "ASK_WORKOUT": 40,
+    "COMPLETE": 9,
+    "GENERATE_MEALS": 9,
+    "GENERATE_WORKOUT": 10,
+    "RETRY": 1
+  },
+  "cases": 10,
+  "depth": {
+    "1": 69,
+    "2": 19
+  },
+  "events": {
+    "110": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "111": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "112": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "113": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "114": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "115": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "116": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "117": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "RETRY"
+    ],
+    "118": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "119": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ]
+  },
+  "withMemory": 10
+}

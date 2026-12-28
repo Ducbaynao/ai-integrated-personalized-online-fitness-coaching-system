@@ -12,7 +12,7 @@ import com.fitnesscoaching.platform.modules.workout.domain.WorkoutScheduleFailur
 import java.time.Instant;
 
 @Order(Ordered.HIGHEST_PRECEDENCE)
-@RestControllerAdvice(assignableTypes = MonthlyPlannerController.class)
+@RestControllerAdvice(assignableTypes = {MonthlyPlannerController.class, WorkoutCheckinController.class})
 public class MonthlyPlannerErrorAdvice {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> malformedPayload(HttpMessageNotReadableException error) {

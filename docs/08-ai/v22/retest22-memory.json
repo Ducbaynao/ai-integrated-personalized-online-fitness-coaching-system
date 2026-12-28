@@ -1,0 +1,114 @@
+{
+  "actionDepth": {
+    "1": 4,
+    "2": 16,
+    "3": 4,
+    "4": 4,
+    "5": 4,
+    "6": 4
+  },
+  "actions": {
+    "ASK_ALLERGY": 8,
+    "ASK_GOAL": 8,
+    "ASK_WORKOUT": 32,
+    "COMPLETE": 8,
+    "GENERATE_MEALS": 8,
+    "GENERATE_WORKOUT": 8
+  },
+  "cases": 8,
+  "depth": {
+    "1": 56,
+    "2": 16
+  },
+  "events": {
+    "0": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "18": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "19": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "29": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "43": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "49": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "63": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ],
+    "80": [
+      "ASK_GOAL",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "ASK_WORKOUT",
+      "GENERATE_WORKOUT",
+      "ASK_ALLERGY",
+      "GENERATE_MEALS",
+      "COMPLETE"
+    ]
+  },
+  "withMemory": 8
+}

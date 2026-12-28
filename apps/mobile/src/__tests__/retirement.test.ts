@@ -14,7 +14,7 @@ test('single inbox, no duplicate invite row or shared voice category', () => {
 test('onboarding describes supported training choices', () => {
   expect(source('onboarding/ChoosePurposeScreen').includes('Theo dõi buổi tập, thực hiện giáo án và lựa chọn tự tập hoặc tập cùng huấn luyện viên.')).toBe(true);
 });
-test.each(['coaching/RelationshipDetailScreen','workout-plan/components/WorkoutPlanContextNotice',
+test.each(['coaching/CoachingActions','workout-plan/components/WorkoutPlanContextNotice',
   'trainer/TrainerHomeScreen','ai-knowledge/AiKnowledgeScreen','workout-plan/components/AiWorkoutProposalModal'])(
   '%s avoids obsolete fitness goal promises', file => {
     expect(source(file).match(/mục tiêu, kế hoạch|mục tiêu cá nhân|mục tiêu tập luyện|đầy đủ mục tiêu|sửa đổi mục tiêu|đối chiếu mục tiêu/i)?.[0]).toBeUndefined();

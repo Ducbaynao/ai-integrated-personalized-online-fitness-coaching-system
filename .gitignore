@@ -36,3 +36,7 @@ reports/evaluation/runs/
 database/backup/backups/
 *.dump
 *.log
+
+# Local LangGraph environment and scratch outputs
+.venv-v2/
+/scratch/

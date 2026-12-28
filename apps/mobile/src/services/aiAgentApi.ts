@@ -18,6 +18,7 @@ import {
 } from '@/types/aiAgent';
 
 import { agentQa, qaRequest } from './agentQa';
+import { readTurnStream, type TurnStreamEvent } from './aiTurnStream';
 
 const request: typeof regular = agentQa ? qaRequest : regular;
 const downloadAuthenticated: typeof download = agentQa ? async () => { throw new Error('QA'); } : download;
@@ -279,10 +280,17 @@ export const aiAgentApi = {
       mediaId?: string;
       scope?: AiAgentRequestScope;
       retryOn401?: boolean;
+      onStream?: (event: TurnStreamEvent) => void;
     },
   ): Promise<AiConversationTurn> {
+    const onStream = !agentQa && options?.onStream;
     return request<AiConversationTurn>(`/ai/conversations/${conversationId}/turns`, {
       method: 'POST',
+      ...(onStream ? {
+        headers: { Accept: 'text/event-stream, application/json;q=0.9' },
+        parseEventStream: (response: Response, checkAccess: () => void) =>
+          readTurnStream(response, onStream, checkAccess),
+      } : {}),
       body: {
         message,
         turnId: options?.turnId,
@@ -292,7 +300,7 @@ export const aiAgentApi = {
       ...buildScopeOptions({
         signal,
         scope: options?.scope,
-        retryOn401: options?.retryOn401,
+        retryOn401: onStream ? false : options?.retryOn401,
       }),
     });
   },

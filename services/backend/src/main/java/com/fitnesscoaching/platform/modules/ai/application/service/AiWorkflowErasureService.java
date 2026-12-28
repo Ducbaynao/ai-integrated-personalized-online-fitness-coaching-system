@@ -54,6 +54,8 @@ public class AiWorkflowErasureService implements AiWorkflowErasure {
         jdbcTemplate.update("""
                 UPDATE fitness.ai_conversation_turns
                 SET workflow_draft_id = NULL,
+                    feedback_rating = NULL,
+                    feedback_reason = NULL,
                     time_context_json = NULL,
                     proposal_draft_json = NULL
                 WHERE workflow_draft_id IN (

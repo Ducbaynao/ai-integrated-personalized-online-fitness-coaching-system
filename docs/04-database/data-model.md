@@ -2,6 +2,14 @@
 
 This model is intentionally conceptual. Physical schemas must preserve these identities, lifecycles, effective dates, ownership rules, and historical references.
 
+### Workout outcomes and effective calendar periods
+
+V103 groups the latest V102 session confirmations into `daily_workout_checkins`. Each subsequent self-report appends a revision for one student and civil date. The highest revision determines the outcome, including an undo to `UNCONFIRMED`. The unique student and command ID pair makes delivery retryable. Monthly design copies and template snapshots exclude outcomes.
+
+V105 records the original day boundary in `closes_at` for new check-ins. A trigger tracks outstanding confirmations in `experience_pending_days`. Settlement consumes closed days and writes `experience_awards` and any `experience_rank_ups` in one transaction. Awards reference the exact revision and are unique per student and local date. Rank changes are unique per student and rank, with an optional acknowledgement timestamp. The sum of the awards determines lifetime EXP. Erasing the source revisions cascades to pending days, awards and events.
+
+Each planner selection has an inclusive start and exclusive end. For the effective timeline, cap the end of every earlier selection at the earliest subsequent cutover. A cancelled future selection remains a boundary. Its superseded row has no successor and is omitted from display. A choice never restores previously cleared dates. The latest active selection version protects apply and cancellation against concurrent changes. See [rollout and test plan](../07-development/gymstar-dashboard-rollout.md).
+
 V43 communication first slice adds `conversations.coaching_period_id` (unique when non-null), immutable Student/Trainer party identifiers, actor-scoped `chat_command_receipts`, and period/party identifiers on generic in-app message notifications. Legacy V8 rows retain nullable new fields; they do not gain B08 read authority by membership alone. One B03 resume creates a new HUMAN_COACH period and therefore a new conversation. Message receipt is recipient-owned and monotonic; GET is read-only. Retention/erasure remains a separate release decision.
 
 ## Identity and coaching

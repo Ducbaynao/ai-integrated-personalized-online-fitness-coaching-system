@@ -1,3 +1,4 @@
+import { SafeAreaView, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { workoutDuration } from './WorkoutHistoryScreen';
 import { screenBack } from '@/features/shared/screenBack';
@@ -7,20 +8,10 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import { formatRecordedScheduleTime } from '@/features/workout-schedule/scheduleDisplay';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { AccessibilityInfo, Platform, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { getSemanticColors } from '@/design-system/tokens/colors';
@@ -43,6 +34,7 @@ import {
   WorkoutExecutionSetCompletionStatus,
 } from '@/types/workoutExecution';
 import { executionStyles as styles } from './components/WorkoutExecutionUi';
+import { emptyWorkoutSet, workoutSetRows, type SetRow } from './workoutPlannedSets';
 import {
   useCurrentWorkoutExecution,
   useWorkoutExecutionDetail, type TrainerHistoryScope,
@@ -168,16 +160,25 @@ function targetText(exercise: WorkoutExerciseExecution): string {
 
 interface SetEditorProps {
   exercise: WorkoutExerciseExecution;
-  set: WorkoutSetExecution;
+  row: SetRow;
+  defaultOpen: boolean;
+  planned: boolean;
   busy: boolean;
   canSave: () => boolean;
-  error: string | null;
+  errors: Record<string, string>;
+  setDirtyCount: React.Dispatch<React.SetStateAction<number>>;
   onSave: (clientSetId: string, input: UpsertWorkoutSetInput) => void;
   onRemove?: () => void;
 }
 
-function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: SetEditorProps) {
+function SetEditor({
+  exercise, row, defaultOpen, planned, busy, canSave, errors, setDirtyCount, onSave, onRemove,
+}: SetEditorProps) {
   const theme = getSemanticColors(useColorScheme() === 'dark');
+  const [clientSetId] = useState(() => row.saved?.clientSetId ?? row.extraId ?? createCommandKey());
+  const set = row.saved ?? emptyWorkoutSet(exercise, row, clientSetId);
+  const error = errors[clientSetId];
+  const [expanded, setExpanded] = useState<boolean | null>(null);
   const [status, setStatus] = useState(set.completionStatus);
   const [repetitions, setRepetitions] = useState(set.repetitions?.toString() ?? '');
   const [load, setLoad] = useState(set.loadValue?.toString() ?? '');
@@ -186,6 +187,20 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
   const [rpe, setRpe] = useState(set.rpe?.toString() ?? '');
   const [note, setNote] = useState(set.note ?? '');
   const [validation, setValidation] = useState<string | null>(null);
+  const dirty = status !== set.completionStatus || repetitions !== (set.repetitions?.toString() ?? '') ||
+    load !== (set.loadValue?.toString() ?? '') || duration !== (set.durationSeconds?.toString() ?? '') ||
+    distance !== (set.distanceValue?.toString() ?? '') || rpe !== (set.rpe?.toString() ?? '') ||
+    note !== (set.note ?? '');
+  useEffect(() => {
+    if (!dirty) return;
+    setDirtyCount((value) => value + 1);
+    return () => setDirtyCount((value) => value - 1);
+  }, [dirty, setDirtyCount]);
+  const open = expanded ?? (defaultOpen || dirty || Boolean(error));
+  const title = planned
+    ? set.baselineSetNumber === null ? `Hiệp bổ sung · Số ${set.setNumber}` : `Hiệp ${set.baselineSetNumber} · Theo giáo án`
+    : `Hiệp ${set.setNumber} · ${workoutSetTypeLabels[set.setType]}`;
+  const caption = dirty ? 'Chưa lưu' : row.saved ? `Đã lưu · ${workoutSetStatusLabels[status]}` : 'Chưa thực hiện';
   const loadUnit = resolveSetUnit(
     'tải',
     set.loadUnitId,
@@ -253,10 +268,19 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
     <View
       testID={`workout-set-${set.clientSetId}`}
       style={[local.setCard, { borderColor: theme.border, backgroundColor: theme.surfaceSubtle }]}>
-      <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>
-        Hiệp {set.setNumber} · {workoutSetTypeLabels[set.setType]}
-      </Text>
-      <Text style={[styles.body, { color: theme.textSecondary }]}>Giá trị trống là chưa ghi.</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${caption}`}
+        accessibilityState={{ expanded: open }}
+        onPress={() => setExpanded(!open)}
+        style={local.setHeading}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.h2, { color: theme.textPrimary }]}>{title}</Text>
+          <Text style={[styles.body, { color: dirty ? theme.warningText : theme.textSecondary }]}>{caption}</Text>
+        </View>
+        <Text style={[styles.label, { color: theme.primary }]}>{open ? 'Thu gọn' : 'Mở'}</Text>
+      </Pressable>
+      {open ? <>
       <View accessibilityRole="radiogroup" accessibilityLabel="Trạng thái hiệp" style={styles.row}>
         {setStatuses.map((item) => {
           const selected = status === item;
@@ -284,9 +308,10 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
         })}
       </View>
       <View style={local.fieldGrid}>
-        <LabeledInput label="Số lần" value={repetitions} onChangeText={setRepetitions} keyboardType="numeric" disabled={busy} />
+        <LabeledInput inGrid label="Số lần" value={repetitions} onChangeText={setRepetitions} keyboardType="numeric" disabled={busy} />
         {showsLoad ? (
           <LabeledInput
+            inGrid
             label="Mức tải"
             value={load}
             onChangeText={setLoad}
@@ -296,9 +321,10 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
             helperText={loadUnit.unavailableMessage}
           />
         ) : null}
-        <LabeledInput label="Thời lượng (giây)" value={duration} onChangeText={setDuration} keyboardType="numeric" disabled={busy} />
+        <LabeledInput inGrid label="Thời lượng (giây)" value={duration} onChangeText={setDuration} keyboardType="numeric" disabled={busy} />
         {showsDistance ? (
           <LabeledInput
+            inGrid
             label="Quãng đường"
             value={distance}
             onChangeText={setDistance}
@@ -308,7 +334,7 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
             helperText={distanceUnit.unavailableMessage}
           />
         ) : null}
-        <LabeledInput label="RPE (1–10)" value={rpe} onChangeText={setRpe} keyboardType="decimal-pad" disabled={busy} />
+        <LabeledInput inGrid label="RPE (1–10)" value={rpe} onChangeText={setRpe} keyboardType="decimal-pad" disabled={busy} />
       </View>
       <LabeledInput label="Ghi chú hiệp" value={note} onChangeText={setNote} multiline disabled={busy} />
       {validation ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.dangerText }]}>{validation}</Text> : null}
@@ -327,6 +353,7 @@ function SetEditor({ exercise, set, busy, canSave, error, onSave, onRemove }: Se
           onPress={onRemove} variant="secondary" tone="danger" icon="trash"
         />
       ) : null}
+      </> : null}
     </View>
   );
 }
@@ -392,6 +419,7 @@ function ElapsedTime({ startedAt }: { startedAt: string }) {
 }
 
 function LabeledInput({
+  inGrid = false,
   label,
   value,
   onChangeText,
@@ -401,6 +429,7 @@ function LabeledInput({
   disabled = false,
   helperText,
 }: {
+  inGrid?: boolean;
   label: string;
   value: string;
   onChangeText: (value: string) => void;
@@ -436,7 +465,7 @@ function LabeledInput({
     />
   );
   return (
-    <View style={local.field}>
+    <View style={[local.field, inGrid && local.gridField]}>
       <Text style={[styles.label, { color: theme.textPrimary }]}>{label}</Text>
       {trailingUnit ? (
         <View
@@ -539,9 +568,8 @@ function WorkoutExecutionContent({
   const theme = getSemanticColors(useColorScheme() === 'dark');
   const studentId = user?.id ?? '';
   const [setError, setSetError] = useState<Record<string, string>>({});
-  const [extraSets, setExtraSets] = useState<
-    Record<string, { exerciseExecutionId: string; set: WorkoutSetExecution }>
-  >({});
+  const [extraSets, setExtraSets] = useState<Record<string, string>>({});
+  const [dirtyCount, setDirtyCount] = useState(0);
   const [substitutionTarget, setSubstitutionTarget] = useState<WorkoutExerciseExecution | null>(null);
   const [pickerSelection, setPickerSelection] = useState<ExerciseSummary | null>(null);
   const [selectedExercise, setSelectedExercise] = useState<ExerciseSummary | null>(null);
@@ -553,6 +581,14 @@ function WorkoutExecutionContent({
   const terminalKey = useRef<string | null>(null);
   const exerciseDetail = useExerciseDetail(selectedExercise?.id);
   const inProgress = detail.execution.status === 'IN_PROGRESS';
+  const planned = detail.execution.snapshotMode === 'FROZEN';
+  const required = detail.exercises.reduce((sum, exercise) => sum + (exercise.baselineSetCount ?? 0), 0);
+  const completed = detail.exercises.reduce((sum, exercise) => sum + exercise.sets.filter(
+    (set) => set.baselineSetNumber !== null && set.completionStatus === 'COMPLETED'
+  ).length, 0);
+  const partial = planned && completed > 0 && completed < required;
+  const canFinish = (action: 'complete' | 'abort') => !planned ||
+    (action === 'complete' ? required > 0 && completed > 0 : completed === 0);
   const writable = !trainerScope && inProgress && user?.status === 'ACTIVE' && activeCapability === 'STUDENT' &&
     Boolean(user?.capabilities?.hasStudentProfile) && studentId === detail.execution.studentId;
   const live = useRef({ detail, writable, studentId, mounted: true });
@@ -705,44 +741,20 @@ function WorkoutExecutionContent({
   const addSet = (exercise: WorkoutExerciseExecution) => {
     if (!canWrite()) return;
     const clientSetId = createCommandKey();
-    const numbers = [
-      ...exercise.sets.map((item) => item.setNumber),
-      ...Object.values(extraSets)
-        .filter((item) => item.exerciseExecutionId === exercise.exerciseExecutionId)
-        .map((item) => item.set.setNumber),
-    ];
-    const setNumber = Math.max(0, ...numbers) + 1;
-    setExtraSets((current) => ({
-      ...current,
-      [clientSetId]: {
-        exerciseExecutionId: exercise.exerciseExecutionId,
-        set: {
-          clientSetId,
-          baselineSetNumber: null,
-          setNumber,
-          setType: 'WORKING',
-          completionStatus: 'PLANNED',
-          repetitions: null,
-          loadValue: null,
-          loadUnitId: exercise.loadUnitId,
-          loadUnit: exercise.loadUnit ?? null,
-          durationSeconds: null,
-          distanceValue: null,
-          distanceUnitId: exercise.distanceUnitId,
-          distanceUnit: exercise.distanceUnit ?? null,
-          rpe: null,
-          rir: null,
-          tempo: null,
-          restAfterSeconds: exercise.restSeconds,
-          note: null,
-          completedAt: null,
-        },
-      },
-    }));
+    setExtraSets((current) => ({ ...current, [clientSetId]: exercise.exerciseExecutionId }));
+  };
+
+  const removeExtra = (id?: string) => {
+    if (!canWrite() || !id) return;
+    setExtraSets((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
   };
 
   const openTerminal = (action: 'complete' | 'abort') => {
-    if (!canWrite()) return;
+    if (!canWrite() || !canFinish(action)) return;
     terminalMutation.reset();
     terminalKey.current = createCommandKey();
     setOverallRpe(detail.execution.overallRpe?.toString() ?? '');
@@ -752,7 +764,7 @@ function WorkoutExecutionContent({
   };
 
   const submitTerminal = () => {
-    if (!terminal || !canWrite()) return;
+    if (!terminal || !canWrite() || !canFinish(terminal)) return;
     const parsedRpe = optionalNumber(overallRpe);
     if (parsedRpe === undefined || (parsedRpe !== null && (parsedRpe < 1 || parsedRpe > 10))) {
       setTerminalValidation('RPE toàn buổi phải từ 1 đến 10 hoặc để trống.');
@@ -829,9 +841,10 @@ function WorkoutExecutionContent({
         <AppCard title="Không có chi tiết bài tập" message="Bản ghi này không chứa dữ liệu bài tập có thể hiển thị." state="empty" />
       ) : null}
       {detail.exercises.map((exercise, index) => {
-        const added = (writable ? Object.values(extraSets) : [])
-          .filter((item) => item.exerciseExecutionId === exercise.exerciseExecutionId)
-          .map((item) => item.set);
+        const rows = writable ? workoutSetRows(exercise, planned,
+          Object.keys(extraSets).filter((id) => extraSets[id] === exercise.exerciseExecutionId)) : [];
+        const next = rows.find((row) => row.baselineSetNumber !== null &&
+          (!row.saved || row.saved.completionStatus === 'PLANNED'));
         return (
           <AppCard key={exercise.exerciseExecutionId} testID={`workout-exercise-${exercise.exerciseExecutionId}`}>
             <View style={local.heading}><AppIcon name="exercise" color={theme.primary} /><Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary, flex: 1 }]}>
@@ -840,28 +853,24 @@ function WorkoutExecutionContent({
             {!trainerScope || targetText(exercise) !== 'Không có chỉ tiêu định lượng' ? <Text style={[styles.body, { color: theme.textSecondary }]}>{targetText(exercise)}</Text> : null}
             {exercise.instructions ? <Text style={[styles.body, { color: theme.textPrimary }]}>{exercise.instructions}</Text> : null}
             {exercise.substitutionReason ? <Text style={[styles.body, { color: theme.warningText }]}>Lý do thay bài: {exercise.substitutionReason}</Text> : null}
-            {[...exercise.sets, ...added].map((set) => writable ? (
+            {writable ? rows.map((row) => (
               <SetEditor
-                key={`${set.clientSetId}-${detail.execution.version}`}
+                key={row.saved ? JSON.stringify(row.saved) : row.extraId ?? `planned-${row.baselineSetNumber}`}
                 exercise={exercise}
-                set={set}
+                row={row}
+                planned={planned}
+                defaultOpen={!planned || rows.length === 1 || row === next || !!row.extraId}
                 busy={busy}
                 canSave={canWrite}
-                error={setError[set.clientSetId] || null}
+                errors={setError}
+                setDirtyCount={setDirtyCount}
                 onSave={saveSet}
-                onRemove={extraSets[set.clientSetId] ? () => {
-                  if (!canWrite()) return;
-                  setExtraSets((current) => {
-                    const next = { ...current };
-                    delete next[set.clientSetId];
-                    return next;
-                  });
-                } : undefined}
+                onRemove={row.extraId ? () => removeExtra(row.extraId) : undefined}
               />
-            ) : <SetResult compact={!!trainerScope} key={set.clientSetId} set={set} />)}
+            )) : exercise.sets.map((set) => <SetResult compact={!!trainerScope} key={set.clientSetId} set={set} />)}
             {writable ? (
               <View style={styles.row}>
-                <AppButton label="Thêm hiệp" disabled={busy} onPress={() => addSet(exercise)} variant="secondary" icon="plus" />
+                <AppButton label={planned ? 'Thêm hiệp bổ sung' : 'Thêm hiệp'} disabled={busy} onPress={() => addSet(exercise)} variant="secondary" icon="plus" />
                 <AppButton
                   label="Thay bài tập"
                   disabled={busy}
@@ -884,11 +893,14 @@ function WorkoutExecutionContent({
         <AppCard>
           <Text style={[styles.h2, { color: theme.textPrimary }]}>Kết thúc buổi tập</Text>
           <Text style={[styles.body, { color: theme.textSecondary }]}>
-            Hệ thống sẽ xác định kết quả hoàn thành hoặc hoàn thành một phần từ các hiệp đã ghi.
+            {!planned ? 'Kết quả dựa trên các hiệp đã lưu.'
+              : !required ? 'Buổi này thiếu hiệp theo giáo án. Hãy kiểm tra lại lịch tập.'
+              : !completed ? 'Chọn “Hoàn thành” ở một hiệp theo giáo án rồi bấm “Lưu hiệp”.'
+              : `Đã hoàn thành ${completed}/${required} hiệp theo giáo án.`}
           </Text>
           <View style={styles.row}>
-            <AppButton testID="complete-workout-button" label="Hoàn thành buổi tập" disabled={busy} onPress={() => openTerminal('complete')} icon="check" />
-            <AppButton testID="abort-workout-button" label="Hủy buổi tập" disabled={busy} onPress={() => openTerminal('abort')} variant="secondary" tone="danger" />
+            <AppButton testID="complete-workout-button" label={partial ? 'Kết thúc một phần' : 'Hoàn thành buổi tập'} disabled={busy || !canFinish('complete')} onPress={() => openTerminal('complete')} icon="check" />
+            <AppButton testID="abort-workout-button" label="Hủy buổi tập" disabled={busy || !canFinish('abort')} onPress={() => openTerminal('abort')} variant="secondary" tone="danger" />
           </View>
         </AppCard>
       ) : null}
@@ -949,8 +961,18 @@ function WorkoutExecutionContent({
           <ScrollView style={local.modalScroll} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <AppCard testID="workout-terminal-confirmation">
             <Text accessibilityRole="header" style={[styles.h2, { color: theme.textPrimary }]}>
-              {terminal === 'complete' ? 'Xác nhận hoàn thành' : 'Xác nhận hủy buổi tập'}
+              {terminal === 'abort' ? 'Xác nhận hủy buổi tập' : partial ? 'Xác nhận kết thúc một phần' : 'Xác nhận hoàn thành'}
             </Text>
+            {planned && terminal === 'complete' ? (
+              <Text style={[styles.body, { color: theme.textPrimary }]}>
+                Đã hoàn thành {completed}/{required} hiệp theo giáo án.{partial ? ' Buổi này sẽ không tính vào tiến độ tuần.' : ''}
+              </Text>
+            ) : null}
+            {dirtyCount > 0 ? (
+              <Text accessibilityRole="alert" style={[styles.body, { color: theme.warningText }]}>
+                Còn {dirtyCount} hiệp chưa lưu. Quay lại để lưu hoặc xác nhận bỏ thay đổi.
+              </Text>
+            ) : null}
             <LabeledInput label="RPE toàn buổi (1–10, không bắt buộc)" disabled={busy} value={overallRpe} onChangeText={(value) => { terminalKey.current = null; setOverallRpe(value); }} keyboardType="decimal-pad" />
             <LabeledInput label="Ghi chú buổi tập" disabled={busy} value={sessionNote} onChangeText={(value) => { terminalKey.current = null; setSessionNote(value); }} multiline />
             {terminalValidation ? <Text accessibilityRole="alert" style={[styles.body, { color: theme.dangerText }]}>{terminalValidation}</Text> : null}
@@ -961,7 +983,7 @@ function WorkoutExecutionContent({
                 testID="confirm-workout-terminal"
                 label={terminalMutation.isPending ? 'Đang xử lý' : 'Xác nhận'}
                 loading={terminalMutation.isPending}
-                disabled={terminalMutation.isPending}
+                disabled={terminalMutation.isPending || !terminal || !canFinish(terminal)}
                 onPress={submitTerminal} variant={terminal === 'abort' ? 'danger' : 'primary'} icon="check"
               />
             </View>
@@ -976,6 +998,7 @@ function WorkoutExecutionContent({
 const local = StyleSheet.create({
   content: { width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' },
   heading: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
+  setHeading: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: layout.minimumTouchTarget },
   modalScroll: { flexGrow: 0, width: '100%', maxWidth: layout.mobileContentMaxWidth, alignSelf: 'center' },
   setCard: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, gap: spacing.md },
   choice: {
@@ -991,7 +1014,8 @@ const local = StyleSheet.create({
     gap: spacing.xs,
   },
   fieldGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  field: { minWidth: 0, maxWidth: '100%', flexGrow: 1, flexBasis: '45%', gap: spacing.sm },
+  field: { minWidth: 0, maxWidth: '100%', gap: spacing.sm },
+  gridField: { flexGrow: 1, flexBasis: '45%' },
   numericInput: { ...typography.h3, fontVariant: ['tabular-nums'] },
   inputWithUnit: {
     minHeight: 48,

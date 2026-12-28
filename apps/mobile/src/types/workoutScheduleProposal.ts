@@ -2,6 +2,8 @@ export type WorkoutScheduleProposalStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' 
 export type WorkoutScheduleDecision = 'ACCEPT' | 'REJECT';
 
 export interface CreateWorkoutScheduleProposalRequest {
+  startDate?: string | null;
+  endExclusive?: string | null;
   planId: string;
   sourcePlanVersionId: string;
   expectedPlanAggregateVersion: number;
@@ -29,6 +31,10 @@ export interface WorkoutScheduleProposalItem {
 }
 
 export interface WorkoutScheduleProposal {
+  libraryProgram?: boolean;
+  applied?: boolean;
+  startDate?: string | null;
+  endExclusive?: string | null;
   endedSessions?: {
     occurrenceId: string; clientItemId: string; occurredAt: string;
     status: 'MISSED' | 'COMPLETED' | 'SKIPPED' | 'ATTEMPTED' | 'RESCHEDULED' | 'CANCELLED';
@@ -76,7 +82,27 @@ export interface WorkoutScheduleProposalPage {
   totalPages: number;
 }
 
+export type ImpactSession = {name:string|null; start:string; end?:string|null; clientItemId?:string|null};
+export type DayImpact = {date:string; current:ImpactSession[]; incoming:ImpactSession[]; retained:ImpactSession[]};
+export interface AcceptancePreview {
+  proposalId:string;
+  proposalVersion:number;
+  startDate:string;
+  endExclusive:string;
+  timezone:string;
+  sessionCount:number;
+  replacedDays:number;
+  restDays:number;
+  days:DayImpact[];
+  blocker?:{date:string; time:string; code:string}|null;
+  canSaveCopy:boolean;
+  previewToken:string;
+}
+
 export interface DecideWorkoutScheduleProposalRequest {
+  previewToken?:string;
+  replacementMode?:'REPLACE_PERSONAL_RANGE';
+  savePersonalCopy?:boolean;
   expectedProposalVersion: number;
   decision: WorkoutScheduleDecision;
   decisionNote?: string | null;
@@ -84,6 +110,7 @@ export interface DecideWorkoutScheduleProposalRequest {
 }
 
 export interface WorkoutScheduleProposalDecisionResult {
+  savedTemplateId?:string|null;
   proposal: WorkoutScheduleProposal;
   confirmedBatch: {
     batchId: string;

@@ -1,13 +1,7 @@
+import { ActivityIndicator, Pressable, Text, TextInput, View } from '@/design-system/surfaces';
 import { measurementTime, resolveDiaryTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import React, { useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { getSemanticColors } from '@/design-system/tokens/colors';

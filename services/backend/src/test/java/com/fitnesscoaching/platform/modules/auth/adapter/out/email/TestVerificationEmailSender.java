@@ -22,6 +22,11 @@ public class TestVerificationEmailSender implements VerificationEmailPort {
         tokens.put(recipientEmail, rawVerificationToken);
     }
 
+    @Override
+    public void sendPasswordResetEmail(String recipientEmail, String otp) {
+        tokens.put("reset:" + recipientEmail, otp);
+    }
+
     public String getLastTokenFor(String recipientEmail) {
         return tokens.get(recipientEmail);
     }

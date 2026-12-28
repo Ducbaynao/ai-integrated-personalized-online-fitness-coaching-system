@@ -2,6 +2,7 @@ package com.fitnesscoaching.platform.modules.auth.application.service;
 
 import com.fitnesscoaching.platform.common.config.JwtProperties;
 import com.fitnesscoaching.platform.common.exception.AccountUnavailableException;
+import com.fitnesscoaching.platform.common.exception.EmailVerificationRequiredException;
 import com.fitnesscoaching.platform.common.exception.InvalidCredentialsException;
 import com.fitnesscoaching.platform.common.exception.InvalidRefreshTokenException;
 import com.fitnesscoaching.platform.common.web.RequestIdHolder;
@@ -88,9 +89,14 @@ public class AuthSessionService implements LoginUseCase, RefreshSessionUseCase, 
             recordLoginFailure(user == null ? null : user.id(), now);
             throw new InvalidCredentialsException();
         }
+        // Acquire the writer lock directly. Two FOR SHARE readers upgrading to UPDATE
+        // would deadlock. The conditional write also rechecks status after any wait.
         if (user.status() != AccountStatus.ACTIVE
-                || userAccountPort.lockStatusForSessionIssue(user.id()).orElse(null) != AccountStatus.ACTIVE) {
+                || userAccountPort.updateLastLoginIfActive(user.id(), passwordHash, now) != 1) {
             recordSecurityEvent(user.id(), "LOGIN_ACCOUNT_UNAVAILABLE", "MEDIUM", now);
+            if (user.status() == AccountStatus.PENDING_VERIFICATION) {
+                throw new EmailVerificationRequiredException();
+            }
             throw new AccountUnavailableException();
         }
 
@@ -98,7 +104,6 @@ public class AuthSessionService implements LoginUseCase, RefreshSessionUseCase, 
                 .orElseThrow(() -> new IllegalStateException("User projection not found for active user: " + user.id()));
 
         TokenPairResult result = issueTokenPair(projection, normalizeDeviceName(command.deviceName()), null, now);
-        userAccountPort.updateLastLogin(user.id(), now);
         recordSecurityEvent(user.id(), "LOGIN_SUCCESS", "INFO", now);
         recordAudit(user.id(), "SESSION_CREATED", "USER", now);
         return result;

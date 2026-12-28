@@ -1,18 +1,10 @@
+import { SafeAreaView, ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import React, { ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { imageAttachmentPurpose, type AiImagePurpose } from '@/features/chatbot/imageAttachmentPurpose';
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import * as ImagePicker from 'expo-image-picker';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { useChatScroll } from '@/features/chat/useChatScroll';

@@ -19,6 +19,35 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class ChatUpdatesSocketTest {
+    @Test void privateMarksReachOnlyLiveInboxSessionsOfTheOwner() throws Exception {
+        UUID actor = UUID.randomUUID();
+        var social = mock(SocialChatService.class);
+        when(social.active(actor)).thenReturn(true);
+        var socket = new ChatUpdatesSocket(mock(ChatService.class), mock(InAppNotificationService.class),
+                new ObjectMapper(), social);
+        var expiry = java.time.Instant.now().plusSeconds(300);
+        var phone = presenceSession("phone", actor, expiry);
+        var tablet = presenceSession("tablet", actor, expiry);
+        var peer = presenceSession("peer", UUID.randomUUID(), expiry);
+        var expired = presenceSession("expired", actor, java.time.Instant.EPOCH);
+        var idle = presenceSession("idle", actor, expiry);
+        socket.afterConnectionEstablished(idle);
+        for (var session : List.of(phone, tablet, peer, expired)) {
+            socket.afterConnectionEstablished(session);
+            socket.handleTextMessage(session, new TextMessage("{\"type\":\"SUBSCRIBE_INBOX\"}"));
+            clearInvocations(session);
+        }
+        var change = new ChatMarksController.MarksChanged(actor);
+        socket.marksChanged(change);
+        for (var session : List.of(phone, tablet)) {
+            assertThat(lastPayload(session)).isEqualTo("{\"type\":\"MARKS_UPDATED\"}");
+        }
+        for (var session : List.of(peer, expired, idle)) verify(session, never()).sendMessage(any());
+        when(social.active(actor)).thenReturn(false);
+        socket.marksChanged(change);
+        verify(phone, times(1)).sendMessage(any());
+    }
+
     @Test void presenceUsesFreshSocketsAndCurrentFriendshipAndHandlesMultipleDevices() throws Exception {
         ChatService chat = mock(ChatService.class);
         SocialChatService social = mock(SocialChatService.class);

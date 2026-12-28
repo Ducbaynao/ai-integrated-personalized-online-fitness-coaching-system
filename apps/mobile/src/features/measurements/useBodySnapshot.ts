@@ -1,7 +1,7 @@
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { getLatestInbodyReport } from '@/services/inbodyReportApi';
+import { getLatestInbodyReport, type SavedInbodyReport } from '@/services/inbodyReportApi';
 import { measurementApi } from '@/services/measurementApi';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { Measurement } from '@/types/measurement';
@@ -33,5 +33,12 @@ export function useBodySnapshot(actor: string, enabled: boolean) {
   const definitions = catalog.isError ? [] : catalog.data?.filter(metric => metric.isActive && metric.valueType === 'NUMERIC' && snapshotCodes.includes(metric.code)) ?? [];
   const queries = useQueries({ queries: definitions.map(metric => ({ queryKey: [...prefix, metric.code], queryFn: ({ signal }) => latestValidMeasurement(metric.code, binding, signal), enabled, gcTime: 0 })) });
   const rows = Object.fromEntries(definitions.map((metric, index) => [metric.code, queries[index].isError ? undefined : queries[index].data ?? undefined]));
-  return { catalog, definitions, queries, rows, report, value: (code: string, unit: string) => validMetricValue(rows[code], unit), prefix };
+  const applySavedReport = async (saved: SavedInbodyReport) => {
+    await client.cancelQueries({queryKey: reportKey, exact: true});
+    const current = getAuthSessionBinding();
+    if (current.authEpoch !== binding.authEpoch || current.capabilityEpoch !== binding.capabilityEpoch) return;
+    client.setQueryData<SavedInbodyReport>(reportKey, previous =>
+      previous && previous.version > saved.version ? previous : saved);
+  };
+  return { catalog, definitions, queries, rows, report, applySavedReport, value: (code: string, unit: string) => validMetricValue(rows[code], unit), prefix };
 }

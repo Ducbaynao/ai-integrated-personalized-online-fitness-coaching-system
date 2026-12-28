@@ -105,3 +105,7 @@ Chỉ DONE sau evidence và review; D08, branch hoặc tài liệu này không c
 - [Data/authority matrix](../../08-ai/phase-2-feature-data-authority-matrix.md)
 - [UI inventory](../../06-ui-ux/screen-inventory.md)
 - [Student flows](../../06-ui-ux/student/student-flows.md) và [Trainer flows](../../06-ui-ux/trainer/trainer-flows.md)
+
+## Cập nhật 18/12/2026
+
+Điểm vào hiện hành là Tin nhắn → Quét QR ở cả hai phía. Xem [quyết định tái sử dụng và hợp đồng kết nối hai chiều](../gymstar-qr-connections.md) cho cách xử lý trước tin đầu, lời mời và liên kết lịch. Các mô tả lối vào trước đó chỉ còn giá trị lịch sử ở phần bị thay thế.

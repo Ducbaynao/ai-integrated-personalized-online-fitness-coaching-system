@@ -1,6 +1,7 @@
+import { Text, View } from '@/design-system/surfaces';
 import { templateSubtitle } from '@/features/daily-diary/templatePeriod';
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
+
 import type { PlannerTemplate } from '@/services/monthlyPlannerApi';
 import { ScheduleDayCell, scheduleCalendarStyles } from '@/features/daily-diary/components/ReadOnlyScheduleCalendar';
 import { PlannerDaySummary } from '@/features/daily-diary/components/PlannerDaySummary';

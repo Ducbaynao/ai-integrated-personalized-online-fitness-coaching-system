@@ -1,3 +1,4 @@
+import { ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { SchedulePerson } from '../workout-recurrence/SchedulePerson';
 import { ScheduleTime, DurationChips } from '../workout-schedule-proposals/ScheduleTime';
 import { DateInputField } from '@/components/ui/DateInputField';
@@ -6,7 +7,7 @@ import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import moment from 'moment-timezone';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

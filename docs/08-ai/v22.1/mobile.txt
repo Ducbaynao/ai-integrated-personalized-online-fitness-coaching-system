@@ -1,0 +1,6 @@
+
+Test Suites: 2 passed, 2 total
+Tests:       49 passed, 49 total
+Snapshots:   0 total
+Time:        43.196 s
+Ran all test suites within paths "src/__tests__/planRangeWorkflowAndLibrary.test.tsx", "src/__tests__/aiAgentConversation.test.tsx".

@@ -11,6 +11,9 @@ import { StudentDailyDiaryHome } from '@/features/daily-diary/StudentDailyDiaryH
 import { StudentLibraryScreen } from '@/features/exercise/StudentLibraryScreen';
 import ChatInboxRoute from '@/app/(app)/chat';
 
+jest.mock('@/features/workout-execution/workoutExecutionQueries',()=>({
+  useCurrentWorkoutExecution:jest.fn(()=>({isError:false,isPending:false})),workoutExecutionQueryKeys:{current:()=>['current']},
+}));
 jest.mock('@/features/appointments/accountAgenda', () => ({ useAccountAgenda: () => ({ confirmed: [], names: new Map() }) }));
 jest.unmock('expo-router');
 jest.mock('@/features/daily-diary/monthlyPlannerQueries', () => ({ useMonthlyPlannerMonth: () => ({ data: undefined, isPending: false, isError: false, refetch: jest.fn() }) }));
@@ -24,20 +27,17 @@ jest.mock('react-native/Libraries/Lists/FlatList', () => {
 });
 let mockCapability: 'STUDENT' | 'TRAINER' = 'STUDENT';
 jest.mock('@/features/auth/AuthContext', () => ({
-  useAuth: () => ({ status: 'AUTHENTICATED', activeCapability: mockCapability, user: { id: 'actor-test', timezone: 'Asia/Ho_Chi_Minh', capabilities: { hasStudentProfile: mockCapability === 'STUDENT', hasTrainerProfile: mockCapability === 'TRAINER' } } }),
+  useAuth: () => ({ status: 'AUTHENTICATED', activeCapability: 'STUDENT', sessionCapability: mockCapability, user: { id: 'actor-test', timezone: 'Asia/Ho_Chi_Minh', capabilities: { hasStudentProfile: true, canCoach: mockCapability === 'TRAINER', hasTrainerProfile: mockCapability === 'TRAINER' } } }),
 }));
-jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQueryClient: () => ({ invalidateQueries: jest.fn() }), useQueries: () => [], useQuery: () => ({}) }));
+const mockRefetch = jest.fn();
+jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQueryClient: () => ({ invalidateQueries: jest.fn() }), useMutation: () => ({}), useQueries: () => [], useQuery: () => ({ refetch: mockRefetch }) }));
 jest.mock('@/features/chat/useChatUpdates', () => ({ useChatUpdates: jest.fn() }));
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
-jest.mock('@/features/daily-diary/components/WeightSummaryCard', () => ({ WeightSummaryCard: () => null }));
-jest.mock('@/features/daily-diary/components/EnergySummaryCard', () => ({ EnergySummaryCard: () => null }));
-jest.mock('@/features/daily-diary/components/DayDiaryModal', () => ({ DayDiaryModal: () => null }));
 jest.mock('@/features/daily-diary/coach/CoachRescheduleModal', () => ({ CoachRescheduleModal: () => null }));
 jest.mock('@/features/daily-diary/dailyDiaryQueries', () => ({
   dailyDiaryQueryKeys: { all: ['diary'] },
-  useSevenDayWeight: () => ({}), useSevenDayEnergy: () => ({}),
+  useSevenDayWeight: () => ({}),
   useDiaryMonthSchedule: () => ({ data: [{ id: 'occ-test', status: 'SCHEDULED', plannedStartAt: new Date().toISOString(), timezone: 'Asia/Ho_Chi_Minh' }] }),
-  useDiaryMonthNutrition: () => ({ data: [] }), useDiaryExecutions: () => ({ data: [] }),
 }));
 jest.mock('@/features/exercise/exerciseQueries', () => ({
   useExerciseCatalog: () => ({ data: { pages: [{ items: [], totalItems: 0 }] } }),
@@ -100,7 +100,7 @@ describe('UI19-006 real Expo navigator → pager → bottom navigation', () => {
     expectTab(0);
     for (const index of [1, 2, 3, 4]) { await tap(tabs[index]); expectTab(index); await tap('home'); expectTab(0); }
   });
-  it('keeps the same ordered shell for a Trainer-only capability without needing a Student profile', async () => {
+  it('keeps the same ordered shell for a verified trainer with a personal profile', async () => {
     mockCapability = 'TRAINER';
     await mount(); expectTab(0);
     for (const index of [1, 2, 3, 4]) { await tap(tabs[index]); expectTab(index); }

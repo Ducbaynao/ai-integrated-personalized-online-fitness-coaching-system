@@ -352,7 +352,13 @@ it('each SVG region opens its anatomical metric on single tap rather than a neig
   renderer.act(() => {
     tree = renderer.create(<BodyFigure onSelect={select} />);
   });
-  const connector = tree.root.find(node => node.props.stroke === '#c6bbd4' && node.props.d?.includes('244 110H334'));
+  const armLine = () => tree.root.find(node => node.props.fill === 'none' && node.props.d?.includes('244 110H334'));
+  const connector = armLine();
+  expect(connector.props.strokeWidth).toBe(1);
+  renderer.act(() => tree.update(<BodyFigure onSelect={select} selectedCode="ARM_CIRCUMFERENCE" />));
+  expect(armLine().props.strokeWidth).toBe(2);
+  expect(armLine().props.stroke).toBe('#7055DB');
+  renderer.act(() => tree.update(<BodyFigure onSelect={select} />));
   // At y=123 the right upper arm spans approximately x=214..235 in the 340×470 viewBox.
   expect(connector.props.d).toContain('M226 123 244 110H334');
   expect(bodyMetrics.find(field => field.label === 'Vòng tay')?.code).toBe('ARM_CIRCUMFERENCE');

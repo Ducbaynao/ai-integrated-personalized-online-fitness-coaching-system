@@ -1,3 +1,4 @@
+import { ScrollView, Text, View } from '@/design-system/surfaces';
 import { useProposalAcceptance } from '@/features/workout-schedule-proposals/useProposalAcceptance';
 import { useParticipants } from '../appointments/accountAgenda';
 import { useWorkoutPlan, useWorkoutPlanVersion } from '../workout-plan/workoutPlanQueries';
@@ -6,7 +7,7 @@ import { weeklySlot, localRange } from '@/features/workout-schedule/scheduleSumm
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import { CoachHeading } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

@@ -1,16 +1,20 @@
+import { ActivityIndicator, Pressable, Text, View } from '@/design-system/surfaces';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { StyleSheet } from 'react-native';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
-import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
-import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
+import { useTabCommands } from '@/features/daily-diary/StudentTabShellContext';
+import { colors, getSemanticColors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { spacing } from '@/design-system/tokens/spacing';
 import { typography } from '@/design-system/tokens/typography';
 import { LogoutDoorIcon } from './SocialContactIcons';
 
-export function StudentLogoutAction({ isDark: _isDark = false }: { isDark?: boolean }) {
+export function StudentLogoutAction({ isDark = false }: { isDark?: boolean }) {
+  const paletteForMode = getSemanticColors(isDark);
+  const danger = isDark ? paletteForMode.dangerText : paletteForMode.dangerPressed;
   const { user, logout } = useAuth();
-  const tabShell = useStudentTabShell();
+  const tabShell = useTabCommands();
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const logoutLock = useRef(false);
@@ -47,14 +51,14 @@ export function StudentLogoutAction({ isDark: _isDark = false }: { isDark?: bool
         accessibilityState={{ disabled: isLoggingOut, busy: isLoggingOut }}
         disabled={isLoggingOut}
         onPress={() => setConfirmVisible(true)}
-        style={({ pressed }) => [styles.logoutButton, pressed && styles.logoutButtonPressed]}
+        style={({ pressed }) => [styles.logoutButton, { backgroundColor: paletteForMode.dangerSurface }, pressed && { opacity: 0.75 }]}
       >
         {isLoggingOut ? (
-          <ActivityIndicator color="#CD3F53" size="small" />
+          <ActivityIndicator color={danger} size="small" />
         ) : (
-          <LogoutDoorIcon color="#CD3F53" size={20} />
+          <LogoutDoorIcon color={danger} size={20} />
         )}
-        <Text style={styles.logoutLabel}>Đăng xuất</Text>
+        <Text style={[styles.logoutLabel, { color: danger }]}>Đăng xuất</Text>
       </Pressable>
 
       <Modal
@@ -75,14 +79,14 @@ export function StudentLogoutAction({ isDark: _isDark = false }: { isDark?: bool
             }}
           />
           <View accessibilityViewIsModal testID="logout-confirm-dialog" style={styles.modalCard}>
-            <View style={styles.dialogSymbol} accessible={false} aria-hidden>
-              <LogoutDoorIcon color="#CE4558" size={25} />
+            <View style={[styles.dialogSymbol, { backgroundColor: paletteForMode.dangerSurface }]} accessible={false} aria-hidden>
+              <LogoutDoorIcon color={danger} size={25} />
             </View>
             <Text accessibilityRole="header" style={styles.modalTitle}>
               Bạn muốn đăng xuất?
             </Text>
             <Text style={styles.modalBody}>
-              Bạn sẽ thoát khỏi phiên hiện tại và trở về màn hình đăng nhập. Hồ sơ và nhật ký trên máy chủ vẫn được giữ lại.
+              Bạn sẽ trở về màn hình đăng nhập. Hồ sơ và lịch sử tập luyện vẫn được giữ lại.
             </Text>
             <View style={styles.modalActions}>
               <Pressable
@@ -98,7 +102,7 @@ export function StudentLogoutAction({ isDark: _isDark = false }: { isDark?: bool
               <Pressable
                 testID="logout-confirm-button"
                 accessibilityRole="button"
-                accessibilityLabel="Đồng ý"
+                accessibilityLabel="Xác nhận đăng xuất"
                 accessibilityState={{ disabled: isLoggingOut, busy: isLoggingOut }}
                 disabled={isLoggingOut}
                 onPress={() => {
@@ -109,7 +113,7 @@ export function StudentLogoutAction({ isDark: _isDark = false }: { isDark?: bool
                 {isLoggingOut ? (
                   <ActivityIndicator color={colors.neutral[0]} size="small" />
                 ) : (
-                  <Text style={styles.confirmLabel}>Đồng ý</Text>
+                  <Text style={styles.confirmLabel}>Đăng xuất</Text>
                 )}
               </Pressable>
             </View>
@@ -128,22 +132,15 @@ const styles = StyleSheet.create({
     gap: 9,
     width: '100%',
     minHeight: 50,
-    marginTop: 26,
+    marginTop: 2,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: '#EFC6CC',
     borderRadius: 14,
-    backgroundColor: '#FFF1F3',
-  },
-  logoutButtonPressed: {
-    backgroundColor: '#FFE4E9',
   },
   logoutLabel: {
     ...typography.label,
     fontSize: 15,
     fontWeight: '600',
-    color: '#CD3F53',
   },
   modalBackdrop: {
     flex: 1,
@@ -164,7 +161,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 15,
-    backgroundColor: '#FFF0F2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 15,
@@ -209,11 +205,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 46,
     borderWidth: 1,
-    borderColor: '#D84B5F',
+    borderColor: colors.danger[700],
     borderRadius: 12,
     paddingVertical: 12,
     paddingHorizontal: 8,
-    backgroundColor: '#D84B5F',
+    backgroundColor: colors.danger[700],
     alignItems: 'center',
     justifyContent: 'center',
   },
