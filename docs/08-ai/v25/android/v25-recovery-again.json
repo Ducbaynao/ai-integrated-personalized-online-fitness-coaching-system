@@ -1,0 +1,779 @@
+[
+  {
+    "id": "2029-04",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 3111,
+        "run": "7b6decc0-81d5-4f5f-9dbc-78eff8efbf26",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình sẽ lên cả lịch tập và thực đơn. Bạn muốn tăng cơ, giảm mỡ, giữ cân hay có mục tiêu khác?",
+        "count": 1,
+        "draft": "2b46e5c5-12a4-46e2-bcce-46de0ab06548",
+        "rev": 1,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "temporaryGoal",
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_GOAL"
+      },
+      {
+        "ms": 559,
+        "run": "018f5536-fbba-442b-8c48-30dece1995b1",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Bạn muốn tập mấy buổi mỗi tuần, mỗi buổi bao nhiêu phút? Bạn có dụng cụ tập nào?",
+        "count": 1,
+        "draft": "2b46e5c5-12a4-46e2-bcce-46de0ab06548",
+        "rev": 2,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_WORKOUT"
+      }
+    ],
+    "cid": "7cef8845-f521-4098-a4c0-234da9d2b35d",
+    "steps": [
+      [
+        "ai/workflows/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/drafts",
+        200
+      ],
+      [
+        "ai/workflows/drafts/2b46e5c5-12a4-46e2-bcce-46de0ab06548/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/drafts",
+        200
+      ],
+      [
+        3,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/2b46e5c5-12a4-46e2-bcce-46de0ab06548/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/drafts",
+        200
+      ],
+      [
+        4,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/2b46e5c5-12a4-46e2-bcce-46de0ab06548/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/drafts",
+        200
+      ],
+      [
+        5,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/2b46e5c5-12a4-46e2-bcce-46de0ab06548/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/drafts",
+        200
+      ],
+      [
+        6,
+        "ASK_ALLERGY"
+      ],
+      [
+        "ai/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/drafts",
+        200
+      ],
+      [
+        "ai/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/7cef8845-f521-4098-a4c0-234da9d2b35d/drafts",
+        200
+      ],
+      [
+        "planner/months/2029-04",
+        200
+      ],
+      [
+        "ai/workflows/drafts/2b46e5c5-12a4-46e2-bcce-46de0ab06548/decision",
+        200
+      ],
+      [
+        "planner/templates?includeDated=true",
+        200
+      ],
+      [
+        "planner/active-selection",
+        200
+      ],
+      [
+        "planner/templates/95cb0856-47cc-3742-8f30-e3bdda00841d/apply-range",
+        200
+      ],
+      [
+        "planner/months/2029-04",
+        200
+      ],
+      [
+        "planner/active-selection",
+        200
+      ]
+    ],
+    "recovery": [
+      {
+        "message": "Không dị ứng thực phẩm",
+        "answer": "Thực đơn chưa đạt kiểm tra. Lịch tập và thông tin ăn uống đã được giữ. Bạn có thể nhắn “Thử lại” để tạo tiếp phần ăn.",
+        "revision": 7,
+        "status": "NEEDS_INPUT",
+        "checkpoint": {
+          "kind": "INVALID",
+          "task": "MEALS",
+          "reason": "WF_PROVIDER_INVALID_OUTPUT",
+          "stopped": false,
+          "attempts": 1,
+          "revision": 7
+        },
+        "keptWorkout": true,
+        "reason": "WF_PROVIDER_INVALID_OUTPUT",
+        "run": "cff3e6fd-8dfa-42cd-a559-07a8bf1e75fd"
+      },
+      {
+        "message": "Thử lại",
+        "answer": "Một số thông tin trong bản nháp chưa được xác minh. Đã cập nhật bản nháp lịch tập và thực đơn 7 ngày. Bạn có thể xem lại trước khi lưu. Dinh dưỡng và thành phần của từng món chưa được xác minh đầy đủ.",
+        "revision": 8,
+        "status": "DRAFT_READY",
+        "keptWorkout": true,
+        "reason": "NONE",
+        "run": "9d540787-2911-41d0-b29f-d13ccd0cfade"
+      }
+    ],
+    "days": [
+      [
+        "2029-04-06",
+        6,
+        3
+      ],
+      [
+        "2029-04-07",
+        6,
+        3
+      ],
+      [
+        "2029-04-08",
+        0,
+        3
+      ],
+      [
+        "2029-04-09",
+        6,
+        3
+      ],
+      [
+        "2029-04-10",
+        0,
+        3
+      ],
+      [
+        "2029-04-11",
+        6,
+        3
+      ],
+      [
+        "2029-04-12",
+        0,
+        3
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "id": "2029-05",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 2683,
+        "run": "7d21bd9b-9321-443a-953e-bf2cf043a7e7",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình sẽ lên cả lịch tập và thực đơn. Bạn muốn tăng cơ, giảm mỡ, giữ cân hay có mục tiêu khác?",
+        "count": 1,
+        "draft": "960f8b87-4fbb-40e7-bb39-4f40e809d588",
+        "rev": 1,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "temporaryGoal",
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_GOAL"
+      },
+      {
+        "ms": 803,
+        "run": "1be5534d-b9da-4b51-8d7e-2f178c006f84",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Bạn muốn tập mấy buổi mỗi tuần, mỗi buổi bao nhiêu phút? Bạn có dụng cụ tập nào?",
+        "count": 1,
+        "draft": "960f8b87-4fbb-40e7-bb39-4f40e809d588",
+        "rev": 2,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_WORKOUT"
+      }
+    ],
+    "cid": "c55a660b-132c-4f21-93a8-70c759fc34f8",
+    "steps": [
+      [
+        "ai/workflows/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/drafts",
+        200
+      ],
+      [
+        "ai/workflows/drafts/960f8b87-4fbb-40e7-bb39-4f40e809d588/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/drafts",
+        200
+      ],
+      [
+        3,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/960f8b87-4fbb-40e7-bb39-4f40e809d588/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/drafts",
+        200
+      ],
+      [
+        4,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/960f8b87-4fbb-40e7-bb39-4f40e809d588/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/drafts",
+        200
+      ],
+      [
+        5,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/960f8b87-4fbb-40e7-bb39-4f40e809d588/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/drafts",
+        200
+      ],
+      [
+        6,
+        "ASK_ALLERGY"
+      ],
+      [
+        "ai/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/drafts",
+        200
+      ],
+      [
+        "ai/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/c55a660b-132c-4f21-93a8-70c759fc34f8/drafts",
+        200
+      ],
+      [
+        "planner/months/2029-05",
+        200
+      ],
+      [
+        "ai/workflows/drafts/960f8b87-4fbb-40e7-bb39-4f40e809d588/decision",
+        200
+      ],
+      [
+        "planner/templates?includeDated=true",
+        200
+      ],
+      [
+        "planner/active-selection",
+        200
+      ],
+      [
+        "planner/templates/09bb4bcf-4c7f-3f7c-859c-d3a99bde1d0a/apply-range",
+        200
+      ],
+      [
+        "planner/months/2029-05",
+        200
+      ],
+      [
+        "planner/active-selection",
+        200
+      ]
+    ],
+    "recovery": [
+      {
+        "message": "Không dị ứng thực phẩm",
+        "answer": "Chưa thể tạo thực đơn lúc này. Lịch tập và thông tin ăn uống đã được giữ. Bạn có thể nhắn “Thử lại” để tạo tiếp phần ăn.",
+        "revision": 7,
+        "status": "NEEDS_INPUT",
+        "checkpoint": {
+          "kind": "TRANSIENT",
+          "task": "MEALS",
+          "reason": "WF_PROVIDER_TIMEOUT",
+          "stopped": false,
+          "attempts": 1,
+          "revision": 7
+        },
+        "keptWorkout": true,
+        "reason": "WF_PROVIDER_TIMEOUT",
+        "run": "72b02d59-5ec3-43cf-b586-893fb6db6303"
+      },
+      {
+        "message": "Thử lại",
+        "answer": "Một số thông tin trong bản nháp chưa được xác minh. Đã cập nhật bản nháp lịch tập và thực đơn 7 ngày. Bạn có thể xem lại trước khi lưu. Dinh dưỡng và thành phần của từng món chưa được xác minh đầy đủ.",
+        "revision": 8,
+        "status": "DRAFT_READY",
+        "keptWorkout": true,
+        "reason": "NONE",
+        "run": "e280efdb-0d06-475b-a43f-99e5d3cf1d43"
+      }
+    ],
+    "days": [
+      [
+        "2029-05-06",
+        6,
+        3
+      ],
+      [
+        "2029-05-07",
+        6,
+        3
+      ],
+      [
+        "2029-05-08",
+        0,
+        3
+      ],
+      [
+        "2029-05-09",
+        6,
+        3
+      ],
+      [
+        "2029-05-10",
+        0,
+        3
+      ],
+      [
+        "2029-05-11",
+        6,
+        3
+      ],
+      [
+        "2029-05-12",
+        0,
+        3
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "id": "2029-06",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 2662,
+        "run": "228f643f-2ac1-48bc-9a6b-75bd6c07753e",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình sẽ lên cả lịch tập và thực đơn. Bạn muốn tăng cơ, giảm mỡ, giữ cân hay có mục tiêu khác?",
+        "count": 1,
+        "draft": "9126a0e2-7371-4bdc-a9d5-e0aa62da2faa",
+        "rev": 1,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "temporaryGoal",
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_GOAL"
+      },
+      {
+        "ms": 526,
+        "run": "4a932992-b159-40c1-ba6c-fba94e26a557",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Bạn muốn tập mấy buổi mỗi tuần, mỗi buổi bao nhiêu phút? Bạn có dụng cụ tập nào?",
+        "count": 1,
+        "draft": "9126a0e2-7371-4bdc-a9d5-e0aa62da2faa",
+        "rev": 2,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_WORKOUT"
+      }
+    ],
+    "cid": "2652fef7-0590-4899-9e0f-7592b9dce5bc",
+    "steps": [
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ],
+      [
+        "ai/workflows/drafts/9126a0e2-7371-4bdc-a9d5-e0aa62da2faa/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ],
+      [
+        3,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/9126a0e2-7371-4bdc-a9d5-e0aa62da2faa/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ],
+      [
+        4,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/9126a0e2-7371-4bdc-a9d5-e0aa62da2faa/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ],
+      [
+        5,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/9126a0e2-7371-4bdc-a9d5-e0aa62da2faa/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ],
+      [
+        6,
+        "ASK_ALLERGY"
+      ],
+      [
+        "ai/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ],
+      [
+        "ai/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ],
+      [
+        "ai/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/2652fef7-0590-4899-9e0f-7592b9dce5bc/drafts",
+        200
+      ]
+    ],
+    "recovery": [
+      {
+        "message": "Không dị ứng thực phẩm",
+        "answer": "Thực đơn chưa đạt kiểm tra. Lịch tập và thông tin ăn uống đã được giữ. Bạn có thể nhắn “Thử lại” để tạo tiếp phần ăn.",
+        "revision": 7,
+        "status": "NEEDS_INPUT",
+        "checkpoint": {
+          "kind": "INVALID",
+          "task": "MEALS",
+          "reason": "WF_PROVIDER_INVALID_OUTPUT",
+          "stopped": false,
+          "attempts": 1,
+          "revision": 7
+        },
+        "keptWorkout": true,
+        "reason": "WF_PROVIDER_INVALID_OUTPUT",
+        "run": "fb16f764-aced-4408-bcd5-f1295641152d"
+      },
+      {
+        "message": "Thử lại",
+        "answer": "Thực đơn chưa đạt kiểm tra. Lịch tập và thông tin ăn uống đã được giữ. Đã dừng thử lại. Bạn có thể điều chỉnh yêu cầu ăn uống để tiếp tục.",
+        "revision": 8,
+        "status": "NEEDS_INPUT",
+        "checkpoint": {
+          "kind": "INVALID",
+          "task": "MEALS",
+          "reason": "WF_PROVIDER_INVALID_OUTPUT",
+          "stopped": true,
+          "attempts": 2,
+          "revision": 8
+        },
+        "keptWorkout": true,
+        "reason": "WF_PROVIDER_INVALID_OUTPUT",
+        "run": "9457d3b5-7c64-420c-9075-401e2968e2a6"
+      },
+      {
+        "message": "Thử lại",
+        "answer": "Thực đơn chưa đạt kiểm tra. Lịch tập và thông tin ăn uống đã được giữ. Đã dừng thử lại. Bạn có thể điều chỉnh yêu cầu ăn uống để tiếp tục.",
+        "revision": 8,
+        "status": "NEEDS_INPUT",
+        "checkpoint": {
+          "kind": "INVALID",
+          "task": "MEALS",
+          "reason": "WF_PROVIDER_INVALID_OUTPUT",
+          "stopped": true,
+          "attempts": 2,
+          "revision": 8
+        },
+        "keptWorkout": true,
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "run": "4b866841-d5e5-4098-b374-1c3787065638"
+      }
+    ],
+    "ok": true,
+    "safelyStopped": true
+  },
+  {
+    "id": "2029-07",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 2149,
+        "run": "e024cd6f-3dc0-4e27-b371-2f3218c749d5",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình sẽ lên cả lịch tập và thực đơn. Bạn muốn tăng cơ, giảm mỡ, giữ cân hay có mục tiêu khác?",
+        "count": 1,
+        "draft": "938cd775-46ab-4aa3-8ce3-e0b33436c8d3",
+        "rev": 1,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "temporaryGoal",
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_GOAL"
+      },
+      {
+        "ms": 487,
+        "run": "e5d6b837-158d-42b8-b3fb-faa191a28466",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Bạn muốn tập mấy buổi mỗi tuần, mỗi buổi bao nhiêu phút? Bạn có dụng cụ tập nào?",
+        "count": 1,
+        "draft": "938cd775-46ab-4aa3-8ce3-e0b33436c8d3",
+        "rev": 2,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_WORKOUT"
+      }
+    ],
+    "cid": "f9b37633-5498-4710-8356-f599ee3039e6",
+    "steps": [
+      [
+        "ai/workflows/conversations/f9b37633-5498-4710-8356-f599ee3039e6/drafts",
+        200
+      ],
+      [
+        "ai/workflows/drafts/938cd775-46ab-4aa3-8ce3-e0b33436c8d3/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/f9b37633-5498-4710-8356-f599ee3039e6/drafts",
+        200
+      ],
+      [
+        3,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/938cd775-46ab-4aa3-8ce3-e0b33436c8d3/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/f9b37633-5498-4710-8356-f599ee3039e6/drafts",
+        200
+      ],
+      [
+        4,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/938cd775-46ab-4aa3-8ce3-e0b33436c8d3/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/f9b37633-5498-4710-8356-f599ee3039e6/drafts",
+        200
+      ],
+      [
+        5,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/938cd775-46ab-4aa3-8ce3-e0b33436c8d3/clarify",
+        503
+      ],
+      [
+        "ai/conversations/f9b37633-5498-4710-8356-f599ee3039e6/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/f9b37633-5498-4710-8356-f599ee3039e6/drafts",
+        200
+      ],
+      [
+        6,
+        "ASK_ALLERGY"
+      ],
+      [
+        "ai/conversations/f9b37633-5498-4710-8356-f599ee3039e6/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/f9b37633-5498-4710-8356-f599ee3039e6/drafts",
+        200
+      ],
+      [
+        "planner/months/2029-07",
+        200
+      ],
+      [
+        "ai/workflows/drafts/938cd775-46ab-4aa3-8ce3-e0b33436c8d3/decision",
+        200
+      ],
+      [
+        "planner/templates?includeDated=true",
+        200
+      ],
+      [
+        "planner/active-selection",
+        200
+      ],
+      [
+        "planner/templates/8d018811-b782-3a24-aa76-6489fe637ee5/apply-range",
+        200
+      ],
+      [
+        "planner/months/2029-07",
+        200
+      ],
+      [
+        "planner/active-selection",
+        200
+      ]
+    ],
+    "workoutFault": true,
+    "recovery": [
+      {
+        "message": "Không dị ứng thực phẩm",
+        "answer": "Một số thông tin trong bản nháp chưa được xác minh. Đã cập nhật bản nháp lịch tập và thực đơn 7 ngày. Bạn có thể xem lại trước khi lưu. Dinh dưỡng và thành phần của từng món chưa được xác minh đầy đủ.",
+        "revision": 7,
+        "status": "DRAFT_READY",
+        "keptWorkout": true,
+        "reason": "NONE",
+        "run": "0216d971-d5ac-4c18-9aae-d74bf8837764"
+      }
+    ],
+    "days": [
+      [
+        "2029-07-06",
+        6,
+        3
+      ],
+      [
+        "2029-07-07",
+        6,
+        3
+      ],
+      [
+        "2029-07-08",
+        0,
+        3
+      ],
+      [
+        "2029-07-09",
+        6,
+        3
+      ],
+      [
+        "2029-07-10",
+        0,
+        3
+      ],
+      [
+        "2029-07-11",
+        6,
+        3
+      ],
+      [
+        "2029-07-12",
+        0,
+        3
+      ]
+    ],
+    "ok": true
+  }
+]

@@ -187,9 +187,9 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     expect(persisted).toBe('TRAINER');
   });
 
-  it('5. Trainer loses eligibility and gains a Student Profile: refresh selects STUDENT', async () => {
-    // Initial hydration: Trainer-only
-    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(false, true));
+  it('5. Trainer loses eligibility but keeps personal access: refresh selects STUDENT', async () => {
+    // Approved trainer with an existing personal profile
+    (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true));
 
     await renderer.act(async () => {
       tree = renderer.create(
@@ -202,7 +202,7 @@ describe('AuthProvider Capabilities Integration Tests (Finding 1 & 2)', () => {
     const root = tree!.root;
     expect(root.findByProps({ testID: 'active-capability' }).props.children).toBe('TRAINER');
 
-    // User creates Student Profile; subsequent getCurrentUser returns dual-role
+    // Both profiles remain after coaching rights are revoked
     (authApi.getCurrentUser as jest.Mock).mockResolvedValueOnce(createMockUser(true, true, false));
 
     // Call refreshUser('STUDENT')

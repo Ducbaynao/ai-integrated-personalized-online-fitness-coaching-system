@@ -19,6 +19,7 @@ import {
 } from '@/features/workout-execution/workoutExecutionQueries';
 import { useExerciseDetail } from '@/features/exercise/exerciseQueries';
 import { workoutExecutionApi } from '@/services/workoutExecutionApi';
+import { workoutSetRows } from '@/features/workout-execution/workoutPlannedSets';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -413,7 +414,181 @@ describe('B05 Workout Execution screens', () => {
     renderer.act(() => tree.unmount());
   });
 
+  const completedSet = { ...set, completionStatus: 'COMPLETED' as const, repetitions: 10 };
+  const withCompleted = { ...detail, exercises: [{ ...detail.exercises[0], sets: [completedSet] }] };
+  const mockCurrent = (data: WorkoutExecutionDetail) => {
+    (useCurrentWorkoutExecution as jest.Mock).mockReturnValue({
+      data, isPending: false, isError: false, refetch: jest.fn(),
+    });
+  };
+
+  it.each([false, true])('saves the first planned set then completes with the new version (pre-filled = %s)', async (existing) => {
+    mockCurrent({ ...detail, exercises: [{ ...detail.exercises[0], sets: existing ? [set] : [] }] });
+    const saved = { ...detail, execution: { ...detail.execution, version: 8 },
+      exercises: [{ ...detail.exercises[0], sets: [completedSet] }] };
+    (workoutExecutionApi.upsertSet as jest.Mock).mockImplementationOnce(async (_, id) => {
+      saved.exercises[0].sets[0] = { ...completedSet, clientSetId: id };
+      return saved;
+    });
+    (workoutExecutionApi.complete as jest.Mock).mockResolvedValueOnce({
+      ...saved, execution: { ...saved.execution, status: 'COMPLETED', version: 9 },
+    });
+    const tree = render(<CurrentWorkoutExecutionScreen />);
+    const button = (testID: string) => tree.root.findByProps({ testID }).props;
+    try {
+      expect(workoutExecutionApi.upsertSet).not.toHaveBeenCalled();
+      renderer.act(() => {
+        tree.root.findByProps({ accessibilityRole: 'radio', accessibilityLabel: 'Hoàn thành' }).props.onPress();
+        tree.root.findByProps({ accessibilityLabel: 'Số lần' }).props.onChangeText('10');
+      });
+      expect(button('complete-workout-button').disabled).toBe(true);
+      renderer.act(() => button('complete-workout-button').onPress());
+      expect(tree.root.findAllByProps({ testID: 'confirm-workout-terminal' })).toHaveLength(0);
+      const save = tree.root.findAll((node) => String(node.props.testID).startsWith('save-workout-set-')
+        && typeof node.props.onPress === 'function')[0].props.onPress;
+      await renderer.act(async () => { save(); save(); await tick(); });
+      expect(workoutExecutionApi.upsertSet).toHaveBeenCalledTimes(1);
+      expect(workoutExecutionApi.upsertSet).toHaveBeenCalledWith(detail.execution.executionId,
+        existing ? set.clientSetId : expect.stringMatching(/^[a-f0-9-]{36}$/i), 7,
+        expect.objectContaining({
+          exerciseExecutionId: 'exercise-execution-1', baselineSetNumber: 1, setNumber: 1,
+          completionStatus: 'COMPLETED', setType: 'WORKING', repetitions: 10,
+          loadUnitId: existing ? 2 : 1, distanceUnitId: existing ? 4 : 3,
+        }));
+      rerenderCurrent(tree, saved);
+      expect(tree.root.findAllByProps({ accessibilityLabel: 'Số lần' })).not.toHaveLength(0);
+      expect(button('abort-workout-button').disabled).toBe(true);
+      expect(button('complete-workout-button').disabled).toBe(false);
+      renderer.act(() => button('complete-workout-button').onPress());
+      await renderer.act(async () => { button('confirm-workout-terminal').onPress(); await tick(); });
+      expect(workoutExecutionApi.complete).toHaveBeenCalledWith(detail.execution.executionId, 8,
+        { overallRpe: null, sessionNote: null }, expect.any(String));
+      expect(mockReplace).toHaveBeenCalledWith(`/workouts/${detail.execution.executionId}`);
+    } finally { renderer.act(() => tree.unmount()); }
+  });
+
+  it('reserves missing plan numbers separately from saved logs and pending extras', () => {
+    const extra = { ...completedSet, baselineSetNumber: null };
+    const failed = { ...set, clientSetId: 'fail', setNumber: 4, baselineSetNumber: 2, completionStatus: 'FAILED' as const };
+    const skipped = { ...set, clientSetId: 'skip', setNumber: 7, baselineSetNumber: 5, completionStatus: 'SKIPPED' as const };
+    const exercise = { ...detail.exercises[0], baselineSetCount: 5, sets: [skipped, extra, failed] };
+    const rows = workoutSetRows(exercise, true, [extra.clientSetId, 'new']);
+    expect(rows.map((row) => [row.baselineSetNumber, row.setNumber])).toEqual([
+      [1, 6], [2, 4], [3, 3], [4, 8], [5, 7], [null, 1], [null, 9],
+    ]);
+    expect(rows.filter((row) => row.saved).map((row) => row.saved)).toEqual([failed, skipped, extra]);
+    expect(workoutSetRows(exercise, false, []).map((row) => row.saved)).toEqual(exercise.sets);
+  });
+
+  it('adds a separate extra without consuming or duplicating unsaved plan slots', async () => {
+    const exercise = { ...detail.exercises[0], baselineSetCount: 2, sets: [] };
+    mockCurrent({ ...detail, exercises: [exercise] });
+    (workoutExecutionApi.upsertSet as jest.Mock).mockRejectedValueOnce(new ApiError(0, 'network'));
+    const tree = render(<CurrentWorkoutExecutionScreen />);
+    try {
+      const rows = () => tree.root.findAll((node) => String(node.props.testID).startsWith('workout-set-'), { deep: false });
+      renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Thêm hiệp bổ sung' }).props.onPress());
+      expect(rows()).toHaveLength(3);
+      const extra = rows()[2];
+      const id = extra.props.testID.slice('workout-set-'.length);
+      renderer.act(() => {
+        extra.findByProps({ accessibilityRole: 'radio', accessibilityLabel: 'Hoàn thành' }).props.onPress();
+        extra.findByProps({ accessibilityLabel: 'Số lần' }).props.onChangeText('10');
+      });
+      await renderer.act(async () => {
+        extra.findByProps({ testID: `save-workout-set-${id}` }).props.onPress();
+        await tick();
+      });
+      expect(workoutExecutionApi.upsertSet).toHaveBeenCalledWith(detail.execution.executionId, id, 7,
+        expect.objectContaining({ baselineSetNumber: null, setNumber: 3, completionStatus: 'COMPLETED' }));
+      // A refresh after a lost response returns the saved extra with its original ID.
+      rerenderCurrent(tree, { ...detail, execution: { ...detail.execution, version: 8 }, exercises: [{
+        ...exercise, sets: [{ ...completedSet, setNumber: 3, clientSetId: id, baselineSetNumber: null }],
+      }] });
+      expect(rows()).toHaveLength(3);
+      expect(tree.root.findByProps({ testID: 'complete-workout-button' }).props.disabled).toBe(true);
+    } finally { renderer.act(() => tree.unmount()); }
+  });
+
+  it('does not count saved extras toward completion and keeps the first plan slot available', async () => {
+    const extra = { ...completedSet, baselineSetNumber: null };
+    const legacy = { ...detail, exercises: [{ ...detail.exercises[0], sets: [extra] }] };
+    mockCurrent(legacy);
+    (workoutExecutionApi.upsertSet as jest.Mock).mockRejectedValue(new ApiError(0, 'network'));
+    const tree = render(<CurrentWorkoutExecutionScreen />);
+    try {
+      expect(tree.root.findByProps({ testID: 'abort-workout-button' }).props.disabled).toBe(false);
+      const finish = tree.root.findByProps({ testID: 'complete-workout-button' }).props;
+      expect(finish.disabled).toBe(true);
+      renderer.act(() => finish.onPress());
+      expect(tree.root.findAllByProps({ testID: 'confirm-workout-terminal' })).toHaveLength(0);
+      renderer.act(() => {
+        tree.root.findByProps({ accessibilityRole: 'radio', accessibilityLabel: 'Hoàn thành' }).props.onPress();
+        tree.root.findByProps({ accessibilityLabel: 'Thời lượng (giây)' }).props.onChangeText('45');
+      });
+      const save = () => tree.root.findAll((node) => String(node.props.testID).startsWith('save-workout-set-')
+        && typeof node.props.onPress === 'function')[0].props.onPress();
+      await renderer.act(async () => { save(); await tick(); });
+      await renderer.act(async () => { save(); await tick(); });
+      const [first, retry] = (workoutExecutionApi.upsertSet as jest.Mock).mock.calls;
+      expect(first[1]).not.toBe(extra.clientSetId);
+      expect(first[3]).toMatchObject({ baselineSetNumber: 1, setNumber: 2, durationSeconds: 45, repetitions: null });
+      expect(retry).toEqual(first);
+      rerenderCurrent(tree, { ...legacy, execution: { ...detail.execution, version: 8 },
+        exercises: [{ ...legacy.exercises[0], sets: [extra, { ...completedSet, clientSetId: 'remote', setNumber: 2 }] }] });
+      expect(tree.root.findAllByProps({ testID: `workout-set-${first[1]}` })).toHaveLength(0);
+      expect(tree.root.findByProps({ testID: 'workout-set-remote' })).toBeTruthy();
+      expect(tree.root.findByProps({ testID: `workout-set-${extra.clientSetId}` })).toBeTruthy();
+    } finally { renderer.act(() => tree.unmount()); }
+  });
+
+  it('keeps other drafts when saving out of order, and confirms partial progress from saved plan sets only', async () => {
+    const first = { ...detail.exercises[0], baselineSetCount: 2, sets: [] };
+    const second = { ...first, exerciseExecutionId: 'exercise-2', baselineSetCount: 1 };
+    const initial = { ...detail, exercises: [first, second] };
+    mockCurrent(initial);
+    const saved: WorkoutExecutionDetail = { ...initial, execution: { ...initial.execution, version: 8 },
+      exercises: [{ ...first, sets: [{ ...completedSet, setNumber: 2, baselineSetNumber: 2 }] }, second] };
+    (workoutExecutionApi.upsertSet as jest.Mock).mockImplementationOnce(async (_, id) => {
+      saved.exercises[0].sets[0].clientSetId = id;
+      return saved;
+    });
+    (workoutExecutionApi.complete as jest.Mock).mockResolvedValueOnce({
+      ...saved, execution: { ...saved.execution, status: 'PARTIALLY_COMPLETED', version: 9 },
+    });
+    const tree = render(<CurrentWorkoutExecutionScreen />);
+    try {
+      const card = () => tree.root.findByProps({ testID: 'workout-exercise-exercise-execution-1' });
+      const editors = () => card().findAll((node) => String(node.props.testID).startsWith('workout-set-'), { deep: false });
+      const ids = () => editors().map((node) => node.props.testID.slice('workout-set-'.length));
+      const [id1, id2] = ids();
+      expect(id1).not.toBe(id2);
+      renderer.act(() => {
+        editors()[0].findByProps({ accessibilityLabel: 'Số lần' }).props.onChangeText('8');
+        editors()[1].findByProps({ accessibilityRole: 'button' }).props.onPress();
+      });
+      renderer.act(() => {
+        editors()[1].findByProps({ accessibilityRole: 'radio', accessibilityLabel: 'Hoàn thành' }).props.onPress();
+        editors()[1].findByProps({ accessibilityLabel: 'Số lần' }).props.onChangeText('10');
+      });
+      await renderer.act(async () => { card().findByProps({ testID: `save-workout-set-${id2}` }).props.onPress(); await tick(); });
+      expect(workoutExecutionApi.upsertSet).toHaveBeenCalledWith(detail.execution.executionId, id2, 7,
+        expect.objectContaining({ exerciseExecutionId: first.exerciseExecutionId, baselineSetNumber: 2, setNumber: 2 }));
+      rerenderCurrent(tree, saved);
+      expect(ids()).toEqual([id1, id2]);
+      expect(editors()[0].findByProps({ accessibilityLabel: 'Số lần' }).props.value).toBe('8');
+      expect(tree.root.findByProps({ testID: 'abort-workout-button' }).props.disabled).toBe(true);
+      renderer.act(() => tree.root.findByProps({ testID: 'complete-workout-button' }).props.onPress());
+      const message = JSON.stringify(tree.toJSON());
+      expect(message).toContain('kết thúc một phần');
+      expect(message).toContain('hiệp chưa lưu');
+      await renderer.act(async () => { tree.root.findByProps({ testID: 'confirm-workout-terminal' }).props.onPress(); await tick(); });
+      expect(workoutExecutionApi.complete).toHaveBeenCalledTimes(1);
+    } finally { renderer.act(() => tree.unmount()); }
+  });
+
   it('submits complete with a stable command key and blocks duplicate submit', async () => {
+    mockCurrent(withCompleted);
     let finish!: (value: unknown) => void;
     const pending = new Promise((resolve) => { finish = resolve; });
     (workoutExecutionApi.complete as jest.Mock).mockReturnValue(pending);
@@ -505,9 +680,10 @@ describe('B05 Workout Execution screens', () => {
   };
 
   it.each(['COMPLETED', 'PARTIALLY_COMPLETED', 'ABORTED'] as const)('blocks old save/add/finish callbacks after %s arrives', async (status) => {
+    mockCurrent(withCompleted);
     const tree = render(<CurrentWorkoutExecutionScreen />);
     const save = tree.root.findByProps({ testID: `save-workout-set-${set.clientSetId}` }).props.onPress;
-    const add = tree.root.findByProps({ accessibilityLabel: 'Thêm hiệp' }).props.onPress;
+    const add = tree.root.findByProps({ accessibilityLabel: 'Thêm hiệp bổ sung' }).props.onPress;
     const substitute = tree.root.findByProps({ accessibilityLabel: 'Thay bài tập' }).props.onPress;
     const finish = tree.root.findByProps({ testID: 'complete-workout-button' }).props.onPress;
     renderer.act(() => finish());
@@ -517,7 +693,7 @@ describe('B05 Workout Execution screens', () => {
     expect(workoutExecutionApi.upsertSet).not.toHaveBeenCalled();
     expect(workoutExecutionApi.substitute).not.toHaveBeenCalled();
     expect(workoutExecutionApi.complete).not.toHaveBeenCalled();
-    expect(tree.root.findAllByProps({ accessibilityLabel: 'Thêm hiệp' })).toHaveLength(0);
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Thêm hiệp bổ sung' })).toHaveLength(0);
     expect(tree.root.findAllByProps({ testID: `save-workout-set-${set.clientSetId}` })).toHaveLength(0);
     renderer.act(() => tree.unmount());
   });
@@ -596,13 +772,14 @@ describe('B05 Workout Execution screens', () => {
   });
 
   it('retries terminal intent with its original command key, body and version after a refresh', async () => {
+    mockCurrent(withCompleted);
     (workoutExecutionApi.complete as jest.Mock).mockRejectedValue(new ApiError(0, 'network'));
     const tree = render(<CurrentWorkoutExecutionScreen />);
     renderer.act(() => tree.root.findByProps({ testID: 'complete-workout-button' }).props.onPress());
     const confirm = () => tree.root.findByProps({ testID: 'confirm-workout-terminal' }).props.onPress();
     await renderer.act(async () => { confirm(); await tick(); });
     const first = (workoutExecutionApi.complete as jest.Mock).mock.calls[0];
-    rerenderCurrent(tree, { ...detail, execution: { ...detail.execution, version: 8 } });
+    rerenderCurrent(tree, { ...withCompleted, execution: { ...detail.execution, version: 8 } });
     await renderer.act(async () => { confirm(); await tick(); });
     expect(workoutExecutionApi.complete).toHaveBeenCalledTimes(2);
     expect((workoutExecutionApi.complete as jest.Mock).mock.calls[1]).toEqual(first);
@@ -647,6 +824,7 @@ describe('B05 Workout Execution screens', () => {
   });
 
   it('ignores a late terminal response after switching accounts', async () => {
+    mockCurrent(withCompleted);
     let resolve!: (value: unknown) => void;
     (workoutExecutionApi.complete as jest.Mock).mockReturnValue(new Promise((done) => { resolve = done; }));
     const tree = render(<CurrentWorkoutExecutionScreen />);
@@ -674,6 +852,7 @@ describe('B05 Workout Execution screens', () => {
   });
 
   it.each(['capability', 'suspended'])('does not navigate or announce if %s changes while success invalidation is pending', async (change) => {
+    mockCurrent(withCompleted);
     (workoutExecutionApi.complete as jest.Mock).mockResolvedValue({ ...detail, execution: { ...detail.execution, status: 'COMPLETED', version: 8 } });
     const tree = render(<CurrentWorkoutExecutionScreen />);
     const client = clients[clients.length - 1];

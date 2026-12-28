@@ -35,7 +35,8 @@ public record AdminTrainerApplicationResponse(
         Instant createdAt,
         Instant updatedAt,
         String trainerName,
-        List<AdminTrainerApplicationHistoryResponse> statusHistory
+        List<AdminTrainerApplicationHistoryResponse> statusHistory,
+        Boolean hasCurrentCoach
 ) {
     public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app) {
         return fromDomain(app, null);
@@ -47,6 +48,11 @@ public record AdminTrainerApplicationResponse(
 
     public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app, String trainerName,
             List<AdminTrainerApplicationHistoryResponse> statusHistory) {
+        return fromDomain(app, trainerName, statusHistory, null);
+    }
+
+    public static AdminTrainerApplicationResponse fromDomain(TrainerApplication app, String trainerName,
+            List<AdminTrainerApplicationHistoryResponse> statusHistory, Boolean hasCurrentCoach) {
         if (app == null) {
             return null;
         }
@@ -79,7 +85,7 @@ public record AdminTrainerApplicationResponse(
                 app.createdAt(),
                 app.updatedAt(),
                 trainerName,
-                statusHistory
+                statusHistory, hasCurrentCoach
         );
     }
 }

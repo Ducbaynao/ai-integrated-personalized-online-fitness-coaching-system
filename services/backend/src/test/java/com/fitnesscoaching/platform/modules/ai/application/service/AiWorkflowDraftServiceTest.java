@@ -17,7 +17,6 @@ import com.fitnesscoaching.platform.modules.coaching.application.port.in.Current
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityDecision;
 import com.fitnesscoaching.platform.modules.coaching.domain.CoachingSharing.AuthorityReason;
 import com.fitnesscoaching.platform.modules.coaching.domain.DataAccessLevel;
-import com.fitnesscoaching.platform.modules.coaching.domain.DataScope;
 import com.fitnesscoaching.platform.modules.media.application.port.in.ExerciseImageMediaPort;
 import com.fitnesscoaching.platform.modules.user.application.model.CurrentUserView;
 import com.fitnesscoaching.platform.modules.user.application.model.UserCapabilitiesView;
@@ -48,7 +47,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -145,7 +143,7 @@ class AiWorkflowDraftServiceTest {
     }
 
     @Test
-    void usesBodyMetricsScopeForInbodyExtractAndDeniesRevokedStudentCapability() {
+    void deniesTrainerInbodyAndLegacyBodySourcesAndRevokedStudentCapability() {
         UUID trainerId = UUID.randomUUID();
         UUID studentId = UUID.randomUUID();
         UUID convId = UUID.randomUUID();
@@ -201,20 +199,23 @@ class AiWorkflowDraftServiceTest {
                 providerOf(mock(WorkoutPlanQueryUseCase.class)), providerOf(null), 0L
         );
 
-        // Trainer reading INBODY_EXTRACTION context triggers BODY_METRICS scope check
-        service.recordConversationContext(
+        // Even an otherwise authorized coach cannot read private metrics through AI.
+        assertThrows(AiRunAccessDeniedException.class, () -> service.recordConversationContext(
                 trainerId,
                 new RecordConversationContextCommand(
                         convId, null, ConversationContextType.INBODY_EXTRACTION,
                         null, null, "v1", "p1", "1.0.0", Map.of("weightKg", "72.4")
                 )
-        );
-        verify(authorityQuery).evaluateCurrent(org.mockito.ArgumentMatchers.argThat(arg ->
-                arg.actorId().equals(trainerId)
-                        && arg.studentId().equals(studentId)
-                        && arg.dataScope() == DataScope.BODY_METRICS
-                        && arg.requiredLevel() == DataAccessLevel.VIEW
         ));
+        for (var sources : List.<Map<String, Object>>of(
+                Map.of("inbodyReportId", UUID.randomUUID()),
+                Map.of("measurementObservationIds", List.of(UUID.randomUUID())),
+                Map.of("nutritionSources", Map.of("measurementWatermark", "legacy")))) {
+            assertThrows(AiRunAccessDeniedException.class, () -> service.resolveAndVerifyAuthority(
+                    trainerId, "TRAINER", studentId, periodId, WorkflowType.PLAN_RANGE_CREATE,
+                    convId, Map.of(), sources, Map.of()));
+        }
+        verifyNoInteractions(authorityQuery);
 
         // Revoked STUDENT role (even though student_profiles row exists) is denied
         when(jdbc.query(anyString(), any(RowMapper.class), eq(convId))).thenAnswer(inv -> {

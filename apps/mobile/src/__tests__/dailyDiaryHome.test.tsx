@@ -6,23 +6,8 @@ import {
   getMonthQueryBounds,
   getRecentSevenDayKeys,
 } from '@/features/daily-diary/dailyDiaryCalendar';
-import { LegacyDailyDiaryScreen } from '@/features/daily-diary/LegacyDailyDiaryScreen';
 import { StudentBottomNav, STUDENT_NAV_ITEMS } from '@/design-system/components/StudentBottomNav';
 import { useAuth } from '@/features/auth/AuthContext';
-import {
-  useDayNutrition,
-  useDiaryExecutions,
-  useDiaryMonthSchedule,
-  useSevenDayEnergy,
-  useSevenDayWeight,
-} from '@/features/daily-diary/dailyDiaryQueries';
-
-jest.mock('@/features/daily-diary/components/DayNutritionLogger', () => ({ DayNutritionLogger: () => null }));
-jest.mock('@tanstack/react-query', () => ({ ...jest.requireActual('@tanstack/react-query'), useQueryClient: () => ({ invalidateQueries: jest.fn() }) }));
-jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
-
-jest.mock('@/features/daily-diary/useChartIntro', () => ({ useChartIntro: () => 1 }));
-
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
@@ -31,19 +16,6 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/design-system/components/AppIcon', () => ({ AppIcon: () => null }));
-jest.mock('@/features/daily-diary/dailyDiaryQueries', () => ({
-  useDiaryMonthSchedule: jest.fn(),
-  useDiaryMonthNutrition: jest.fn(() => ({ data: [], isPending: false, isError: false, refetch: jest.fn() })),
-  useDiaryExecutions: jest.fn(),
-  useSevenDayWeight: jest.fn(),
-  useSevenDayEnergy: jest.fn(),
-  useDayNutrition: jest.fn(),
-  useOccurrenceBaselinePreview: jest.fn(() => ({ isPending: false, isError: false, data: undefined, refetch: jest.fn() })),
-  useLogUnplannedWorkoutMutation: jest.fn(() => ({ isPending: false, mutateAsync: jest.fn() })),
-  useQuickCompleteWorkoutMutation: jest.fn(() => ({ isPending: false, mutateAsync: jest.fn() })),
-  useSkipOccurrenceMutation: jest.fn(() => ({ isPending: false, mutateAsync: jest.fn() })),
-}));
-
 describe('dailyDiaryCalendar helpers', () => {
   it('builds 7 recent days ending on todayKey in Asia/Ho_Chi_Minh', () => {
     expect(getRecentSevenDayKeys('2026-11-29')).toEqual([
@@ -199,7 +171,12 @@ describe('StudentBottomNav', () => {
     expect(tabs[0].props.accessibilityState).toEqual({ selected: true });
     expect(tabs[2].props.accessibilityLabel).toBe('ChatGiHiHi');
 
+    expect(tree.root.findAllByProps({ children: 'Trang chủ' })).toHaveLength(0);
+    renderer.act(() => tabs[1].props.onLongPress());
+    expect(tree.root.findAllByProps({ children: 'Lịch tập và bữa ăn' }).length).toBeGreaterThan(0);
+    expect(mockReplace).not.toHaveBeenCalled();
     renderer.act(() => tabs[1].props.onPress());
+    expect(tree.root.findAllByProps({ children: 'Lịch tập và bữa ăn' })).toHaveLength(0);
     expect(mockReplace).toHaveBeenCalledWith('/(app)/(tabs)/personalize');
 
     (useAuth as jest.Mock).mockReturnValue({
@@ -212,98 +189,9 @@ describe('StudentBottomNav', () => {
       trainerTree = renderer.create(<StudentBottomNav activeTab="home" />);
     });
     expect(trainerTree.root.findByProps({ testID: 'student-bottom-nav' })).toBeTruthy();
-  });
-});
-
-describe('LegacyDailyDiaryScreen', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    (useAuth as jest.Mock).mockReturnValue({
-      status: 'AUTHENTICATED',
-      activeCapability: 'STUDENT',
-      user: {
-        id: 'stu-1',
-        displayName: 'Ngọc Anh',
-        timezone: 'Asia/Ho_Chi_Minh',
-        capabilities: { hasStudentProfile: true, hasTrainerProfile: false },
-      },
-    });
-    (useSevenDayWeight as jest.Mock).mockReturnValue({
-      isPending: false,
-      isError: false,
-      isRefetching: false,
-      data: {
-        latestValue: null,
-        latestUnitSymbol: 'kg',
-        latestObservedDate: null,
-        deltaValue: null,
-        points: [],
-      },
-      refetch: jest.fn(),
-    });
-    (useSevenDayEnergy as jest.Mock).mockReturnValue({
-      isPending: false,
-      isError: false,
-      isRefetching: false,
-      data: {
-        todayIntakeKcal: null,
-        todayIntakePartial: false,
-        todayIntakeState: 'NOT_LOGGED',
-        todayExerciseKcal: null,
-        days: [],
-      },
-      refetch: jest.fn(),
-    });
-    (useDiaryMonthSchedule as jest.Mock).mockReturnValue({
-      isPending: false,
-      isError: false,
-      isRefetching: false,
-      data: [],
-      refetch: jest.fn(),
-    });
-    (useDiaryExecutions as jest.Mock).mockReturnValue({
-      isPending: false,
-      isError: false,
-      isRefetching: false,
-      data: [],
-      refetch: jest.fn(),
-    });
-    (useDayNutrition as jest.Mock).mockReturnValue({
-      isPending: false,
-      isError: false,
-      data: {
-        status: 'OK',
-        day: {
-          studentId: 'stu-1',
-          date: '2026-11-29',
-          timezone: 'Asia/Ho_Chi_Minh',
-          completeness: 'NOT_LOGGED',
-          version: 0,
-          noIntakeConfirmed: false,
-          nutrients: [{ code: 'B07_ENERGY_KCAL', total: null, knownSubtotal: null, knownItems: 0, unknownItems: 0 }],
-          items: [],
-        },
-      },
-      refetch: jest.fn(),
-    });
-  });
-
-  it('renders unknown/empty states cleanly without fabricating zero and opens day popup on day press', () => {
-    let tree!: renderer.ReactTestRenderer;
     renderer.act(() => {
-      tree = renderer.create(<LegacyDailyDiaryScreen />);
+      tree.unmount();
+      trainerTree.unmount();
     });
-
-    expect(tree.root.findByProps({ testID: 'home-weight-empty' }).props.children).toBe('Chưa có số đo');
-    expect(tree.root.findByProps({ testID: 'home-calorie-in-value' }).props.children).toBe('Chưa ghi');
-    expect(tree.root.findByProps({ testID: 'home-calorie-out-value' }).props.children).toBe('Chưa có dữ liệu');
-    expect(tree.root.findByProps({ testID: 'home-monthly-calendar' })).toBeDefined();
-
-    const firstDayButton = tree.root.findAll((node) =>
-      typeof node.props.testID === 'string' && node.props.testID.startsWith('calendar-day-')
-    )[0];
-    renderer.act(() => firstDayButton.props.onPress());
-    expect(tree.root.findByProps({ testID: 'day-diary-modal' })).toBeDefined();
-    renderer.act(() => tree.unmount());
   });
 });

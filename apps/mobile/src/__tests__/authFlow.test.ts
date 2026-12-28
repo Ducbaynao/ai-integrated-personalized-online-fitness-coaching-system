@@ -86,6 +86,15 @@ describe('Authentication Flows', () => {
   });
 
   describe('Email Verification Flow', () => {
+    it('requests a verification code without a session', async () => {
+      fetchMock.mockResolvedValueOnce({ ok: true, status: 204, headers: { get: () => null } });
+      await expect(authApi.resendVerification('pending@example.com')).resolves.toBeUndefined();
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/auth/email-verifications/resends'),
+        expect.objectContaining({ method: 'POST', body: JSON.stringify({ email: 'pending@example.com' }) })
+      );
+    });
+
     it('successfully confirms email with token', async () => {
       fetchMock.mockResolvedValueOnce({
         ok: true,
@@ -94,14 +103,14 @@ describe('Authentication Flows', () => {
       });
 
       await expect(
-        authApi.confirmEmail({ token: 'valid-verification-token' })
+        authApi.confirmEmail({ email: 'test@example.com', otp: '012345' })
       ).resolves.toBeUndefined();
 
       expect(fetchMock).toHaveBeenCalledWith(
         expect.stringContaining('/auth/email-verifications/confirmations'),
         expect.objectContaining({
           method: 'POST',
-          body: JSON.stringify({ token: 'valid-verification-token' }),
+          body: JSON.stringify({ email: 'test@example.com', otp: '012345' }),
         })
       );
     });
@@ -121,9 +130,26 @@ describe('Authentication Flows', () => {
       });
 
       await expect(
-        authApi.confirmEmail({ token: 'bad-token' })
+        authApi.confirmEmail({ email: 'test@example.com', otp: '111111' })
       ).rejects.toThrow('Mã xác minh không hợp lệ hoặc đã hết hạn.');
     });
+  });
+
+  it('requests and confirms a password reset with a dedicated OTP', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, status: 202, headers: { get: () => null }, text: async () => '' })
+      .mockResolvedValueOnce({ ok: true, status: 200, headers: { get: () => 'application/json' },
+        json: async () => ({ resetToken: 'one-time-grant' }) })
+      .mockResolvedValueOnce({ ok: true, status: 204, headers: { get: () => null } });
+    const email = 'test@example.com';
+    await authApi.requestPasswordReset(email);
+    const resetToken = await authApi.verifyResetCode(email, '012345');
+    await authApi.resetPassword(email, resetToken, 'NewPassword123!');
+    expect(fetchMock).toHaveBeenNthCalledWith(1, expect.stringContaining('/auth/password-resets'),
+      expect.objectContaining({ body: JSON.stringify({ email }) }));
+    expect(fetchMock).toHaveBeenNthCalledWith(2, expect.stringContaining('/auth/password-resets/verifications'),
+      expect.objectContaining({ body: JSON.stringify({ email, otp: '012345' }) }));
+    expect(fetchMock).toHaveBeenNthCalledWith(3, expect.stringContaining('/auth/password-resets/confirmations'),
+      expect.objectContaining({ body: JSON.stringify({ email, resetToken: 'one-time-grant', newPassword: 'NewPassword123!' }) }));
   });
 
   describe('Login and Current User Flow', () => {

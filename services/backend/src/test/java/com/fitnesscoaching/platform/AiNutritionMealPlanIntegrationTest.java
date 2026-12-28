@@ -67,6 +67,7 @@ class AiNutritionMealPlanIntegrationTest {
             .withPassword("testpass123");
 
     static final HttpServer mockFastApiServer;
+    static volatile Map<?,?> lastMealContext;
     static final java.util.concurrent.atomic.AtomicInteger mealProviderCalls = new java.util.concurrent.atomic.AtomicInteger();
 
     static {
@@ -77,6 +78,7 @@ class AiNutritionMealPlanIntegrationTest {
             mockFastApiServer.createContext("/internal/v1/workflows/nutrition-meal-plan/propose", ex -> {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> req = mapper.readValue(ex.getRequestBody(), Map.class);
+                lastMealContext = (Map<?, ?>)req.get("modelContext");
                 mealProviderCalls.incrementAndGet();
                 @SuppressWarnings("unchecked")
                 Map<String, Object> period = (Map<String, Object>) req.get("requestedPeriod");
@@ -92,7 +94,14 @@ class AiNutritionMealPlanIntegrationTest {
                     String llmDayType = (idx == 1) ? "TRAINING_DAY" : "DEFAULT";
                     Map<String, Object> proposedItem = new LinkedHashMap<>();
                     proposedItem.put("sequenceNumber", 1);
-                    proposedItem.put("catalogKey", req.get("foodCandidates") instanceof List<?> candidates && candidates.isEmpty() ? null : "food-1");
+                    // The built-in Vietnamese references remain available even with no published USDA data.
+                    // Never pair the chicken description with an unrelated first candidate.
+                    Object chickenKey = req.get("foodCandidates") instanceof List<?> candidates
+                            ? candidates.stream().filter(Map.class::isInstance).map(candidate -> (Map<?,?>) candidate)
+                                    .filter(candidate -> "Chicken breast, raw".equals(candidate.get("name")))
+                                    .map(candidate -> candidate.get("catalogKey")).findFirst().orElse(null)
+                            : null;
+                    proposedItem.put("catalogKey", chickenKey);
                     proposedItem.put("foodNameQuery", "Chicken breast, raw");
                     proposedItem.put("quantity", 500);
                     proposedItem.put("basis", "GRAM");
@@ -170,6 +179,42 @@ class AiNutritionMealPlanIntegrationTest {
     @Autowired private JdbcTemplate jdbcTemplate;
 
     @Test
+    void askGoalThenAllergiesInTheSameChatWithoutWritingStrategicTargetsOrIntake() {
+        UUID student = seedStudent();
+        ensurePublishedChickenFood(student);
+        var chat = conversationService.createConversation(student, "STUDENT", student, "Meal goal in chat");
+        int before = mealProviderCalls.get();
+        var start = conversationService.sendTurn(student, chat.conversationId(),
+                "Đề xuất thực đơn 3 ngày từ hôm nay", null, "ask-goal");
+        assertThat(start.clarificationQuestion()).contains("mục tiêu").doesNotContain("thiết lập");
+        var id = start.workflowDraftSummary().draftId();
+        var goal = conversationService.sendTurn(student, chat.conversationId(), "Giảm mỡ", null, "reply-goal");
+        assertThat(goal.clarificationQuestion()).as("%s / %s",goal.assistantMessage(),goal.reasonCode()).contains("dị ứng");
+        assertThat(goal.workflowDraftSummary().draftId()).isEqualTo(id);
+        assertThat(mealProviderCalls.get()).isEqualTo(before);
+        var answer = conversationService.sendTurn(student, chat.conversationId(), "Không", null, "reply-allergy");
+        assertThat(answer.workflowDraftSummary()).as("%s / %s",answer.assistantMessage(),answer.reasonCode()).isNotNull();
+        assertThat(answer.workflowDraftSummary().draftId()).isEqualTo(id);
+        var checked = draftService.getDraft(student, id, null);
+        assertThat(lastMealContext.get("mealGoal")).isEqualTo("Giảm mỡ");
+        assertThat(lastMealContext.containsKey("nutritionHistory")).isFalse();
+        assertThat(checked.payload()).containsEntry("calculationAuthority", "NONE")
+                .doesNotContainKeys("effectiveTargets", "calculationRounding");
+        assertThat(lastMealContext.get("nutritionTarget")).isNull();
+        assertThat(checked.payload()).containsEntry("mealGoal","Giảm mỡ").containsEntry("fullyValidated",false);
+        assertThat((Map<?, ?>) checked.payload().get("days")).hasSize(3);
+        assertThat(String.valueOf(checked.payload().get("days"))).contains("CHAT_GOAL_ONLY");
+        var rechecked = workflowCommandService.clarifyDraft(student,id,
+                new ClarifyWorkflowDraftRequest(checked.revision(),"meal-recheck","REVALIDATE_NUTRITION_MEAL_PLAN",Map.of()));
+        assertThat(rechecked.payload()).containsEntry("mealGoal","Giảm mỡ").containsEntry("validationStatus","UNVERIFIED");
+        var saved = workflowCommandService.decideDraft(student,id,
+                new WorkflowDecisionRequest(rechecked.revision(),"meal-save",DecisionAction.ACCEPT,"Giảm mỡ",null));
+        assertThat(saved.status()).isEqualTo(WorkflowDraftStatus.MEAL_PLAN_SAVED);
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.nutrition_goals WHERE student_id=?", Long.class, student)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.meals WHERE student_id=?", Long.class, student)).isZero();
+    }
+
+    @Test
     void emptyCatalogStillGeneratesRevalidatesAndSavesCustomReferenceOnlyOnAccept() {
         UUID studentId = seedStudent();
         seedActiveNutritionTarget(studentId, new BigDecimal("2100.00"));
@@ -180,7 +225,7 @@ class AiNutritionMealPlanIntegrationTest {
         try {
             var conv = conversationService.createConversation(studentId, "STUDENT", studentId, "Empty catalog UAT");
             var turn = conversationService.sendTurn(studentId, conv.conversationId(),
-                    "Đề xuất thực đơn 3 ngày từ hôm nay. Ăn trưa 12:45. Tôi không có dị ứng.", null, "custom-meal-turn");
+                    "Đề xuất thực đơn giữ cân 3 ngày từ hôm nay. Ăn trưa 12:45. Tôi không có dị ứng.", null, "custom-meal-turn");
             assertThat(turn.workflowDraftSummary()).isNotNull();
             UUID draftId = turn.workflowDraftSummary().draftId();
             var draft = draftService.getDraft(studentId, draftId, null);
@@ -215,7 +260,7 @@ class AiNutritionMealPlanIntegrationTest {
         var conv = conversationService.createConversation(studentId, "STUDENT", studentId, "WF26 Meal Plan");
         var turn = conversationService.sendTurn(
                 studentId, conv.conversationId(),
-                "Để xuất thực đơn 3 ngày từ hôm nay dựa trên mục tiêu dinh dưỡng hiện tại của tôi", null, "wf26-turn-1");
+                "Đề xuất thực đơn 3 ngày từ hôm nay để tăng cơ", null, "wf26-turn-1");
         assertThat(turn.workflowDraftSummary()).isNotNull();
         assertThat(turn.workflowDraftSummary().draftType()).isEqualTo("NUTRITION_MEAL_PLAN");
         assertThat(turn.workflowDraftSummary().status()).isEqualTo("NEEDS_INPUT");

@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform;
 
+import com.fitnesscoaching.platform.modules.workout.application.port.out.WorkoutExecutionPersistencePort;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,6 +50,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "ai.workflow.dated-planner-apply-enabled=true"
 })
 class MonthlyPlannerApplyEndToEndIntegrationTest {
+    @org.springframework.test.context.bean.override.convention.TestBean
+    private java.time.Clock clock;
+
+    static java.time.Clock clock() {
+        return java.time.Clock.fixed(Instant.parse("2026-12-12T05:00:00Z"), java.time.ZoneOffset.UTC);
+    }
 
     @SuppressWarnings("resource")
     static final PostgreSQLContainer<?> pg = new PostgreSQLContainer<>(
@@ -78,6 +85,90 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
     @Autowired ObjectMapper mapper;
 
     private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
+
+    @Test
+    void checkinHttpRoundTripIsOwnerOnlyRetryableAndIndependentOfDetailedLogs() throws Exception {
+        var owner = seedStudent("checkin");
+        var other = seedStudent("other-checkin");
+        var today = LocalDate.now(clock.withZone(VN));
+        var localDay = today.toString();
+        var plan = Map.of("title","Morning","workoutTime","07:00","meals",List.of(),
+                "exercises",List.of(Map.of("name","Plank","time","07:00","kind","seconds","count","30","source","CUSTOM")));
+        mvc.perform(put("/api/v1/planner/months/" + YearMonth.from(today))
+                        .with(jwt().jwt(j -> j.subject(owner.toString()))).contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(Map.of("expectedVersion",0,"commandKey","checkin-seed",
+                                "days", Map.of(String.valueOf(today.getDayOfMonth()),plan)))))
+                .andExpect(status().isOk());
+        String url = "/api/v1/planner/daily-checkins";
+        var response = mvc.perform(get(url).param("from",localDay).param("days","1")
+                        .with(jwt().jwt(j -> j.subject(owner.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].editable").value(true))
+                .andExpect(jsonPath("$[0].result").value("UNCONFIRMED")).andReturn();
+        var session = mapper.readTree(response.getResponse().getContentAsByteArray()).get(0);
+        var command = new LinkedHashMap<String,Object>();
+        command.put("day",localDay);
+        command.put("revision",0);
+        command.put("result","DONE");
+        command.put("commandId",UUID.randomUUID());
+        var body = mapper.writeValueAsString(command);
+        mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body)
+                        .with(jwt().jwt(j -> j.subject(other.toString()))))
+                .andExpect(status().isConflict());
+        for (int attempt=0;attempt<2;attempt++)
+            mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body)
+                            .with(jwt().jwt(j -> j.subject(owner.toString()))))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.revision").value(1));
+        mvc.perform(get(url).param("from",localDay).param("days","1").with(jwt().jwt(j -> j.subject(owner.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].result").value("DONE"));
+        command.put("commandId",UUID.randomUUID());
+        command.put("result","UNCONFIRMED");
+        command.put("revision",1);
+        mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(command))
+                        .with(jwt().jwt(j -> j.subject(owner.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.revision").value(2));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.daily_workout_checkins WHERE student_id=?",Integer.class,owner)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.workout_session_logs WHERE student_id=?",Integer.class,owner)).isZero();
+    }
+
+    @Test
+    void oneOffExceptionsProtectExistingDaysAndBothMonthVersions() throws Exception {
+        UUID student=seedStudent("v4-months");
+        UUID template=UUID.randomUUID();
+        var empty=Map.of("title","Nghỉ theo yêu cầu","workoutTime","","exercises",List.of(),"meals",List.of());
+        var existing=Map.of("title","Lịch riêng","workoutTime","08:00","exercises",List.of(),"meals",List.of());
+        var save=Map.of("name","Ngoại lệ qua năm","expectedVersion",0,"commandKey","save-"+student,
+                "schemaVersion",2,"templateKind","DATED_RANGE","startDate","2030-12-31","endExclusive","2031-01-02",
+                "timezone","Asia/Ho_Chi_Minh","days",Map.of("2030-12-31",existing,"2031-01-01",empty));
+        mvc.perform(put("/api/v1/planner/templates/"+template).with(jwt().jwt(j->j.subject(student.toString())))
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(save))).andExpect(status().isOk());
+        // Simulate the provenance recorded by PlanRangeAcceptHandler. Client data cannot grant this flag.
+        jdbc.update("UPDATE fitness.monthly_planner_templates SET source_metadata=CAST(? AS jsonb) WHERE id=?",
+                mapper.writeValueAsString(Map.of("protectedDates",List.of("2031-01-01"),"origin","AI_WORKFLOW")),template);
+        mvc.perform(put("/api/v1/planner/months/2031-01").with(jwt().jwt(j->j.subject(student.toString())))
+                .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(
+                        Map.of("expectedVersion",0,"commandKey","seed-"+student,"days",Map.of("1",existing)))))
+                .andExpect(status().isOk());
+        for(int phase=0;phase<3;phase++) {
+            Map<String,Object> cmd=new LinkedHashMap<>();
+            cmd.put("month","2030-12");
+            cmd.put("expectedVersion",0);
+            cmd.put("expectedSelectionVersion",0);
+            cmd.put("templateVersion",1);
+            cmd.put("commandKey","apply-protected-"+phase+"-"+student);
+            cmd.put("replaceConfirmed",true);
+            if (phase>0) cmd.put("expectedMonthVersions",Map.of("2030-12",0,"2031-01",phase-1));
+            var response=mvc.perform(post("/api/v1/planner/templates/"+template+"/apply")
+                    .with(jwt().jwt(j->j.subject(student.toString()))).contentType(MediaType.APPLICATION_JSON)
+                    .content(mapper.writeValueAsString(cmd)));
+            if (phase==0) response.andExpect(status().is4xxClientError());
+            else response.andExpect(status().isConflict());
+        }
+        mvc.perform(get("/api/v1/planner/months/2031-01").with(jwt().jwt(j->j.subject(student.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.days['1'].title").value("Lịch riêng"))
+                .andExpect(jsonPath("$.version").value(1));
+        mvc.perform(get("/api/v1/planner/months/2030-12").with(jwt().jwt(j->j.subject(student.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(0));
+    }
 
     private UUID seedStudent(String tag) {
         UUID id = UUID.randomUUID();
@@ -118,7 +209,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
         UUID catalogEx = seedPublishedExercise();
 
         // Apply LEGACY_30_DAY to currentMonth (required by domain invariant), then DATED_RANGE B [today+1, today+5)
-        LocalDate today = LocalDate.now(VN);
+        LocalDate today = LocalDate.now(clock.withZone(VN));
         YearMonth currentMonth = YearMonth.from(today);
         LocalDate start = today.plusDays(1);
         LocalDate endExclusive = today.plusDays(5); // 4-day range starting tomorrow
@@ -139,7 +230,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
         String outsideDayStr = String.valueOf(outsideDay);
 
         // Seed completed workout log from 2 days ago (not in nextMonth scope), plus actual entities that must survive
-        Instant pastAt = Instant.now().minusSeconds(86400L * 2);
+        Instant pastAt = Instant.now(clock).minusSeconds(86400L * 2);
         UUID actualPlannedId = UUID.randomUUID();
         jdbc.update("""
                 INSERT INTO fitness.planned_workouts
@@ -323,7 +414,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
             bExpectedMonthVersions.putIfAbsent(ym.toString(), ym.equals(currentMonth) ? 2L : 0L);
         }
 
-        // 3) Apply B (DATED_RANGE) -> supersedes A, replaces [start, endExclusive), clears A's dayB2, keeps outsideDay & day 31
+        // 3) Apply B (DATED_RANGE) -> supersedes A, replaces [start, endExclusive), clears A inside and outside B while keeping the manual day 31
         String applyBBody = mapper.writeValueAsString(Map.of(
                 "month", targetMonth.toString(),
                 "expectedVersion", bExpectedMonthVersions.get(targetMonth.toString()),
@@ -399,7 +490,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode curMonthJson = mapper.readTree(curMonthRes.getResponse().getContentAsString());
-        assertThat(curMonthJson.path("days").path(outsideDayStr).path("title").asText()).isEqualTo("A Day outside B");
+        assertThat(curMonthJson.path("days").has(outsideDayStr)).isFalse();
         assertThat(curMonthJson.path("days").path("31").path("title").asText()).isEqualTo("Ngày 31 thủ công");
 
         // Verify scheduled inside range was cancelled while outside range remained SCHEDULED, and preserved tables untouched
@@ -418,7 +509,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.inbody_reports WHERE id=?", Integer.class, inbodyId))
                 .isEqualTo(1);
 
-        // 4) Block atomic when range contains an already-started/COMPLETED workout occurrence -> keep B & day B1 untouched
+        // 4) Switching back preserves the completed occurrence and its start.
         UUID completedFutureId = UUID.randomUUID();
         Instant b1Start = start.atTime(9, 0).atZone(VN).toInstant();
         jdbc.update("""
@@ -437,14 +528,18 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
                                 "expectedVersion", curVerAfterB,
                                 "templateVersion", 1,
                                 "timezone", "Asia/Ho_Chi_Minh",
-                                "commandKey", "apply-blocked-inprogress-" + student,
+                                "commandKey", "apply-preserve-completed-" + student,
                                 "expectedSelectionVersion", 2,
                                 "expectedMonthVersions", Map.of(currentMonth.toString(), curVerAfterB)
                         ))))
-                .andExpect(status().isConflict());
+                .andExpect(status().isOk());
 
         assertThat(jdbc.queryForObject("SELECT template_id FROM fitness.monthly_planner_selections WHERE student_id=? AND status='ACTIVE'",
-                UUID.class, student)).isEqualTo(templateB);
+                UUID.class, student)).isEqualTo(templateA);
+        assertThat(jdbc.queryForObject("SELECT status::text FROM fitness.planned_workouts WHERE id=? AND execution_started_at IS NOT NULL",
+                String.class, completedFutureId)).isEqualTo("COMPLETED");
+        assertThat(jdbc.queryForObject("SELECT planner_replaced_at IS NOT NULL FROM fitness.planned_workouts WHERE id=?",
+                Boolean.class, completedFutureId)).isFalse();
 
         // 5) Cross-user & disabled-user security checks via HTTP
         UUID stranger = seedStudent("stranger");
@@ -592,7 +687,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
     @Test
     void midMonthAgentTemplateWithPastStartRejectsFullRangeAndSupportsExplicitFromTodayScope() throws Exception {
         UUID student = seedStudent("e2e-from-today");
-        LocalDate today = LocalDate.now(VN);
+        LocalDate today = LocalDate.now(clock.withZone(VN));
         YearMonth currentMonth = YearMonth.from(today);
         LocalDate pastStart = today.getDayOfMonth() > 1 ? currentMonth.atDay(1) : today.minusDays(5);
         LocalDate tomorrow = today.plusDays(1);
@@ -618,7 +713,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
                     .andExpect(status().isOk());
         }
         curDaysSeed.put(String.valueOf(today.getDayOfMonth()), Map.of(
-                "title", "Bài A cũ cần xóa hôm nay", "workoutTime", "07:00", "exercises", List.of(
+                "title", "Giữ bài A hôm nay", "workoutTime", "07:00", "exercises", List.of(
                         Map.of("id", "", "name", "Old Exercise A", "sets", "3", "kind", "reps", "count", "10", "load", "", "time", "07:00", "source", "CUSTOM")
                 ), "meals", List.of()));
 
@@ -684,7 +779,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.monthly_planner_selections WHERE student_id=? AND status='ACTIVE'",
                 Integer.class, student)).isZero();
 
-        // 2) Explicit FROM_TODAY succeeds -> records effective [today, endExclusive), clears today, sets tomorrow, preserves pastStart & template
+        // 2) Today's workout is protected. The caller must explicitly confirm a later boundary.
         mvc.perform(post("/api/v1/planner/templates/" + tplMonth + "/apply")
                         .with(jwt().jwt(j -> j.subject(student.toString())))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -698,15 +793,33 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
                                 "expectedMonthVersions", effectiveMonthVersions,
                                 "scopeMode", "FROM_TODAY"
                         ))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("Hôm nay đã có lịch")));
+
+        mvc.perform(post("/api/v1/planner/templates/" + tplMonth + "/apply")
+                        .with(jwt().jwt(j -> j.subject(student.toString())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(Map.of(
+                                "month", YearMonth.from(tomorrow).toString(),
+                                "expectedVersion", effectiveMonthVersions.get(YearMonth.from(tomorrow).toString()),
+                                "templateVersion", 1,
+                                "timezone", "Asia/Ho_Chi_Minh",
+                                "commandKey", "apply-remaining-" + student,
+                                "expectedSelectionVersion", 0,
+                                "expectedMonthVersions", effectiveMonthVersions,
+                                "startDate", tomorrow.toString(),
+                                "replaceConfirmed", true,
+                                "scopeMode", "FROM_TODAY"
+                        ))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.activeSelection.active").value(true))
-                .andExpect(jsonPath("$.activeSelection.appliedStartDate").value(today.toString()))
+                .andExpect(jsonPath("$.activeSelection.appliedStartDate").value(tomorrow.toString()))
                 .andExpect(jsonPath("$.activeSelection.appliedEndExclusive").value(endExclusive.toString()))
                 .andExpect(jsonPath("$.activeSelection.syncStatus").value("IN_SYNC"));
 
         mvc.perform(get("/api/v1/planner/active-selection").with(jwt().jwt(j -> j.subject(student.toString()))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.appliedStartDate").value(today.toString()))
+                .andExpect(jsonPath("$.appliedStartDate").value(tomorrow.toString()))
                 .andExpect(jsonPath("$.appliedEndExclusive").value(endExclusive.toString()))
                 .andExpect(jsonPath("$.syncStatus").value("IN_SYNC"));
 
@@ -714,7 +827,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT start_date FROM fitness.monthly_planner_templates WHERE id=?",
                 LocalDate.class, tplMonth)).isEqualTo(pastStart);
 
-        // Past day preserved; today cleared (rest day in B); tomorrow has Lat pulldown
+        // Both past and today survive. Tomorrow has Lat pulldown.
         MvcResult pastMonthRes = mvc.perform(get("/api/v1/planner/months/" + pastMonth)
                         .with(jwt().jwt(j -> j.subject(student.toString()))))
                 .andExpect(status().isOk()).andReturn();
@@ -726,7 +839,7 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
                         .with(jwt().jwt(j -> j.subject(student.toString()))))
                 .andExpect(status().isOk()).andReturn();
         assertThat(mapper.readTree(curMonthRes.getResponse().getContentAsString())
-                .path("days").has(String.valueOf(today.getDayOfMonth()))).isFalse();
+                .path("days").path(String.valueOf(today.getDayOfMonth())).path("title").asText()).isEqualTo("Giữ bài A hôm nay");
 
         YearMonth tomorrowMonth = YearMonth.from(tomorrow);
         MvcResult tomMonthRes = mvc.perform(get("/api/v1/planner/months/" + tomorrowMonth)
@@ -769,4 +882,161 @@ class MonthlyPlannerApplyEndToEndIntegrationTest {
                         ))))
                 .andExpect(status().isConflict());
     }
+    private void actual(UUID actor, LocalDate date) {
+        var start = date.atStartOfDay(VN).toInstant();
+        jdbc.update("""
+                INSERT INTO fitness.workout_session_logs
+                (id,student_id,planned_workout_id,performed_start_at,performed_end_at,status,logged_by)
+                VALUES (?,?,NULL,?,?,'COMPLETED',?)
+                """, UUID.randomUUID(), actor, Timestamp.from(start), Timestamp.from(start.plusSeconds(60)), actor);
+    }
+
+    private String request(LocalDate date, boolean batch, int version, String key) throws Exception {
+        var days = Map.of(String.valueOf(date.getDayOfMonth()), Map.of("title","Plan","workoutTime","",
+                "exercises",List.of(Map.of("id","","name","Plank","sets","","kind","seconds","count","45",
+                        "load","","time","08:00","source","CUSTOM","itemId","row","order",0)), "meals",List.of()));
+        return mapper.writeValueAsString(batch
+                ? Map.of("commandKey",key,"calendars",List.of(Map.of("month",YearMonth.from(date).toString(),
+                    "expectedVersion",version,"days",days)))
+                : Map.of("commandKey",key,"expectedVersion",version,"days",days));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions save(UUID actor, String path, String body) throws Exception {
+        return mvc.perform(put("/api/v1/planner/" + path).with(jwt().jwt(j -> j.subject(actor.toString())))
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true,false})
+    void actualDayStillAcceptsPersonalPlanHttp(boolean batch) throws Exception {
+        UUID actor = seedStudent("locked");
+        LocalDate today = LocalDate.now(clock.withZone(VN));
+        String month = YearMonth.from(today).toString();
+        String path = batch ? "calendars" : "months/" + month;
+        for (int v=0; v<2; v++) {
+            save(actor,"months/" + month,mapper.writeValueAsString(Map.of("expectedVersion",v,
+                    "commandKey","initial-version-" + v,"days",Map.of()))).andExpect(status().isOk());
+        }
+        actual(actor,today);
+        var before = jdbc.queryForList("select * from fitness.workout_session_logs where student_id=?",actor);
+        String body = request(today,batch,2,"same-day-command");
+        save(actor,path,body).andExpect(status().isOk());
+        save(actor,path,body).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/planner/months/" + month).with(jwt().jwt(j->j.subject(actor.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(3))
+                .andExpect(jsonPath("$.days['" + today.getDayOfMonth() + "'].exercises[0].name").value("Plank"));
+        assertThat(jdbc.queryForList("select * from fitness.workout_session_logs where student_id=?",actor)).isEqualTo(before);
+        assertThat(jdbc.queryForObject("select count(*) from fitness.monthly_planner_receipts where actor_id=?",Integer.class,actor)).isEqualTo(batch ? 4 : 3);
+        assertThat(jdbc.queryForObject("select count(*) from fitness.monthly_planner_revisions where student_id=?",Integer.class,actor)).isEqualTo(3);
+    }
+
+    @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
+    @Autowired WorkoutExecutionPersistencePort executionStore;
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"actual-first", "calendar-first", "actual-rollback"})
+    void actualAndPlannerSerialize(String order) throws Exception {
+        UUID actor = seedStudent("race");
+        LocalDate date = LocalDate.now(clock.withZone(VN));
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        tx.setTimeout(25);
+        boolean plannerFirst = order.equals("calendar-first");
+        boolean rollback = order.equals("actual-rollback");
+        String body = request(date,true,0,"planner-race");
+        // The writers still serialize even though a prior execution no longer prevents a calendar edit.
+        Runnable recordActual = () -> tx.executeWithoutResult(status -> {
+            executionStore.lockStudent(actor);
+            actual(actor, date);
+        });
+        var ready = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var pid = new java.util.concurrent.atomic.AtomicInteger();
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var first = pool.submit(() -> tx.executeWithoutResult(status -> {
+                pid.set(jdbc.queryForObject("select pg_backend_pid()", Integer.class));
+                try {
+                    if (plannerFirst) save(actor,"calendars",body).andExpect(status().isOk());
+                    else recordActual.run();
+                    ready.countDown();
+                    assertThat(release.await(15,TimeUnit.SECONDS)).isTrue();
+                    if (rollback) status.setRollbackOnly();
+                } catch (Exception ex) { throw new AssertionError(ex); }
+            }));
+            assertThat(ready.await(15,TimeUnit.SECONDS)).isTrue();
+            var second = pool.submit(() -> {
+                if (plannerFirst) recordActual.run();
+                else save(actor,"calendars",body).andExpect(status().isOk());
+                return true;
+            });
+            try {
+                long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+                boolean blocked = false;
+                while (!second.isDone() && System.nanoTime()<deadline) {
+                    blocked = Boolean.TRUE.equals(jdbc.queryForObject(
+                            "select exists(select 1 from pg_stat_activity where ?=any(pg_blocking_pids(pid)))",
+                            Boolean.class, pid.get()));
+                    if (blocked) break;
+                }
+                assertThat(blocked).isTrue();
+            } finally { release.countDown(); }
+            first.get(15,TimeUnit.SECONDS);
+            assertThat(second.get(15,TimeUnit.SECONDS)).isTrue();
+        }
+        int saved = 1;
+        assertThat(jdbc.queryForObject("select count(*) from fitness.monthly_planner_revisions where student_id=?",Integer.class,actor)).isEqualTo(saved);
+        assertThat(jdbc.queryForObject("select count(*) from fitness.monthly_planner_receipts where actor_id=?",Integer.class,actor)).isEqualTo(saved*2);
+        assertThat(jdbc.queryForObject("select count(*) from fitness.workout_session_logs where student_id=?",Integer.class,actor)).isEqualTo(rollback?0:1);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true,false})
+    void changingTwoMonthsKeepsIndependentScheduledAndCompletedWorkouts(boolean reverse) throws Exception {
+        UUID actor = seedStudent("atomic");
+        LocalDate first = LocalDate.now(clock.withZone(VN)).plusMonths(1).withDayOfMonth(1);
+        LocalDate second = first.plusMonths(1);
+        Instant slot = first.atTime(9,0).atZone(VN).toInstant();
+        UUID id = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO fitness.planned_workouts
+                (id,student_id,planned_start_at,planned_end_at,original_planned_start_at,status,version,created_by)
+                VALUES (?,?,?,?,?,'SCHEDULED',1,?)
+                """,id,actor,Timestamp.from(slot),Timestamp.from(slot.plusSeconds(1800)),Timestamp.from(slot),actor);
+        actual(actor,second);
+        var a = mapper.readTree(request(first,true,0,"first-calendar")).get("calendars").get(0);
+        var b = mapper.readTree(request(second,true,0,"second-calendar")).get("calendars").get(0);
+        String body = mapper.writeValueAsString(Map.of("commandKey","both-calendars","calendars",reverse?List.of(b,a):List.of(a,b)));
+        save(actor,"calendars",body).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select status::text from fitness.planned_workouts where id=?",String.class,id)).isEqualTo("SCHEDULED");
+        assertThat(jdbc.queryForObject("select count(*) from fitness.monthly_planner_receipts where actor_id=?",Integer.class,actor)).isEqualTo(3);
+        assertThat(jdbc.queryForObject("select count(*) from fitness.monthly_planner_revisions where student_id=?",Integer.class,actor)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select count(*) from fitness.workout_session_logs where student_id=?",Integer.class,actor)).isOne();
+    }
+
+    @Test void linkedOvernightOnlyBlocksOverlapAndLeavesWorkoutAndFoodLogsAlone() throws Exception {
+        UUID actor = seedStudent("overnight");
+        var date = LocalDate.now(clock.withZone(VN)).plusMonths(1).withDayOfMonth(10);
+        var start = Timestamp.from(date.atTime(23,55).atZone(VN).toInstant());
+        var end = Timestamp.from(date.plusDays(1).atTime(0,15).atZone(VN).toInstant());
+        UUID slot = UUID.randomUUID();
+        jdbc.update("""
+                insert into fitness.planned_workouts
+                (id,student_id,planned_start_at,planned_end_at,original_planned_start_at,status,version,created_by)
+                values (?,?,?,?,?,'COMPLETED',1,?)
+                """,slot,actor,start,end,start,actor);
+        jdbc.update("""
+                insert into fitness.workout_session_logs
+                (id,student_id,planned_workout_id,performed_start_at,performed_end_at,status,logged_by)
+                values (?,?,?,?,?,'COMPLETED',?)
+                """,UUID.randomUUID(),actor,slot,start,end,actor);
+        UUID meal = UUID.randomUUID();
+        jdbc.update("insert into fitness.meals(id,student_id,meal_type,consumed_at,created_by) values (?,?,'LUNCH',?,?)",
+                meal,actor,start,actor);
+        save(actor,"calendars",request(date,true,0,"overlap").replace("08:00","23:56"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("23:55")));
+        save(actor,"calendars",request(date,true,0,"linked-day")).andExpect(status().isOk());
+        save(actor,"calendars",request(date.plusDays(1),true,1,"next-day")).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("select performed_end_at from fitness.workout_session_logs where planned_workout_id=?",Timestamp.class,slot)).isEqualTo(end);
+        assertThat(jdbc.queryForObject("select consumed_at from fitness.meals where id=?",Timestamp.class,meal)).isEqualTo(start);
+    }
+
 }

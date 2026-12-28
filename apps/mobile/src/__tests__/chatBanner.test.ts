@@ -1,5 +1,26 @@
-import { incoming, destination, bannerPath } from '@/features/chat/chatBannerState';
+import { needsConnectionRefresh, incoming, destination, bannerPath } from '@/features/chat/chatBannerState';
 import type { ChatNotification } from '@/services/chatApi';
+
+const schedule = {
+  id:'notice', relatedEntityType:'WORKOUT_SCHEDULE_PROPOSAL', relatedEntityId:'plan',
+  coachingPeriodId:'period', eventType:'WORKOUT_SCHEDULE_PROPOSAL_PENDING',
+  createdAt:new Date(5000).toISOString(), readAt:null,
+} as ChatNotification;
+
+it('queues a new schedule once, including a send during startup, and targets the exact proposal',()=>{
+  const seen = new Set<string>();
+  const cursor = {};
+  const path = '/workout-schedule-proposals/plan';
+  expect(destination(schedule)).toBe(path);
+  expect(incoming([schedule],seen,'me','/personalize',false,cursor,4900)).toEqual(['notice']);
+  expect(incoming([schedule],seen,'me','/personalize',true,cursor)).toEqual([]);
+  expect(incoming([schedule],new Set(),'me','/',false,{},5100)).toEqual([]);
+  expect(incoming([schedule],new Set(),'me',path,true)).toEqual([]);
+  expect(incoming([schedule, {...schedule,id:'read',readAt:'now'}, {...schedule,id:'empty',relatedEntityId:null},
+    {...schedule,id:'withdrawn',eventType:'WORKOUT_SCHEDULE_PROPOSAL_WITHDRAWN'},
+    {...schedule,id:'coach',eventType:'WORKOUT_SCHEDULE_PROPOSAL_ACCEPTED'}],
+    new Set(),'me','/personalize',true)).toEqual(['notice']);
+});
 
 it('seeds old notices and consumes each incoming id once across focus, reads and reconnects', () => {
   const seen = new Set<string>();
@@ -20,4 +41,27 @@ it('reading an unrelated notification should not replay older messages',()=>{
 });
 it('already displaying thread via period lookup on /chat/new should suppress its own banner',()=>{
  expect(incoming(history.slice(0,1),new Set(),'self',bannerPath('/chat/new','','thread'),true)).toEqual([]);
+});
+
+it('keeps new connection notices during bootstrap, suppresses old ones and deduplicates hints',()=>{
+  const started=Date.now(), seen=new Set<string>();
+  const notice={id:'a',relatedEntityType:'COACHING_REQUEST',relatedEntityId:'request',eventType:'COACHING_REQUEST_PENDING',createdAt:new Date(started+1).toISOString()} as ChatNotification;
+  const rows=[notice,{...notice,id:'old',createdAt:new Date(started-1).toISOString()}];
+  expect(incoming(rows,seen,'me','/',false,{},started)).toEqual(['a']);
+  expect(incoming(rows,seen,'me','/',true)).toEqual([]);
+  expect(destination(notice)).toEqual('/messages?invitation=request&invitationType=coaching');
+  expect(incoming([{...notice,id:'ok',eventType:'COACHING_REQUEST_ACTIVE'}],seen,'me','/',true)).toEqual(['ok']);
+});
+
+it('uses an unseen inbox transition as a fallback before the pending-list timer fires',()=>{
+  const notice = {id:'a',relatedEntityType:'COACHING_REQUEST',relatedEntityId:'request',
+    eventType:'COACHING_REQUEST_PENDING',createdAt:new Date(3000).toISOString()} as ChatNotification;
+  const seen = new Set<string>();
+  expect(needsConnectionRefresh([notice],seen,false,4000)).toBe(false);
+  expect(needsConnectionRefresh([notice],seen,false,2000)).toBe(true);
+  expect(needsConnectionRefresh([{...notice,eventType:'COACHING_REQUEST_ACTIVE'}],seen,true,4000)).toBe(true);
+  expect(needsConnectionRefresh([{...notice,eventType:'COACHING_REQUEST_WITHDRAWN'}],seen,true,4000)).toBe(true);
+  expect(needsConnectionRefresh(history,seen,true,0)).toBe(false);
+  incoming([notice],seen,'student','/messages',true);
+  expect(needsConnectionRefresh([notice],seen,true,2000)).toBe(false);
 });

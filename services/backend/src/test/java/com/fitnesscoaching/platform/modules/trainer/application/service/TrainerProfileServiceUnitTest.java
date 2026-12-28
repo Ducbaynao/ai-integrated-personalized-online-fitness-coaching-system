@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.trainer.application.service;
 
+import com.fitnesscoaching.platform.modules.student.application.port.out.StudentProfilePort;
 import com.fitnesscoaching.platform.common.exception.AccountUnavailableException;
 import com.fitnesscoaching.platform.common.exception.ApplicationValidationException;
 import com.fitnesscoaching.platform.common.exception.TrainerCapabilityRevokedException;
@@ -53,6 +54,9 @@ import static org.mockito.Mockito.when;
 class TrainerProfileServiceUnitTest {
 
     @Mock
+    private StudentProfilePort studentProfiles;
+
+    @Mock
     private TrainerProfilePort trainerProfilePort;
 
     @Mock
@@ -78,10 +82,12 @@ class TrainerProfileServiceUnitTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(studentProfiles.existsByUserId(USER_ID)).thenReturn(true);
+        lenient().when(userRoleQuery.hasActiveRole(USER_ID, "STUDENT")).thenReturn(true);
         lenient().when(trainerCoachingEligibilityQuery.getCoachingEligibility(any(UUID.class)))
                 .thenReturn(new CoachingEligibility(false, List.of("APPLICATION_NOT_SUBMITTED")));
 
-        service = new TrainerProfileService(
+        service = new TrainerProfileService(studentProfiles,
                 trainerProfilePort,
                 userAccountStatusQuery,
                 userRoleUseCase,

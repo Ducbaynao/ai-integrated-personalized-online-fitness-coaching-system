@@ -53,10 +53,10 @@ class SecretRedactionUnitTest {
                 .contains("password=[REDACTED]");
 
         // ConfirmEmailRequest
-        ConfirmEmailRequest confirmReq = new ConfirmEmailRequest(VERIFICATION_TOKEN_SENTINEL);
+        ConfirmEmailRequest confirmReq = new ConfirmEmailRequest("a@example.com", VERIFICATION_TOKEN_SENTINEL);
         assertThat(confirmReq.toString())
                 .doesNotContain(VERIFICATION_TOKEN_SENTINEL)
-                .contains("token=[REDACTED]");
+                .contains("otp=[REDACTED]");
 
         // LoginRequest
         LoginRequest loginReq = new LoginRequest("athlete@example.com", PASSWORD_SENTINEL, "Pixel 9");
@@ -109,10 +109,10 @@ class SecretRedactionUnitTest {
                 .contains("password=[REDACTED]");
 
         // ConfirmEmailCommand
-        ConfirmEmailCommand confirmCmd = new ConfirmEmailCommand(VERIFICATION_TOKEN_SENTINEL);
+        ConfirmEmailCommand confirmCmd = new ConfirmEmailCommand("a@example.com", VERIFICATION_TOKEN_SENTINEL);
         assertThat(confirmCmd.toString())
                 .doesNotContain(VERIFICATION_TOKEN_SENTINEL)
-                .contains("token=[REDACTED]");
+                .contains("otp=[REDACTED]");
 
         // LoginCommand
         LoginCommand loginCmd = new LoginCommand("athlete@example.com", PASSWORD_SENTINEL, "Pixel 9");
@@ -174,8 +174,8 @@ class SecretRedactionUnitTest {
         RegisterRequest registerReq = new RegisterRequest(null, null, null, null, null);
         assertThat(registerReq.toString()).contains("password=null");
 
-        ConfirmEmailRequest confirmReq = new ConfirmEmailRequest(null);
-        assertThat(confirmReq.toString()).contains("token=null");
+        ConfirmEmailRequest confirmReq = new ConfirmEmailRequest("a@example.com", null);
+        assertThat(confirmReq.toString()).contains("otp=null");
 
         LoginRequest loginReq = new LoginRequest(null, null, null);
         assertThat(loginReq.toString()).contains("password=null");
@@ -204,11 +204,11 @@ class SecretRedactionUnitTest {
         assertThat(deserializedReg.password()).isEqualTo(PASSWORD_SENTINEL);
 
         // ConfirmEmailRequest
-        ConfirmEmailRequest confirmReq = new ConfirmEmailRequest(VERIFICATION_TOKEN_SENTINEL);
+        ConfirmEmailRequest confirmReq = new ConfirmEmailRequest("a@example.com", VERIFICATION_TOKEN_SENTINEL);
         String confirmJson = objectMapper.writeValueAsString(confirmReq);
         assertThat(confirmJson).contains(VERIFICATION_TOKEN_SENTINEL);
         ConfirmEmailRequest deserializedConfirm = objectMapper.readValue(confirmJson, ConfirmEmailRequest.class);
-        assertThat(deserializedConfirm.token()).isEqualTo(VERIFICATION_TOKEN_SENTINEL);
+        assertThat(deserializedConfirm.otp()).isEqualTo(VERIFICATION_TOKEN_SENTINEL);
 
         // LoginRequest
         LoginRequest loginReq = new LoginRequest("athlete@example.com", PASSWORD_SENTINEL, "Pixel 9");

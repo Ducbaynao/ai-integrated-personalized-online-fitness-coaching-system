@@ -298,9 +298,10 @@ describe('WF-27 Nutrition Meal Plan Preview, Editor & Revalidation', () => {
         onDraftUpdated={onDraftUpdated} onOpenDetails={jest.fn()} />);
     });
     expect(mockedAiApi.decideWorkflowDraft).not.toHaveBeenCalled();
+    await act(async()=>tree.root.findByProps({testID:'open-workflow-draft-draft-meal-1'}).props.onPress());
     const save = tree.root.findByProps({ testID: 'inline-save-draft-draft-meal-1' });
     expect(save.props.disabled).toBe(false);
-    expect(extractText(tree.root)).toContain('Lưu giáo án');
+    expect(extractText(tree.root)).toContain('Lưu thực đơn');
     await act(async () => { save.props.onPress(); });
     expect(mockedAiApi.decideWorkflowDraft).toHaveBeenCalledTimes(1);
     expect(mockedAiApi.decideWorkflowDraft).toHaveBeenCalledWith(draft.draftId,
@@ -327,6 +328,7 @@ describe('WF-27 Nutrition Meal Plan Preview, Editor & Revalidation', () => {
       summary={{ draftId: draft.draftId, draftType: draft.workflowType, revision: 2, status: draft.status }}
       capabilities={{ ...capsMealPlanEnabled, nutritionMealPlanSaveEnabled: true }}
       onDraftUpdated={onDraftUpdated} onOpenDetails={jest.fn()} />); });
+    await act(async()=>tree.root.findByProps({testID:'open-workflow-draft-draft-meal-1'}).props.onPress());
     await act(async () => {
       const save = tree.root.findByProps({ testID: 'inline-save-draft-draft-meal-1' });
       save.props.onPress(); save.props.onPress();
@@ -354,6 +356,7 @@ describe('WF-27 Nutrition Meal Plan Preview, Editor & Revalidation', () => {
         capabilities={{ ...capsMealPlanEnabled, nutritionMealPlanSaveEnabled: reason !== 'flag-off' }}
         onDraftUpdated={jest.fn()} onOpenDetails={jest.fn()} />);
     });
+    await act(async()=>tree.root.findByProps({testID:'open-workflow-draft-draft-meal-1'}).props.onPress());
     const save = tree.root.findByProps({ testID: 'inline-save-draft-draft-meal-1' });
     expect(save.props.disabled).toBe(true);
     await act(async () => { save.props.onPress(); });

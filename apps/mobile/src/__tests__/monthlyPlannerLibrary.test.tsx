@@ -74,17 +74,40 @@ it('applies to the current month with observed versions and only reports success
   await mount();
   await act(async () => { tree.root.findByProps({ testID: 'template-open-template-one' }).props.onPress(); });
   await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
-  expect(tree.root.findAllByProps({ testID: 'planner-confirm-apply-btn' })).toHaveLength(0);
+  expect(monthlyPlannerApi.apply).not.toHaveBeenCalled();
+  await act(async () => tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress());
   expect(tree.root.findAllByProps({label:'Thay lịch'})).toHaveLength(0);
   expect(monthlyPlannerApi.apply).toHaveBeenCalledWith('template-one', expect.objectContaining({ month, expectedVersion: 5, templateVersion: 3, timezone: 'Asia/Ho_Chi_Minh' }));
   expect(applied).toHaveBeenCalledWith(month, [month]);
 });
+it('applies a workout on the date selected across a year boundary', async () => {
+  const source = { ...template, templateKind: 'DATED_RANGE', startDate: '2090-12-31', endExclusive: '2091-01-01',
+    days: { '2090-12-31': { ...emptyPlannerDay(), exercises: [
+      { name: 'Press', sets: '2', count: '10', load: '', time: '09:00' },
+    ] } } };
+  (monthlyPlannerApi.templates as jest.Mock).mockResolvedValue([source]);
+  (monthlyPlannerApi.month as jest.Mock).mockImplementation(async month => ({ month, version: 7, days: {} }));
+  await mount();
+  const press = async (testID: string) => act(async () => tree.root.findByProps({ testID }).props.onPress());
+  await press('template-open-template-one');
+  await press('template-detail-apply-template-one');
+  await press('apply-next-month');
+  await press('apply-date-2091-01-02');
+  expect(monthlyPlannerApi.apply).not.toHaveBeenCalled();
+  expect(tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.disabled).toBeFalsy();
+  await press('planner-confirm-apply-btn');
+  expect(monthlyPlannerApi.apply).toHaveBeenCalledWith(template.id, expect.objectContaining({
+    startDate: '2091-01-02', scopeMode: 'REPLACE_ALL', expectedMonthVersions: { '2091-01': 7 },
+  }));
+});
+
 it('keeps the same command and observed version when retrying an uncertain network result', async () => {
   (monthlyPlannerApi.apply as jest.Mock).mockRejectedValueOnce(new Error('connection lost'));
   await mount();
   await act(async () => { tree.root.findByProps({ testID: 'template-open-template-one' }).props.onPress(); });
   await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
-  expect(tree.root.findAllByProps({ testID: 'planner-confirm-apply-btn' })).toHaveLength(0);
+  expect(monthlyPlannerApi.apply).not.toHaveBeenCalled();
+  await act(async () => tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress());
   expect(tree.root.findAllByProps({label:'Thay lịch'})).toHaveLength(0);
   expect(applied).not.toHaveBeenCalled();
   const first = (monthlyPlannerApi.apply as jest.Mock).mock.calls[0][1];
@@ -102,11 +125,12 @@ it('does not claim success or silently replay when the month version conflicts',
   await mount();
   await act(async () => { tree.root.findByProps({ testID: 'template-open-template-one' }).props.onPress(); });
   await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
-  expect(tree.root.findAllByProps({ testID: 'planner-confirm-apply-btn' })).toHaveLength(0);
+  expect(monthlyPlannerApi.apply).not.toHaveBeenCalled();
+  await act(async () => tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress());
   expect(tree.root.findAllByProps({label:'Thay lịch'})).toHaveLength(0);
   expect(applied).not.toHaveBeenCalled();
   expect(monthlyPlannerApi.apply).toHaveBeenCalledTimes(1);
-  expect(tree.root.findByProps({ testID: 'planner-detail-error' }).props.children).toContain('Kiểm tra lại phạm vi');
+  expect(tree.root.findByProps({ testID: 'planner-apply-error' }).props.children).toContain('Kiểm tra lại phạm vi');
 });
 it('preserves the edited template and displays the server validation reason when saving is rejected', async () => {
   const message = 'Ngày 3: Chọn giờ cho bài tập "Plank".';
@@ -127,7 +151,8 @@ it('ignores an apply completion after the authentication session changes', async
   await mount();
   await act(async () => { tree.root.findByProps({ testID: 'template-open-template-one' }).props.onPress(); });
   await act(async () => { tree.root.findByProps({ label: 'Áp dụng' }).props.onPress(); });
-  expect(tree.root.findAllByProps({ testID: 'planner-confirm-apply-btn' })).toHaveLength(0);
+  expect(monthlyPlannerApi.apply).not.toHaveBeenCalled();
+  await act(async () => tree.root.findByProps({ testID: 'planner-confirm-apply-btn' }).props.onPress());
   expect(tree.root.findAllByProps({label:'Thay lịch'})).toHaveLength(0);
   mockBinding.authEpoch += 1;
   await act(async () => { finish({ month, version: 6, days: template.days, replacesMonth: true }); });
@@ -140,7 +165,7 @@ it('converts calendar dates to day numbers without including day 31 and marks me
   expect(plannerCalendarBuckets(days, 2026, 11)['2026-12-01'].hasPlanned).toBe(true);
 });
 
-it('interleaves preview by effective time without rewriting the template', async () => {
+it('shows the selected start without repeating the timeline or rewriting the template', async () => {
   const date = '2090-01-01';
   const day = {...emptyPlannerDay(), exercises:[
     {name:'Midday',sets:'2',count:'10',load:'',time:'12:00',order:1},
@@ -153,8 +178,9 @@ it('interleaves preview by effective time without rewriting the template', async
   await mount();
   await act(async () => { tree.root.findByProps({testID:'template-open-template-one'}).props.onPress(); });
   await act(async () => { tree.root.findByProps({label:'Áp dụng'}).props.onPress(); });
-  const text = tree.root.findByProps({testID:'apply-preview-' + date}).findAllByType(Text).map(n => [n.props.children].flat().join('')).join(' ');
-  expect(text).toMatch(/Gợi ý 07:09.*Midday.*Same time.*15:00.*18:00.*Chưa chọn giờ.*Untimed/);
+  const sheet = tree.root.findByProps({testID:'planner-apply-confirm-sheet'});
+  expect(sheet.findByProps({testID:'apply-date-' + date}).props.accessibilityState.selected).toBe(true);
+  expect(sheet.findAllByType(Text).map(node => node.props.children).join(' ')).not.toMatch(/Midday|Untimed|07:09/);
   expect(JSON.stringify(source)).toBe(before);
 });
 

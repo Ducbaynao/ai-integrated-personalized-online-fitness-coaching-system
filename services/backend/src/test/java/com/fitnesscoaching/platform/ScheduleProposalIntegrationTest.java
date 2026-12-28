@@ -36,6 +36,9 @@ import org.testcontainers.utility.DockerImageName;
 import java.sql.Timestamp;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
+import com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService;
+import com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.*;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleBatchUseCase.TemplateSlot;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -55,7 +58,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "ai.workflow.dated-planner-apply-enabled=true")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class ScheduleProposalIntegrationTest {
@@ -525,8 +528,45 @@ class ScheduleProposalIntegrationTest {
     }
     private record LinkedFixture(Fixture fixture, UUID appointmentId, long appointmentVersion, UUID proposalId) {}
 
+    @Test void twoSessionsOnTheSameTemplateDayHaveIndependentKeysAndReplay() throws Exception {
+        var f = fixture();
+        UUID template = UUID.randomUUID(), variation = UUID.randomUUID(), exercise = UUID.randomUUID();
+        jdbc.update("INSERT INTO fitness.exercises(id,code,name,admin_status,created_by) VALUES (?,?,?,'ACTIVE',?)",
+                exercise, "ex-" + exercise, "Press", f.trainer());
+        jdbc.update("INSERT INTO fitness.exercise_variations(id,exercise_id,code,name,is_active) VALUES (?,?,?,?,true)",
+                variation, exercise, "var-" + variation, "Press");
+        jdbc.update("INSERT INTO fitness.monthly_planner_templates(id,owner_id,name,version,days) VALUES (?,?,'Grouped',1,?::jsonb)",
+                template, f.trainer(), """
+                {"days":{"1":{"workoutSessions":[{"id":"a","start":"10:00","durationMinutes":45},{"id":"b","start":"12:00","durationMinutes":30}],
+                "exercises":[{"sessionId":"a","name":"A","sets":"3","count":"8","catalogVariationId":"%s"},
+                {"sessionId":"b","name":"B","sets":"2","count":"12","catalogVariationId":"%s"}]}}}
+                """.formatted(variation, variation));
+        var one = new TemplateSlot("1",at(10),at(10).plusMinutes(45),"+00:00","+00:00","a");
+        var two = new TemplateSlot("1",at(12),at(12).plusMinutes(30),"+00:00","+00:00","b");
+        for (var bad : List.of(List.of(one,one), List.of(new TemplateSlot("1",at(10),at(11),"+00:00","+00:00")),
+                List.of(new TemplateSlot("1",at(10),at(11),"+00:00","+00:00","other")))) {
+            assertThatThrownBy(() -> proposals.fromTemplate(new ScheduleProposalUseCase.FromTemplate(
+                    f.trainer(),f.student(),template,1,"Etc/UTC",bad,"invalid-groups"))).isInstanceOf(RuntimeException.class);
+        }
+        var cmd = new ScheduleProposalUseCase.FromTemplate(f.trainer(),f.student(),template,1,"Etc/UTC",List.of(one,two),"groups");
+        var proposal = proposals.fromTemplate(cmd).proposal();
+        assertThat(proposals.fromTemplate(cmd).replayed()).isTrue();
+        var received = proposals.decide(new Decide(f.student(),proposal.proposalId(),0,"ACCEPT",null,"groups-accept"));
+        assertThat(received.confirmedBatch()).isNull();
+        assertThat(countOccurrences(f)).isZero();
+        var grouped = planner.findOwnedTemplate(f.student(),received.savedTemplateId()).orElseThrow();
+        assertThat(grouped.days().values().iterator().next().workoutSessions()).hasSize(2);
+    }
+
     @Test void templateSnapshotSurvivesEditsAndLeavesCurrentPlanUntouched() throws Exception {
-        Fixture f = fixture();
+        templateProposalRequiresStudentAcceptance(fixture());
+    }
+
+    @Test void coachCanProposeFromLibraryWithoutExplicitGrantButCannotApplyUntilAccepted() throws Exception {
+        templateProposalRequiresStudentAcceptance(fixture("SELF_ALLOWED", false, false));
+    }
+
+    private void templateProposalRequiresStudentAcceptance(Fixture f) throws Exception {
         UUID template = UUID.randomUUID(), variation = UUID.randomUUID(), exercise = UUID.randomUUID();
         jdbc.update("INSERT INTO fitness.exercises(id,code,name,admin_status,created_by) VALUES (?,?,?,'ACTIVE',?)",
                 exercise, "ex-" + exercise, "Press", f.trainer());
@@ -544,13 +584,17 @@ class ScheduleProposalIntegrationTest {
                 "1", at(10), at(11), "+00:00", "+00:00");
         var input = new ScheduleProposalUseCase.FromTemplate(f.trainer(), f.student(), template, 1, "Etc/UTC", List.of(slot), "template-1");
         var proposal = proposals.fromTemplate(input).proposal();
+        assertThat(proposal.status()).isEqualTo("PENDING");
         assertThat(proposal.planId()).isNotEqualTo(f.plan());
         assertThat(countOccurrences(f)).isZero();
         jdbc.update("UPDATE fitness.monthly_planner_templates SET days=jsonb_build_object('days','{}'::jsonb), version=2 WHERE id=?", template);
         assertThat(proposals.fromTemplate(input).replayed()).isTrue();
         var decision = new Decide(f.student(), proposal.proposalId(), 0, "ACCEPT", null, "template-decision");
         var accepted = proposals.decide(decision);
-        assertThat(accepted.confirmedBatch().items()).hasSize(1);
+        assertThat(accepted.confirmedBatch()).isNull();
+        assertThat(planner.findOwnedTemplate(f.student(),accepted.savedTemplateId()).orElseThrow().days().values()
+                .iterator().next().exercises()).hasSize(2);
+        assertThat(countOccurrences(f)).isZero();
         assertThat(proposals.decide(decision).replayed()).isTrue();
         assertThat(jdbc.queryForObject("SELECT id FROM fitness.workout_plans WHERE student_id=? AND status='ACTIVE'",
                 UUID.class, f.student())).isEqualTo(f.plan());
@@ -1179,6 +1223,584 @@ class ScheduleProposalIntegrationTest {
         assertThat(countOccurrences(f)).isZero();
     }
 
+    @Autowired MonthlyPlannerService planner;
+
+    @Test void coachReadsCheckinsThroughPostgresAuthorityLocksAndLosesAccessOnRevocation() throws Exception {
+        var f = fixture();
+        var permission = sharing.grantOrReplace(f.student(), f.relationship(), DataScope.WORKOUT_HISTORY,
+                SharingDecision.ALLOW, DataAccessLevel.VIEW, java.time.Instant.now().minusSeconds(3600),
+                null, null, null, UUID.randomUUID());
+        seedPersonal(f, anchor(), personal("Squat", "08:00"));
+        String path = "/api/v1/planner/daily-checkins?from=" + anchor() + "&studentId=" + f.student();
+        mvc.perform(get(path).with(jwt().jwt(j -> j.subject(f.trainer().toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].sessions[0].name").value("Squat"))
+                .andExpect(jsonPath("$[0].editable").value(false));
+        sharing.revoke(f.student(), f.relationship(), permission.id(), permission.version(), null, UUID.randomUUID());
+        mvc.perform(get(path).with(jwt().jwt(j -> j.subject(f.trainer().toString()))))
+                .andExpect(status().isForbidden());
+    }
+
+    private Day personal(String name, String time) {
+        return new Day(name, time, List.of(new Exercise("", name, "3", "reps", "10", "25", time,
+                "CUSTOM", "row-" + name, 1)), List.of(new Meal("Snack", "Apple", "12:00", "", "apple", 1)));
+    }
+
+    private void seedPersonal(Fixture f, LocalDate date, Day day) {
+        String key = date.toString().substring(0, 7);
+        var month = planner.month(f.student(), key);
+        var days = new java.util.TreeMap<>(month.days());
+        days.put(String.valueOf(date.getDayOfMonth()), day);
+        planner.saveMonth(f.student(), key, new SaveMonth(month.version(), days, UUID.randomUUID().toString()));
+    }
+
+    private UUID rangeProposal(Fixture f) {
+        UUID template = UUID.randomUUID(), variation = UUID.randomUUID(), exercise = UUID.randomUUID();
+        jdbc.update("INSERT INTO fitness.exercises(id,code,name,admin_status,created_by) VALUES (?,?,?,'ACTIVE',?)",
+                exercise, "ex-" + exercise, "Press", f.trainer());
+        jdbc.update("INSERT INTO fitness.exercise_variations(id,exercise_id,code,name,is_active) VALUES (?,?,?,?,true)",
+                variation, exercise, "var-" + variation, "Press");
+        var days = new java.util.TreeMap<String, Day>();
+        var slots = new java.util.ArrayList<TemplateSlot>();
+        for (int i : List.of(0, 2, 4)) {
+            String key = anchor().plusDays(i).toString();
+            days.put(key, new Day("Session " + i, "18:00", List.of(new Exercise(exercise.toString(),
+                    "Press", "3", "reps", "10", "", "18:00", "CATALOG", "item-" + i, 1)), List.of()));
+            slots.add(new TemplateSlot(key, at(18).plusDays(i), at(19).plusDays(i), "+00:00", "+00:00"));
+        }
+        planner.saveTemplate(f.trainer(), template, new SaveTemplate("Coach template", 0, days,
+                "range-template-"+template, 2, "DATED_RANGE", anchor(), anchor().plusDays(7), "Etc/UTC", null));
+        return proposals.fromTemplate(new ScheduleProposalUseCase.FromTemplate(f.trainer(), f.student(), template,
+                1, "Etc/UTC", slots, "send-range-"+template, anchor(), anchor(), anchor().plusDays(7))).proposal().proposalId();
+    }
+
+    private Apply applyProgram(Fixture f, UUID id, LocalDate start, String key, boolean backup) {
+        var preview = planner.previewProgram(f.student(),id,start);
+        var months = new java.util.TreeMap<String,Long>();
+        start.datesUntil(preview.endExclusive()).forEach(date -> {
+            String month = YearMonth.from(date).toString();
+            months.computeIfAbsent(month,m->planner.month(f.student(),m).version());
+        });
+        var selection = planner.activeSelection(f.student());
+        return new Apply(months.firstEntry().getValue(),1,months.firstKey(),preview.timezone(),key,
+                selection.active()?selection.selectionVersion():0L,months,"REPLACE_ALL",start,true,null,
+                preview.previewToken(),preview.replacedDays()>0 ? backup : null);
+    }
+
+    private UUID programWithOpenTargets(Fixture f, String key) {
+        UUID template = UUID.randomUUID(), exercise = UUID.randomUUID();
+        jdbc.update("insert into fitness.exercises(id,code,name,admin_status,created_by) values (?,?,?,'ACTIVE',?)",
+                exercise, "ex-" + exercise, "Backward arm circles", f.trainer());
+        jdbc.update("insert into fitness.exercise_variations(id,exercise_id,code,name,is_active) values (?,?,?,?,true)",
+                UUID.randomUUID(), exercise, "var-" + exercise, "Arm circles");
+        var days = new java.util.TreeMap<String, Day>();
+        var slots = new java.util.ArrayList<TemplateSlot>();
+        for (int i : List.of(0, 1, 2, 4)) {
+            String date = anchor().plusDays(i).toString();
+            var rows = new java.util.ArrayList<Exercise>();
+            rows.add(new Exercise(exercise.toString(), "Backward arm circles", i == 0 ? "5" : i == 4 ? "3" : "",
+                    "reps", i == 0 ? "5" : i == 4 ? "3" : "", "", "07:00", "CATALOG", "one", 0));
+            if (i == 0) rows.add(new Exercise(exercise.toString(), "Arm circles", "5", "reps", "5",
+                    "", "07:01", "CATALOG", "two", 1));
+            days.put(date, new Day("Session " + i, "07:00", rows, List.of()));
+            slots.add(new TemplateSlot(date, at(7).plusDays(i), at(8).plusDays(i), "+00:00", "+00:00"));
+        }
+        planner.saveTemplate(f.trainer(), template, new SaveTemplate("Gehihi", 0, days,
+                key+"-source", 2, "DATED_RANGE", anchor(), anchor().plusDays(5), "Etc/UTC", null));
+        return proposals.fromTemplate(new ScheduleProposalUseCase.FromTemplate(f.trainer(), f.student(), template,
+                1, "Etc/UTC", slots, key+"-send", anchor(), anchor(), anchor().plusDays(5))).proposal().proposalId();
+    }
+
+    @Test void malformedSealedProgramRejectsReceiptWithoutReturningAServerError() throws Exception {
+        var f = fixture();
+        var id = programWithOpenTargets(f,"broken");
+        jdbc.update("""
+                update fitness.sealed_program_sessions set exercises=jsonb_set(exercises,'{0,name}',to_jsonb(''::text))
+                where session_id in (select plan_session_id from fitness.workout_schedule_proposal_items where proposal_id=?)
+                """,id);
+        mvc.perform(post("/api/v1/planned-workout-schedule-proposals/{id}/decisions",id)
+                .with(jwt().jwt(jwt->jwt.subject(f.student().toString())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"expectedProposalVersion":0,"decision":"ACCEPT","commandKey":"invalid-snapshot"}
+                        """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.errorCode").value("WORKOUT_SCHEDULE_SOURCE_MISMATCH"));
+        assertThat(proposals.detail(f.student(), id).status()).isEqualTo("PENDING");
+        assertThat(planner.templates(f.student(),true)).isEmpty();
+        assertThat(countOccurrences(f)).isZero();
+    }
+
+    @Test void missingTargetsSurviveReceiptReplacementBackupAndExecution() throws Exception {
+        var f = fixture();
+        var old = programWithOpenTargets(f,"old");
+        jdbc.update("delete from fitness.sealed_program_sessions where session_id in " +
+                "(select plan_session_id from fitness.workout_schedule_proposal_items where proposal_id=?)", old);
+        var original = proposals.decide(new Decide(f.student(),old,0,"ACCEPT",null,"receive-old")).savedTemplateId();
+        planner.applyRange(f.student(), original, applyProgram(f,original,anchor(),"apply-old",false));
+        var id = programWithOpenTargets(f,"new");
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/api/v1/planned-workout-schedule-proposals/{id}/decisions",id)
+                    .with(jwt().jwt(jwt->jwt.subject(f.student().toString())))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""
+                            {"expectedProposalVersion":0,"decision":"ACCEPT","commandKey":"open-targets"}
+                            """))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.proposal.applied").value(false))
+                    .andExpect(jsonPath("$.savedTemplateId").isNotEmpty()).andExpect(jsonPath("$.replayed").value(i==1));
+        }
+        assertThat(countOccurrences(f)).isEqualTo(4);
+        assertThat(planner.templates(f.student(),true)).hasSize(2);
+        var next = planner.templates(f.student(),true).stream().filter(t -> !t.id().equals(original)).findFirst().orElseThrow();
+        var first = next.days().get(anchor().toString());
+        assertThat(first.exercises()).hasSize(2).allMatch(row -> row.time().equals("07:00") && row.sets().equals("5"));
+        String day = anchor().plusDays(1).toString();
+        var open = next.days().get(day);
+        assertThat(open.workoutSessions()).hasSize(1);
+        assertThat(open.exercises()).hasSize(1).allMatch(row -> row.sets().isEmpty() && row.count().isEmpty());
+        // A client cannot submit an incomplete grouped workout as a newly authored template.
+        assertThatThrownBy(() -> planner.saveTemplate(f.student(), UUID.randomUUID(),
+                new SaveTemplate("Manual",0,next.days(),"manual",2,"DATED_RANGE",anchor(),
+                        anchor().plusDays(5),"Etc/UTC",null)))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        var preview = planner.previewProgram(f.student(),next.id(),anchor());
+        assertThat(preview.replacedDays()).isEqualTo(4);
+        assertThat(preview.canSaveCopy()).isTrue();
+        var command = applyProgram(f,next.id(),anchor(),"apply-new",true);
+        planner.applyRange(f.student(),next.id(),command);
+        planner.applyRange(f.student(),next.id(),command);
+        assertThat(planner.templates(f.student(),true)).hasSize(3);
+        var copy = planner.templates(f.student(),true).stream().filter(t -> !t.id().equals(original) && !t.id().equals(next.id()))
+                .findFirst().orElseThrow();
+        assertThat(copy.days().get(day).exercises()).hasSize(1).allMatch(row -> row.sets().isEmpty() && row.count().isEmpty());
+        assertThat(jdbc.queryForObject("select count(*) from fitness.planned_workouts where student_id=? and status='SCHEDULED'",
+                Integer.class,f.student())).isEqualTo(4);
+        UUID occurrence = jdbc.queryForObject("select id from fitness.planned_workouts where student_id=? and status='SCHEDULED' and planned_start_at=?",
+                UUID.class, f.student(), Timestamp.from(at(7).plusDays(1).toInstant(ZoneOffset.UTC)));
+        var started = execution.start(new WorkoutExecutionCommandUseCase.StartCommand(occurrence,f.student(),0,"start-open"));
+        var row = started.exercises().getFirst();
+        assertThat(row.baselineSetCount()).isEqualTo(1);
+        assertThat(row.targetRepsMin()).isNull();
+        var set = new com.fitnesscoaching.platform.modules.workout.domain.SetExecution(null,UUID.randomUUID(),1,1,
+                "WORKING","COMPLETED",8,null,null,null,null,null,null,null,null,null,null);
+        var logged = execution.upsertSet(new WorkoutExecutionCommandUseCase.UpsertSetCommand(
+                started.id(),row.id(),f.student(),started.version(),set));
+        var completed = execution.complete(new WorkoutExecutionCommandUseCase.TerminalCommand(
+                logged.id(),f.student(),logged.version(),"finish-open",null,null));
+        assertThat(completed.status().name()).isEqualTo("COMPLETED");
+    }
+
+    @Test void olderPendingProgramIsReceivedWithoutCalendarAndCanOnlyBePreviewedByItsOwner() throws Exception {
+        var f = fixture();
+        var id = rangeProposal(f);
+        // Pre-migration proposals have the sealed prescription but no extra planner fields.
+        jdbc.update("DELETE FROM fitness.sealed_program_sessions WHERE session_id IN " +
+                "(SELECT plan_session_id FROM fitness.workout_schedule_proposal_items WHERE proposal_id=?)", id);
+        String path="/api/v1/planned-workout-schedule-proposals/{id}";
+        mvc.perform(post(path+"/decisions",id).with(jwt().jwt(jwt->jwt.subject(f.student().toString())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"expectedProposalVersion":0,"decision":"ACCEPT","commandKey":"old-pending"}
+                    """))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.proposal.libraryProgram").value(true))
+                .andExpect(jsonPath("$.savedTemplateId").isNotEmpty()).andExpect(jsonPath("$.confirmedBatch").doesNotExist())
+                .andExpect(jsonPath("$.proposal.applied").value(false));
+        assertThat(countOccurrences(f)).isZero();
+        var template=planner.templates(f.student(),true).getFirst();
+        assertThat(template.sourceMetadata().get("receivedProposalId")).isEqualTo(id.toString());
+        assertThat(template.days()).hasSize(3);
+        var url="/api/v1/planner/templates/{id}/apply-preview?startDate="+anchor().plusDays(3);
+        mvc.perform(get(url,template.id()).with(jwt().jwt(jwt->jwt.subject(f.student().toString()))))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.sessionCount").value(3))
+            .andExpect(jsonPath("$.startDate").value(anchor().plusDays(3).toString()))
+            .andExpect(jsonPath("$.previewToken").isNotEmpty());
+        mvc.perform(get(url,template.id()).with(jwt().jwt(jwt->jwt.subject(person("STUDENT").toString()))))
+            .andExpect(status().is4xxClientError());
+        var reject=rangeProposal(f);
+        proposals.decide(new Decide(f.student(),reject,0,"REJECT",null,"no-program"));
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(1);
+        assertThat(countOccurrences(f)).isZero();
+    }
+
+    @Test void startedOccurrenceBlocksReplacementUntilCutoverMovesPastIt() {
+        var f=fixture();
+        var first=proposals.decide(new Decide(f.student(),rangeProposal(f),0,"ACCEPT",null,"receive-original")).savedTemplateId();
+        planner.applyRange(f.student(),first,applyProgram(f,first,anchor(),"original",false));
+        var next=proposals.decide(new Decide(f.student(),rangeProposal(f),0,"ACCEPT",null,"receive-next")).savedTemplateId();
+        var stale=applyProgram(f,next,anchor(),"replacement",false);
+        var occurrence=jdbc.queryForObject("select id from fitness.planned_workouts where student_id=? order by planned_start_at limit 1",UUID.class,f.student());
+        workoutDirect(f.student(),occurrence,"START","start-delivery");
+        assertFailure("WORKOUT_SCHEDULE_PREVIEW_STALE",()->planner.applyRange(f.student(),next,stale));
+        assertThat(planner.previewProgram(f.student(),next,anchor()).blocker().code()).isEqualTo("DAY_LOCKED");
+        assertThat(countOccurrences(f)).isEqualTo(3);
+        assertFailure("WORKOUT_SCHEDULE_DAY_LOCKED",
+                () -> planner.applyRange(f.student(),next,applyProgram(f,next,anchor(),"replace-running",false)));
+        var window = calendar.listMine(f.student(),at(0).toInstant(ZoneOffset.UTC),at(0).plusDays(7).toInstant(ZoneOffset.UTC),0,100);
+        assertThat(window.totalItems()).isEqualTo(3);
+        assertThat(window.items()).anyMatch(row -> row.occurrenceId().equals(occurrence));
+        assertThat(jdbc.queryForObject("select status::text from fitness.workout_session_logs where planned_workout_id=?",String.class,occurrence)).isEqualTo("IN_PROGRESS");
+        assertThat(planner.activeSelection(f.student()).templateId()).isEqualTo(first);
+        planner.applyRange(f.student(),next,applyProgram(f,next,anchor().plusDays(1),"apply-next-day",false));
+        assertThat(planner.activeSelection(f.student()).templateId()).isEqualTo(next);
+        var moved=calendar.listMine(f.student(),at(0).toInstant(ZoneOffset.UTC),at(0).plusDays(7).toInstant(ZoneOffset.UTC),0,100);
+        assertThat(moved.totalItems()).isEqualTo(4);
+        assertThat(moved.items()).anyMatch(row -> row.occurrenceId().equals(occurrence));
+    }
+
+    @Test void reapplySameStartRestoresRestDaysAndReplaysWithoutDuplicateWorkoutsOrBackup() {
+        var f=fixture();
+        var id=proposals.decide(new Decide(f.student(),rangeProposal(f),0,"ACCEPT",null,"receive-same")).savedTemplateId();
+        var start=anchor();
+        planner.applyRange(f.student(),id,applyProgram(f,id,start,"first-same",false));
+        var rest=start.plusDays(1);
+        seedPersonal(f,rest,personal("Extra","07:00"));
+        var command=applyProgram(f,id,start,"again-same",true);
+        var result=planner.applyRange(f.student(),id,command);
+        assertThat(planner.applyRange(f.student(),id,command).selectionId()).isEqualTo(result.selectionId());
+        assertThat(planner.month(f.student(),YearMonth.from(rest).toString()).days()).doesNotContainKey(""+rest.getDayOfMonth());
+        var window=calendar.listMine(f.student(),at(0).toInstant(ZoneOffset.UTC),at(0).plusDays(7).toInstant(ZoneOffset.UTC),0,100);
+        assertThat(window.items()).extracting(o -> o.plannedStartAt()).containsExactly(
+                at(18).toInstant(ZoneOffset.UTC),at(18).plusDays(2).toInstant(ZoneOffset.UTC),at(18).plusDays(4).toInstant(ZoneOffset.UTC));
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(2);
+        assertThat(planner.activeSelection(f.student()).selectionVersion()).isEqualTo(2);
+    }
+
+    @Test void reapplyingTheSameProgramAcrossMonthsRetainsOnlyDatesBeforeEachCutover() {
+        var f=fixture();
+        var id=proposals.decide(new Decide(f.student(),rangeProposal(f),0,"ACCEPT",null,"receive-again")).savedTemplateId();
+        seedPersonal(f,anchor().plusDays(10),personal("Keep","07:00"));
+        for (int offset : List.of(0, 1, 40)) {
+            var start=anchor().plusDays(offset);
+            var apply=applyProgram(f,id,start,"apply-again-"+offset,false);
+            planner.applyRange(f.student(),id,apply);
+            planner.applyRange(f.student(),id,apply);
+            var window=calendar.listMine(f.student(),at(0).toInstant(ZoneOffset.UTC),at(0).plusDays(60).toInstant(ZoneOffset.UTC),0,100);
+            var expected = switch(offset) {
+                case 0 -> List.of(0,2,4);
+                case 1 -> List.of(0,1,3,5);
+                default -> List.of(0,1,3,5,40,42,44);
+            };
+            assertThat(window.items()).extracting(o -> o.plannedStartAt())
+                    .containsExactlyElementsOf(expected.stream().map(d -> at(18).plusDays(d).toInstant(ZoneOffset.UTC)).toList());
+        }
+        var keep=anchor().plusDays(10);
+        assertThat(planner.month(f.student(),YearMonth.from(keep).toString()).days().get(""+keep.getDayOfMonth()).title()).isEqualTo("Keep");
+    }
+
+    @Test void cancelFutureReceivedProgramKeepsEarlierDeliveryAndPrivateTemplate() {
+        var f=fixture();
+        var id=proposals.decide(new Decide(f.student(),rangeProposal(f),0,"ACCEPT",null,"receive-cancel")).savedTemplateId();
+        planner.applyRange(f.student(),id,applyProgram(f,id,anchor(),"begin",false));
+        var later=planner.applyRange(f.student(),id,applyProgram(f,id,anchor().plusDays(40),"next",false));
+        var command=new com.fitnesscoaching.platform.modules.workout.application.service.MonthlyPlannerService.CancelSelection(
+                later.selectionId(),later.activeSelection().selectionVersion(),"cancel-future");
+        planner.cancelSelection(f.student(),command);
+        planner.cancelSelection(f.student(),command);
+        var window=calendar.listMine(f.student(),at(0).toInstant(ZoneOffset.UTC),at(0).plusDays(60).toInstant(ZoneOffset.UTC),0,100);
+        assertThat(window.items()).extracting(o -> o.plannedStartAt()).containsExactly(
+                at(18).toInstant(ZoneOffset.UTC),at(18).plusDays(2).toInstant(ZoneOffset.UTC),at(18).plusDays(4).toInstant(ZoneOffset.UTC));
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(1);
+    }
+
+    @Test void receiveWhileOverlappingAndReplaceOnlyOnExplicitApplication() throws Exception {
+        var f=fixture();
+        var proposal=rangeProposal(f);
+        var first=proposals.decide(new Decide(f.student(),proposal,0,"ACCEPT",null,"receive-first"));
+        var apply=applyProgram(f,first.savedTemplateId(),anchor(),"apply-first",false);
+        planner.applyRange(f.student(),first.savedTemplateId(),apply);
+        assertThat(countOccurrences(f)).isEqualTo(3);
+        String path="/api/v1/planned-workout-schedule-proposals/{id}";
+        mvc.perform(get(path,proposal).with(jwt().jwt(jwt->jwt.subject(f.trainer().toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.libraryProgram").value(true))
+                .andExpect(jsonPath("$.applied").value(true)).andExpect(jsonPath("$.savedTemplateId").doesNotExist());
+        var next=rangeProposal(f);
+        var second=proposals.decide(new Decide(f.student(),next,0,"ACCEPT",null,"receive-second"));
+        assertThat(countOccurrences(f)).isEqualTo(3);
+        assertThat(planner.activeSelection(f.student()).templateId()).isEqualTo(first.savedTemplateId());
+        var replace=applyProgram(f,second.savedTemplateId(),anchor(),"apply-second",true);
+        planner.applyRange(f.student(),second.savedTemplateId(),replace);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.planned_workouts WHERE student_id=? AND status='CANCELLED'",Integer.class,f.student())).isEqualTo(3);
+        assertThat(countOccurrences(f)).isEqualTo(6);
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(3);
+    }
+
+    @Test void replacementIsStudentOnlyAndReplaysExactlyOnePrivateDatedCopy() {
+        var f = fixture();
+        for (int i : List.of(-1, 0, 1, 4, 6, 7))
+            seedPersonal(f, anchor().plusDays(i), personal("Old" + i, i == 4 ? "18:30" : "07:00"));
+        UUID id = rangeProposal(f);
+        assertFailure("WORKOUT_SCHEDULE_PROPOSAL_NOT_FOUND", () -> proposals.preview(f.trainer(), id, 0));
+        assertFailure("WORKOUT_SCHEDULE_PROPOSAL_NOT_FOUND", () -> proposals.preview(person("STUDENT"), id, 0));
+        var preview = proposals.preview(f.student(), id, 0);
+        assertThat(preview.replacedDays()).isEqualTo(4);
+        assertThat(preview.restDays()).isEqualTo(2);
+        assertThat(preview.endExclusive()).isEqualTo(anchor().plusDays(7));
+        assertThat(preview.previewToken()).isEqualTo(proposals.preview(f.student(), id, 0).previewToken());
+        assertThat(planner.listOwnedTemplates(f.student())).isEmpty();
+        var accept = new Decide(f.student(), id, 0, "ACCEPT", null, "receive");
+        var result = proposals.decide(accept);
+        assertThat(result.confirmedBatch()).isNull();
+        assertThat(countOccurrences(f)).isZero();
+        assertThat(proposals.decide(accept).savedTemplateId()).isEqualTo(result.savedTemplateId());
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(1);
+        var program = result.savedTemplateId();
+        assertThat(planner.findOwnedTemplate(f.trainer(),program)).isEmpty();
+        seedPersonal(f,anchor().plusDays(3),new Day("","",List.of(),List.of(new Meal("Lunch","Rice","12:00",""))));
+        assertThat(planner.previewProgram(f.student(),program,anchor()).replacedDays()).isEqualTo(5);
+        var apply = applyProgram(f,program,anchor(),"apply-new",true);
+        var applied = planner.applyRange(f.student(),program,apply);
+        assertThat(planner.applyRange(f.student(),program,apply).version()).isEqualTo(applied.version());
+        assertThat(countOccurrences(f)).isEqualTo(3);
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(2);
+        var copy = planner.templates(f.student(),true).stream().filter(t->!t.id().equals(program)).findFirst().orElseThrow();
+        assertThat(copy.days()).hasSize(5);
+        assertThat(copy.days().values()).allMatch(day -> day.meals().size() == 1);
+        assertThat(copy.days().get(anchor().plusDays(3).toString()).meals().getFirst().food()).isEqualTo("Rice");
+        assertThat(copy.days().get(anchor().toString()).exercises().getFirst().load()).isEqualTo("25");
+        assertThat(planner.findOwnedTemplate(f.trainer(), result.savedTemplateId())).isEmpty();
+        for (int i : List.of(-1, 0, 1, 4, 6, 7)) {
+            var day = anchor().plusDays(i);
+            var saved = planner.month(f.student(), day.toString().substring(0, 7)).days().get(String.valueOf(day.getDayOfMonth()));
+            if (i < 0 || i > 6) {
+                assertThat(saved.meals()).hasSize(1);
+                assertThat(saved.exercises()).hasSize(1);
+            } else assertThat(saved).isNull();
+        }
+    }
+
+    @Test void emptyPreviewCannotTurnIntoReplacementAndExplicitOptOutSavesNothing() {
+        var f = fixture();
+        var id = proposals.create(command(f, "legacy", at(18))).proposal().proposalId();
+        var initial = proposals.preview(f.student(), id, 0);
+        assertThat(initial.replacedDays()).isZero();
+        assertThat(initial.endExclusive()).isEqualTo(anchor().plusDays(1));
+        seedPersonal(f, anchor(), personal("Run", "07:00"));
+        assertFailure("WORKOUT_SCHEDULE_PREVIEW_STALE", () -> proposals.decide(new Decide(
+                f.student(), id, 0, "ACCEPT", null, "stale", initial.previewToken(), null, null)));
+        assertThat(countOccurrences(f)).isZero();
+        assertThat(proposals.detail(f.student(), id).status()).isEqualTo("PENDING");
+        var current = proposals.preview(f.student(), id, 0);
+        assertThat(proposals.decide(new Decide(f.student(), id, 0, "ACCEPT", null, "fresh",
+                current.previewToken(), "REPLACE_PERSONAL_RANGE", false)).savedTemplateId()).isNull();
+        assertThat(planner.listOwnedTemplates(f.student())).isEmpty();
+        assertThat(countOccurrences(f)).isOne();
+    }
+
+    private void logPersonalWorkout(Fixture f, Instant start, String status) {
+        jdbc.update("""
+                INSERT INTO fitness.workout_session_logs
+                (student_id, performed_start_at, performed_end_at, status, logged_by, snapshot_mode)
+                VALUES (?, ?, ?, ?::fitness.actual_workout_status, ?, 'UNPLANNED')
+                """, f.student(), Timestamp.from(start),
+                "IN_PROGRESS".equals(status) ? null : Timestamp.from(start.plusSeconds(1800)), status, f.student());
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"COMPLETED", "PARTIALLY_COMPLETED", "IN_PROGRESS"})
+    void morningWorkoutAllowsEveningProposalWithoutChangingThePreview(String status) {
+        var f = fixture();
+        jdbc.update("UPDATE fitness.users SET timezone='Asia/Ho_Chi_Minh' WHERE id=?", f.student());
+        var day = anchor();
+        var id = proposals.create(command(f, "evening", day.atTime(11, 0))).proposal().proposalId();
+        var before = proposals.preview(f.student(), id, 0);
+        assertThat(before.blocker()).isNull();
+        logPersonalWorkout(f, day.atTime(7, 0).atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toInstant(), status);
+
+        var preview = proposals.preview(f.student(), id, 0);
+        assertThat(preview.replacedDays()).isZero();
+        assertThat(preview.blocker()).isNull();
+        assertThat(preview.previewToken()).isEqualTo(before.previewToken());
+        proposals.decide(new Decide(f.student(), id, 0, "ACCEPT", null, "evening-allowed", before.previewToken(), null, null));
+        assertThat(proposals.detail(f.student(), id).status()).isEqualTo("ACCEPTED");
+        assertThat(countOccurrences(f)).isOne();
+        assertThat(jdbc.queryForObject("select status::text from fitness.workout_session_logs where student_id=?", String.class, f.student())).isEqualTo(status);
+        assertThat(planner.listOwnedTemplates(f.student())).isEmpty();
+    }
+
+    @Test void earlierWorkoutDoesNotBlockEveningReplacementAndPrivateBackup() throws Exception {
+        var f = fixture();
+        var id = rangeProposal(f);
+        var original = personal("Yoga", "06:00");
+        seedPersonal(f, anchor(), original);
+        logPersonalWorkout(f, at(7).plusDays(4).toInstant(ZoneOffset.UTC), "COMPLETED");
+        logPersonalWorkout(f, at(5).toInstant(ZoneOffset.UTC), "COMPLETED");
+        String path = "/api/v1/planned-workout-schedule-proposals/{id}";
+        mvc.perform(get(path + "/acceptance-preview?expectedProposalVersion=0", id)
+                .with(jwt().jwt(jwt -> jwt.subject(f.student().toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.blocker").doesNotExist());
+        var preview = proposals.preview(f.student(), id, 0);
+        mvc.perform(post(path + "/decisions", id).with(jwt().jwt(jwt -> jwt.subject(f.student().toString())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"expectedProposalVersion":0,"decision":"ACCEPT","commandKey":"same-day-batch",
+                         "previewToken":"%s","replacementMode":"REPLACE_PERSONAL_RANGE","savePersonalCopy":true}
+                        """.formatted(preview.previewToken())))
+                .andExpect(status().isOk());
+        assertThat(proposals.detail(f.student(), id).status()).isEqualTo("ACCEPTED");
+        assertThat(countOccurrences(f)).isZero();
+        var program = planner.templates(f.student(),true).getFirst().id();
+        planner.applyRange(f.student(),program,applyProgram(f,program,anchor(),"apply-after-history",true));
+        assertThat(countOccurrences(f)).isEqualTo(3);
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(2);
+        assertThat(jdbc.queryForObject("select count(*) from fitness.workout_session_logs where student_id=? and status='COMPLETED'",
+                Integer.class, f.student())).isEqualTo(2);
+    }
+
+    @Test void unchangedRestDayAndAbortedWorkoutDoNotBlockAcceptance() {
+        var f = fixture();
+        var id = rangeProposal(f);
+        logPersonalWorkout(f, at(7).toInstant(ZoneOffset.UTC), "ABORTED");
+        logPersonalWorkout(f, at(7).plusDays(1).toInstant(ZoneOffset.UTC), "COMPLETED");
+        var preview = proposals.preview(f.student(), id, 0);
+        assertThat(preview.blocker()).isNull();
+        var program = proposals.decide(new Decide(f.student(), id, 0, "ACCEPT", null, "unchanged-rest")).savedTemplateId();
+        assertThat(countOccurrences(f)).isZero();
+        var shifted = anchor().plusDays(5);
+        planner.applyRange(f.student(),program,applyProgram(f,program,shifted,"apply-shifted",false));
+        assertThat(jdbc.queryForObject("select min(planned_start_at) from fitness.planned_workouts where student_id=?",
+                Timestamp.class,f.student()).toInstant()).isEqualTo(shifted.atTime(18,0).toInstant(ZoneOffset.UTC));
+        assertThat(countOccurrences(f)).isEqualTo(3);
+    }
+
+    @Test void overnightPreviewProtectsTheFollowingDayAndKeepsTheProposalPending() {
+        var f = fixture();
+        var start = at(23).plusMinutes(30);
+        var id = proposals.create(command(f, "overnight", start)).proposal().proposalId();
+        var before = proposals.preview(f.student(), id, 0);
+        seedPersonal(f, anchor().plusDays(1), personal("Outside", "00:15"));
+        var preview = proposals.preview(f.student(), id, 0);
+        assertThat(preview.endExclusive()).isEqualTo(anchor().plusDays(1));
+        assertThat(preview.replacedDays()).isZero();
+        assertThat(preview.blocker().date()).isEqualTo(anchor().plusDays(1));
+        assertThat(preview.blocker().time()).isEqualTo("00:15");
+        assertFailure("WORKOUT_SCHEDULE_PREVIEW_STALE", () -> proposals.decide(new Decide(
+                f.student(), id, 0, "ACCEPT", null, "old-view", before.previewToken(), null, null)));
+        assertFailure("WORKOUT_SCHEDULE_OVERLAP", () -> proposals.decide(new Decide(
+                f.student(), id, 0, "ACCEPT", null, "blocked", preview.previewToken(), null, null)));
+        assertThat(proposals.detail(f.student(), id).status()).isEqualTo("PENDING");
+        assertThat(planner.listOwnedTemplates(f.student())).isEmpty();
+        assertThat(countOccurrences(f)).isZero();
+    }
+
+    @Test void studentZoneDefinesLegacyBoundsAndDoesNotUseMondayPadding() {
+        var f = fixture();
+        jdbc.update("UPDATE fitness.users SET timezone='America/Los_Angeles' WHERE id=?", f.student());
+        var id = proposals.create(command(f, "zone", at(2))).proposal().proposalId();
+        var preview = proposals.preview(f.student(), id, 0);
+        assertThat(preview.startDate()).isEqualTo(anchor().minusDays(1));
+        assertThat(preview.endExclusive()).isEqualTo(anchor());
+        assertThat(preview.days()).hasSize(1);
+        var local = at(2).atOffset(ZoneOffset.UTC).atZoneSameInstant(java.time.ZoneId.of("America/Los_Angeles"));
+        assertThat(preview.days().getFirst().incoming().getFirst().start()).isEqualTo(local.toLocalTime().toString());
+    }
+
+    @Test void nonOverlappingCoachSessionStaysVisibleWhenAnotherProposalAddsToTheSameDay() {
+        var f = fixture();
+        var earlier = proposals.create(command(f, "early", at(9))).proposal().proposalId();
+        proposals.decide(new Decide(f.student(), earlier, 0, "ACCEPT", null, "keep"));
+        var id = proposals.create(command(f, "next", at(15))).proposal().proposalId();
+        var preview = proposals.preview(f.student(), id, 0);
+        assertThat(preview.replacedDays()).isZero();
+        assertThat(preview.days().getFirst().retained()).hasSize(1);
+        assertThat(preview.blocker()).isNull();
+        proposals.decide(new Decide(f.student(), id, 0, "ACCEPT", null, "coexist", preview.previewToken(), null, null));
+        assertThat(countOccurrences(f)).isEqualTo(2);
+    }
+
+    @Test void failedCopyAndLateFailureLeaveNoReceiptOrPartialDecision() {
+        var f = fixture();
+        var id = proposals.create(command(f, "copy", at(10))).proposal().proposalId();
+        seedPersonal(f, anchor(), personal("Run", "06:00"));
+        var current = proposals.preview(f.student(), id, 0);
+        var accept = new Decide(f.student(), id, 0, "ACCEPT", null, "accept-copy",
+                current.previewToken(), "REPLACE_PERSONAL_RANGE", true);
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        tx.executeWithoutResult(status -> {
+            var tentative = proposals.decide(accept);
+            assertThat(tentative.savedTemplateId()).isNotNull();
+            assertThat(countOccurrences(f)).isOne();
+            status.setRollbackOnly();
+        });
+        assertThat(planner.listOwnedTemplates(f.student())).isEmpty();
+        assertThat(countOccurrences(f)).isZero();
+        assertThat(proposals.preview(f.student(), id, 0).previewToken()).isEqualTo(current.previewToken());
+
+        // A conflicting planner receipt forces the actual save command to fail.
+        planner.saveTemplate(f.student(), UUID.randomUUID(), new SaveTemplate("Existing", 0,
+                java.util.Map.of("1", personal("Old", "09:00")), "proposal-copy-" + id));
+        assertFailure("WORKOUT_SCHEDULE_COPY_FAILED", () -> proposals.decide(accept));
+        assertThat(countOccurrences(f)).isZero();
+        assertThat(proposals.preview(f.student(), id, 0).previewToken()).isEqualTo(current.previewToken());
+        assertThat(planner.listOwnedTemplates(f.student())).hasSize(1);
+        var result = proposals.decide(new Decide(f.student(), id, 0, "ACCEPT", null, "opt-out",
+                current.previewToken(), "REPLACE_PERSONAL_RANGE", false));
+        assertThat(result.savedTemplateId()).isNull();
+    }
+
+    @Test void twoDevicesCannotDuplicateCopyAndSavedTemplateCanBeAppliedAgain() throws Exception {
+        var f = fixture();
+        seedPersonal(f, anchor(), personal("Yoga", "07:00"));
+        var id = proposals.create(command(f, "same", at(18))).proposal().proposalId();
+        var preview = proposals.preview(f.student(), id, 0);
+        var accept = new Decide(f.student(), id, 0, "ACCEPT", null, "devices",
+                preview.previewToken(), "REPLACE_PERSONAL_RANGE", true);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var a = pool.submit(() -> proposals.decide(accept));
+            var b = pool.submit(() -> proposals.decide(accept));
+            var first = a.get(15, TimeUnit.SECONDS);
+            var other = b.get(15, TimeUnit.SECONDS);
+            assertThat(first.replayed()).isNotEqualTo(other.replayed());
+            assertThat(first.savedTemplateId()).isEqualTo(other.savedTemplateId());
+            assertThat(first.confirmedBatch().batchId()).isEqualTo(other.confirmedBatch().batchId());
+            assertThat(planner.listOwnedTemplates(f.student())).hasSize(1);
+            assertThat(countOccurrences(f)).isOne();
+            var month = anchor().toString().substring(0, 7);
+            var result = planner.apply(f.student(), first.savedTemplateId(), new Apply(2, 1, month,
+                    "Etc/UTC", "use-copy", 0L, java.util.Map.of(month, 2L), "REPLACE_ALL", anchor(), true));
+            assertThat(result.days().get(String.valueOf(anchor().getDayOfMonth())).exercises().getFirst().name()).isEqualTo("Yoga");
+            assertThat(countOccurrences(f)).isOne();
+        }
+    }
+
+    @Test void previewIsPrivateAcrossHttpAndRejectionDoesNotWriteTheCalendar() throws Exception {
+        var f = fixture();
+        var id = proposals.create(command(f, "private", at(15))).proposal().proposalId();
+        seedPersonal(f, anchor(), personal("Private", "08:00"));
+        String path = "/api/v1/planned-workout-schedule-proposals/{id}/acceptance-preview?expectedProposalVersion=0";
+        mvc.perform(get(path, id).with(jwt().jwt(jwt -> jwt.subject(f.student().toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.replacedDays").value(1))
+                .andExpect(jsonPath("$.days[0].current[0].name").value("Private"));
+        mvc.perform(get(path, id).with(jwt().jwt(jwt -> jwt.subject(f.trainer().toString()))))
+                .andExpect(status().isNotFound());
+        var result = proposals.decide(new Decide(f.student(), id, 0, "REJECT", null, "no"));
+        assertThat(result.savedTemplateId()).isNull();
+        assertThat(planner.listOwnedTemplates(f.student())).isEmpty();
+        assertThat(planner.month(f.student(), anchor().toString().substring(0, 7)).version()).isOne();
+        assertThat(countOccurrences(f)).isZero();
+    }
+
+    @Test void revisionPreservesRestDaysAndCalendarImpactHasOneEntryPerDay() {
+        var f = fixture();
+        var id = rangeProposal(f);
+        var p = proposals.detail(f.student(), id);
+        var item = p.items().stream().filter(i -> i.localStart().equals(at(18).plusDays(2))).findFirst().orElseThrow();
+        var revision = proposals.revise(id, 0, new Create(f.trainer(), f.student(), p.planId(), p.sourcePlanVersionId(),
+                p.observedPlanAggregateVersion(), anchor(), "Etc/UTC", List.of(item.asWorkoutItem()),
+                "only-middle", anchor(), anchor().plusDays(7))).proposal();
+        var day = new Day("One day", "", List.of(personal("Run", "07:00").exercises().getFirst(),
+                personal("Gym", "16:00").exercises().getFirst()), List.of());
+        seedPersonal(f, anchor(), day);
+        var view = proposals.preview(f.student(), revision.proposalId(), 0);
+        assertThat(view.days()).hasSize(7);
+        assertThat(view.days().getFirst().current()).hasSize(2);
+        assertThat(view.replacedDays()).isOne();
+        assertThat(view.restDays()).isOne();
+        assertThat(view.sessionCount()).isOne();
+        assertThat(view.endExclusive()).isEqualTo(anchor().plusDays(7));
+        assertThat(proposals.detail(f.student(), id).status()).isEqualTo("WITHDRAWN");
+    }
+
     @Test void acceptingMultiItemProposalRollsBackEveryNewItemOnOverlap() {
         Fixture f = fixture();
         UUID first = proposals.create(command(f, "occupy-first", at(10))).proposal().proposalId();
@@ -1284,12 +1906,16 @@ class ScheduleProposalIntegrationTest {
     }
 
     private Fixture fixture(String supervision, boolean startable) {
+        return fixture(supervision, startable, true);
+    }
+
+    private Fixture fixture(String supervision, boolean startable, boolean explicitGrant) {
         UUID student = person("STUDENT"), trainer = person("TRAINER");
         Outcome pending = lifecycle.initiate(student, student, trainer, UUID.randomUUID());
         Outcome active = lifecycle.relationshipAction(trainer, pending.relationship().id(), "ACCEPT",
                 0, null, UUID.randomUUID());
-        var permission = sharing.grantOrReplace(student, active.relationship().id(), DataScope.WORKOUT_PLAN,
-                SharingDecision.ALLOW, DataAccessLevel.CONTRIBUTE, null, null, null, null, UUID.randomUUID());
+        var permission = explicitGrant ? sharing.grantOrReplace(student, active.relationship().id(), DataScope.WORKOUT_PLAN,
+                SharingDecision.ALLOW, DataAccessLevel.CONTRIBUTE, null, null, null, null, UUID.randomUUID()) : null;
         UUID plan = UUID.randomUUID(), version = UUID.randomUUID();
         UUID session = UUID.randomUUID(), secondSession = UUID.randomUUID();
         jdbc.update("""
@@ -1323,7 +1949,7 @@ class ScheduleProposalIntegrationTest {
                     assigned_by=?,assigned_at=clock_timestamp() WHERE id=?
                 """, trainer, plan);
         return new Fixture(student, trainer, active.relationship().id(), active.currentPeriod().id(),
-                permission.id(), plan, version, session, secondSession);
+                permission == null ? null : permission.id(), plan, version, session, secondSession);
     }
     private UUID person(String role) {
         UUID id = UUID.randomUUID();

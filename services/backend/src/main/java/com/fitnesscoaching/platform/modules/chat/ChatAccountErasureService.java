@@ -84,7 +84,7 @@ public class ChatAccountErasureService implements ChatAccountErasure {
                 """, userId);
         jdbc.update("""
                 UPDATE fitness.conversation_members SET left_at=COALESCE(left_at,clock_timestamp()),
-                    last_read_at=NULL,is_muted=false WHERE user_id=?
+                    last_read_at=NULL,is_muted=false,is_pinned=NULL,needs_reply=NULL WHERE user_id=?
                 """, userId);
     }
 }

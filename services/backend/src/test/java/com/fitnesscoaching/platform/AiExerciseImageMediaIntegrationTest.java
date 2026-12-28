@@ -230,6 +230,7 @@ class AiExerciseImageMediaIntegrationTest {
 
     private static byte[] validPngBytes() throws Exception {
         BufferedImage img = new BufferedImage(12, 12, BufferedImage.TYPE_INT_RGB);
+        for (int i = 0; i < img.getHeight(); i++) img.setRGB(i, i, 0xffffff);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(img, "png", out);
         return out.toByteArray();

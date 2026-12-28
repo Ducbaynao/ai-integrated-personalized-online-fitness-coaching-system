@@ -40,10 +40,27 @@ import static org.mockito.Mockito.when;
 
 class AiExerciseImageMediaServiceTest {
 
+    @Test
+    void rejectsBlankAndRepeatingPlaceholdersBeforeVision() throws Exception {
+        var image = new BufferedImage(224, 224, BufferedImage.TYPE_INT_RGB);
+        assertThat(AiExerciseImageMediaService.hasVisualDetail(image)).isFalse();
+        for (int y = 0; y < 224; y++) {
+            for (int x = 0; x < 224; x++) {
+                image.setRGB(x, y, ((x / 16 + y / 16) % 2 == 0) ? 0x285188 : 0xdddddd);
+            }
+        }
+        var bytes = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", bytes);
+        var service = serviceWithMocks(mock(S3Client.class), mock(NamedParameterJdbcTemplate.class), null);
+        assertThatThrownBy(() -> service.validateAndInspectImage(bytes.toByteArray(), "pattern.png"))
+                .isInstanceOf(ApplicationValidationException.class);
+    }
+
     private static final UUID STUDENT_ID = UUID.fromString("11111111-1111-1111-1111-111111111111");
 
     private static byte[] validPngBytes() throws Exception {
         BufferedImage img = new BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB);
+        for (int i = 0; i < img.getHeight(); i++) img.setRGB(i, i, 0xffffff);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(img, "png", out);
         return out.toByteArray();

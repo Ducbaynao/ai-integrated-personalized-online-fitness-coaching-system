@@ -46,11 +46,13 @@ public class CoachingSharingService implements CoachingSharingUseCase {
     private final UserRoleQuery roles;
     private final StudentCapabilityQuery students;
     private final AuditService audit;
+    private final org.springframework.context.ApplicationEventPublisher events;
     private final ObjectMapper mapper;
 
-    public CoachingSharingService(CoachingSharingStore store, UserAccountStatusQuery accounts,
+    public CoachingSharingService(org.springframework.context.ApplicationEventPublisher events, CoachingSharingStore store, UserAccountStatusQuery accounts,
                                   UserRoleQuery roles, StudentCapabilityQuery students,
                                   AuditService audit, ObjectMapper mapper) {
+        this.events = events;
         this.store = store;
         this.accounts = accounts;
         this.roles = roles;
@@ -83,16 +85,16 @@ public class CoachingSharingService implements CoachingSharingUseCase {
         boolean useDefaults = start != null && latestByScope.isEmpty()
                 && !store.hasPermissionHistoryAt(relationshipId, evaluatedAt);
         List<PermissionSummaryItem> items = java.util.Arrays.stream(DataScope.values())
-                .map(scope -> useDefaults && scope.visibleDuringCoaching()
+                .map(scope -> useDefaults && scope.defaultCoachingAccess() != null
                         ? new PermissionSummaryItem(scope, PermissionPresentationState.ALLOWED,
-                            SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, start, null, start, null)
+                            SharingDecision.ALLOW, scope.defaultCoachingAccess(), null, null, start, null, start, null)
                         : summarize(scope, latestByScope.get(scope), evaluatedAt))
                 .toList();
         return new PermissionSummary(relationship.id(), relationship.status(), evaluatedAt, items);
     }
 
     private static PermissionSummaryItem summarize(DataScope scope, Permission permission, Instant evaluatedAt) {
-        if (permission == null) {
+        if (scope == DataScope.BODY_METRICS || permission == null) {
             return new PermissionSummaryItem(scope, PermissionPresentationState.NOT_CONFIGURED,
                     null, null, null, null, null, null, null, null);
         }
@@ -228,7 +230,7 @@ public class CoachingSharingService implements CoachingSharingUseCase {
 
     private static void validateGrant(DataScope scope, SharingDecision decision, DataAccessLevel level,
                                       Instant historyFrom, Instant historyUntil) {
-        if (scope == null || decision == null || level == null
+        if (scope == null || scope == DataScope.BODY_METRICS || decision == null || level == null
                 || (historyUntil != null && historyFrom == null)
                 || (historyFrom != null && historyUntil != null && !historyUntil.isAfter(historyFrom))) {
             throw failure(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
@@ -260,6 +262,8 @@ public class CoachingSharingService implements CoachingSharingUseCase {
 
     private void auditPermission(UUID actorId, Permission permission, String action,
                                  String before, String after, Instant at) {
+        events.publishEvent(new com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingLifecycleUseCase.Changed(
+                permission.studentId(), permission.trainerId()));
         audit.recordAudit(AuditRecord.builder().actorUserId(actorId).actorRole("STUDENT")
                 .action("COACHING_SHARING_" + action).targetType("DATA_SHARING_PERMISSION")
                 .targetId(permission.id())

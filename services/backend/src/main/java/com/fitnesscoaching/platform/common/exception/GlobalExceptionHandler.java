@@ -294,7 +294,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccountUnavailableException.class)
     public ResponseEntity<ErrorResponse> handleAccountUnavailable(AccountUnavailableException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.of(
-                "ACCOUNT_UNAVAILABLE", ex.getMessage(), Instant.now(clock), RequestIdHolder.get()));
+                ex instanceof EmailVerificationRequiredException ? "EMAIL_VERIFICATION_REQUIRED" : "ACCOUNT_UNAVAILABLE",
+                ex.getMessage(), Instant.now(clock), RequestIdHolder.get()));
     }
 
     @ExceptionHandler(UserNotFoundException.class)

@@ -1,6 +1,7 @@
+import { SafeAreaView, Pressable, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet } from 'react-native';
+
 import { AppButton } from '@/design-system/components/AppButton';
 import { colors, lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';

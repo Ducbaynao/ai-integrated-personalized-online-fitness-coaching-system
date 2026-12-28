@@ -1,8 +1,9 @@
+import { Text, Pressable, View } from '@/design-system/surfaces';
 import { ProposalDate } from '../workout-schedule-proposals/ProposalDate';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { scheduleSummary } from '@/features/workout-schedule/scheduleSummary';
 import React, { useEffect, useMemo } from 'react';
-import { Text, Pressable, View } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { WorkoutButton, WorkoutState, workoutStyles as styles } from '@/features/workout-plan/components/WorkoutUi';

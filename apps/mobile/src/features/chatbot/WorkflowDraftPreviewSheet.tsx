@@ -1,21 +1,15 @@
+import { ChangeCue } from '@/design-system/ChangeCue';
+import { SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Platform, StyleSheet } from 'react-native';
+
 import { queryClient } from '@/services/queryClient';
 import { useAuth } from '@/features/auth/AuthContext';
 import { aiAgentApi } from '@/services/aiAgentApi';
-import { rangeCommandError } from './rangeClarification';
+import { pendingNotice, setQuickTime, waitForReceipt } from './workflowCommands';
+import { RequestProgress } from './RequestProgress';
+import { rangeCommandError, invalidGeneratedRange } from './rangeClarification';
 import { ApiError, getAuthSessionBinding } from '@/services/apiClient';
 import { createCommandKey } from '@/services/coachingApi';
 import { AppIcon } from '@/design-system/components/AppIcon';
@@ -283,7 +277,6 @@ export function WorkflowDraftPreviewSheet({
   const [prefAllowBodyweight, setPrefAllowBodyweight] = useState(false);
   const [prefLimitationsText, setPrefLimitationsText] = useState('');
   const [prefNoLimitations, setPrefNoLimitations] = useState(false);
-  const [prefIncludeNutrition, setPrefIncludeNutrition] = useState(false);
   const [prefValidationError, setPrefValidationError] = useState<string | null>(null);
   const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
 
@@ -292,20 +285,7 @@ export function WorkflowDraftPreviewSheet({
   const pendingCommandRef = useRef<PendingCommand | null>(null);
   const lastScopeRef = useRef(scopeSignature);
   const submitLockRef = useRef(false);
-  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pollCountRef = useRef(0);
-  const schedulePollRef = useRef<(targetDraftId: string) => void>(() => {});
-
-  const clearPollTimer = useCallback(() => {
-    if (pollTimerRef.current !== null) {
-      clearTimeout(pollTimerRef.current);
-      pollTimerRef.current = null;
-    }
-  }, []);
-
   const resetAllLocalState = useCallback(() => {
-    clearPollTimer();
-    pollCountRef.current = 0;
     abortRef.current?.abort();
     abortRef.current = null;
     requestSeqRef.current += 1;
@@ -345,9 +325,8 @@ export function WorkflowDraftPreviewSheet({
     setPrefAllowBodyweight(false);
     setPrefLimitationsText('');
     setPrefNoLimitations(false);
-    setPrefIncludeNutrition(false);
     setPrefValidationError(null);
-  }, [clearPollTimer]);
+  }, []);
 
   // Reset immediately when auth/capability changes
   useEffect(() => {
@@ -423,7 +402,6 @@ export function WorkflowDraftPreviewSheet({
         Array.isArray(prefs.limitations) ? prefs.limitations.map(String).join(', ') : '',
       );
       setPrefNoLimitations(prefs.noLimitations === true);
-      setPrefIncludeNutrition(prefs.includeNutrition === true);
       setPrefValidationError(null);
 
       setDirty(false);
@@ -522,77 +500,9 @@ export function WorkflowDraftPreviewSheet({
     });
     return () => {
       cancelled = true;
-      clearPollTimer();
       abortRef.current?.abort();
     };
-  }, [visible, draftId, loadDraft, resetAllLocalState, clearPollTimer]);
-
-  const scheduleFiniteInFlightPoll = useCallback(
-    (targetDraftId: string) => {
-      clearPollTimer();
-      if (!visible || pollCountRef.current >= 5) {
-        return;
-      }
-      pollCountRef.current += 1;
-      const startBinding = getAuthSessionBinding();
-      const startUserId = user?.id;
-      const startCap = activeCapability;
-      const reqId = requestSeqRef.current;
-
-      pollTimerRef.current = setTimeout(() => {
-        if (!visible || requestSeqRef.current !== reqId || user?.id !== startUserId || activeCapability !== startCap) {
-          return;
-        }
-        const scope = {
-          authEpoch: startBinding.authEpoch,
-          capabilityEpoch: startBinding.capabilityEpoch,
-          shouldContinue: () =>
-            visible &&
-            requestSeqRef.current === reqId &&
-            user?.id === startUserId &&
-            activeCapability === startCap,
-        };
-        void aiAgentApi
-          .getWorkflowDraft(targetDraftId, { scope })
-          .then((fresh) => {
-            if (!visible || requestSeqRef.current !== reqId || user?.id !== startUserId || activeCapability !== startCap) {
-              return;
-            }
-            const nextPayload = (fresh.payload ?? {}) as Record<string, unknown>;
-            const hasDays =
-              nextPayload.days &&
-              typeof nextPayload.days === 'object' &&
-              Object.keys(nextPayload.days as Record<string, unknown>).length > 0;
-            if (fresh.status === 'DRAFT_READY' || fresh.status.startsWith('SAVED') || fresh.status === 'FAILED' || hasDays) {
-              pollCountRef.current = 0;
-              setInFlightNotice(null);
-              hydrateFromDraft(fresh, false);
-              onDraftUpdatedRef.current?.({
-                draftId: fresh.draftId,
-                draftType: fresh.workflowType,
-                revision: fresh.revision,
-                status: fresh.status,
-              });
-            } else {
-              schedulePollRef.current(targetDraftId);
-            }
-          })
-          .catch((err) => {
-            if (err instanceof ApiError && (err.status === 403 || err.status === 404 || err.status === 410)) {
-              clearPollTimer();
-              setError(mapWorkflowApiError(err).message);
-            } else {
-              schedulePollRef.current(targetDraftId);
-            }
-          });
-      }, 2000);
-    },
-    [visible, user?.id, activeCapability, clearPollTimer, hydrateFromDraft],
-  );
-
-  useEffect(() => {
-    schedulePollRef.current = scheduleFiniteInFlightPoll;
-  }, [scheduleFiniteInFlightPoll]);
+  }, [visible, draftId, loadDraft, resetAllLocalState]);
 
   const applyCommandResponse = useCallback(
     (resp: WorkflowCommandResponse) => {
@@ -625,14 +535,7 @@ export function WorkflowDraftPreviewSheet({
       };
       pendingCommandRef.current = null;
       setConflictNotice(null);
-      if (resp.operationStatus === 'IN_FLIGHT') {
-        setInFlightNotice('Thao tác đang được xử lý trên máy chủ (202 In-Flight). Đang kiểm tra kết quả...');
-        scheduleFiniteInFlightPoll(resp.draftId);
-      } else {
-        clearPollTimer();
-        pollCountRef.current = 0;
-        setInFlightNotice(null);
-      }
+      setInFlightNotice(null);
       setActionNotice(resp.message ?? null);
       if (resp.status === 'MEAL_PLAN_SAVED' || resp.status === 'SAVED_TO_LIBRARY') {
         void queryClient.invalidateQueries({ queryKey: ['monthly-planner-templates', draft?.actorId, binding.authEpoch, binding.capabilityEpoch] });
@@ -672,7 +575,7 @@ export function WorkflowDraftPreviewSheet({
         status: resp.status,
       });
     },
-    [draft, hydrateFromDraft, onDraftUpdated, templateNameInput, scheduleFiniteInFlightPoll, clearPollTimer, binding.authEpoch, binding.capabilityEpoch],
+    [draft, hydrateFromDraft, onDraftUpdated, templateNameInput, binding.authEpoch, binding.capabilityEpoch],
   );
 
   const runCommand = useCallback(
@@ -720,11 +623,24 @@ export function WorkflowDraftPreviewSheet({
       };
 
       try {
-        const resp = await exec(commandKey, expectedRevision, controller.signal, scope);
-        if (requestSeqRef.current !== reqId || user?.id !== startUserId || activeCapability !== startCap) return;
+        const current = () => !controller.signal.aborted && scope.shouldContinue()
+          && getAuthSessionBinding().authEpoch === startBinding.authEpoch
+          && getAuthSessionBinding().capabilityEpoch === startBinding.capabilityEpoch;
+        const resp = await waitForReceipt(() => exec(commandKey, expectedRevision, controller.signal, scope), current);
+        if (!resp || !current()) return;
+        if (resp.operationStatus === 'IN_FLIGHT') {
+          setInFlightNotice(pendingNotice);
+          return;
+        }
         applyCommandResponse(resp);
       } catch (err) {
         if (controller.signal.aborted || requestSeqRef.current !== reqId) return;
+        if (draft.workflowType === 'PLAN_RANGE_CREATE' && err instanceof ApiError &&
+            invalidGeneratedRange(err.errorResponse?.errorCode)) {
+          pendingCommandRef.current = null;
+          setError(rangeCommandError(err.errorResponse?.errorCode));
+          return;
+        }
         const mapped = mapWorkflowApiError(err);
         if (mapped.isConflict) {
           // Do NOT auto-overwrite revision or clear dirty local edits
@@ -783,8 +699,6 @@ export function WorkflowDraftPreviewSheet({
       ? payload.validationStatus
       : validationReport?.status ?? null;
   const wf22ValidationPending = Boolean(payload.wf22ValidationPending);
-  const mealPlanTotalsComplete = Boolean(payload.totalsComplete);
-  const mealPlanFullyValidated = Boolean(payload.fullyValidated);
   const mealPlanValidationPending = Boolean(payload.mealPlanValidationPending);
   const mealPlanFindings = useMemo(
     () =>
@@ -893,6 +807,14 @@ export function WorkflowDraftPreviewSheet({
   }, [isWorkoutPlan, isPlanRange, isNutritionMealPlan, periodStart, periodEnd, sortedDayKeys, targetDate, diff, sourceVersions]);
   const activeDaySnapshot = selectedDayKey ? daysMap[selectedDayKey] : undefined;
   const activeRangeDay = (isPlanRange && selectedDayKey ? (daysMap[selectedDayKey] as unknown as PlanRangeDay | undefined) : undefined);
+  const skippedWorkout = activeRangeDay?.explicitOneOffSkip && activeRangeDay.isRestDay && !activeRangeDay.exercises.length;
+  const embeddedMenu = (activeRangeDay as { nutritionDay?: NutritionMealPlanDay } | undefined)?.nutritionDay;
+  const skippedMenu = embeddedMenu?.explicitOneOffSkip && !embeddedMenu.meals.length;
+  const skipSummary = <>
+    {skippedWorkout && <Text style={styles.caption}>Nghỉ tập theo yêu cầu</Text>}
+    {skippedMenu && <MealPlanDayTimeline day={embeddedMenu} />}
+  </>;
+  const onlySkips = (skippedWorkout || skippedMenu) && !activeRangeDay?.exercises?.length && !embeddedMenu?.meals?.length;
   const activeMealPlanDay = (isNutritionMealPlan && selectedDayKey ? (daysMap[selectedDayKey] as unknown as NutritionMealPlanDay | undefined) : undefined);
 
   const renderClarification = () => {
@@ -1030,15 +952,6 @@ export function WorkflowDraftPreviewSheet({
               >
                 <Text style={styles.caption}>Không có hạn chế</Text>
               </Pressable>
-              <Pressable
-                testID="wf-pref-include-nutrition"
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: prefIncludeNutrition }}
-                onPress={() => { setPrefIncludeNutrition((prev) => !prev); setDirty(true); setPrefValidationError(null); }}
-                style={[styles.dayTab, prefIncludeNutrition && styles.dayTabActive]}
-              >
-                <Text style={styles.caption}>Kèm ngữ cảnh dinh dưỡng</Text>
-              </Pressable>
             </View>
 
             {prefValidationError ? (
@@ -1089,7 +1002,6 @@ export function WorkflowDraftPreviewSheet({
                 if (prefAllowBodyweight) selection.allowBodyweight = true;
                 if (limList.length > 0) selection.limitations = limList;
                 if (prefNoLimitations) selection.noLimitations = true;
-                if (prefIncludeNutrition) selection.includeNutrition = true;
 
                 if (Object.keys(selection).length === 0) {
                   setPrefValidationError('Vui lòng nhập hoặc chọn ít nhất một thông tin trước khi gửi.');
@@ -1345,7 +1257,7 @@ export function WorkflowDraftPreviewSheet({
                       <DatedRangeCalendar
                         startDate={workoutCalendarBounds.startDate}
                         endExclusive={workoutCalendarBounds.endExclusive}
-                        plannedByDate={plannedByDate}
+                        draftDays={daysMap} plannedByDate={plannedByDate}
                         selectedDate={selectedDayKey}
                         onSelectDate={setSelectedDayKey}
                         selectFirstOnMonthStep
@@ -1360,7 +1272,7 @@ export function WorkflowDraftPreviewSheet({
                             return (
                               <ScheduleDayCell
                                 key={dayNum}
-                                dayNumber={dayNum}
+                                dayNumber={dayNum} draftDay={daysMap[key] ?? null}
                                 testID={`wf-day-tab-${key}`}
                                 accessibilityLabel={`Ngày ${dayNum} của giáo án${plannedByDate[key] ? ', có kế hoạch' : ', ngày nghỉ'}`}
                                 planned={Boolean(plannedByDate[key])}
@@ -1378,13 +1290,14 @@ export function WorkflowDraftPreviewSheet({
                         <Text accessibilityRole="header" style={styles.label}>
                           {selectedDayLabel}
                         </Text>
+                        {!mealPopup && skipSummary}
                         {mealPopup ? (
                           <View testID="wf-meal-day-detail" style={{ gap: spacing.sm }}>
                             <MealPlanDayTimeline day={activeMealPlanDay && { ...activeMealPlanDay,
                               findings: mealPlanFindings.filter(f => !f.date || f.date === selectedDayKey),
                             }} />
                           </View>
-                        ) : <PlannerDaySummary
+                        ) : onlySkips ? null : <PlannerDaySummary
                           day={workflowDayToPlannerDayDraft(
                             (isPlanRange ? activeRangeDay : activeDaySnapshot) as unknown as Record<string, unknown> | undefined,
                           )}
@@ -1457,6 +1370,7 @@ export function WorkflowDraftPreviewSheet({
               </View>
             ) : null}
 
+            {submitting && <RequestProgress label="Đang xử lý yêu cầu…" style={styles.caption} />}
             {inFlightNotice ? (
               <View style={styles.noticeBox}>
                 <Text style={styles.bodyText}>{inFlightNotice}</Text>
@@ -1495,10 +1409,9 @@ export function WorkflowDraftPreviewSheet({
                         Múi giờ: {displayOrMissing(draft.timeContext?.timezone)} · Nguồn tính:{' '}
                         {displayOrMissing(payload.calculationAuthority)} ({displayOrMissing(payload.calculationRounding)})
                       </Text>
-                      <Text style={styles.caption}>
-                        Nutrition Goal: v{displayOrMissing(payload.nutritionGoalVersion)} · Target Version: v
-                        {displayOrMissing(payload.nutritionTargetVersion)}
-                      </Text>
+                      {typeof payload.mealGoal === 'string' ? (
+                        <Text style={styles.caption}>Mục tiêu trong cuộc trò chuyện · {payload.mealGoal}</Text>
+                      ) : null}
                       {Array.isArray(payload.usedData) && payload.usedData.length > 0 ? (
                         <Text style={styles.caption}>
                           Dữ liệu sử dụng: {(payload.usedData as string[]).join(', ')}
@@ -1562,29 +1475,13 @@ export function WorkflowDraftPreviewSheet({
 
                 {isNutritionMealPlan ? (
                   <View testID="wf-meal-plan-validation-card" style={styles.card}>
-                    <Text style={styles.sectionTitle}>Trạng thái tính toán & kiểm chứng thực đơn</Text>
-                    <Text testID="wf-meal-totals-complete-status" style={styles.label}>
-                      Tính dinh dưỡng từ Food DB:{' '}
-                      {mealPlanTotalsComplete
-                        ? 'Đủ dữ liệu để tính tổng (totalsComplete = true)'
-                        : 'Chưa đủ dữ liệu để tính đầy đủ (totalsComplete = false)'}
-                    </Text>
+                    <Text style={styles.sectionTitle}>Thực đơn gợi ý</Text>
                     <Text testID="wf-meal-validation-status" style={styles.label}>
-                      Xác minh điều kiện & an toàn:{' '}
-                      {mealPlanFullyValidated && validationStatus === 'VALIDATED'
-                        ? 'Đã xác minh đầy đủ (fullyValidated = true)'
-                        : validationStatus === 'UNVERIFIED'
-                          ? 'UNVERIFIED — Chưa đủ bằng chứng xác minh đầy đủ (totalsComplete không đồng nghĩa đã xác minh)'
-                          : validationStatus === 'CONFLICT_DETECTED'
-                            ? 'CONFLICT_DETECTED — Phát hiện xung đột dị ứng hoặc hạn chế ăn uống'
-                            : validationStatus === 'ACTION_REQUIRED'
-                              ? 'ACTION_REQUIRED — Cần đối chiếu/chỉnh sửa các mục còn thiếu'
-                              : mealPlanValidationPending
-                                ? 'NOT_VALIDATED — Đã chỉnh sửa, cần bấm Tính & kiểm chứng lại'
-                                : displayOrMissing(validationStatus)}
-                    </Text>
-                    <Text testID="wf-meal-generic-confirm-note" style={styles.caption}>
-                      Lưu ý: Xác nhận chung của người dùng không tự nâng trạng thái UNVERIFIED thành đã xác minh.
+                      {validationStatus === 'CONFLICT_DETECTED'
+                        ? 'Có món xung đột với dị ứng hoặc hạn chế ăn uống.'
+                        : mealPlanValidationPending || validationStatus === 'ACTION_REQUIRED'
+                          ? 'Bạn cần kiểm tra lại thực đơn sau khi chỉnh sửa.'
+                          : 'Hãy kiểm tra thành phần và khẩu phần trước khi dùng.'}
                     </Text>
                     {!isTerminal ? (
                       <Pressable accessibilityRole="button" onPress={onClose} style={styles.secondaryBtn}>
@@ -1710,9 +1607,9 @@ export function WorkflowDraftPreviewSheet({
                               onPress={() => setSelectedDayKey(dk)}
                               style={[styles.dayTab, selectedDayKey === dk && styles.dayTabActive]}
                             >
-                              <Text style={[styles.caption, selectedDayKey === dk && { color: palette.primary, fontWeight: '600' }]}>
+                              <ChangeCue value={JSON.stringify(daysMap[dk] ?? null)}><Text style={[styles.caption, selectedDayKey === dk && { color: palette.primary, fontWeight: '600' }]}>
                                 {dk}
-                              </Text>
+                              </Text></ChangeCue>
                             </Pressable>
                           ))}
                         </ScrollView>
@@ -1721,7 +1618,7 @@ export function WorkflowDraftPreviewSheet({
                       <DatedRangeCalendar
                         startDate={workoutCalendarBounds.startDate}
                         endExclusive={workoutCalendarBounds.endExclusive}
-                        plannedByDate={plannedByDate}
+                        draftDays={daysMap} plannedByDate={plannedByDate}
                         selectedDate={selectedDayKey}
                         onSelectDate={setSelectedDayKey}
                         selectFirstOnMonthStep
@@ -1736,7 +1633,7 @@ export function WorkflowDraftPreviewSheet({
                             return (
                               <ScheduleDayCell
                                 key={dayNum}
-                                dayNumber={dayNum}
+                                dayNumber={dayNum} draftDay={daysMap[key] ?? null}
                                 testID={`wf-day-tab-${key}`}
                                 accessibilityLabel={`Ngày ${dayNum} của giáo án${plannedByDate[key] ? ', có kế hoạch' : ', ngày nghỉ'}`}
                                 planned={Boolean(plannedByDate[key])}
@@ -1749,7 +1646,9 @@ export function WorkflowDraftPreviewSheet({
                       </View>
                     ) : null}
                     {isNutritionMealPlan ? (
-                      selectedDayKey ? (
+                      activeMealPlanDay?.explicitOneOffSkip && !activeMealPlanDay.meals.length ? (
+                        <MealPlanDayTimeline day={activeMealPlanDay} />
+                      ) : selectedDayKey ? (
                         <NutritionMealPlanEditorCard
                           key={`${selectedDayKey}-${draft.revision}`}
                           selectedDayKey={selectedDayKey}
@@ -1799,12 +1698,13 @@ export function WorkflowDraftPreviewSheet({
                             {`Thời lượng ước tính: ${activeRangeDay.estimatedDurationMinutes} phút`}
                           </Text>
                         ) : null}
-                        <PlannerDaySummary
+                        {skipSummary}
+                        {!onlySkips && <PlannerDaySummary
                           day={workflowDayToPlannerDayDraft(
                             (isPlanRange ? activeRangeDay : activeDaySnapshot) as unknown as Record<string, unknown> | undefined,
                           )}
                           restTestID={isPlanRange ? 'wf-range-rest-day' : undefined}
-                        />
+                        />}
                         {!isMultiDayRange && draft.workflowType === 'PLAN_DAY_PATCH' && Array.isArray(payload.assumptions) && (payload.assumptions as string[]).length > 0 ? (
                           <View style={styles.noticeBox}>
                             {(payload.assumptions as string[]).map((note, nIdx) => (
@@ -1981,11 +1881,11 @@ export function WorkflowDraftPreviewSheet({
                         Đã lưu giáo án: {savedMealPlanInfo?.title || templateNameInput.trim() || 'Giáo án mới'}.
                       </Text>
                       <Text style={styles.caption}>
-                        Đây là bản tham khảo độc lập; chưa ghi vào Food Log, chưa đổi Nutrition Target và chưa đặt làm thực đơn đang áp dụng.
+                        Đã lưu bản tham khảo. Lịch hiện tại được giữ nguyên.
                       </Text>
                       {(savedMealPlanInfo?.validationStatus ?? validationStatus) === 'UNVERIFIED' ? (
                         <Text testID="wf-meal-plan-saved-unverified-note" style={styles.warningText}>
-                          Cảnh báo: Bản lưu vẫn giữ nguyên trạng thái UNVERIFIED (chưa xác minh đầy đủ dị ứng/nguồn thực phẩm).
+                          Hãy kiểm tra thành phần món ăn nếu bạn có dị ứng.
                         </Text>
                       ) : null}
                       
@@ -1997,9 +1897,9 @@ export function WorkflowDraftPreviewSheet({
                       <View testID="wf-meal-plan-save-panel" style={{ gap: spacing.xs }}>
                         <View testID="wf-meal-plan-reference-disclaimer" style={styles.noticeBox}>
                           <Text style={styles.caption}>
-                            Lưu thành giáo án tham khảo độc lập (có thể lưu nhiều bản chồng ngày). Thao tác này không ghi Food Log, không sửa Nutrition Target và không tự áp dụng.
+                            Bạn có thể lưu nhiều bản tham khảo trùng ngày. Lịch hiện tại được giữ nguyên.
                             {validationStatus === 'UNVERIFIED'
-                              ? ' Cảnh báo UNVERIFIED và các findings sẽ được giữ nguyên trên bản lưu.'
+                              ? ' Bản lưu sẽ giữ các ghi chú về thành phần món ăn.'
                               : ''}
                           </Text>
                         </View>
@@ -2016,7 +1916,7 @@ export function WorkflowDraftPreviewSheet({
                         />
                         {dirty ? (
                           <Text testID="wf-meal-plan-dirty-warning" style={styles.warningText}>
-                            Bạn có chỉnh sửa chưa lưu vào bản nháp. Hãy bấm &quot;Cập nhật bản nháp&quot; và &quot;Tính &amp; kiểm chứng lại&quot; trước khi lưu bản tham khảo.
+                            Bạn có chỉnh sửa chưa lưu vào bản nháp. Hãy bấm &quot;Cập nhật bản nháp&quot; và &quot;Kiểm tra lại thực đơn&quot; trước khi lưu bản tham khảo.
                           </Text>
                         ) : null}
                         {(() => {
@@ -2063,10 +1963,10 @@ export function WorkflowDraftPreviewSheet({
                               {!mealPlanSaveableStatus ? (
                                 <Text testID="wf-meal-plan-save-blocked-caption" style={styles.caption}>
                                   {mealPlanValidationPending
-                                    ? 'Bản nháp đã chỉnh sửa; cần bấm "Tính & kiểm chứng lại" trước khi lưu bản tham khảo.'
+                                    ? 'Bản nháp đã chỉnh sửa; cần bấm "Kiểm tra lại thực đơn" trước khi lưu bản tham khảo.'
                                     : validationStatus === 'CONFLICT_DETECTED' || validationStatus === 'BLOCKED' || validationStatus === 'ERROR'
                                       ? `Không thể lưu khi đang có xung đột/lỗi (${validationStatus}). Hãy xử lý trước.`
-                                      : 'Thực đơn cần ở trạng thái VALIDATED hoặc UNVERIFIED (đã kiểm chứng) để lưu bản tham khảo.'}
+                                      : 'Hãy kiểm tra lại thực đơn trước khi lưu.'}
                                 </Text>
                               ) : null}
                             </>
@@ -2076,7 +1976,7 @@ export function WorkflowDraftPreviewSheet({
                     ) : (
                       <View testID="wf-meal-plan-save-boundary-notice" style={styles.noticeBox}>
                         <Text style={styles.caption}>
-                          Bản nháp thực đơn đang ở chế độ xem trước &amp; chỉnh sửa (nutritionMealPlanSaveEnabled = false). Chức năng lưu thực đơn chính thức độc lập chưa được mở; các chỉnh sửa chỉ lưu trên bản nháp và không ghi vào Food Log, Nutrition Target hoặc Kho giáo án.
+                          Bạn có thể xem và chỉnh bản nháp. Chức năng lưu vào Kho giáo án chưa được mở.
                         </Text>
                       </View>
                     )
@@ -2155,41 +2055,9 @@ export function WorkflowDraftPreviewSheet({
                                       accessibilityLabel={`Đặt giờ ${t}`}
                                       disabled={submitting}
                                       onPress={() => {
-                                        void runCommand('CLARIFY', { quickTime: t }, async (key, rev, sig, scope) => {
-                                          let curRev = rev;
-                                          let step = 0;
-                                          for (const [iso, dayVal] of Object.entries(daysMap)) {
-                                            const rDay = dayVal as unknown as PlanRangeDay | undefined;
-                                            if (rDay && !rDay.isRestDay && Array.isArray(rDay.exercises) && rDay.exercises.length > 0) {
-                                              const exerciseOps = rDay.exercises
-                                                .filter((ex) => ex?.itemId && (!ex.time || String(ex.time).trim() === ''))
-                                                .map((ex) => ({ op: 'UPDATE_ITEM', itemId: ex.itemId, time: t }));
-                                              if (exerciseOps.length > 0) {
-                                                const patched = await aiAgentApi.patchWorkflowDraft(
-                                                  draft.draftId,
-                                                  {
-                                                    expectedRevision: curRev,
-                                                    commandKey: `${key}-t${++step}`,
-                                                    patchType: 'EDIT_PLAN_RANGE_DAY',
-                                                    changes: { rangeDayUpdates: { date: iso, exerciseOps } },
-                                                  },
-                                                  { signal: sig, scope },
-                                                );
-                                                curRev = patched.revision;
-                                              }
-                                            }
-                                          }
-                                          return aiAgentApi.clarifyWorkflowDraft(
-                                            draft.draftId,
-                                            {
-                                              expectedRevision: curRev,
-                                              commandKey: `${key}-reval`,
-                                              clarificationType: 'REVALIDATE_PLAN_RANGE',
-                                              selection: {},
-                                            },
-                                            { signal: sig, scope },
-                                          );
-                                        });
+                                        void runCommand('CLARIFY', { quickTime: t }, (key, rev, signal, scope) =>
+                                          setQuickTime(draft.draftId, rev, key, daysMap, t,
+                                            Boolean(capabilities?.rangeBatchTimeEnabled), { signal, scope }));
                                       }}
                                       style={[styles.dayTab, submitting && styles.disabled]}
                                     >

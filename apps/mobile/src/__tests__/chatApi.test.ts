@@ -9,11 +9,12 @@ describe('B08 chat and in-app notification API', () => {
   it('uses separate authorized conversation, message, and inbox reads with page coordinates', async () => {
     await chatApi.conversations(2);
     await chatApi.conversation('period-conversation');
+    (request as jest.Mock).mockResolvedValueOnce({items:[]});
     await chatApi.messages('period-conversation', 3);
     await chatApi.notifications(4);
     expect(request).toHaveBeenNthCalledWith(1, '/chat/conversations?page=2&size=20', {});
     expect(request).toHaveBeenNthCalledWith(2, '/chat/conversations/period-conversation');
-    expect(request).toHaveBeenNthCalledWith(3, '/chat/conversations/period-conversation/messages?page=3&size=30');
+    expect(request).toHaveBeenNthCalledWith(3, '/chat/dialogues/period-conversation/messages?page=3&size=30', {});
     expect(request).toHaveBeenNthCalledWith(4, '/notifications/me?page=4&size=20');
   });
 
@@ -97,8 +98,9 @@ it('forwards optional cursor parameter on coaching conversations and messages re
     '/chat/conversations?page=1&size=20&cursor=2026-12-01T00%3A00%3A00Z%7Cc-1',
     {},
   );
-  await chatApi.messages('c-1', 1, 'c-1|2026-12-01T00:00:00Z|m-1');
+  (request as jest.Mock).mockResolvedValueOnce({items:[]});
+    await chatApi.messages('c-1', 1, 'c-1|2026-12-01T00:00:00Z|m-1');
   expect(request).toHaveBeenCalledWith(
-    '/chat/conversations/c-1/messages?page=1&size=30&cursor=c-1%7C2026-12-01T00%3A00%3A00Z%7Cm-1',
+    '/chat/dialogues/c-1/messages?page=1&size=30&cursor=c-1%7C2026-12-01T00%3A00%3A00Z%7Cm-1', {},
   );
 });

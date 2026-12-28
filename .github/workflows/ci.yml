@@ -54,7 +54,7 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m pip install -e ".[dev,v2]"
       - name: Make Maven wrapper executable
         run: chmod +x ./mvnw
         working-directory: services/backend
@@ -71,7 +71,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: services/ai-service/pyproject.toml
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,v2]"
         working-directory: services/ai-service
       - run: python -m ruff check .
         working-directory: services/ai-service

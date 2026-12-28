@@ -130,6 +130,17 @@ class ExerciseCatalogIntegrationTest {
     }
 
     @Test
+    void muscleAliasesMatchBeforePagination() throws Exception {
+        for (String word : List.of("ngực", "nguc", "chest")) {
+            mockMvc.perform(get("/api/v1/exercises").param("query", word).param("size", "1")
+                            .header("Authorization", bearer("STUDENT")))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.items", hasSize(1)))
+                    .andExpect(jsonPath("$.totalItems", is(1)))
+                    .andExpect(jsonPath("$.items[0].code", is("SYNTH_CABLE_PRESS")));
+        }
+    }
+
+    @Test
     void vietnameseSearchFoldsAccentsAndCombinesWithWholeCatalogFilters() throws Exception {
         jdbcTemplate.update("UPDATE fitness.exercises SET name = ? WHERE id = ?", "Đẩy ngực với tạ đơn", ACTIVE_SQUAT_ID);
         for (String query : List.of("day nguc", "ĐẨY NGỰC", "Đa\u0302\u0309y ngu\u031b\u0323c")) {

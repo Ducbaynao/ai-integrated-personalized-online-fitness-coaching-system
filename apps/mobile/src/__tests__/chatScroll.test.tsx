@@ -3,6 +3,9 @@ import renderer, { act } from "react-test-renderer";
 import { Platform, View } from "react-native";
 import { useChatScroll } from "@/features/chat/useChatScroll";
 
+let mockMotion=true;
+jest.mock('@/features/chat/MotionSurface',()=>({chatMotionEnabled:()=>mockMotion}));
+
 const nativePlatform = Platform.OS;
 let pagination: any;
 let latestHook: ReturnType<typeof useChatScroll>;
@@ -67,6 +70,7 @@ function fireScroll(y: number, contentHeight: number, viewportHeight = 500, key?
 beforeEach(() => {
   jest.clearAllMocks();
   scrollToMock.mockReset();
+  mockMotion=true;
   pagination = undefined;
   Platform.OS = 'web';
   tree = undefined as unknown as renderer.ReactTestRenderer;
@@ -304,4 +308,15 @@ it('does not re-enable bottom following from a layout-generated scroll while ins
  act(()=>latestHook.onScroll({nativeEvent:{contentOffset:{x:0,y:500},contentSize:{width:390,height:1024},layoutMeasurement:{width:390,height:500}}} as never));
  act(()=>latestHook.onContentSizeChange(390,1048));
  expect(scrollToEndMock).not.toHaveBeenCalled();
+});
+
+it('keeps automatic and explicit jumps immediate with reduced motion',()=>{
+  mockMotion=false;
+  renderIds(['a']);
+  scrollToEndMock.mockClear();
+  renderIds(['a','b']);
+  expect(scrollToEndMock).toHaveBeenLastCalledWith({animated:false});
+  act(()=>latestHook.scrollToBottom(true));
+  expect(scrollToEndMock).toHaveBeenCalledTimes(2);
+  expect(scrollToEndMock).not.toHaveBeenCalledWith({animated:true});
 });

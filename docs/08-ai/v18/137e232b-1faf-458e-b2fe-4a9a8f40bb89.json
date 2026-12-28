@@ -1,0 +1,13 @@
+[
+  {
+    "run": "137e232b-1faf-458e-b2fe-4a9a8f40bb89",
+    "turn": 1,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_CONTEXT_NEEDS_INPUT",
+    "ms": 157,
+    "input": null,
+    "output": null,
+    "steps": null,
+    "revision": null
+  }
+]

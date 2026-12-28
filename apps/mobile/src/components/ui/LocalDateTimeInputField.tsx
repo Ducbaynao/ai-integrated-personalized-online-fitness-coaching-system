@@ -1,7 +1,8 @@
+import { Pressable, Text, TextInput, View } from '@/design-system/surfaces';
 import React from 'react';
 import { PlannerTimeSelector } from '@/features/daily-diary/components/PlannerTimePicker';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';

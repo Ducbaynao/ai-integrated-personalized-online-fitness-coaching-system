@@ -74,7 +74,8 @@ export interface RegistrationResponse {
 }
 
 export interface ConfirmEmailRequest {
-  token: string;
+  email: string;
+  otp: string;
 }
 
 export interface LoginRequest {

@@ -130,7 +130,9 @@ public class AdminTrainerApplicationController {
                     .fromDomain(item, actor == null ? null : actor.displayName());
         }).toList();
         return ResponseEntity.ok(AdminTrainerApplicationResponse.fromDomain(app,
-                display == null ? null : display.displayName(), historyResponse));
+                display == null ? null : display.displayName(), historyResponse,
+                app.status() == TrainerVerificationStatus.PENDING
+                        && getApplicationDetailUseCase.hasCurrentCoach(adminUserId, app.trainerId())));
     }
 
     @PostMapping("/{applicationId}/decisions")

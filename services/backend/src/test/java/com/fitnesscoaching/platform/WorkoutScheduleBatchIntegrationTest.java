@@ -11,6 +11,7 @@ import com.fitnesscoaching.platform.modules.schedule.application.service.Appoint
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.fitnesscoaching.platform.modules.workout.application.port.in.PersonalScheduleReplacementUseCase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -68,6 +69,29 @@ class WorkoutScheduleBatchIntegrationTest {
     }
 
     @Autowired WorkoutScheduleBatchUseCase batches;
+    @Autowired PersonalScheduleReplacementUseCase replacement;
+    @Autowired org.springframework.transaction.PlatformTransactionManager transactionManager;
+
+    @Test void standalonePersonalOccurrenceRequiresExplicitOptOutAndPreservesHistory() {
+        var f = fixture();
+        var old = batches.confirmDirect(command(f, "direct", item(f, startAtNextWeek())));
+        var occurrence = old.items().getFirst().occurrenceId();
+        var batch = command(f, "later", item(f, startAtNextWeek().plusHours(4)));
+        var request = new PersonalScheduleReplacementUseCase.Request(UUID.randomUUID(), 0, UUID.randomUUID(),
+                null, null, batch);
+        var tx = new org.springframework.transaction.support.TransactionTemplate(transactionManager);
+        var preview = tx.execute(status -> replacement.preview(request));
+        assertThat(preview.replacedDays()).isOne();
+        assertThat(preview.canSaveCopy()).isFalse();
+        assertThatThrownBy(() -> tx.execute(status -> replacement.replace(request, preview.previewToken(),
+                "REPLACE_PERSONAL_RANGE", true))).isInstanceOf(WorkoutScheduleFailure.class)
+                .extracting("code").isEqualTo("WORKOUT_SCHEDULE_COPY_FAILED");
+        assertThat(jdbc.queryForObject("SELECT status FROM fitness.planned_workouts WHERE id=?", String.class, occurrence))
+                .isEqualTo("SCHEDULED");
+        tx.executeWithoutResult(status -> replacement.replace(request, preview.previewToken(), "REPLACE_PERSONAL_RANGE", false));
+        assertThat(jdbc.queryForObject("SELECT status FROM fitness.planned_workouts WHERE id=?", String.class, occurrence))
+                .isEqualTo("CANCELLED");
+    }
     @Autowired WorkoutScheduleCalendarQuery calendar;
     @Autowired WorkoutExecutionCommandUseCase executionCommands;
     @Autowired CoachingLifecycleUseCase lifecycle;

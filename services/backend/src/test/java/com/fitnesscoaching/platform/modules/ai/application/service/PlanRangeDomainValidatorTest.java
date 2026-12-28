@@ -44,6 +44,21 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class PlanRangeDomainValidatorTest {
+    @Test
+    void v24DecemberReplayAndUncertainTimes() {
+        var old = java.time.LocalTime.of(7, 0);
+        for (var times : List.of("06:00 06:14 06:20 06:27 06:33 06:39",
+                "06:00 06:14 06:20 06:26 06:33 06:39", "06:00 06:14 06:21 06:27 06:33 06:40")) {
+            var items = java.util.Arrays.stream(times.split(" ")).map(t -> Map.of("time",t)).toList();
+            var day = Map.of("estimatedDurationMinutes",times.endsWith("40") ? 51 : 50);
+            assertThat(PlanRangeDomainValidator.endsBeforeExisting(day,items,old)).isTrue();
+            assertThat(PlanRangeDomainValidator.endsBeforeExisting(day,items,null)).isFalse();
+            assertThat(PlanRangeDomainValidator.endsBeforeExisting(day,items,old.minusMinutes(15))).isFalse();
+            assertThat(PlanRangeDomainValidator.endsBeforeExisting(day,List.of(Map.of()),old)).isFalse();
+            assertThat(PlanRangeDomainValidator.endsBeforeExisting(Map.of("estimatedDurationMinutes",60),items,old)).isTrue();
+        }
+    }
+
 
     private static final Instant FIXED_NOW = Instant.parse("2026-12-08T10:00:00Z");
     private static final Clock FIXED_CLOCK = Clock.fixed(FIXED_NOW, ZoneOffset.UTC);
@@ -139,6 +154,30 @@ class PlanRangeDomainValidatorTest {
         m.put("count", count);
         m.put("restSeconds", rest);
         return m;
+    }
+
+    @Test
+    void checksPhaseDurationWhenEditingSets() {
+        UUID id = UUID.randomUUID(), variation = UUID.randomUUID();
+        var catalog = mock(ExerciseCatalogUseCase.class);
+        when(catalog.getDetail(id)).thenReturn(catalogDetail(id, variation, "Squat", "BEGINNER",
+                List.of(new ExerciseEquipment("DUMBBELL","Dumbbell","REQUIRED")),
+                List.of(new ExerciseMuscle("QUADS", "Quads", "PRIMARY"))));
+        var validator = new PlanRangeDomainValidator(providerOf(catalog), FIXED_CLOCK);
+        var date = LocalDate.of(2026,12,25);
+        var env = envelope(date,date.plusDays(1),"SELF_DIRECTED",true,"BEGINNER",1,60,
+                List.of("DUMBBELL"), EquipmentStatus.EXPLICIT,false,true,List.of(),
+                LimitationsStatus.NONE_REPORTED,"RECENT_ACTIVITY_OBSERVED",List.of(),Map.of("activePlanVersion",1));
+        List<Map<String,Object>> rows = new java.util.ArrayList<>();
+        for (int i=1;i<=6;i++) rows.add(new LinkedHashMap<>(catalogExercise(id, variation, i, 3, "REPS", 12, 105)));
+        rows.getFirst().put("notes", "Trước bài đầu, khởi động 8 phút: đi bộ nhẹ 5 phút, vận động khớp nhẹ trong tầm thoải mái 3 phút.");
+        rows.getLast().put("notes", "Sau bài cuối, thả lỏng 5 phút: đi bộ chậm 3 phút, thở đều 2 phút.");
+        Map<String,Object> days = Map.of(date.toString(),validDay(date.toString(),false,50,rows));
+        assertThat(validator.validate(env,days,List.of(),Map.of(),Map.of("activePlanVersion",1)).findings())
+                .noneMatch(f -> "WF22_PHASE_DURATION_INVALID".equals(f.reasonCode()));
+        rows.getFirst().put("sets", 2);
+        assertThat(validator.validate(env,days,List.of(),Map.of(),Map.of("activePlanVersion",1)).findings())
+                .anyMatch(f -> "WF22_PHASE_DURATION_INVALID".equals(f.reasonCode()));
     }
 
     @Test

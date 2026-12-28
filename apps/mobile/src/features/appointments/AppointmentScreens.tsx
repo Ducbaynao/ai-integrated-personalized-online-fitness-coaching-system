@@ -1,3 +1,4 @@
+import { SafeAreaView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { useParticipants } from './accountAgenda';
@@ -5,9 +6,9 @@ import moment from 'moment-timezone';
 import { TrainerCalendar } from './TrainerCalendar';
 import { ActionRow } from '@/features/coaching/components/ActionRow';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useRouter } from 'expo-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';

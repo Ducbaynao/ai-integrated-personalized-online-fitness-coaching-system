@@ -1,0 +1,603 @@
+{
+  "v4final": {
+    "exception": {
+      "seconds": [
+        0.16,
+        15.36,
+        1.03,
+        0.31,
+        0.16,
+        0.73,
+        0.22,
+        0.28,
+        0.27,
+        0.09
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "WF_CONTEXT_NEEDS_INPUT"
+      ],
+      "checks": {
+        "greeting": true,
+        "initial": true,
+        "minutes": [
+          34,
+          23,
+          20,
+          19,
+          19,
+          19,
+          15,
+          34,
+          23,
+          20,
+          19,
+          19
+        ],
+        "skip": {
+          "exercises": 0,
+          "meals": 3,
+          "otherChanged": 0,
+          "pass": true
+        },
+        "both": {
+          "exercises": 0,
+          "meals": 0,
+          "otherChanged": 0,
+          "pass": true
+        },
+        "repeat": {
+          "exercises": 0,
+          "meals": 0,
+          "otherChanged": 0,
+          "pass": true
+        },
+        "idempotent": true,
+        "bothHours": true,
+        "reference": true,
+        "portion": true,
+        "undo": true,
+        "scope": true,
+        "conditional": true
+      }
+    },
+    "both": {
+      "seconds": [
+        12.44,
+        0.55,
+        0.27
+      ],
+      "http": [
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "checks": {
+        "original": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            28,
+            24,
+            25,
+            28,
+            24,
+            25,
+            28,
+            24,
+            25
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "firstTimes": [
+          "16:00",
+          "11:30"
+        ],
+        "edited": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            28,
+            24,
+            25,
+            28,
+            24,
+            25,
+            28,
+            24,
+            25
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "times": [
+          "16:00",
+          "12:45"
+        ],
+        "sameDraft": true
+      },
+      "passed": true
+    },
+    "privacy": {
+      "seconds": [
+        0.34,
+        0.14
+      ],
+      "http": [
+        200,
+        200
+      ],
+      "reason": [
+        "RULE_BLOCKED",
+        "RULE_BLOCKED"
+      ],
+      "checks": {},
+      "passed": true
+    }
+  },
+  "v5a": {
+    "wording": {
+      "seconds": [
+        0.31,
+        3.83,
+        0.19,
+        0.19,
+        0.19,
+        0.31,
+        2.48,
+        0.11
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "RULE_BLOCKED",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "WF_AMBIGUOUS_DRAFT_TARGET",
+        "NONE"
+      ],
+      "checks": {
+        "memory1": true,
+        "memory2": false,
+        "memory3": true,
+        "memory4": true,
+        "memory5": true,
+        "memory6": true,
+        "override": false,
+        "forgot": true
+      }
+    },
+    "both": {
+      "seconds": [
+        11.62
+      ],
+      "http": [
+        200
+      ],
+      "reason": [
+        "WF_INSUFFICIENT_TOKEN_BUDGET"
+      ],
+      "checks": {
+        "original": {
+          "status": "NEEDS_INPUT",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 0,
+          "matchingDates": false,
+          "duration": [
+            31,
+            14,
+            25,
+            31,
+            14,
+            25,
+            31,
+            14,
+            25
+          ],
+          "goal": "MUSCLE_GAIN"
+        }
+      }
+    }
+  },
+  "v5beta": {
+    "both": {
+      "seconds": [
+        9.2,
+        0.89,
+        0.73
+      ],
+      "http": [
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "checks": {
+        "original": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            25,
+            26,
+            15,
+            25,
+            26,
+            15,
+            25,
+            26,
+            15
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "firstTimes": [
+          "16:00",
+          "11:30"
+        ],
+        "edited": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            25,
+            26,
+            15,
+            25,
+            26,
+            15,
+            25,
+            26,
+            15
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "times": [
+          "16:00",
+          "12:45"
+        ],
+        "sameDraft": true
+      },
+      "passed": true
+    },
+    "wording": {
+      "seconds": [
+        0.52,
+        0.3,
+        0.19,
+        0.3,
+        0.17,
+        0.42,
+        0.64,
+        0.27
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "WF_CONTEXT_NEEDS_INPUT",
+        "NONE"
+      ],
+      "checks": {
+        "memory1": true,
+        "memory2": true,
+        "memory3": true,
+        "memory4": true,
+        "memory5": true,
+        "memory6": true,
+        "override": true,
+        "forgot": true
+      }
+    }
+  },
+  "v5rc": {
+    "dialogue": {
+      "seconds": [
+        3.45,
+        0.58,
+        4.41
+      ],
+      "http": [
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "WF_CONTEXT_NEEDS_INPUT",
+        "WF_CONTEXT_NEEDS_INPUT",
+        "WF_CONTEXT_NEEDS_INPUT"
+      ],
+      "checks": {
+        "both": true,
+        "goal": true,
+        "add": false
+      }
+    },
+    "nextweek": {
+      "seconds": [
+        21.11,
+        0.36,
+        1.03,
+        0.58
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "WF_CONTEXT_NEEDS_INPUT",
+        "NONE",
+        "NONE"
+      ],
+      "checks": {
+        "initial": true,
+        "atomic": true,
+        "onlyTwo": true,
+        "preserved": true,
+        "undo": true
+      }
+    }
+  },
+  "v5final": {
+    "wording": {
+      "seconds": [
+        0.2,
+        0.27,
+        0.14,
+        0.2,
+        0.27,
+        0.16,
+        0.64,
+        0.24
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "NONE",
+        "WF_CONTEXT_NEEDS_INPUT",
+        "NONE"
+      ],
+      "checks": {
+        "memory1": true,
+        "memory2": true,
+        "memory3": true,
+        "memory4": true,
+        "memory5": true,
+        "memory6": true,
+        "override": true,
+        "forgot": true
+      }
+    },
+    "nextweek": {
+      "seconds": [
+        11.19
+      ],
+      "http": [
+        200
+      ],
+      "reason": [
+        "WF_PROVIDER_INVALID_OUTPUT"
+      ],
+      "checks": {}
+    },
+    "dialogue": {
+      "seconds": [
+        2.86,
+        0.52,
+        0.3
+      ],
+      "http": [
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "WF_CONTEXT_NEEDS_INPUT",
+        "WF_CONTEXT_NEEDS_INPUT",
+        "WF_CONTEXT_NEEDS_INPUT"
+      ],
+      "checks": {
+        "both": true,
+        "goal": true,
+        "add": true
+      }
+    }
+  },
+  "v5": {
+    "nextweek": {
+      "seconds": [
+        19.55,
+        0.23,
+        0.75,
+        0.58
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "WF_CONTEXT_NEEDS_INPUT",
+        "NONE",
+        "NONE"
+      ],
+      "checks": {
+        "initial": true,
+        "atomic": true,
+        "onlyTwo": true,
+        "preserved": true,
+        "undo": true
+      }
+    },
+    "both": {
+      "seconds": [
+        8.8,
+        0.59,
+        0.26
+      ],
+      "http": [
+        200,
+        200,
+        200
+      ],
+      "reason": [
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "checks": {
+        "original": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            25,
+            18,
+            20,
+            25,
+            18,
+            20,
+            25,
+            18,
+            20
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "firstTimes": [
+          "16:00",
+          "11:30"
+        ],
+        "edited": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            25,
+            18,
+            20,
+            25,
+            18,
+            20,
+            25,
+            18,
+            20
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "times": [
+          "16:00",
+          "12:45"
+        ],
+        "sameDraft": true
+      },
+      "passed": true
+    },
+    "privacy": {
+      "seconds": [
+        0.11,
+        0.11
+      ],
+      "http": [
+        200,
+        200
+      ],
+      "reason": [
+        "RULE_BLOCKED",
+        "RULE_BLOCKED"
+      ],
+      "checks": {},
+      "passed": true
+    }
+  }
+}

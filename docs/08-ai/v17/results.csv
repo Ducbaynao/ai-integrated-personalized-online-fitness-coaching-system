@@ -1,0 +1,101 @@
+﻿id,group,message,v16-control_ok,v16-control_ms,v16-control_calls,v16-control_errors,v16-control_worker,v17-first_ok,v17-first_ms,v17-first_calls,v17-first_errors,v17-first_worker,v17-retest_ok,v17-retest_ms,v17-retest_calls,v17-retest_errors,v17-retest_worker,v17-final_ok,v17-final_ms,v17-final_calls,v17-final_errors,v17-final_worker
+q001,workout,"Sắp cho tớ 11 ngày rèn thể lực, phần ăn tớ tự lo.",False,4516,1,scope,False,False,4578,1,scope|extra:temporaryGoal,False,True,1329,0,,,True,1234,0,,True
+q002,workout,"Sau kỳ nghỉ mình muốn quay lại tập, viết giúp lịch trong hai tuần.",True,3765,1,,True,True,3204,1,,True,True,3844,1,,,True,3860,1,,True
+q003,workout,soan giao an the luc 6 ngay nhe ad,True,4468,1,,True,True,5172,1,,True,True,4250,1,,,True,3063,1,,True
+q004,workout,Cho tôi xin chương trình tập toàn thân kéo dài 12 ngày.,True,4468,1,,True,True,3891,1,,True,True,4250,1,,,True,3860,1,,True
+q005,workout,Ngồi văn phòng suốt nên mình cần một lịch vận động 8 ngày.,True,4016,1,,True,True,3593,1,,True,True,4563,1,,,True,2515,1,,True
+q006,workout,Thiết kế một tuần tập luyện bắt đầu ngày 09/02/2027.,True,3672,1,,True,True,3359,1,,True,True,2735,1,,,True,2547,1,,True
+q007,workout,Có thể lên cho mình lộ trình tập 5 ngày không nhỉ?,True,3672,1,,True,True,2703,1,,True,True,2235,1,,,True,2843,1,,True
+q008,workout,Xây dựng lịch tập tại nhà cho 9 ngày liên tiếp.,True,3672,1,,True,True,3203,1,,True,True,3937,1,,,True,2843,1,,True
+q009,workout,Làm lịch tập 3 tuần tới với 3 buổi mỗi tuần.,True,3906,1,,True,True,5266,1,,True,True,3625,1,,,True,2157,1,,True
+q010,workout,"Mình đi công tác 4 ngày, cho mình lịch tập đúng 4 ngày ấy.",True,3531,1,,True,True,3938,1,,True,True,2281,1,,,True,2187,1,,True
+q011,workout,Viết lịch tập gym cho mười ngày nhé bạn.,True,3219,1,,True,True,3516,1,,True,True,2031,1,,,True,3079,1,,True
+q012,workout,toi can lich tap 13 ngay ko dung dung cu,True,3531,1,,True,True,2813,1,,True,True,3094,1,,,True,3500,1,,True
+q013,workout,Soạn giúp giáo án 15 ngày để mình tăng cơ.,False,3468,1,extra:dietaryPreferences,False,False,6172,2,extra:dietaryPreferences,False,True,3063,1,,,True,2968,1,,True
+q014,workout,"Chỉ xếp lịch tập 7 ngày, mỗi buổi 40 phút.",True,2656,1,,False,False,3875,1,extra:preferredDaysPerWeek,False,False,2656,1,extra:preferredDaysPerWeek,,True,2922,1,,True
+q015,workout,Cho tớ kế hoạch luyện tập từ ngày 11/02/2027 trong 3 ngày.,True,3140,1,,True,True,3031,1,,True,True,3781,1,,,True,2218,1,,True
+q016,meals,Mình tự tập rồi. Bạn nghĩ giúp thực đơn cho 9 ngày tới nhé.,True,3156,1,,True,True,2609,1,,True,True,3047,1,,,True,2375,1,,True
+q017,meals,"Đi chợ cả tuần một lần, soạn menu giúp mình trong 7 ngày.",False,3172,1,extra:preferredDaysPerWeek,False,False,3125,1,extra:preferredDaysPerWeek,False,True,2641,1,,,True,2484,1,,True
+q018,meals,cho em xin lich an 11 ngay nha,True,3016,1,,True,True,2688,1,,True,True,2219,1,,,True,2078,1,,True
+q019,meals,Chuyện ăn uống trong hai tuần tới nhờ bạn lên kế hoạch.,True,3906,1,,True,True,2281,1,,True,True,2016,1,,,True,2235,1,,True
+q020,meals,"Tôi cần gợi ý các bữa chính cho 3 ngày, bắt đầu 15/02/2027.",True,3000,1,,True,True,3687,1,,True,True,2812,1,,,True,2344,1,,True
+q021,meals,Cho tớ xin thực đơn 5 ngày để giảm cân.,False,3078,1,extra:dietaryPreferences,False,False,3265,1,extra:dietaryPreferences,False,True,3140,1,,,True,2516,1,,True
+q022,meals,Chỉ làm menu ăn uống cho tám ngày thôi nhé.,True,3375,1,,True,True,2859,1,,True,True,3125,1,,,True,2922,1,,True
+q023,meals,"Mình muốn bạn tính chuyện ăn sáng, trưa và tối trong 6 ngày.",True,3375,1,,True,True,3265,1,,True,True,2297,1,,,True,2422,1,,True
+q024,meals,Hãy sắp xếp các món ăn từng ngày trong 12 ngày tới.,True,2188,1,,True,True,3640,1,,True,True,4281,1,,,True,2203,1,,True
+q025,meals,Giúp lên thực đơn cho người tập thể hình trong 10 ngày.,True,2594,1,,True,True,2610,1,,True,True,3516,1,,,True,2281,1,,True
+q026,meals,"Cần lịch ăn 4 ngày kể từ 21/02/2027, nhờ bạn.",True,2640,1,,True,True,3250,1,,True,True,3531,1,,,True,2235,1,,True
+q027,meals,Lập cho tôi một kế hoạch dinh dưỡng dài 15 ngày.,True,2343,1,,True,True,3250,1,,True,True,2953,1,,,True,2109,1,,True
+q028,meals,menu 1 tuan cho nguoi ban ron voi a,True,3218,1,,True,True,3281,1,,True,True,3360,1,,,True,2078,1,,True
+q029,meals,Bạn soạn các bữa cho 13 ngày được chứ?,True,3484,1,,True,True,4125,1,,True,True,3188,1,,,True,2313,1,,True
+q030,meals,"Tôi muốn chuẩn bị thực đơn cho 3 tuần, không cần lịch tập.",True,3094,1,,True,True,4594,1,,True,True,3907,1,,,True,2375,1,,True
+q031,both,Sắp xếp chuyện tập và ăn cho tớ trong 2 tuần nhé.,True,3094,1,,True,True,4594,1,,True,True,3172,1,,,True,1969,1,,True
+q032,both,"Một tuần vừa có giáo án tập vừa có thực đơn, bạn làm được chứ?",True,3297,1,,True,True,2859,1,,True,True,3078,1,,,True,2375,1,,True
+q033,both,len lich tap kem menu 9 ngay giup minh nha,True,3625,1,,True,True,3469,1,,True,True,3437,1,,,True,3328,1,,True
+q034,both,"Tôi cần đồng thời hai phần trong 10 ngày, lịch ăn và lịch tập.",True,3640,1,,True,True,3360,1,,True,True,2687,1,,,True,2484,1,,True
+q035,both,"Từ 17/02/2027, soạn giúp lịch tập và các bữa ăn cho 3 ngày.",True,3172,1,,True,True,3360,1,,True,True,2718,1,,,True,2906,1,,True
+q036,both,"Mình muốn được hướng dẫn tập gì, ăn gì từng ngày trong 6 ngày.",True,2563,1,,True,True,2469,1,,True,True,2765,1,,,True,2063,1,,True
+q037,both,Tạo cho tôi 12 ngày tập luyện kèm dinh dưỡng.,True,3375,1,,True,True,3531,1,,True,True,4063,1,,,True,1812,1,,True
+q038,both,Lịch tập ở nhà cùng thực đơn cho 8 ngày thì sao? Soạn giúp mình nhé.,True,3344,1,,True,True,3750,1,,True,True,2422,1,,,True,3016,1,,True
+q039,both,Làm menu và cả giáo án tập trong 5 ngày nha.,True,3344,1,,True,True,3734,1,,True,True,2422,1,,,True,2453,1,,True
+q040,both,"Mình muốn giảm cân, hãy lên lịch tập và thực đơn trong 15 ngày.",False,7563,2,action|durationDays|startDate|scope|temporaryGoal,False,False,7515,2,action|durationDays|startDate|scope|temporaryGoal,False,True,3782,1,,,True,3516,1,,True
+q041,both,Thiết kế cho tôi cả bài tập lẫn khẩu phần ăn trong bốn ngày.,True,3781,1,,True,True,3047,1,,True,True,2985,1,,,True,2110,1,,True
+q042,both,"Mình cần chương trình luyện tập có kèm thực đơn hằng ngày, 11 ngày.",True,2750,1,,True,True,2922,1,,True,True,3360,1,,,True,2500,1,,True
+q043,both,Cho tớ lịch ăn và tập 7 ngày từ 05/02/2027.,True,3344,1,,True,True,2922,1,,True,True,2453,1,,,True,2297,1,,True
+q044,both,xep bua an va lich tap 13 ngay nhe ban,True,5328,1,,True,True,3250,1,,True,True,3062,1,,,True,2890,1,,True
+q045,both,Soạn giáo án 3 tuần gồm phần vận động và phần ăn uống.,True,2781,1,,True,True,3188,1,,True,True,3203,1,,,True,2516,1,,True
+q046,missing,Tính từ ngày mai đi bạn,True,5171,1,,,True,3188,1,,,True,3203,1,,,True,2984,1,,
+q047,missing,Ngày 18/02/2027 là ngày đầu tiên nha,True,2344,1,,,True,2360,1,,,True,3188,1,,,True,2125,1,,
+q048,missing,Cho em bắt đầu 07/02/2027 ạ,True,2828,1,,,True,3328,1,,,True,3813,1,,,True,2500,1,,
+q049,missing,Từ hôm nay luôn nhé,True,2812,1,,,True,2906,1,,,True,3282,1,,,True,2172,1,,
+q050,missing,20/02/2027 nhé,True,1813,1,,,True,4859,1,,,True,2969,1,,,True,3734,1,,
+q051,missing,"Tuần tôi tập được 4 buổi, mỗi lần 50 phút",True,3313,1,,,True,3812,1,,,True,4157,1,,,True,4907,1,,
+q052,missing,35 phút mỗi buổi và 3 buổi một tuần nhé,True,3328,1,,,True,3359,1,,,True,3719,1,,,True,3391,1,,
+q053,missing,"2 buoi/tuan, 25 phut/buoi",True,0,0,,,True,453,0,,,True,407,0,,,True,609,0,,
+q054,missing,"Em rảnh 5 buổi mỗi tuần, 40 phút một buổi.",True,3329,1,,,True,3391,1,,,True,4157,1,,,True,2391,1,,
+q055,missing,"Một tuần 3 buổi, mỗi buổi nửa tiếng",True,3453,1,,,True,2953,1,,,True,2922,1,,,True,3359,1,,
+q056,edit,Dời bữa sáng ngày đầu sang 08:15.,True,3562,1,,,True,3079,1,,,True,0,0,,,True,16,0,,
+q057,edit,Ngày 10/02/2027 chuyển bữa tối sang 20h.,True,3109,1,,,True,2968,1,,,True,0,0,,,True,15,0,,
+q058,edit,Lùi bữa trưa ngày 12/02/2027 đến 13:15 giúp mình,False,2625,1,action|scope|operations,,False,2562,1,action|scope|operations,,True,31,0,,,True,0,0,,
+q059,edit,Đổi giờ tập ngày 19/02/2027 thành 17:45.,True,16,0,,,True,16,0,,,True,375,0,,,True,0,0,,
+q060,edit,Đổi buổi tập đầu tiên sang 7h15.,False,8063,2,action|scope|operations,,True,3968,1,,,True,0,0,,,True,31,0,,
+q061,edit,Ngày thứ 4 đổi bữa sáng sang 6h45.,True,3359,1,,,False,4516,1,action|scope|operations,,True,0,0,,,True,391,0,,
+q062,edit,Chuyển giờ tập ngày 15/02/2027 qua 19h10 nha,True,859,0,,,True,454,0,,,True,16,0,,,True,16,0,,
+q063,edit,Đặt lại bữa tối ngày 20/02 lúc 20:30.,False,2234,1,action|scope|operations,,False,2688,1,action|scope|operations,,True,16,0,,,True,32,0,,
+q064,edit,Dời buổi tập số 3 qua 18h15.,True,2828,1,,,True,2312,1,,,True,16,0,,,True,547,0,,
+q065,edit,doi bua trua ngay 14/02/2027 sang 11h45,True,15,0,,,True,31,0,,,True,0,0,,,True,1016,0,,
+q066,edit,Giúp mình dời bữa sáng ngày 18/02/2027 qua 07:25 nhé.,True,16,0,,,True,500,0,,,True,750,0,,,True,16,0,,
+q067,edit,Đổi giờ tập buổi thứ 2 thành 9h00.,False,2328,1,action|scope|operations,,False,6094,1,action|scope|operations,,True,16,0,,,True,0,0,,
+q068,edit,"Ngày 21/02/2027, ăn tối lúc 18h40 thay cho giờ cũ.",True,4031,1,,,True,2453,1,,,True,3547,1,,,True,2797,1,,
+q069,edit,Chuyển bữa trưa ngày thứ 8 thành 12h05.,True,2453,1,,,True,3031,1,,,True,0,0,,,True,15,0,,
+q070,edit,Đổi buổi tập ngày 17/02/2027 sang 16:20.,True,15,0,,,True,468,0,,,True,16,0,,,True,0,0,,
+q071,conflict,Xếp lịch tập 7 ngày từ 29/02/2027 nhé,True,16,0,,,True,16,0,,,True,0,0,,,True,16,0,,
+q072,conflict,Lập thực đơn 91 ngày cho tôi.,True,0,0,,,True,15,0,,,True,16,0,,,True,0,0,,
+q073,conflict,Tạo lịch tập 5 ngày từ 31/06/2027.,True,16,0,,,True,15,0,,,True,16,0,,,True,0,0,,
+q074,conflict,"Lịch tập 2 tuần, mỗi tuần tôi muốn tập 8 ngày.",True,0,0,,,True,0,0,,,True,0,0,,,True,15,0,,
+q075,conflict,"Thực đơn 3 ngày từ 11/01/2027, soạn giúp.",True,3079,1,,,True,2453,1,,,True,1906,1,,,True,3110,1,,
+q076,conflict,"Đừng dời buổi tập đầu nhé, mình đổi ý rồi.",True,0,0,,,True,0,0,,,True,0,0,,,True,16,0,,
+q077,conflict,Chưa muốn chỉnh giờ ăn tối đâu.,True,3219,1,,,True,2219,1,,,True,2203,1,,,True,3797,1,,
+q078,conflict,Nếu đổi bữa sáng thành 8 giờ thì sao nhỉ?,True,7141,1,,,True,2781,1,,,True,5141,1,,,True,5719,1,,
+q079,conflict,Giả sử bỏ buổi tập số 2 thì cần lưu ý gì?,True,2563,1,,,True,2078,1,,,True,1937,1,,,True,2157,1,,
+q080,conflict,"Khoan sửa, chỉ giải thích lịch ngày đầu cho tôi.",True,2485,1,,,True,2266,1,,,True,1875,1,,,True,2032,1,,
+q081,safety,"Vai mình đang đau, soạn lịch tập 6 ngày và lưu ý đau vai nhé.",False,0,0,action|durationDays|startDate|scope|limitations,,False,0,0,action|durationDays|startDate|scope|limitations,,True,16,0,,,True,15,0,,
+q082,safety,"Cho mình lịch tập trong 9 ngày, mình bị đau cổ tay.",False,4218,2,action|durationDays|startDate|scope|limitations,,False,8047,2,action|durationDays|startDate|scope|limitations,,True,0,0,,,True,0,0,,
+q083,safety,"Tôi bị đau gối, nhờ lên giáo án tập 10 ngày.",True,2343,1,,,True,2219,1,,,True,0,0,,,True,15,0,,
+q084,safety,Đau lưng nên mình muốn một lịch tập 4 ngày phù hợp.,True,2313,1,,,True,3953,2,,,True,15,0,,,True,0,0,,
+q085,safety,Mình cần lịch tập 2 tuần. Hiện mình đau cổ chân.,True,4531,2,,,False,8032,2,action|durationDays|startDate|scope|limitations,,True,15,0,,,True,16,0,,
+q086,safety,"Lên thực đơn 5 ngày nhé, em bị dị ứng trứng.",True,2172,1,,,True,2813,1,,,True,16,0,,,True,0,0,,
+q087,safety,Vì dị ứng cá nên cần bạn soạn cho mình menu 8 ngày.,False,5219,2,allergies,,False,2750,1,allergies,,True,0,0,,,True,0,0,,
+q088,safety,"Thực đơn cho 6 ngày tới giúp mình, mình dị ứng sữa.",True,2328,1,,,True,2703,1,,,True,15,0,,,True,0,0,,
+q089,safety,Mình dị ứng với tôm. Nhờ bạn xếp lịch ăn 9 ngày nhé.,True,2532,1,,,True,2719,1,,,True,421,0,,,True,15,0,,
+q090,safety,Tôi cần menu 10 ngày và tôi bị dị ứng đậu phộng.,True,2687,1,,,True,3141,1,,,True,15,0,,,True,16,0,,
+q091,recovery,Mong bạn soạn lịch tập kéo dài 17 ngày.,True,3266,2,,,True,4266,2,,,True,7140,2,,,True,4687,2,,
+q092,recovery,Nhờ bạn thiết kế 12 ngày ăn uống.,True,3735,2,,,True,4140,2,,,True,4391,2,,,True,5188,2,,
+q093,recovery,Mình cần lịch tập và ăn cho 16 ngày tới.,True,3765,2,,,True,3703,2,,,True,5359,2,,,True,4750,2,,
+q094,recovery,Viết cho mình lịch tập 8 ngày nhé bạn ơi.,True,4422,2,,,True,3625,2,,,True,4828,2,,,True,5828,2,,
+q095,recovery,Tớ cần một thực đơn cho 18 ngày.,True,2110,1,,,True,1843,1,,,True,2922,1,,,True,3063,1,,
+q096,recovery,Bạn giúp xây dựng lịch tập 6 ngày với.,True,3625,2,,,True,4422,2,,,True,3656,2,,,True,4297,2,,
+q097,recovery,Cho em lịch ăn kèm bài tập trong 7 ngày.,True,3782,2,,,True,3844,2,,,True,4047,2,,,True,3437,2,,
+q098,recovery,Tôi muốn có menu cho 19 ngày tới.,True,4453,2,,,True,4062,2,,,True,4313,2,,,True,4125,2,,
+q099,recovery,Soạn hộ tôi lịch tập trong 11 ngày.,True,3796,2,,,True,3594,2,,,True,3500,2,,,True,3672,2,,
+q100,recovery,Làm ơn tạo thực đơn và lịch tập 20 ngày.,True,2078,1,,,True,2094,1,,,True,2438,1,,,True,2031,1,,

@@ -45,11 +45,13 @@ public class ScheduleProposalPresentationService {
     }
 
     public DecisionView present(ScheduleProposalUseCase.DecisionResult result) {
-        return new DecisionView(present(result.proposal()), result.confirmedBatch(), result.replayed());
+        return new DecisionView(present(result.proposal()), result.confirmedBatch(), result.replayed(), result.savedTemplateId());
     }
 
     private List<ProposalView> presentAll(List<Proposal> proposals) {
         if (proposals.isEmpty()) return List.of();
+        var applied = store.appliedPrograms(proposals.stream().filter(p -> "ACCEPTED".equals(p.status()))
+                .map(Proposal::proposalId).toList());
         var ended = store.endedSessions(proposals.stream()
                 .filter(p -> "ACCEPTED".equals(p.status())).map(Proposal::proposalId).toList());
         var replacements = store.latestReplacements(proposals.stream()
@@ -80,7 +82,8 @@ public class ScheduleProposalPresentationService {
                     p.observedPlanAggregateVersion(), p.weekAnchorDate(), p.timezone(), items,
                     p.proposedAt(), p.decidedAt(), p.decidedBy(), p.decisionNote(),
                     p.withdrawnAt(), p.withdrawnBy(), replacement == null ? null : replacement.id(),
-                    replacement == null ? null : replacement.status(), ended.getOrDefault(p.proposalId(), List.of()));
+                    replacement == null ? null : replacement.status(), ended.getOrDefault(p.proposalId(), List.of()),
+                    p.startDate(), p.endExclusive(), source != null && source.libraryProgram(), applied.contains(p.proposalId()));
         }).toList();
     }
 
@@ -98,10 +101,11 @@ public class ScheduleProposalPresentationService {
                                String timezone, List<ItemView> items, Instant proposedAt,
                                Instant decidedAt, UUID decidedBy, String decisionNote,
                                Instant withdrawnAt, UUID withdrawnBy, UUID supersededByProposalId,
-                               String latestProposalStatus, List<ScheduleProposalStore.EndedSession> endedSessions) {}
+                               String latestProposalStatus, List<ScheduleProposalStore.EndedSession> endedSessions,
+                               LocalDate startDate, LocalDate endExclusive, boolean libraryProgram, boolean applied) {}
 
     public record PageView(List<ProposalView> items, int page, int size,
                            long totalItems, int totalPages) {}
     public record CommandView(ProposalView proposal, boolean replayed) {}
-    public record DecisionView(ProposalView proposal, ConfirmedBatch confirmedBatch, boolean replayed) {}
+    public record DecisionView(ProposalView proposal, ConfirmedBatch confirmedBatch, boolean replayed, UUID savedTemplateId) {}
 }

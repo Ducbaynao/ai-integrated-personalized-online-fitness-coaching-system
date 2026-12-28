@@ -21,6 +21,7 @@ import type { PlannerDayDraft } from '@/features/daily-diary/plannerDraft';
 jest.mock('@/services/aiAgentApi', () => ({ aiAgentApi: { listNutritionMealPlanReferences: jest.fn(async () => []) } }));
 
 jest.mock('expo-router', () => ({
+  useLocalSearchParams:()=>({}),
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
   usePreventRemove: jest.fn(),
 }));
@@ -172,7 +173,8 @@ describe('templateCalendarDrag helper rules', () => {
   it('aligns the ghost and drop targets when gesture screen coordinates differ from native window coordinates', () => {
     const controller = new TemplateDragController();
     const ghost = jest.fn();
-    const move = jest.fn();
+    const move = jest.fn(() => true);
+    const land = jest.fn();
     const remove = jest.fn();
     controller.bind({
       getRootNode: () => ({ measureInWindow: callback => callback(10, 100, 308, 500) }),
@@ -180,7 +182,7 @@ describe('templateCalendarDrag helper rules', () => {
       getCellNode: day => day === 5 ? { measureInWindow: callback => callback(100, 200, 40, 42) }
         : day === 8 ? { measureInWindow: callback => callback(150, 250, 40, 42) } : null,
       getTrashNode: () => ({ measureInWindow: callback => callback(10, 400, 308, 72) }),
-      setGhostPosition: ghost, setDragState: jest.fn(), onMoveDay: move, onDeleteDay: remove, isFrozen: () => false,
+      onLand: land, setGhostPosition: ghost, setDragState: jest.fn(), onMoveDay: move, onDeleteDay: remove, isFrozen: () => false,
     });
     const gesture = (controller.buildGesture(5, true) as any).__handlers;
     // Screen includes a 24px top inset; local touch is inside the same measured Pressable.
@@ -190,6 +192,12 @@ describe('templateCalendarDrag helper rules', () => {
     expect(ghost).toHaveBeenLastCalledWith(136, 147);
     gesture.onEnd({ absoluteX: 170, absoluteY: 295 }, true);
     expect(move).toHaveBeenCalledWith(5, 8);
+    expect(land).toHaveBeenLastCalledWith({day:5, x:136, y:147, toX:136, toY:147});
+    gesture.onStart({ x:20, y:21, absoluteX:120, absoluteY:245 });
+    gesture.onUpdate({ absoluteX:160, absoluteY:290 });
+    gesture.onEnd({ absoluteX:160, absoluteY:290 }, false);
+    expect(land).toHaveBeenLastCalledWith({day:5, x:126, y:142, toX:86, toY:97});
+    expect(move).toHaveBeenCalledTimes(1);
     gesture.onStart({ x: 20, y: 21, absoluteX: 120, absoluteY: 245 });
     controller.measureTrash();
     gesture.onEnd({ absoluteX: 100, absoluteY: 435 }, true);

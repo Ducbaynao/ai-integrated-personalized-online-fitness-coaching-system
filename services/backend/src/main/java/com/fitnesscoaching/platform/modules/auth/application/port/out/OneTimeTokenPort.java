@@ -10,7 +10,13 @@ public interface OneTimeTokenPort {
 
     OneTimeTokenRecord saveAndFlush(OneTimeTokenRecord token);
 
-    Optional<OneTimeTokenRecord> findByTokenHashAndPurpose(String tokenHash, String purpose);
+    Optional<OneTimeTokenRecord> findLatestUnused(UUID userId, String purpose);
+
+    void invalidate(UUID userId, String purpose, Instant now);
+
+    void recordFailure(UUID id, Instant now);
+
+    long countIssuedSince(UUID userId, String purpose, Instant since);
 
     int consumeToken(UUID id, Instant currentTime);
 }

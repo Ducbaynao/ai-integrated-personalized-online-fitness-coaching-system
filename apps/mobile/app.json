@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/brand/icon.png",
     "scheme": ["ai-fitness-coaching", "gymstar"],
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/brand/icon.png"
     },
@@ -67,6 +67,18 @@
         }
       ]
     ],
+    "owner": "ducbaynao",
+    "extra": {
+      "eas": {
+        "projectId": "d69bda2d-ebba-4fc3-9252-5474c7ffe4d1"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d69bda2d-ebba-4fc3-9252-5474c7ffe4d1"
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

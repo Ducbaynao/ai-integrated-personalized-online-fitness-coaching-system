@@ -11,6 +11,7 @@ final class PlanGenerationGuard {
                 || period.endExclusive()==null || days.size()!=period.totalDays() || days.isEmpty()) return false;
         return period.startDate().datesUntil(period.endExclusive()).allMatch(date -> {
             String key=date.toString();
+            if (PlanPatch.skipped(days.get(key))) return PlanPatch.mealSkip(key).equals(days.get(key));
             if (!(days.get(key) instanceof Map<?,?> day) || !key.equals(day.get("date"))
                     || !(day.get("meals") instanceof List<?> meals) || meals.isEmpty()) return false;
             return meals.stream().allMatch(value -> value instanceof Map<?,?> meal

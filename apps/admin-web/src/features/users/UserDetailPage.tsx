@@ -1,3 +1,4 @@
+import { useChangeFeedback } from '../../components/useChangeFeedback.ts'
 import { useAuth } from '../auth/authContextValue.ts'
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
@@ -133,6 +134,7 @@ export function UserDetailPage() {
     }
   }
 
+  const rolesRef = useChangeFeedback<HTMLDivElement>(userId, user?.roles?.slice().sort().join(','))
   if (isLoading) {
     return (
       <div className="page-container">
@@ -306,7 +308,7 @@ export function UserDetailPage() {
           <h2>Vai trò & Quyền hạn</h2>
           <div style={{ marginBottom: '1rem' }}>
             <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Vai trò hiện có:</h3>
-            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div ref={rolesRef} style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
               {user.roles && user.roles.length > 0 ? (
                 user.roles.map((r) => (
                   <span

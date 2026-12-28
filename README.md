@@ -38,7 +38,7 @@ Start local infrastructure (PostgreSQL, Redis, MinIO, Mailpit):
 docker compose up -d
 ```
 
-Mailpit web UI is accessible at `http://localhost:8025` (SMTP port 1025) to review verification emails and tokens.
+Mailpit web UI is accessible at `http://localhost:8025` (SMTP port 1025) to review verification emails and codes.
 
 Start Mobile and Admin Web:
 
@@ -47,7 +47,7 @@ npm run dev:mobile
 npm run dev:admin
 ```
 
-For Mobile, configure `EXPO_PUBLIC_API_BASE_URL` in `apps/mobile/.env` (defaults to `http://10.0.2.2:8080/api/v1` on Android emulator, `http://127.0.0.1:8080/api/v1` on iOS simulator / Web). Email verification deep link is `ai-fitness-coaching://verify-email?token=<token>`.
+For Mobile, configure `EXPO_PUBLIC_API_BASE_URL` in `apps/mobile/.env` (defaults to `http://10.0.2.2:8080/api/v1` on Android emulator, `http://127.0.0.1:8080/api/v1` on iOS simulator / Web). Enter the latest six-digit email code on the verification screen.
 
 Start Backend:
 
@@ -63,7 +63,7 @@ Unix / macOS (Recommended):
 bash ./services/backend/run-dev.sh
 ```
 
-The `dev` profile defaults to Mailpit. Real SMTP is opt-in via `VERIFICATION_EMAIL_MODE=smtp` and works without `dev`; see [SMTP configuration](docs/07-development/setup.md#real-smtp-verification-email). The existing manual verification token, 24-hour expiry and registration/session contracts are unchanged. SMTP acceptance does not prove inbox delivery; post-commit failure leaves the account pending and increments the failure metric without retry/resend. Non-dev deployments still require a valid `JWT_SECRET`.
+The `dev` profile defaults to Mailpit. Real SMTP is opt-in via `VERIFICATION_EMAIL_MODE=smtp` and works without `dev`; see [SMTP configuration](docs/07-development/setup.md#real-smtp-verification-email). The confirmation API takes email and otp. Codes expire in five minutes. SMTP acceptance does not prove inbox delivery; post-commit failure leaves the account pending and increments the failure metric without automatic retries. Use the manual resend action. Non-dev deployments still require a valid `JWT_SECRET`.
 
 Start AI Service:
 ```bash

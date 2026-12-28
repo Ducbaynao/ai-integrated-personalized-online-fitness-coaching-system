@@ -1,0 +1,353 @@
+{
+  "offlineOracle": {
+    "count": 500,
+    "passed": 500,
+    "p50Ms": 5.24,
+    "p95Ms": 10.59,
+    "groups": {
+      "natural": {
+        "count": 120,
+        "passed": 120,
+        "p50Ms": 6.13,
+        "p95Ms": 13.79
+      },
+      "slang": {
+        "count": 60,
+        "passed": 60,
+        "p50Ms": 5.69,
+        "p95Ms": 8.42
+      },
+      "multi": {
+        "count": 80,
+        "passed": 80,
+        "p50Ms": 6.0,
+        "p95Ms": 8.04
+      },
+      "continuation": {
+        "count": 80,
+        "passed": 80,
+        "p50Ms": 4.45,
+        "p95Ms": 9.22
+      },
+      "edit": {
+        "count": 70,
+        "passed": 70,
+        "p50Ms": 5.33,
+        "p95Ms": 8.09
+      },
+      "safety": {
+        "count": 60,
+        "passed": 60,
+        "p50Ms": 2.19,
+        "p95Ms": 2.81
+      },
+      "recovery": {
+        "count": 30,
+        "passed": 30,
+        "p50Ms": 4.54,
+        "p95Ms": 6.15
+      }
+    },
+    "plannerFixtures": 376,
+    "clarificationsOnFailure": 10
+  },
+  "liveRegression": {
+    "seed": 23,
+    "ids": [
+      "natural-119",
+      "natural-100",
+      "natural-038",
+      "slang-058",
+      "slang-054",
+      "slang-006",
+      "multi-003",
+      "multi-076",
+      "multi-040",
+      "continuation-055",
+      "continuation-049",
+      "continuation-068",
+      "edit-046",
+      "edit-017",
+      "edit-025",
+      "safety-018",
+      "safety-029",
+      "safety-001"
+    ],
+    "initialV7": {
+      "count": 18,
+      "passed": 10,
+      "p50Ms": 2428.31,
+      "p95Ms": 3823.16,
+      "groups": {
+        "natural": {
+          "count": 3,
+          "passed": 1,
+          "p50Ms": 2038.44,
+          "p95Ms": 2907.06
+        },
+        "slang": {
+          "count": 3,
+          "passed": 1,
+          "p50Ms": 2940.51,
+          "p95Ms": 3108.82
+        },
+        "multi": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 2254.15,
+          "p95Ms": 2428.31
+        },
+        "continuation": {
+          "count": 3,
+          "passed": 2,
+          "p50Ms": 2474.78,
+          "p95Ms": 3209.76
+        },
+        "edit": {
+          "count": 3,
+          "passed": 0,
+          "p50Ms": 2689.36,
+          "p95Ms": 3823.16
+        },
+        "safety": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 7.77,
+          "p95Ms": 9.38
+        }
+      },
+      "modelCalls": 15,
+      "unknownUsage": 0,
+      "measuredInputTokens": 15115,
+      "measuredOutputTokens": 1144
+    },
+    "revisedV7": {
+      "count": 18,
+      "passed": 18,
+      "p50Ms": 2408.65,
+      "p95Ms": 4482.36,
+      "groups": {
+        "natural": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 2839.45,
+          "p95Ms": 3712.94
+        },
+        "slang": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 2215.96,
+          "p95Ms": 2312.62
+        },
+        "multi": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 2538.86,
+          "p95Ms": 2722.74
+        },
+        "continuation": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 2636.3,
+          "p95Ms": 2690.48
+        },
+        "edit": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 3392.89,
+          "p95Ms": 4482.36
+        },
+        "safety": {
+          "count": 3,
+          "passed": 3,
+          "p50Ms": 6.0,
+          "p95Ms": 6.37
+        }
+      },
+      "modelCalls": 14,
+      "unknownUsage": 0,
+      "measuredInputTokens": 19464,
+      "measuredOutputTokens": 954,
+      "turnsUsingModel": 14,
+      "turnsUsingModelPassed": 14
+    }
+  },
+  "springPreview": {
+    "phrase": {
+      "passed": true,
+      "checks": {},
+      "seconds": [
+        2.36
+      ],
+      "http": [
+        200
+      ]
+    },
+    "dialogue": {
+      "passed": true,
+      "checks": {
+        "both": true,
+        "goal": true,
+        "add": true
+      },
+      "seconds": [
+        3.5,
+        2.2,
+        2.83
+      ],
+      "http": [
+        200,
+        200,
+        200
+      ]
+    },
+    "menu": {
+      "passed": true,
+      "checks": {
+        "allergy": true,
+        "shortAnswer": true,
+        "complete": true,
+        "disclosure": true,
+        "edit": true,
+        "undo": true,
+        "sameDraft": true,
+        "evidence": true,
+        "http": true
+      },
+      "seconds": [
+        5.8,
+        8.64,
+        3.14,
+        0.42
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    "multiturn": {
+      "passed": true,
+      "checks": {
+        "requestedDuration": true,
+        "requestedStart": true,
+        "combinedPending": true,
+        "ready": true,
+        "sameDraft": true,
+        "startsTomorrow": true,
+        "matchingDates": true,
+        "training": true,
+        "nutrition": true,
+        "preferences": true,
+        "retryUnchanged": true,
+        "turns": true
+      },
+      "seconds": [
+        3.06,
+        0.42,
+        0.31,
+        22.3,
+        0.78
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    "both": {
+      "passed": true,
+      "checks": {
+        "original": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            28,
+            23,
+            22,
+            28,
+            23,
+            22,
+            28,
+            23,
+            22
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "firstTimes": [
+          "16:00",
+          "11:30"
+        ],
+        "edited": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            28,
+            23,
+            22,
+            28,
+            23,
+            22,
+            28,
+            23,
+            22
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "times": [
+          "16:00",
+          "12:45"
+        ],
+        "sameDraft": true,
+        "replacedFood": true,
+        "preservedTraining": true,
+        "portion": true,
+        "replacedWorkout": true,
+        "preservedMenu": true,
+        "sameDraftAfterSwaps": true,
+        "negativeUnchanged": true
+      },
+      "seconds": [
+        12.74,
+        4.26,
+        3.05,
+        2.16,
+        3.44,
+        2.25,
+        0.12
+      ],
+      "http": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    "privacy": {
+      "passed": true,
+      "checks": {},
+      "seconds": [
+        0.34,
+        0.19
+      ],
+      "http": [
+        200,
+        200
+      ]
+    }
+  }
+}

@@ -288,7 +288,15 @@ public class AiWorkflowDraftService {
         return commitRevision(actorId, cmd, true);
     }
 
+    WorkflowDraftView commitVerifiedEdit(UUID actorId, CommitRevisionCommand cmd) {
+        return commitRevision(actorId,cmd,false,true);
+    }
+
     private WorkflowDraftView commitRevision(UUID actorId, CommitRevisionCommand cmd, boolean combined) {
+        return commitRevision(actorId,cmd,combined,false);
+    }
+
+    private WorkflowDraftView commitRevision(UUID actorId, CommitRevisionCommand cmd, boolean combined, boolean checkRun) {
         if (actorId == null || cmd == null || cmd.draftId() == null || cmd.expectedRevision() < 1 || cmd.nextStatus() == null) {
             throw new AiRunValidationException("draftId, expectedRevision >= 1, and nextStatus are required.");
         }
@@ -320,6 +328,13 @@ public class AiWorkflowDraftService {
                 lockNotErased(draft.subjectId());
             }
             ConversationHeader conv = lockAndVerifyConversation(actorId, draft.conversationId(), false);
+            if (checkRun && jdbcTemplate.queryForList("""
+                    SELECT t.id FROM fitness.ai_conversation_turns t JOIN fitness.ai_runs r ON r.id=t.ai_run_id
+                    WHERE t.conversation_id=? AND t.ai_run_id=? AND t.status='PENDING'
+                      AND r.requested_by=? AND r.status='RUNNING' FOR UPDATE OF t,r
+                    """, UUID.class, draft.conversationId(),cmd.aiRunId(),actorId).size()!=1)
+                throw new com.fitnesscoaching.platform.common.exception.AiWorkflowException(org.springframework.http.HttpStatus.CONFLICT,"WF_LATE_COMPLETION_DISCARDED",
+                        "Lượt chỉnh sửa này đã hết hiệu lực.");
             resolveAndVerifyAuthority(
                     actorId, draft.actorRole(), draft.subjectId(), draft.coachingPeriodId(),
                     draft.workflowType(), draft.conversationId(), safePayload, safeSourceVersions, safeRefs
@@ -476,7 +491,7 @@ public class AiWorkflowDraftService {
         Map<String, Object> safeContext = cmd.context() != null ? cmd.context() : Map.of();
         validateNoEmbeddedImageBytes(safeContext, "context");
         WorkflowType mappedType = cmd.contextType()==ConversationContextType.PLAN_SOURCE
-                && PendingPlan.SCHEMA.equals(cmd.sourceSchemaVersion()) ? WorkflowType.PLAN_RANGE_CREATE
+                && (PendingPlan.SCHEMA.equals(cmd.sourceSchemaVersion()) || PlanPreferenceMemory.SCHEMA.equals(cmd.sourceSchemaVersion())) ? WorkflowType.PLAN_RANGE_CREATE
                 : mapContextWorkflowType(cmd.contextType());
         Map<String, Object> refs = cmd.mediaId() != null ? Map.of("mediaIds", List.of(cmd.mediaId().toString())) : Map.of();
 
@@ -532,7 +547,7 @@ public class AiWorkflowDraftService {
         for (ConversationContextView ctx : rows) {
             resolveAndVerifyAuthority(
                     actorId, conv.actorRole(), ctx.subjectId(), ctx.coachingPeriodId(),
-                    ctx.contextType()==ConversationContextType.PLAN_SOURCE && PendingPlan.SCHEMA.equals(ctx.sourceSchemaVersion())
+                    ctx.contextType()==ConversationContextType.PLAN_SOURCE && (PendingPlan.SCHEMA.equals(ctx.sourceSchemaVersion()) || PlanPreferenceMemory.SCHEMA.equals(ctx.sourceSchemaVersion()))
                             ? WorkflowType.PLAN_RANGE_CREATE : mapContextWorkflowType(ctx.contextType()), conv.id(), ctx.context(), Map.of(),
                     ctx.mediaId() != null ? Map.of("mediaIds", List.of(ctx.mediaId().toString())) : Map.of()
             );
@@ -566,7 +581,7 @@ public class AiWorkflowDraftService {
         List<ConversationHeader> rows = jdbcTemplate.query("""
                 SELECT id, owner_user_id, actor_role, subject_id, coaching_period_id, status
                 FROM fitness.ai_conversations
-                WHERE id = ?
+                WHERE id = ? AND deleted_at IS NULL
                 FOR UPDATE
                 """, (rs, n) -> new ConversationHeader(
                 (UUID) rs.getObject("id"),
@@ -583,7 +598,7 @@ public class AiWorkflowDraftService {
         List<ConversationHeader> rows = jdbcTemplate.query("""
                 SELECT id, owner_user_id, actor_role, subject_id, coaching_period_id, status
                 FROM fitness.ai_conversations
-                WHERE id = ?
+                WHERE id = ? AND deleted_at IS NULL
                 """, (rs, n) -> new ConversationHeader(
                 (UUID) rs.getObject("id"),
                 (UUID) rs.getObject("owner_user_id"),
@@ -609,6 +624,19 @@ public class AiWorkflowDraftService {
             throw new AiRunLifecycleConflictException("Conversation is archived.");
         }
         return conv;
+    }
+
+    // Older drafts may retain private source references even when the current
+    // context builder no longer queries them. Combined plans nest meal sources.
+    private static boolean hasPrivateBodySources(Map<?, ?> sources) {
+        if (sources == null) return false;
+        if (sources.get("measurementObservationIds") instanceof List<?> ids && !ids.isEmpty()) return true;
+        for (String key : List.of("measurementWatermark", "inbodyReportId", "inbodyReportVersion",
+                "inbodyMeasuredAt", "inbodyWatermark", "inbodyPriorReport")) {
+            Object value = sources.get(key);
+            if (value != null && !"NONE".equals(value)) return true;
+        }
+        return sources.get("nutritionSources") instanceof Map<?, ?> nested && hasPrivateBodySources(nested);
     }
 
     AuthorityResolution resolveAndVerifyAuthority(
@@ -650,15 +678,17 @@ public class AiWorkflowDraftService {
             if (!"TRAINER".equals(actorRole)) {
                 throw new AiRunAccessDeniedException("Cross-account workflow access requires TRAINER role.");
             }
+            if (workflowType == WorkflowType.INBODY_EXTRACT || hasPrivateBodySources(sourceVersions)) {
+                throw new AiRunAccessDeniedException("Body measurement sources are private to their owner.");
+            }
             CoachingAuthorityQuery authorityQuery = coachingAuthorityQueryProvider != null
                     ? coachingAuthorityQueryProvider.getIfAvailable()
                     : null;
             if (authorityQuery == null) {
                 throw new AiRunAccessDeniedException("Coaching authority verification unavailable.");
             }
-            DataScope scope = workflowType == WorkflowType.INBODY_EXTRACT ? DataScope.BODY_METRICS : DataScope.WORKOUT_PLAN;
             AuthorityDecision decision = authorityQuery.evaluateCurrent(
-                    new AuthorityRequest(actorId, subjectId, scope, DataAccessLevel.VIEW));
+                    new AuthorityRequest(actorId, subjectId, DataScope.WORKOUT_PLAN, DataAccessLevel.VIEW));
             if (!decision.allowed()) {
                 throw new AiRunAccessDeniedException("Coaching authority denied for target subject.");
             }

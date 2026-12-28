@@ -49,7 +49,7 @@ public final class MealTimeSuggestions {
             }
             if (specificDay == 0 || specificDay == dayNumber) collect(text.substring(offset), requested);
         }
-        return allocate(source, requested);
+        return allocate(source, requested, Set.of());
     }
 
     private static void collect(String text, Map<String, List<String>> requested) {
@@ -67,9 +67,14 @@ public final class MealTimeSuggestions {
         requested.putAll(turn);
     }
 
-    private static List<Map<String, Object>> allocate(List<Map<String, Object>> source, Map<String, List<String>> requested) {
+    public static List<Map<String, Object>> aroundWorkouts(List<Map<String, Object>> source, Set<String> reserved) {
+        return allocate(source, Map.of(), reserved);
+    }
+
+    private static List<Map<String, Object>> allocate(List<Map<String, Object>> source,
+            Map<String, List<String>> requested, Set<String> reserved) {
         List<Map<String, Object>> meals = new ArrayList<>();
-        Set<String> used = new HashSet<>();
+        Set<String> used = new HashSet<>(reserved);
         for (var raw : source) {
             Map<String, Object> meal = new LinkedHashMap<>(raw);
             if (!(meal.get("mealId") instanceof String id) || id.isBlank()) meal.put("mealId", "meal-" + meals.size());

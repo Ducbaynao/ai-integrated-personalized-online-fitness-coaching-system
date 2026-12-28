@@ -8,7 +8,6 @@ import com.fitnesscoaching.platform.common.security.RestAccessDeniedHandler;
 import com.fitnesscoaching.platform.common.security.RestAuthenticationEntryPoint;
 import com.fitnesscoaching.platform.common.web.RequestIdFilter;
 import com.fitnesscoaching.platform.modules.workout.application.model.WorkoutExecutionViews;
-import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionBaselinePreviewUseCase;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionCommandUseCase;
 import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutExecutionQueryUseCase;
 import com.fitnesscoaching.platform.modules.workout.domain.WorkoutExecution;
@@ -55,7 +54,6 @@ class WorkoutExecutionControllerTest {
     @Autowired ObjectMapper json;
     @MockitoBean WorkoutExecutionQueryUseCase queries;
     @MockitoBean WorkoutExecutionCommandUseCase commands;
-    @MockitoBean WorkoutExecutionBaselinePreviewUseCase previews;
     @MockitoBean org.springframework.security.oauth2.jwt.JwtDecoder jwtDecoder;
 
     @Test
@@ -317,45 +315,20 @@ class WorkoutExecutionControllerTest {
     }
 
     @Test
-    void baselinePreviewUnplannedLogAndQuickCompleteExposeFullContracts() throws Exception {
-        UUID actor = UUID.randomUUID(), occurrence = UUID.randomUUID(), execution = UUID.randomUUID();
-        UUID variation = UUID.randomUUID();
-        when(previews.preview(actor, occurrence)).thenReturn(new WorkoutExecutionBaselinePreviewUseCase.BaselinePreview(
-                occurrence, actor, 1L, "SCHEDULED", Instant.EPOCH, Instant.EPOCH.plusSeconds(3600),
-                "SELF_PERFORMABLE", true, false, null, List.of()));
-        when(commands.logUnplanned(any())).thenReturn(new WorkoutExecution(
-                execution, actor, null, null, null, null, null, "UNPLANNED", Instant.EPOCH,
-                Instant.EPOCH.plusSeconds(1800), WorkoutExecutionStatus.COMPLETED, null, null, 1L, List.of()));
-        when(commands.quickComplete(any())).thenReturn(aggregate(execution, actor));
-        when(queries.detail(actor, execution)).thenReturn(detail(execution, actor, "UNPLANNED"));
-
-        mvc.perform(get("/api/v1/planned-workouts/{occurrenceId}/baseline-preview", occurrence)
-                        .with(jwt().jwt(j -> j.subject(actor.toString()))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.occurrenceId").value(occurrence.toString()))
-                .andExpect(jsonPath("$.startable").value(true));
-
-        byte[] unplannedBody = json.writeValueAsBytes(Map.of(
-                "commandKey", "unplanned-1",
-                "performedDate", "2026-11-29",
-                "timezone", "Asia/Ho_Chi_Minh",
-                "exercises", List.of(Map.of(
-                        "exerciseVariationId", variation.toString(),
-                        "sets", List.of(Map.of("setNumber", 1, "repetitions", 10, "loadValue", 40))))));
-        mvc.perform(post("/api/v1/workout-executions/unplanned")
-                        .with(jwt().jwt(j -> j.subject(actor.toString())))
-                        .contentType(MediaType.APPLICATION_JSON).content(unplannedBody))
-                .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/v1/workout-executions/" + execution));
-
-        byte[] quickBody = json.writeValueAsBytes(Map.of(
-                "expectedOccurrenceVersion", 1,
-                "commandKey", "quick-1",
-                "mode", "AS_PLANNED"));
-        mvc.perform(post("/api/v1/planned-workouts/{occurrenceId}/quick-complete", occurrence)
-                        .with(jwt().jwt(j -> j.subject(actor.toString())))
-                        .contentType(MediaType.APPLICATION_JSON).content(quickBody))
-                .andExpect(status().isOk());
+    void retiredDiaryCommandsHaveNoWorkoutHandler() throws Exception {
+        UUID actor = UUID.randomUUID(), occurrence = UUID.randomUUID();
+        for (var request : java.util.List.of(
+                get("/api/v1/planned-workouts/{occurrenceId}/baseline-preview", occurrence),
+                post("/api/v1/workout-executions/unplanned"),
+                post("/api/v1/planned-workouts/{occurrenceId}/quick-complete", occurrence))) {
+            mvc.perform(request.with(jwt().jwt(j -> j.subject(actor.toString())))
+                            .contentType(org.springframework.http.MediaType.APPLICATION_JSON).content("{}"))
+                    .andExpect(result -> org.assertj.core.api.Assertions.assertThat(
+                            result.getHandler() instanceof org.springframework.web.method.HandlerMethod).isFalse())
+                    .andExpect(result -> org.assertj.core.api.Assertions.assertThat(
+                            result.getResponse().getStatus()).isIn(404, 405));
+        }
+        org.mockito.Mockito.verifyNoInteractions(queries, commands);
     }
 
     private static Stream<org.junit.jupiter.params.provider.Arguments> startErrors() {

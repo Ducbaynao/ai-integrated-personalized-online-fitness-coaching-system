@@ -1,21 +1,12 @@
+import { SafeAreaView, ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { measurementDay, measurementTime, resolveDiaryTimezone } from '@/features/daily-diary/dailyDiaryCalendar';
 import { useAuth } from '@/features/auth/AuthContext';
 import { QueryClientContext } from '@tanstack/react-query';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Platform, RefreshControl, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';

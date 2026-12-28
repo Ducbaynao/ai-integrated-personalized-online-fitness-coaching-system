@@ -211,6 +211,7 @@ export interface DragControllerBindings {
   getCellNode: (day: number) => MeasurableNode | null;
   getTrashNode?: () => MeasurableNode | null;
   onRootMeasured?: (y: number, x: number, width: number) => void;
+  onLand?: (point: import("./DropFeedback").Landing | null) => void;
   setGhostPosition: (x: number, y: number) => void;
   setDragState: (state: TemplateDragState | null) => void;
   onDraggingChange?: (dragging: boolean) => void;
@@ -425,7 +426,22 @@ export class TemplateDragController {
     );
   }
 
+
+  private land(active: TemplateDragState, destination?: CellRect, point = this.lastPoint) {
+    if (!point || !this.bindings?.onLand) return;
+    const cell = destination ?? (active.sourceKey ? this.getActiveRectsByKey()[active.sourceKey] : this.getActiveRects()[active.sourceDay]);
+    if (!cell || !cell.width || !cell.height) return;
+    this.bindings.onLand({
+      day: active.sourceDay,
+      x: point.x + this.windowOffset.x - this.rootOrigin.x + TEMPLATE_GHOST_OFFSET_X,
+      y: point.y + this.windowOffset.y - this.rootOrigin.y + TEMPLATE_GHOST_OFFSET_Y,
+      toX: cell.x + cell.width / 2 - this.rootOrigin.x + TEMPLATE_GHOST_OFFSET_X,
+      toY: cell.y + cell.height / 2 - this.rootOrigin.y + TEMPLATE_GHOST_OFFSET_Y,
+    });
+  }
+
   cancelDrag = () => {
+    if (this.activeDrag) this.land(this.activeDrag);
     if (this.activeDrag) {
       this.suppressTapUntil = Date.now() + 300;
     }
@@ -469,6 +485,7 @@ export class TemplateDragController {
         if (controller.cancelledBeforeActive[gKey] || controller.bindings?.isFrozen()) return;
         controller.windowOffset = { x: 0, y: 0 };
         controller.suppressTapUntil = Date.now() + 300;
+        controller.bindings?.onLand?.(null);
         session.drag = controller.activeDrag = { sourceDay: displayDayNumber, targetDay: null, overTrash: false, sourceKey: key, targetKey: null };
         controller.trashRect = null;
         controller.hoverMonthDir = null;
@@ -535,8 +552,11 @@ export class TemplateDragController {
         controller.bindings?.onDraggingChange?.(false);
         if (overTrash) {
           controller.bindings?.onDeleteDayKey?.(active.sourceKey);
-        } else if (dropTargetKey !== null && dropTargetKey !== active.sourceKey) {
-          controller.bindings?.onMoveDayKey?.(active.sourceKey, dropTargetKey);
+        } else {
+          const accepted = dropTargetKey !== null && dropTargetKey !== active.sourceKey &&
+            controller.bindings?.onMoveDayKey?.(active.sourceKey, dropTargetKey);
+          controller.land(active, accepted && dropTargetKey ? controller.getActiveRectsByKey()[dropTargetKey] : undefined,
+            {x:e.absoluteX,y:e.absoluteY});
         }
       })
       .onFinalize(() => {
@@ -588,6 +608,7 @@ export class TemplateDragController {
           controller.windowOffset = { x: x - e.absoluteX, y: y - e.absoluteY };
         } else controller.windowOffset = { x: 0, y: 0 };
         controller.suppressTapUntil = Date.now() + 300;
+        controller.bindings?.onLand?.(null);
         session.drag = controller.activeDrag = { sourceDay: day, targetDay: null, overTrash: false };
         controller.trashRect = null;
         controller.lastPoint = { x: e.absoluteX, y: e.absoluteY };
@@ -627,8 +648,11 @@ export class TemplateDragController {
         controller.bindings?.onDraggingChange?.(false);
         if (overTrash) {
           controller.bindings?.onDeleteDay?.(active.sourceDay);
-        } else if (dropTarget !== null && (dropTarget !== active.sourceDay || controller.bindings?.allowSameDayDrop?.())) {
-          controller.bindings?.onMoveDay(active.sourceDay, dropTarget);
+        } else {
+          const accepted = dropTarget !== null && (dropTarget !== active.sourceDay || controller.bindings?.allowSameDayDrop?.()) &&
+            controller.bindings?.onMoveDay(active.sourceDay, dropTarget);
+          controller.land(active, accepted && dropTarget !== null ? controller.getActiveRects()[dropTarget] : undefined,
+            {x:e.absoluteX,y:e.absoluteY});
         }
       })
       .onFinalize(() => {

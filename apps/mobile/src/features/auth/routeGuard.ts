@@ -4,85 +4,38 @@ export type ActiveCapability = 'STUDENT' | 'TRAINER';
 
 export type AppDestinationRoute =
   | '/(app)'
-  | '/(onboarding)/select'
-  | '/(onboarding)/student'
-  | '/(onboarding)/trainer';
+  | '/(onboarding)/student';
 
 /** Choose the workspace from server approval/eligibility, never a saved device choice. */
 export function resolveInitialCapability(user: CurrentUserResponse | null): ActiveCapability | null {
-  if (user?.capabilities?.hasTrainerProfile && user.capabilities.canCoach) return 'TRAINER';
-  if (user?.capabilities?.hasStudentProfile) return 'STUDENT';
-  return null;
+  if (!user?.capabilities?.hasStudentProfile) return null;
+  if (user.capabilities.hasTrainerProfile && user.capabilities.canCoach) return 'TRAINER';
+  return 'STUDENT';
 }
 
-/**
- * Pure resolver determining the active capability based on user's profile states
- * and optionally a preferred or persisted capability choice.
- *
- * Scenarios:
- * 1. No profile: returns null
- * 2. Student-only: always returns 'STUDENT'
- * 3. Trainer-only: always returns 'TRAINER'
- * 4. Dual-role: returns preferred if valid ('STUDENT' or 'TRAINER'), otherwise defaults to 'STUDENT'
- */
 export function resolveActiveCapability(
   user: CurrentUserResponse | null,
   preferred?: string | null
 ): ActiveCapability | null {
-  if (!user) return null;
-
-  const hasStudent = Boolean(user.capabilities?.hasStudentProfile);
-  const hasTrainer = Boolean(user.capabilities?.hasTrainerProfile);
-
-  if (!hasStudent && !hasTrainer) {
-    return null;
-  }
-
-  if (hasStudent && !hasTrainer) {
-    return 'STUDENT';
-  }
-
-  if (!hasStudent && hasTrainer) {
-    return 'TRAINER';
-  }
-
-  // Dual-role
-  if (preferred === 'TRAINER') {
-    return 'TRAINER';
-  }
-  return 'STUDENT';
+  const initial = resolveInitialCapability(user);
+  if (initial !== 'TRAINER') return initial;
+  return preferred === 'TRAINER' ? 'TRAINER' : 'STUDENT';
 }
 
-/**
- * Resolves the appropriate destination route for an authenticated user.
- * - If user has neither Student nor Trainer profile -> redirect to purpose selection (/(onboarding)/select)
- * - A trainer awaiting approval needs a Student Profile to use the Student workspace.
- * - A Student or eligible Trainer can enter the main app.
- */
 export function getAuthenticatedHomeRoute(user: CurrentUserResponse | null): AppDestinationRoute {
-  if (user && !resolveInitialCapability(user) && user.capabilities?.hasTrainerProfile) {
-    return '/(onboarding)/student';
-  }
-  if (user && !user.capabilities?.hasStudentProfile && !user.capabilities?.hasTrainerProfile) {
-    return '/(onboarding)/select';
-  }
-  return '/(app)';
+  return user && !user.capabilities?.hasStudentProfile ? '/(onboarding)/student' : '/(app)';
 }
 
-/**
- * Returns true if the user has active access to the main application
- * (has a Student Profile or an eligible Trainer Profile).
- */
 export function canAccessMainApp(user: CurrentUserResponse | null): boolean {
   return resolveInitialCapability(user) !== null;
 }
 
 /**
- * Returns true if the user has no profiles and requires initial onboarding purpose selection.
+ * Returns true if the user needs a personal profile.
  */
 export function requiresOnboarding(user: CurrentUserResponse | null): boolean {
   if (!user) return false;
-  return !user.capabilities?.hasStudentProfile && !user.capabilities?.hasTrainerProfile;
+  return !user.capabilities?.hasStudentProfile;
 }
 
 /**
@@ -142,15 +95,12 @@ export function canAccessStudentOnboarding(user: CurrentUserResponse | null): bo
  */
 export function canAccessTrainerOnboarding(user: CurrentUserResponse | null): boolean {
   if (!user) return false;
-  return !user.capabilities?.hasTrainerProfile;
+  return !!user.capabilities?.hasStudentProfile && !user.capabilities?.hasTrainerProfile;
 }
 
-/**
- * Guard: check if user can access purpose selection (only if they have neither profile).
- */
-export function canAccessPurposeSelection(user: CurrentUserResponse | null): boolean {
-  if (!user) return false;
-  return !user.capabilities?.hasStudentProfile && !user.capabilities?.hasTrainerProfile;
+// The legacy route redirects to the single onboarding flow.
+export function canAccessPurposeSelection(_user: CurrentUserResponse | null): boolean {
+  return false;
 }
 
 /**

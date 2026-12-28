@@ -1,18 +1,10 @@
+import { SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { screenBack } from '@/features/shared/screenBack';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useRouter } from 'expo-router';
 import moment from 'moment-timezone';
 import { useAuth } from '@/features/auth/AuthContext';

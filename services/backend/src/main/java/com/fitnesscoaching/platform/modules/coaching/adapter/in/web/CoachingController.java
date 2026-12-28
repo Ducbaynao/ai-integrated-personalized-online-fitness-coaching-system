@@ -79,7 +79,8 @@ public class CoachingController {
     public record RelationshipDto(UUID id, UUID studentId, UUID trainerId, ParticipantDto counterparty,
                                   String status,
                                   String direction, UUID requestedBy, Instant requestedAt,
-                                  Instant acceptedAt, Instant startedAt, Instant endedAt, long version) {}
+                                  Instant acceptedAt, Instant startedAt, Instant endedAt, long version,
+                                  UUID periodId, String workoutAccess, Long grantVersion, Boolean canAccept) {}
     public record ResumeDto(UUID id, UUID relationshipId, UUID requestedBy, String status,
                             long version, Instant requestedAt, UUID decidedBy, Instant decidedAt) {
         static ResumeDto from(Resume value) {
@@ -153,10 +154,11 @@ public class CoachingController {
     private RelationshipDto relationshipDto(Relationship value, UUID actor) {
         if (value == null) { return null; }
         UUID counterpartyId = value.studentId().equals(actor) ? value.trainerId() : value.studentId();
-        return relationshipDto(value, actor, requireSummaries(List.of(counterpartyId)).get(counterpartyId), chatIdentities.person(counterpartyId).canCoach());
+        return relationshipDto(value, actor, requireSummaries(List.of(counterpartyId)).get(counterpartyId), chatIdentities.person(counterpartyId).canCoach(), null);
     }
 
-    private List<RelationshipDto> relationshipDtos(List<Relationship> values, UUID actor) {
+    private List<RelationshipDto> relationshipDtos(List<Relationship> values, UUID actor, boolean enriched) {
+        var access = enriched ? mobileRead.access(actor, values) : Map.<UUID, CoachingMobileReadUseCase.Access>of();
         Collection<UUID> ids = values.stream()
                 .map(value -> value.studentId().equals(actor) ? value.trainerId() : value.studentId())
                 .toList();
@@ -164,15 +166,17 @@ public class CoachingController {
         var metadata = chatIdentities.persons(ids);
         return values.stream().map(value -> {
             UUID counterpartyId = value.studentId().equals(actor) ? value.trainerId() : value.studentId();
-            return relationshipDto(value, actor, summaries.get(counterpartyId), metadata.containsKey(counterpartyId) && metadata.get(counterpartyId).canCoach());
+            return relationshipDto(value, actor, summaries.get(counterpartyId), metadata.containsKey(counterpartyId) && metadata.get(counterpartyId).canCoach(), access.get(value.id()));
         }).toList();
     }
 
-    private RelationshipDto relationshipDto(Relationship value, UUID actor, UserDisplaySummary counterparty, boolean canCoach) {
+    private RelationshipDto relationshipDto(Relationship value, UUID actor, UserDisplaySummary counterparty, boolean canCoach, CoachingMobileReadUseCase.Access access) {
         return new RelationshipDto(value.id(), value.studentId(), value.trainerId(),
                 new ParticipantDto(counterparty.userId(), counterparty.displayName(), canCoach), value.status(),
                 value.directionFor(actor), value.requestedBy(), value.requestedAt(), value.acceptedAt(),
-                value.startedAt(), value.endedAt(), value.version());
+                value.startedAt(), value.endedAt(), value.version(),
+                access == null ? null : access.periodId(), access == null ? null : access.workoutAccess(),
+                access == null ? null : access.grantVersion(), access == null ? null : access.canAccept());
     }
 
     private Map<UUID, UserDisplaySummary> requireSummaries(Collection<UUID> ids) {
@@ -212,9 +216,11 @@ public class CoachingController {
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
-            @RequestParam(required = false) @Size(max = 120) String studentName) {
+            @RequestParam(required = false) @Size(max = 120) String studentName,
+            @RequestParam(defaultValue = "false") boolean contacts) {
         UUID actor = actor(jwt);
-        return new PageDto<>(relationshipDtos(mobileRead.relationships(actor, page, size, studentName), actor), page, size);
+        return new PageDto<>(relationshipDtos(contacts ? mobileRead.contacts(actor, page, size, studentName)
+                : mobileRead.relationships(actor, page, size, studentName), actor, contacts), page, size);
     }
 
     @GetMapping("/relationships/me/pending")
@@ -223,13 +229,15 @@ public class CoachingController {
                                             @RequestParam(defaultValue = "0") @Min(0) @Max(1000000) int page,
                                             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         UUID actor = actor(jwt);
-        return new PageDto<>(relationshipDtos(lifecycle.pending(actor, direction, page, size), actor), page, size);
+        return new PageDto<>(relationshipDtos(lifecycle.pending(actor, direction, page, size), actor, true), page, size);
     }
 
     @GetMapping("/relationships/{relationshipId}")
     public OutcomeDto detail(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID relationshipId) {
         UUID actor = actor(jwt);
-        return outcomeDto(lifecycle.detail(actor, relationshipId), actor);
+        var detail = lifecycle.detail(actor, relationshipId);
+        return new OutcomeDto(relationshipDtos(List.of(detail.relationship()), actor, true).getFirst(),
+                ResumeDto.from(detail.resume()), PeriodDto.from(detail.currentPeriod()));
     }
 
     @GetMapping("/relationships/{relationshipId}/history")

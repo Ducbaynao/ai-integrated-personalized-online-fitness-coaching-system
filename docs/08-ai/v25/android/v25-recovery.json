@@ -1,0 +1,221 @@
+[
+  {
+    "id": "2029-04",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 3325,
+        "run": "3d34dd5c-c890-4655-8eae-4f955b233437",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình sẽ lên cả lịch tập và thực đơn. Bạn muốn tăng cơ, giảm mỡ, giữ cân hay có mục tiêu khác?",
+        "count": 1,
+        "draft": "cdffc970-0cba-4c3a-8efb-aef50059976e",
+        "rev": 1,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "temporaryGoal",
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_GOAL"
+      },
+      {
+        "ms": 642,
+        "run": "11863009-cbef-457e-be63-b840642dc546",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Bạn muốn tập mấy buổi mỗi tuần, mỗi buổi bao nhiêu phút? Bạn có dụng cụ tập nào?",
+        "count": 1,
+        "draft": "cdffc970-0cba-4c3a-8efb-aef50059976e",
+        "rev": 2,
+        "phase": "NEEDS_INPUT",
+        "missing": [
+          "preferredDaysPerWeek",
+          "preferredSessionMinutes",
+          "equipment"
+        ],
+        "step": "ASK_WORKOUT"
+      }
+    ],
+    "cid": "87286752-c740-4194-a387-2f289e9ea826",
+    "steps": [
+      [
+        "ai/workflows/conversations/87286752-c740-4194-a387-2f289e9ea826/drafts",
+        200
+      ],
+      [
+        "ai/workflows/drafts/cdffc970-0cba-4c3a-8efb-aef50059976e/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/87286752-c740-4194-a387-2f289e9ea826/drafts",
+        200
+      ],
+      [
+        3,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/cdffc970-0cba-4c3a-8efb-aef50059976e/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/87286752-c740-4194-a387-2f289e9ea826/drafts",
+        200
+      ],
+      [
+        4,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/cdffc970-0cba-4c3a-8efb-aef50059976e/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/87286752-c740-4194-a387-2f289e9ea826/drafts",
+        200
+      ],
+      [
+        5,
+        "ASK_WORKOUT"
+      ],
+      [
+        "ai/workflows/drafts/cdffc970-0cba-4c3a-8efb-aef50059976e/clarify",
+        200
+      ],
+      [
+        "ai/workflows/conversations/87286752-c740-4194-a387-2f289e9ea826/drafts",
+        200
+      ],
+      [
+        6,
+        "ASK_ALLERGY"
+      ],
+      [
+        "ai/conversations/87286752-c740-4194-a387-2f289e9ea826/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/87286752-c740-4194-a387-2f289e9ea826/drafts",
+        200
+      ],
+      [
+        "ai/conversations/87286752-c740-4194-a387-2f289e9ea826/turns",
+        200
+      ],
+      [
+        "ai/workflows/conversations/87286752-c740-4194-a387-2f289e9ea826/drafts",
+        200
+      ]
+    ],
+    "recovery": [
+      {
+        "message": "Không dị ứng thực phẩm",
+        "answer": "Thực đơn chưa đạt kiểm tra. Lịch tập và thông tin ăn uống đã được giữ. Bạn có thể nhắn “Thử lại” để tạo tiếp phần ăn.",
+        "revision": 7,
+        "status": "NEEDS_INPUT",
+        "checkpoint": {
+          "kind": "INVALID",
+          "task": "MEALS",
+          "reason": "WF_PROVIDER_INVALID_OUTPUT",
+          "stopped": false,
+          "attempts": 1,
+          "revision": 7
+        },
+        "keptWorkout": true,
+        "reason": "WF_PROVIDER_INVALID_OUTPUT",
+        "run": "cc24c09d-27e6-4408-a269-40f23ad25953"
+      },
+      {
+        "message": "Thử lại",
+        "answer": "Chưa thể tạo thực đơn lúc này. Lịch tập và thông tin ăn uống đã được giữ. Bạn có thể nhắn “Thử lại” để tạo tiếp phần ăn.",
+        "revision": 8,
+        "status": "NEEDS_INPUT",
+        "checkpoint": {
+          "kind": "TRANSIENT",
+          "task": "MEALS",
+          "reason": "WF_PROVIDER_TIMEOUT",
+          "stopped": false,
+          "attempts": 2,
+          "revision": 8
+        },
+        "keptWorkout": true,
+        "reason": "WF_PROVIDER_TIMEOUT",
+        "run": "8b5685e8-7ab0-4000-ba62-bbd6741cd3bf"
+      }
+    ],
+    "error": "invalid draft NEEDS_INPUT"
+  },
+  {
+    "id": "2029-05",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 8181,
+        "run": "fd1f5e0b-d328-4381-b8cd-b8f2760a32ae",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi.",
+        "count": 0
+      }
+    ],
+    "cid": "99e997cc-39db-40a0-a448-a45a14ae8960",
+    "steps": [
+      [
+        "ai/workflows/conversations/99e997cc-39db-40a0-a448-a45a14ae8960/drafts",
+        200
+      ]
+    ],
+    "error": "Cannot read property 'draftId' of undefined"
+  },
+  {
+    "id": "2029-06",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 742,
+        "run": "dfdb7529-6a74-4b0e-813a-ff905014ef0a",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi.",
+        "count": 0
+      }
+    ],
+    "cid": "cc1ed1d2-d212-4a0c-8552-6a95af280b74",
+    "steps": [
+      [
+        "ai/workflows/conversations/cc1ed1d2-d212-4a0c-8552-6a95af280b74/drafts",
+        200
+      ]
+    ],
+    "error": "Cannot read property 'draftId' of undefined"
+  },
+  {
+    "id": "2029-07",
+    "os": "android",
+    "runtime": "bare",
+    "turns": [
+      {
+        "ms": 815,
+        "run": "6b289205-8e03-46f0-a3da-5cab12a5d740",
+        "reason": "WF_CONTEXT_NEEDS_INPUT",
+        "status": "SUCCEEDED",
+        "answer": "Mình chưa xử lý được tin nhắn này. Bản nháp và thông tin trước đó vẫn được giữ. Bạn có thể gửi lại tin nhắn vừa rồi.",
+        "count": 0
+      }
+    ],
+    "cid": "9f438eb5-1ce6-4984-80e7-3c8208a4ceb7",
+    "steps": [
+      [
+        "ai/workflows/conversations/9f438eb5-1ce6-4984-80e7-3c8208a4ceb7/drafts",
+        200
+      ]
+    ],
+    "error": "Cannot read property 'draftId' of undefined"
+  }
+]

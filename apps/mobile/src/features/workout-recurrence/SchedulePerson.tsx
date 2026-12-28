@@ -1,5 +1,6 @@
+import { Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { Text, View } from 'react-native';
+
 import { ChatAvatar } from '../chat/ConversationUi';
 
 export function SchedulePerson({name, coach}: {name?: string | null; coach: boolean}) {

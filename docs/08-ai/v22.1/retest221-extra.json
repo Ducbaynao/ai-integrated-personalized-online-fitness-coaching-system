@@ -1,0 +1,191 @@
+{
+  "cases": 10,
+  "verified": 9,
+  "strict": 8,
+  "medianMs": 27570.0,
+  "stages": {
+    "verified": 8,
+    "WF_PROVIDER_INVALID_OUTPUT": 1,
+    "readback": 1
+  },
+  "failed": [
+    107
+  ],
+  "checks": [
+    {
+      "id": 100,
+      "selection": "cae1533d-ab8d-4d79-94a9-8215d78b625c",
+      "seconds": [
+        2997,
+        3015,
+        2994,
+        2991
+      ],
+      "resistance": [
+        6,
+        2,
+        6,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 101,
+      "selection": "37d29ccd-aec5-4786-ae91-2e80bd61687d",
+      "seconds": [
+        2991,
+        3000,
+        2994,
+        2991
+      ],
+      "resistance": [
+        5,
+        2,
+        5,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 102,
+      "selection": "664c4f79-eafa-4835-b0ff-f45f0e990d89",
+      "seconds": [
+        2511,
+        2700,
+        2514,
+        2463
+      ],
+      "resistance": [
+        4,
+        3,
+        5,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 103,
+      "selection": "844bb726-6a01-48bd-900e-615669dd8124",
+      "seconds": [
+        2883,
+        2700,
+        2841,
+        2793
+      ],
+      "resistance": [
+        6,
+        3,
+        5,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 104,
+      "selection": "0e1f8c0b-b2a3-4724-9261-eab57164599a",
+      "seconds": [
+        3009,
+        3006,
+        3006,
+        2994
+      ],
+      "resistance": [
+        4,
+        2,
+        3,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 105,
+      "selection": "22c5acfc-99aa-4386-b220-d39c1ca93e40",
+      "seconds": [
+        3330,
+        3555,
+        3330,
+        3120
+      ],
+      "resistance": [
+        6,
+        2,
+        6,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 106,
+      "selection": "4d86b6c6-ce2d-4c8b-aaeb-940a730bb5c4",
+      "seconds": [
+        3720,
+        3840,
+        3840,
+        3840
+      ],
+      "resistance": [
+        4,
+        3,
+        5,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 4,
+      "quality": []
+    },
+    {
+      "id": 107,
+      "error": "WF_PROVIDER_INVALID_OUTPUT"
+    },
+    {
+      "id": 108,
+      "selection": "dd661991-5f56-496c-8633-e49ae6c527b5",
+      "seconds": [
+        765,
+        765,
+        765,
+        765
+      ],
+      "resistance": [
+        5,
+        2,
+        5,
+        1
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 109,
+      "selection": "2f3b5aa6-df5f-4dc0-97b7-51ecd10b4b8a",
+      "seconds": [
+        990,
+        990,
+        990,
+        990
+      ],
+      "resistance": [
+        4,
+        3,
+        4,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    }
+  ]
+}

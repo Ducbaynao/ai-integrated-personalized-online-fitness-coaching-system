@@ -1,0 +1,743 @@
+{
+  "v6menu": {
+    "menu": {
+      "passed": true,
+      "checks": {
+        "allergy": true,
+        "shortAnswer": true,
+        "complete": true,
+        "disclosure": true,
+        "edit": true,
+        "undo": true,
+        "sameDraft": true,
+        "evidence": true,
+        "http": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 3.06,
+          "reason": "WF_UNKNOWN_ALLERGIES",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_ALLERGY"
+        },
+        {
+          "http": 200,
+          "seconds": 8.52,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.31,
+          "reason": "NONE",
+          "rev": 3,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.31,
+          "reason": "NONE",
+          "rev": 4,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "multiturn": {
+      "passed": true,
+      "checks": {
+        "requestedDuration": true,
+        "requestedStart": true,
+        "combinedPending": true,
+        "ready": true,
+        "sameDraft": true,
+        "startsTomorrow": true,
+        "matchingDates": true,
+        "training": true,
+        "nutrition": true,
+        "preferences": true,
+        "retryUnchanged": true,
+        "turns": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 0.16,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.23,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.45,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_GOAL"
+        },
+        {
+          "http": 200,
+          "seconds": 21.34,
+          "reason": "NONE",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.17,
+          "reason": "NONE",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "privacy": {
+      "passed": true,
+      "checks": {},
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 0.19,
+          "reason": "RULE_BLOCKED",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.17,
+          "reason": "RULE_BLOCKED",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "both": {
+      "passed": true,
+      "checks": {
+        "original": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            24,
+            17,
+            14,
+            24,
+            17,
+            14,
+            24,
+            17,
+            14
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "firstTimes": [
+          "16:00",
+          "11:30"
+        ],
+        "edited": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            24,
+            17,
+            14,
+            24,
+            17,
+            14,
+            24,
+            17,
+            14
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "times": [
+          "16:00",
+          "12:45"
+        ],
+        "sameDraft": true,
+        "replacedFood": true,
+        "preservedTraining": true,
+        "portion": true,
+        "replacedWorkout": true,
+        "preservedMenu": true,
+        "sameDraftAfterSwaps": true,
+        "negativeUnchanged": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 10.34,
+          "reason": "NONE",
+          "rev": 1,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.64,
+          "reason": "NONE",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.33,
+          "reason": "NONE",
+          "rev": 3,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.33,
+          "reason": "NONE",
+          "rev": 4,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.31,
+          "reason": "NONE",
+          "rev": 5,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.58,
+          "reason": "NONE",
+          "rev": 6,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.14,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 6,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    }
+  },
+  "v6final": {
+    "monday": {
+      "passed": true,
+      "checks": {
+        "original": {
+          "status": "DRAFT_READY",
+          "days": 10,
+          "workouts": 10,
+          "patterns": 6,
+          "mealCount": 30,
+          "matchingDates": true,
+          "duration": [
+            37,
+            22,
+            19,
+            19,
+            13,
+            43,
+            22,
+            37,
+            22,
+            19
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "edited": {
+          "status": "DRAFT_READY",
+          "days": 10,
+          "workouts": 9,
+          "patterns": 5,
+          "mealCount": 30,
+          "matchingDates": true,
+          "duration": [
+            37,
+            22,
+            19,
+            19,
+            13,
+            43,
+            37,
+            22,
+            19
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "sameDraft": true,
+        "correctlyExcluded": true,
+        "unchangedWorkouts": 9,
+        "preservedMeals": 30,
+        "allMealsIntact": true,
+        "otherWorkoutsIntact": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 0.36,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_GOAL"
+        },
+        {
+          "http": 200,
+          "seconds": 0.5,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 2,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        },
+        {
+          "http": 200,
+          "seconds": 0.28,
+          "reason": null,
+          "rev": 3,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        },
+        {
+          "http": 200,
+          "seconds": 0.39,
+          "reason": null,
+          "rev": 4,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        },
+        {
+          "http": 200,
+          "seconds": 0.38,
+          "reason": null,
+          "rev": 5,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        },
+        {
+          "http": 200,
+          "seconds": 10.59,
+          "reason": null,
+          "rev": 6,
+          "citations": 0,
+          "step": "ASK_ALLERGY"
+        },
+        {
+          "http": 200,
+          "seconds": 7.88,
+          "reason": "NONE",
+          "rev": 7,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.8,
+          "reason": "NONE",
+          "rev": 8,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "nextweek": {
+      "passed": true,
+      "checks": {
+        "initial": true,
+        "atomic": true,
+        "onlyTwo": true,
+        "preserved": true,
+        "undo": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 13.84,
+          "reason": "NONE",
+          "rev": 1,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.14,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 1,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.45,
+          "reason": "NONE",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.58,
+          "reason": "NONE",
+          "rev": 3,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "multiturn": {
+      "passed": true,
+      "checks": {
+        "requestedDuration": true,
+        "requestedStart": true,
+        "combinedPending": true,
+        "ready": true,
+        "sameDraft": true,
+        "startsTomorrow": true,
+        "matchingDates": true,
+        "training": true,
+        "nutrition": true,
+        "preferences": true,
+        "retryUnchanged": true,
+        "turns": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 0.14,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.14,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.28,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_GOAL"
+        },
+        {
+          "http": 200,
+          "seconds": 14.42,
+          "reason": "NONE",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.19,
+          "reason": "NONE",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "both": {
+      "passed": true,
+      "checks": {
+        "original": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            15,
+            14,
+            16,
+            15,
+            14,
+            16,
+            15,
+            14,
+            16
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "firstTimes": [
+          "16:00",
+          "11:30"
+        ],
+        "edited": {
+          "status": "DRAFT_READY",
+          "days": 19,
+          "workouts": 9,
+          "patterns": 3,
+          "mealCount": 57,
+          "matchingDates": true,
+          "duration": [
+            15,
+            14,
+            16,
+            15,
+            14,
+            16,
+            15,
+            14,
+            16
+          ],
+          "goal": "MUSCLE_GAIN"
+        },
+        "times": [
+          "16:00",
+          "12:45"
+        ],
+        "sameDraft": true,
+        "replacedFood": true,
+        "preservedTraining": true,
+        "portion": true,
+        "replacedWorkout": true,
+        "preservedMenu": true,
+        "sameDraftAfterSwaps": true,
+        "negativeUnchanged": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 8.31,
+          "reason": "NONE",
+          "rev": 1,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.5,
+          "reason": "NONE",
+          "rev": 2,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.31,
+          "reason": "NONE",
+          "rev": 3,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.34,
+          "reason": "NONE",
+          "rev": 4,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.3,
+          "reason": "NONE",
+          "rev": 5,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.55,
+          "reason": "NONE",
+          "rev": 6,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.16,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 6,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "dialogue": {
+      "passed": true,
+      "checks": {
+        "both": true,
+        "goal": true,
+        "add": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 0.38,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        },
+        {
+          "http": 200,
+          "seconds": 0.31,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        },
+        {
+          "http": 200,
+          "seconds": 0.25,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 2,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        }
+      ]
+    },
+    "wording": {
+      "passed": true,
+      "checks": {
+        "memory1": true,
+        "memory2": true,
+        "memory3": true,
+        "memory4": true,
+        "memory5": true,
+        "memory6": true,
+        "override": true,
+        "forgot": true
+      },
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 0.27,
+          "reason": "NONE",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.12,
+          "reason": "NONE",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.16,
+          "reason": "NONE",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.16,
+          "reason": "NONE",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.12,
+          "reason": "NONE",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.14,
+          "reason": "NONE",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.31,
+          "reason": "WF_CONTEXT_NEEDS_INPUT",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        },
+        {
+          "http": 200,
+          "seconds": 0.14,
+          "reason": "NONE",
+          "rev": 1,
+          "citations": 0,
+          "step": "ASK_WORKOUT"
+        }
+      ]
+    },
+    "privacy": {
+      "passed": true,
+      "checks": {},
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 0.25,
+          "reason": "RULE_BLOCKED",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        },
+        {
+          "http": 200,
+          "seconds": 0.36,
+          "reason": "RULE_BLOCKED",
+          "rev": null,
+          "citations": 0,
+          "step": null
+        }
+      ]
+    },
+    "knowledge": {
+      "passed": true,
+      "checks": {},
+      "requests": [
+        {
+          "http": 200,
+          "seconds": 11.89,
+          "reason": "NONE",
+          "rev": null,
+          "citations": 3,
+          "step": null
+        }
+      ]
+    }
+  }
+}

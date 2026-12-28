@@ -1,0 +1,167 @@
+{
+  "cases": 8,
+  "median_ms": 32585.5,
+  "stages": {
+    "verified": 3,
+    "readback": 3,
+    "WF_PROVIDER_INVALID_OUTPUT": 2
+  },
+  "applied": 6,
+  "strict": 3,
+  "verified_with_v21_rules": 6,
+  "rescheduled_meals": 15,
+  "checks": [
+    {
+      "id": 0,
+      "selection": "42241160-cfde-44b7-a622-951284fca9c7",
+      "seconds": [
+        2186,
+        2160,
+        2178,
+        2186,
+        2170,
+        2170,
+        2181
+      ],
+      "resistance": [
+        6,
+        3,
+        2,
+        4,
+        4,
+        0,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    },
+    {
+      "id": 3,
+      "selection": "5ce76e3e-4fc8-416d-b564-c2512c9e9f87",
+      "seconds": [
+        2181,
+        2178,
+        2160,
+        2186,
+        2181
+      ],
+      "resistance": [
+        6,
+        6,
+        1,
+        6,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 4,
+      "selection": "da641f0c-79e6-4ddc-b4a1-036f42c2f974",
+      "seconds": [
+        1641,
+        1623,
+        1590,
+        1656,
+        1608,
+        1590
+      ],
+      "resistance": [
+        5,
+        4,
+        2,
+        5,
+        4,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 9,
+      "selection": "fe97954b-49ac-4d4b-8c24-7ee213f9acc5",
+      "seconds": [
+        2186,
+        2186,
+        2160,
+        2178,
+        2186,
+        2170,
+        2186
+      ],
+      "resistance": [
+        6,
+        6,
+        0,
+        6,
+        6,
+        2,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 20,
+      "selection": "877e7e49-d56f-4d17-bb9d-ad237b7c48f8",
+      "seconds": [
+        2194,
+        2180,
+        2175,
+        2194,
+        2165,
+        2170,
+        2194
+      ],
+      "resistance": [
+        6,
+        3,
+        3,
+        6,
+        5,
+        1,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 7,
+      "quality": []
+    },
+    {
+      "id": 29,
+      "selection": "5c694c63-76cf-4176-bb61-766763d0ee54",
+      "seconds": [
+        2191,
+        2175,
+        2160,
+        2184,
+        2175,
+        2184,
+        2183
+      ],
+      "resistance": [
+        5,
+        6,
+        0,
+        6,
+        6,
+        0,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 1,
+      "quality": []
+    }
+  ],
+  "trace": {
+    "checks": 14,
+    "workouts": 8,
+    "local_repairs": 5,
+    "missing_resistance": 1,
+    "rechecked": 6,
+    "retry_pass": 6
+  }
+}

@@ -56,6 +56,33 @@ public class JdbcCoachingStore implements CoachingStore {
         return first(jdbc.query("SELECT * FROM fitness.coaching_relationships WHERE id = ?", RELATIONSHIP, id));
     }
 
+    @Override public java.util.Set<UUID> assignedStudents(List<UUID> students) {
+        return new java.util.HashSet<>(jdbc.queryForList("""
+                SELECT student_id FROM fitness.coaching_relationships
+                WHERE student_id=ANY(?) AND status IN ('ACTIVE','PAUSED')
+                """, UUID.class, (Object) students.toArray(UUID[]::new)));
+    }
+
+    @Override public List<UUID> activeStudents(UUID trainer) {
+        return jdbc.queryForList("""
+                SELECT student_id FROM fitness.coaching_relationships WHERE trainer_id=? AND status='ACTIVE'
+                """, UUID.class, trainer);
+    }
+
+    @Override public List<Relationship> contacts(UUID actor, boolean student, boolean trainer,
+                                                  UUID[] matches, int limit, int offset) {
+        return jdbc.query("""
+                SELECT r.* FROM fitness.coaching_relationships r
+                WHERE r.status='ACTIVE' AND ((? AND r.student_id=?) OR (? AND r.trainer_id=?))
+                  AND (? OR r.student_id=ANY(?))
+                  AND EXISTS (SELECT FROM fitness.coaching_periods p WHERE p.coaching_relationship_id=r.id
+                    AND p.student_id=r.student_id AND p.trainer_id=r.trainer_id AND p.mode='HUMAN_COACH'
+                    AND p.started_at<=CURRENT_TIMESTAMP AND (p.ended_at IS NULL OR p.ended_at>CURRENT_TIMESTAMP))
+                ORDER BY r.accepted_at DESC, r.id DESC LIMIT ? OFFSET ?
+                """, RELATIONSHIP, student, actor, trainer, actor, matches == null,
+                matches == null ? new UUID[0] : matches, limit, offset);
+    }
+
     @Override public Optional<Relationship> currentRelationship(UUID studentId) {
         return first(jdbc.query("""
                 SELECT * FROM fitness.coaching_relationships

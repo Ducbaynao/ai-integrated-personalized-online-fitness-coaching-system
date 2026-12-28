@@ -1,5 +1,7 @@
 # Wave 3 — mapping từ source thực tế
 
+> Bản ghi lịch sử. Từ 19/12/2026 đã gỡ hai màn nhật ký và các API ghi tay, gồm ghi buổi ngoài lịch và hoàn thành nhanh. Tra cứu hợp đồng hiện hành trong `contracts/openapi/openapi.yaml`. Trang chủ vẫn đọc năng lượng theo ngày. Đã ngừng cả ước tính món ăn và quản lý mục tiêu dinh dưỡng. Lịch sử và thực hiện buổi đã lên lịch được giữ nguyên.
+
 Actor: Student tự ghi cho chính mình (JWT subject); Home ST-01 → popup ngày; ST-12 giữ nguyên Correct/Preview/Confirm và F06/F07. Measurement ST-10. Domain B07 + Measurement/Progress; không mở rộng AI. Các invariant liên quan T06/T14/T15/T16/T17/T18/T24/T26/T27.
 
 | Thao tác | API/method | Body → response | Quyền/context/version/identity | Hỗ trợ |

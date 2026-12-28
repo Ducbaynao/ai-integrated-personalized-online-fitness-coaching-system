@@ -80,12 +80,8 @@ class KnowledgeRetriever:
                         chunks=[RetrievedChunkDto.model_validate(c) for c in chunks_raw],
                         server_responded=True,
                     )
-                logger.warning(
-                    "Internal knowledge retrieval returned status %d: %s",
-                    resp.status_code,
-                    resp.text,
-                )
+                logger.warning("Internal knowledge retrieval returned status %d", resp.status_code)
                 return RetrievalResult(chunks=[], server_responded=False)
-        except (httpx.HTTPError, OSError) as e:
-            logger.debug("Internal retrieval endpoint unreachable at %s: %s", url, e)
+        except (httpx.HTTPError, OSError, ValueError, TypeError, AttributeError):
+            logger.debug("Internal retrieval unavailable or malformed")
             return RetrievalResult(chunks=[], server_responded=False)

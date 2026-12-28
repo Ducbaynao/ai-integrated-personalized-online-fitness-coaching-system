@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "review_record_id": "REV-PO-20261226-WHO6",
+  "reviewer_role": "PROJECT_OWNER",
+  "reviewer_identity": "Chủ dự án — xác nhận trực tiếp của người dùng",
+  "reviewed_at": "2026-12-26",
+  "user_confirmation_text": "Tôi xác nhận duyệt cả 6 bài WHO phiên bản 1.1.0",
+  "specialist_review_verdict": "APPROVED",
+  "approved_snapshot_articles": [],
+  "approved_derivative_articles": [
+    {
+      "source_id": "WHO-PA-SB-2020",
+      "document_id": "WHO-PA-SB-2020-VI-04",
+      "version": "1.1.0",
+      "content_path": "staging/who-2020/04-children.vi.md",
+      "content_sha256": "bd70e2d96374a873d87091892aca86f2aa4ef8d2fba530cb2db06469d44fef99",
+      "bytes": 2820,
+      "base_document_id": "WHO-PA-SB-2020-VI-04",
+      "base_version": "1.0.0",
+      "base_sha256": "df6d40ff8fb90337c6afa2315fd8abbae08bb6226adad9f5a3a0813073e647e2"
+    },
+    {
+      "source_id": "WHO-PA-SB-2020",
+      "document_id": "WHO-PA-SB-2020-VI-07",
+      "version": "1.1.0",
+      "content_path": "staging/who-2020/07-older.vi.md",
+      "content_sha256": "4e57c29b5aecc531b2e7ff9181e1bc08f4a5df294800bef0a411177ec3f4f9ed",
+      "bytes": 3897,
+      "base_document_id": "WHO-PA-SB-2020-VI-07",
+      "base_version": "1.0.0",
+      "base_sha256": "144aa8edfea8a92228c854ba94daa15f3b74795f84c17b9244ee20c2b796f704"
+    },
+    {
+      "source_id": "WHO-PA-SB-2020",
+      "document_id": "WHO-PA-SB-2020-VI-08",
+      "version": "1.1.0",
+      "content_path": "staging/who-2020/08-pregnancy.vi.md",
+      "content_sha256": "52e8c41fee445073c6ca276e6f4acf45dbe73d33942ae86ef6650a9117f025fe",
+      "bytes": 4352,
+      "base_document_id": "WHO-PA-SB-2020-VI-08",
+      "base_version": "1.0.0",
+      "base_sha256": "c2a6e02dcc051d1ae8191f7da7602d6e2a2645dafa42e81c81f5ddff231f2eb8"
+    },
+    {
+      "source_id": "WHO-PA-SB-2020",
+      "document_id": "WHO-PA-SB-2020-VI-09",
+      "version": "1.1.0",
+      "content_path": "staging/who-2020/09-chronic.vi.md",
+      "content_sha256": "cf58f43e611fd600abb1e98f3eb31e491f9ca50b1d986888f96a74a550b09746",
+      "bytes": 6100,
+      "base_document_id": "WHO-PA-SB-2020-VI-09",
+      "base_version": "1.0.0",
+      "base_sha256": "c5b859a1612194649c2bb603394baaacdbf6e59bdf9fad2e3654881eaf330699"
+    },
+    {
+      "source_id": "WHO-PA-SB-2020",
+      "document_id": "WHO-PA-SB-2020-VI-10",
+      "version": "1.1.0",
+      "content_path": "staging/who-2020/10-children-disability.vi.md",
+      "content_sha256": "985710c38aaf4e17748100d404867a648de07a108b2d94fd65951b49bfce6aba",
+      "bytes": 3018,
+      "base_document_id": "WHO-PA-SB-2020-VI-10",
+      "base_version": "1.0.0",
+      "base_sha256": "7f5c602e09ff9a317491564820d51bec4fdbd49c683fd49abd5cdc704e3359d1"
+    },
+    {
+      "source_id": "WHO-PA-SB-2020",
+      "document_id": "WHO-PA-SB-2020-VI-11",
+      "version": "1.1.0",
+      "content_path": "staging/who-2020/11-adults-disability.vi.md",
+      "content_sha256": "a61f2bb65c0ef289699904953db3429b5c6f1ea5467a0d89480bb04398bcc66e",
+      "bytes": 4801,
+      "base_document_id": "WHO-PA-SB-2020-VI-11",
+      "base_version": "1.0.0",
+      "base_sha256": "251867d00d5d7e5f00b81b86144996abe78c3ae262b86d964080468e9060aaac"
+    }
+  ]
+}

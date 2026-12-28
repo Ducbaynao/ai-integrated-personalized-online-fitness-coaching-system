@@ -22,7 +22,11 @@ public interface ScheduleProposalStore {
     Optional<Receipt> lockReceipt(UUID actorId, String commandKey);
     void save(Proposal proposal, String commandKey);
     void transition(Proposal proposal, String fromStatus, UUID actorId, String commandKey, Instant at,
-                    UUID confirmedBatchId);
+                    UUID confirmedBatchId, UUID receivedTemplateId);
+    default void transition(Proposal p, String fromStatus, UUID actorId, String commandKey, Instant at, UUID confirmedBatchId) {
+        transition(p, fromStatus, actorId, commandKey, at, confirmedBatchId, null);
+    }
+    java.util.Set<UUID> appliedPrograms(List<UUID> ids);
     void saveReceipt(UUID actorId, String commandKey, String commandName, String payloadHash,
                      UUID proposalId, UUID batchId, String responseJson, Instant at);
 

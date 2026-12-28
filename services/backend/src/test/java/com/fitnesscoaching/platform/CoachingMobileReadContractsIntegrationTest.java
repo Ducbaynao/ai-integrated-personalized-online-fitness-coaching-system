@@ -184,7 +184,7 @@ class CoachingMobileReadContractsIntegrationTest {
         Outcome active = accepted(student, trainer);
         UUID id = active.relationship().id();
         var summary = sharing.summary(trainer, id);
-        for (DataScope scope : java.util.List.of(DataScope.WORKOUT_HISTORY, DataScope.BODY_METRICS)) {
+        for (DataScope scope : java.util.List.of(DataScope.WORKOUT_HISTORY, DataScope.WORKOUT_PLAN_HISTORY)) {
             var read = item(summary, scope);
             assertThat(read.state().name()).isEqualTo("ALLOWED");
             assertThat(read.accessLevel()).isEqualTo(DataAccessLevel.VIEW);
@@ -198,7 +198,7 @@ class CoachingMobileReadContractsIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.relationshipStatus").value("ACTIVE"))
                 .andExpect(jsonPath("$.items[?(@.dataScope == 'WORKOUT_HISTORY' && @.accessLevel == 'VIEW')]").isNotEmpty())
-                .andExpect(jsonPath("$.items[?(@.dataScope == 'BODY_METRICS' && @.state == 'ALLOWED')]").isNotEmpty());
+                .andExpect(jsonPath("$.items[?(@.dataScope == 'BODY_METRICS' && @.state == 'NOT_CONFIGURED')]").isNotEmpty());
         assertThat(sharing.list(student, id, 0, 10)).isEmpty();
     }
 
@@ -213,8 +213,11 @@ class CoachingMobileReadContractsIntegrationTest {
                 SharingDecision.ALLOW, DataAccessLevel.VIEW, null, null, null, null, UUID.randomUUID());
         sharing.grantOrReplace(student, relationshipId, DataScope.WORKOUT_PLAN,
                 SharingDecision.ALLOW, DataAccessLevel.CONTRIBUTE, null, null, null, null, UUID.randomUUID());
-        sharing.grantOrReplace(student, relationshipId, DataScope.BODY_METRICS,
-                SharingDecision.ALLOW, DataAccessLevel.MANAGE, null, null, null, null, UUID.randomUUID());
+        jdbc.update("""
+                INSERT INTO fitness.data_sharing_permissions
+                (id,relationship_id,student_id,trainer_id,data_scope,decision,access_level,valid_from,granted_by)
+                VALUES (?,?,?,?,'BODY_METRICS','ALLOW','MANAGE',now()-interval '1 hour',?)
+                """, UUID.randomUUID(), relationshipId, student, trainer, student);
         sharing.grantOrReplace(student, relationshipId, DataScope.WORKOUT_HISTORY,
                 SharingDecision.DENY, DataAccessLevel.VIEW, null, null, null, null, UUID.randomUUID());
         var revoked = sharing.grantOrReplace(student, relationshipId, DataScope.NUTRITION_LOGS,
@@ -239,7 +242,15 @@ class CoachingMobileReadContractsIntegrationTest {
             assertThat(item.permissionId()).isNotNull();
         });
         assertThat(item(summary, DataScope.WORKOUT_PLAN).accessLevel()).isEqualTo(DataAccessLevel.CONTRIBUTE);
-        assertThat(item(summary, DataScope.BODY_METRICS).accessLevel()).isEqualTo(DataAccessLevel.MANAGE);
+        assertThat(item(summary, DataScope.BODY_METRICS).state().name()).isEqualTo("NOT_CONFIGURED");
+        assertThat(item(summary, DataScope.BODY_METRICS).accessLevel()).isNull();
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                        "/api/v1/coaching/relationships/{id}/sharing-permissions", relationshipId)
+                        .with(jwtFor(student)).contentType("application/json")
+                        .content("""
+                                {"dataScope":"BODY_METRICS","decision":"ALLOW","accessLevel":"VIEW","commandKey":"%s"}
+                                """.formatted(UUID.randomUUID())))
+                .andExpect(status().isBadRequest());
         assertThat(item(summary, DataScope.WORKOUT_HISTORY)).satisfies(item -> {
             assertThat(item.state().name()).isEqualTo("DENIED");
             assertThat(item.decision()).isEqualTo(SharingDecision.DENY);

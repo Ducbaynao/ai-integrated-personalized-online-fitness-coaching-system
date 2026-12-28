@@ -1,0 +1,13 @@
+tests\test_agent_v2.py tests\test_dialogue_v6.py tests\test_dialogue_v7.py tests\test_draft_v2.py tests\test_edit_v4.py tests\test_edit_v5.py tests\test_edit_v6.py tests\test_eval_v7.py tests\test_execution_v14.py tests\test_execution_v16.py tests\test_execution_v17.py tests\test_execution_v18.py tests\test_execution_v19.py tests\test_execution_v20.py tests\test_execution_v8.py tests\test_meal_exclusions_v4.py tests\test_meal_rotation_v2.py tests\test_patch_render_v6.py tests\test_replacements_v6.py tests\test_semantic_v7.py tests\test_slots_v6.py tests\test_training_v4.py tests\test_turn_v5.py tests\test_workout_v2.py
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 79%]
+........................................................................ [ 89%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+721 passed in 9.61s

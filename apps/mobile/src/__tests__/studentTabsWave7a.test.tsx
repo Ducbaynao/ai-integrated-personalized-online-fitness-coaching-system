@@ -1,3 +1,4 @@
+import { AppearanceContext } from '@/design-system/appearance';
 import React from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
@@ -7,7 +8,7 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { StudentBottomNav, STUDENT_NAV_ITEMS } from '@/design-system/components/StudentBottomNav';
 import { StudentTabViewport } from '@/features/daily-diary/StudentTabPager';
-import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
+import { useStudentTabShell, useTabCommands } from '@/features/daily-diary/StudentTabShellContext';
 
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('expo-camera', () => {
@@ -66,8 +67,8 @@ describe('Đợt 7A UI19-002 Unified Light Mode', () => {
     });
   });
 
-  it('locks app config and color-scheme hook to light mode regardless of OS theme', () => {
-    expect(appConfig.expo.userInterfaceStyle).toBe('light');
+  it('allows OS appearance while keeping light as the initial preference', () => {
+    expect(appConfig.expo.userInterfaceStyle).toBe('automatic');
     function Probe() {
       return <Text testID="color-scheme-probe">{useColorScheme()}</Text>;
     }
@@ -332,6 +333,42 @@ describe('Đợt 7A UI19-003 & UI19-004 5-Tab Horizontal Swipe and Index Directi
     const backProfileStyle = StyleSheet.flatten(tree.root.findByProps({ testID: 'student-tab-pane-profile' }).props.style);
     expect(backHomeStyle.zIndex).toBe(2);
     expect(backProfileStyle.zIndex).toBe(1);
+    act(() => tree.unmount());
+  });
+});
+
+
+describe.each(['STUDENT', 'TRAINER'])('%s tab performance', role => {
+  it.each(['light','dark'] as const)('isolates command subscribers in %s mode', mode => {
+    (useAuth as jest.Mock).mockReturnValue({
+      status: 'AUTHENTICATED', activeCapability: role,
+      user: { id: role, capabilities: { hasStudentProfile: role === 'STUDENT', hasTrainerProfile: role === 'TRAINER', canCoach: role === 'TRAINER' } },
+    });
+    const renderProbe = jest.fn();
+    let commands!: NonNullable<ReturnType<typeof useTabCommands>>;
+    const Probe = React.memo(function Probe() {
+      const current = useTabCommands()!;
+      React.useLayoutEffect(() => { commands = current; renderProbe(); });
+      return null;
+    });
+    const appearance = { mode, dark: mode === 'dark', error: false, choose: jest.fn() };
+    const make = (index: number, dispatch: jest.Mock) => (
+      <AppearanceContext.Provider value={appearance}>
+        <StudentTabViewport state={makeTabState(index)} dispatch={dispatch} isStudent initialWidth={390}
+          descriptors={{ 'tab-home': {render: () => <Probe />}, 'tab-profile': {render: () => null} }} />
+      </AppearanceContext.Provider>
+    );
+    let tree!: renderer.ReactTestRenderer;
+    act(() => { tree = renderer.create(make(0, jest.fn())); });
+    const before = renderProbe.mock.calls.length;
+    expect(before).toBeGreaterThan(0);
+    act(() => commands.acquireSwipeLock('calendar'));
+    act(() => commands.releaseSwipeLock('calendar'));
+    const latest = jest.fn();
+    act(() => tree.update(make(4, latest)));
+    expect(renderProbe).toHaveBeenCalledTimes(before);
+    act(() => tree.root.findByProps({testID:'student-tab-home'}).props.onPress());
+    expect(latest).toHaveBeenCalledWith({type:'JUMP_TO',payload:{name:'index'}});
     act(() => tree.unmount());
   });
 });

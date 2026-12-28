@@ -1,6 +1,8 @@
+import { ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ModalSurface } from '@/design-system/components/ModalSurface';
-import { Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSemanticColors } from '@/design-system/tokens/colors';

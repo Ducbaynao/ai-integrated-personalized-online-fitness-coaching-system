@@ -1,5 +1,7 @@
+import { Text, View } from '@/design-system/surfaces';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Button, Modal, Text, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Button } from 'react-native';
 import { PickerContext, GalleryReturn, useGalleryReturn } from '@/features/chat/ChatPhotoReturn';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getAuthSessionBinding } from '@/services/apiClient';
@@ -14,6 +16,7 @@ export type ChatbotTurn = {
   response?: F01KnowledgeQueryResponse;
   error?: string;
   waiting: boolean;
+  partialText?: string;
   operationKey?: string;
   localImageUri?: string;
   localImageMime?: 'image/jpeg' | 'image/png';

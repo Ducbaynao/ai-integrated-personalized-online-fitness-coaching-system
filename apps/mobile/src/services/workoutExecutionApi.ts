@@ -1,11 +1,8 @@
 import { request } from '@/services/apiClient';
 import {
   FinishWorkoutExecutionInput,
-  LogUnplannedWorkoutInput,
-  QuickCompleteWorkoutInput,
   SubstituteWorkoutExerciseInput,
   UpsertWorkoutSetInput,
-  WorkoutBaselinePreview,
   WorkoutExecutionDetail,
   WorkoutExecutionPage,
 } from '@/types/workoutExecution';
@@ -89,28 +86,5 @@ export const workoutExecutionApi = {
       method: 'POST',
       body: { expectedVersion, commandKey, ...input },
     });
-  },
-  baselinePreview(occurrenceId: string) {
-    return request<WorkoutBaselinePreview>(
-      `/planned-workouts/${encodeURIComponent(occurrenceId)}/baseline-preview`,
-      { method: 'GET' }
-    );
-  },
-  logUnplanned(input: LogUnplannedWorkoutInput, shouldContinue?: () => boolean) {
-    return request<WorkoutExecutionDetail>('/workout-executions/unplanned', {
-      method: 'POST',
-      body: input,
-      ...(shouldContinue ? { shouldContinue } : {}),
-    });
-  },
-  quickComplete(occurrenceId: string, input: QuickCompleteWorkoutInput, shouldContinue?: () => boolean) {
-    return request<WorkoutExecutionDetail>(
-      `/planned-workouts/${encodeURIComponent(occurrenceId)}/quick-complete`,
-      {
-        method: 'POST',
-        body: input,
-        ...(shouldContinue ? { shouldContinue } : {}),
-      }
-    );
   },
 };

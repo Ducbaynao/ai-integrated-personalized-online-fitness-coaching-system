@@ -1,5 +1,7 @@
+import { useAppearance } from '@/design-system/appearance';
+import { ActivityIndicator, Text, TextInput, View } from '@/design-system/surfaces';
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -15,6 +17,7 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { CoachModal, coachPalette as palette, coachStyles as styles } from './CoachUi';
 
 export function CoachProfileModal({ relationship, onClose, onEnded }: { relationship: CoachingRelationship; onClose: () => void; onEnded: (outcome: CoachingOutcome) => void }) {
+  const { dark: appearanceDark } = useAppearance();
   const { user } = useAuth(); const router = useRouter();
   const isLive = useDiaryScope(`${user?.id}:coach-profile:${relationship.id}`);
   const [ending, setEnding] = useState(false); const [reason, setReason] = useState('');
@@ -54,19 +57,19 @@ export function CoachProfileModal({ relationship, onClose, onEnded }: { relation
   return <>
     <CoachModal title="Hồ sơ huấn luyện viên" onClose={onClose} busy={busy} testID="coach-profile-modal">
       <View style={{ alignItems: 'center', gap: 12 }}><View style={styles.avatar}><Text style={styles.initials}>{personalInitials(relationship.counterparty.displayName)}</Text></View><Text style={styles.h2}>{profile.data?.displayName || relationship.counterparty.displayName}</Text><Text style={styles.body}>Huấn luyện viên của bạn</Text></View>
-      {profile.isPending ? <ActivityIndicator color={palette.primary} /> : profile.isError ? <><Text accessibilityRole="alert" style={styles.error}>Chưa tải được hồ sơ công khai.</Text><AppButton isDark={false} label="Thử lại hồ sơ" variant="secondary" onPress={() => { void profile.refetch(); }} /></> : <>
+      {profile.isPending ? <ActivityIndicator color={palette.primary} /> : profile.isError ? <><Text accessibilityRole="alert" style={styles.error}>Chưa tải được hồ sơ công khai.</Text><AppButton isDark={appearanceDark} label="Thử lại hồ sơ" variant="secondary" onPress={() => { void profile.refetch(); }} /></> : <>
         <View style={styles.card}><Text style={styles.label}>Kinh nghiệm huấn luyện</Text><Text style={styles.body}>{trainer?.yearsExperience === null || trainer?.yearsExperience === undefined ? 'Chưa có thông tin công khai' : trainer.yearsExperience + ' năm'}</Text>{trainer ? <Text style={styles.body}>{verificationLabels[trainer.verificationStatus]}</Text> : null}<Text style={styles.body}>{trainer?.specialties.length ? trainer.specialties.join(' · ') : 'Chưa công bố chuyên môn'}</Text></View>
         <View style={styles.card}><Text style={styles.label}>Thông tin chưa được công bố</Text><Text style={styles.body}>Chưa có thông tin công khai về ảnh đại diện, ngày sinh, mô tả cá nhân, liên hệ hoặc điểm đánh giá.</Text></View>
       </>}
-      <AppButton isDark={false} label="Quan hệ và lịch sử" variant="secondary" onPress={() => { onClose(); router.push(`/coaching/${relationship.id}` as never); }} />
-      {['ACTIVE','PAUSED'].includes(relationship.status) ? <AppButton isDark={false} label="Hủy nhận huấn luyện" variant="danger" onPress={() => { setEnding(true); setError(''); }} /> : null}
+      <AppButton isDark={appearanceDark} label="Quan hệ và lịch sử" variant="secondary" onPress={() => { onClose(); router.push(`/coaching/${relationship.id}` as never); }} />
+      {['ACTIVE','PAUSED'].includes(relationship.status) ? <AppButton isDark={appearanceDark} label="Hủy nhận huấn luyện" variant="danger" onPress={() => { setEnding(true); setError(''); }} /> : null}
     </CoachModal>
     {ending ? <CoachModal title="Hủy nhận huấn luyện?" onClose={() => { if (!busy) setEnding(false); }} busy={busy} testID="coach-end-confirm" footer={<>
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
-      {reviewRequired ? <AppButton isDark={false} label="Tải lại quan hệ để xem lại" onPress={refresh} /> : null}
-      <View style={styles.row}><View style={{ flex: 1 }}><AppButton isDark={false} label="Không" variant="secondary" disabled={busy} onPress={() => setEnding(false)} /></View><View style={{ flex: 1 }}><AppButton isDark={false} testID="coach-end-confirm-yes" label={intent && error ? 'Thử lại' : 'Có, hủy'} variant="danger" loading={busy} disabled={reviewRequired} onPress={end} /></View></View>
+      {reviewRequired ? <AppButton isDark={appearanceDark} label="Tải lại quan hệ để xem lại" onPress={refresh} /> : null}
+      <View style={styles.row}><View style={{ flex: 1 }}><AppButton isDark={appearanceDark} label="Không" variant="secondary" disabled={busy} onPress={() => setEnding(false)} /></View><View style={{ flex: 1 }}><AppButton isDark={appearanceDark} testID="coach-end-confirm-yes" label={intent && error ? 'Thử lại' : 'Có, hủy'} variant="danger" loading={busy} disabled={reviewRequired} onPress={end} /></View></View>
     </>}>
-      <Text style={styles.body}>Bạn muốn kết thúc quan hệ với {relationship.counterparty.displayName}? HLV sẽ không còn xem được dữ liệu của bạn. Giáo án, lịch đã nhận, nhật ký tập luyện, ăn uống và lịch sử của bạn vẫn được giữ.</Text>
+      <Text style={styles.body}>Bạn muốn kết thúc quan hệ với {relationship.counterparty.displayName}? HLV sẽ không còn xem được dữ liệu của bạn. Giáo án, lịch đã nhận và lịch sử của bạn vẫn được giữ.</Text>
       <Text style={styles.label}>Lý do kết thúc</Text><TextInput testID="coach-end-reason" accessibilityLabel="Lý do kết thúc huấn luyện" maxLength={500} multiline value={reason} editable={!busy && !intent} onChangeText={setReason} style={[styles.input, { minHeight: 88 }]} />
       {intent ? <Text style={styles.body}>Nếu chưa rõ kết quả, Thử lại gửi đúng lý do, phiên bản và mã lệnh đang chờ.</Text> : null}
     </CoachModal> : null}

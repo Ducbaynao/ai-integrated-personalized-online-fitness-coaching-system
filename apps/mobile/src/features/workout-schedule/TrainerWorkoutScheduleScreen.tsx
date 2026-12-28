@@ -1,3 +1,4 @@
+import { Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { useStudentWorkoutMonth } from '../daily-diary/monthlyPlannerQueries';
 import { isActivePlannedStatus } from '../daily-diary/dailyDiaryCalendar';
@@ -11,7 +12,7 @@ import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';

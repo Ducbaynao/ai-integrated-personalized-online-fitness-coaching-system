@@ -1,16 +1,6 @@
+import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  Image,
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Image, Linking, Platform, StyleSheet } from 'react-native';
 import * as MediaLibrary from "expo-media-library/legacy";
 import type * as ImagePicker from "expo-image-picker";
 import { usesChatSystemPhotoPicker } from './chatPhotoEnvironment';

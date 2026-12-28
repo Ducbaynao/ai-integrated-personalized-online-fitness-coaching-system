@@ -4,7 +4,7 @@ import { Gender, StudentProfileResponse, UpdateStudentProfileRequest } from '@/t
 import { validateDateOfBirth } from './studentValidation';
 import { parseDateOnly } from '@/features/shared/dateInputUtils';
 
-export interface PersonalDraft { name: string; dob: string; months: string; gender?: Gender | null }
+export interface PersonalDraft { name: string; dob: string; months: string; level?: StudentProfileResponse['trainingExperienceLevel']; gender?: Gender | null }
 export function personalInitials(name: string): string {
   return (name.match(/[\p{L}\p{N}]+/gu) ?? []).slice(-2).map(word => Array.from(word)[0]).join('').toUpperCase() || '?';
 }
@@ -23,7 +23,7 @@ export interface PersonalSaveIntent {
 
 export function personalDraft(name: string, profile: StudentProfileResponse | undefined): PersonalDraft {
   if (!profile) return {name, dob: '', months: '', gender: null};
-  return { name, dob: profile.dateOfBirth ?? '', months: profile.trainingExperienceMonths?.toString() ?? '', gender: profile.gender ?? null };
+  return { name, level: profile.trainingExperienceLevel, dob: profile.dateOfBirth ?? '', months: profile.trainingExperienceMonths?.toString() ?? '', gender: profile.gender ?? null };
 }
 
 export function validatePersonalDraft(draft: PersonalDraft): string | null {
@@ -50,6 +50,9 @@ export function createPersonalSaveIntent(draft: PersonalDraft, name: string, pro
   if (dob !== profile.dateOfBirth) student.dateOfBirth = dob;
   if (draft.gender !== undefined && draft.gender !== (profile.gender ?? null)) student.gender = draft.gender;
   if (months !== profile.trainingExperienceMonths) student.trainingExperienceMonths = months;
+  if (draft.level !== undefined && draft.level !== profile.trainingExperienceLevel) {
+    student.trainingExperienceLevel = draft.level;
+  }
   const nextName = draft.name.trim() !== name ? draft.name.trim() : undefined;
   return { name: nextName, student: Object.keys(student).length ? student : undefined, nameDone: !nextName, studentDone: !Object.keys(student).length };
 }

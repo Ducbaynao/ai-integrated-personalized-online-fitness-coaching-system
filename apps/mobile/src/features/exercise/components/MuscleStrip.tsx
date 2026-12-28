@@ -1,5 +1,7 @@
+import { ChangeCue } from '@/design-system/ChangeCue';
+import { Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+
 import { colors } from '@/design-system/tokens/colors';
 import type { ExerciseCatalogFilters, ExerciseFilterMetadata } from '@/types/exercise';
 import { uniqueOptions } from '../filterLabels';
@@ -32,7 +34,7 @@ export function MuscleStrip({groups, filters, onChange}: {
         onPress={() => onChange({...filters,muscleGroupCodes:group.code ? [group.code] : []})}
         style={{minHeight:44,paddingHorizontal:15,borderRadius:22,justifyContent:'center',
           backgroundColor:active ? colors.brand[600] : colors.neutral[0]}}>
-        <Text style={{color:active ? colors.neutral[0] : colors.neutral[900]}}>{group.name}</Text>
+        <ChangeCue kind="select" value={active}><Text style={{color:active ? colors.neutral[0] : colors.neutral[900]}}>{group.name}</Text></ChangeCue>
       </Pressable>;
     })}
     </ScrollView>

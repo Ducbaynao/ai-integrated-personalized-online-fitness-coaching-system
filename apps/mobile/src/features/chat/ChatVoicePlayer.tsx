@@ -1,6 +1,7 @@
+import { ActivityIndicator, Text, View } from '@/design-system/surfaces';
 import { MessageSelectionContext, MessageContentAction } from './MessageBubble';
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Platform, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, StyleSheet } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { colors } from '@/design-system/tokens/colors';
@@ -13,8 +14,17 @@ import { createVoicePlayback, type PlaybackState, type VoicePlayback } from './c
 const initial: PlaybackState = { playing: false, position: 0, duration: 0, ended: false };
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-export function ChatVoicePlayer({ target, id, mine = false, draftUri, draftDurationMs }: { target: Target; id: string; mine?: boolean; draftUri?: string; draftDurationMs?: number }) {
+export function ChatVoicePlayer({ quoted,preview,target, id, mine = false, draftUri, draftDurationMs }: { quoted?:boolean;preview?:(id:string,uri?:string,label?:string)=>void; target: Target; id: string; mine?: boolean; draftUri?: string; draftDurationMs?: number }) {
   const { channel, thread, live } = target;
+  useFocusEffect(useCallback(()=>{
+    if(!quoted || !preview || draftUri)return;
+    let current=true;
+    const controller=new AbortController();
+    void contentApi.detail({channel,thread,live:()=>current&&live(),signal:controller.signal},id).then(detail=>{
+      if(current && live() && detail.durationMs)preview(id,undefined,'Tin nhắn thoại · '+clock(detail.durationMs/1000));
+    }).catch(()=>{});
+    return ()=>{current=false;controller.abort();preview(id);};
+  },[quoted,preview,draftUri,channel,thread,live,id]));
   const selected = React.useContext(MessageSelectionContext);
   const [state, setState] = useState(initial), [loading, setLoading] = useState(false), [error, setError] = useState('');
   const player = useRef<VoicePlayback | null>(null), resource = useRef(''), request = useRef<AbortController | null>(null);

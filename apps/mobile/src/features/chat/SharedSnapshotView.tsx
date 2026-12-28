@@ -1,7 +1,8 @@
+import { Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { templateSubtitle } from '@/features/daily-diary/templatePeriod';
 import { SharedMeasurements } from './SharedMeasurements';
 import React, { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet } from 'react-native';
 import { colors } from "@/design-system/tokens/colors";
 import { typography } from "@/design-system/tokens/typography";
 import type { Snapshot } from "@/services/chatContentApi";

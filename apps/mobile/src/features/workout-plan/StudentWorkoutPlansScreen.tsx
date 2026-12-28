@@ -1,6 +1,7 @@
+import { ScrollView, Text } from '@/design-system/surfaces';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useMemo } from 'react';
-import { ScrollView, Text } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';

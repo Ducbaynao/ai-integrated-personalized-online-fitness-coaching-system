@@ -311,7 +311,7 @@ class ChatContentIntegrationTest {
     @Test void syntheticMetricsFreezeOnlySelectedRowsForFriendAndEligibleCoach() {
         UUID owner=user(), friend=user(), coach=user();
         List<UUID> readings=new ArrayList<>();
-        for(int i=0;i<17;i++) {
+        for(int i=0;i<33;i++) {
             UUID id=UUID.randomUUID();
             readings.add(id);
             db.update("""
@@ -328,7 +328,7 @@ class ChatContentIntegrationTest {
             UUID thread=social.open(owner,new SocialChatService.Open(peer,key())).id();
             var tooMany=new ChatSnapshotSource.Selection("METRICS",null,null,"Asia/Ho_Chi_Minh",null,null,readings);
             assertThatThrownBy(()->content.preview(owner,channel,thread,tooMany)).isInstanceOf(ChatFailure.class);
-            for(int count:List.of(1,2,16)) {
+            for(int count:List.of(1,2,16,18,32)) {
                 var selection=new ChatSnapshotSource.Selection("METRICS",null,null,"Asia/Ho_Chi_Minh",null,null,readings.subList(1,count+1));
                 var preview=content.preview(owner,channel,thread,selection);
                 assertThat(preview.snapshot().sections()).hasSize(count);
@@ -337,6 +337,9 @@ class ChatContentIntegrationTest {
                 var command=new ChatContentService.Share(selection,preview.version(),UUID.randomUUID());
                 UUID message=content.share(owner,channel,thread,command).messageId();
                 assertThat(content.detail(peer,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
+                // A snapshot grants no right to fetch or re-share the original records.
+                assertThatThrownBy(() -> content.preview(peer,channel,thread,selection))
+                        .isInstanceOf(ChatFailure.class);
                 assertThat(content.share(owner,channel,thread,command).messageId()).isEqualTo(message);
                 assertThat(content.detail(peer,channel,thread,message).snapshot()).isEqualTo(preview.snapshot());
             }

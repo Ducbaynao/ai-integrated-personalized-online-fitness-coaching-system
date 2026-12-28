@@ -77,9 +77,9 @@ export const coachingApi = {
   lookupStudent(email: string) {
     return request<StudentLookup>(`/coaching/students/lookup?email=${encodeURIComponent(email.trim())}`, { method: 'GET' });
   },
-  getRelationships(page = 0, size = COACHING_PAGE_SIZE, scope?: CoachingRequestScope, studentName?: string) {
+  getRelationships(page = 0, size = COACHING_PAGE_SIZE, scope?: CoachingRequestScope, studentName?: string, contacts = false) {
     const search = studentName?.trim() ? '&studentName=' + encodeURIComponent(studentName.trim()) : '';
-    return request<Page<CoachingRelationship>>(`/coaching/relationships/me?${pageQuery(page, size)}${search}`, { method: 'GET', ...requestScope(scope) });
+    return request<Page<CoachingRelationship>>(`/coaching/relationships/me?${pageQuery(page, size)}${search}${contacts ? '&contacts=true' : ''}`, { method: 'GET', ...requestScope(scope) });
   },
   getPending(direction: 'INCOMING' | 'OUTGOING', page = 0, size = COACHING_PAGE_SIZE, scope?: CoachingRequestScope) {
     return request<Page<CoachingRelationship>>(`/coaching/relationships/me/pending?direction=${direction}&${pageQuery(page, size)}`, { method: 'GET', ...requestScope(scope) });
@@ -87,8 +87,8 @@ export const coachingApi = {
   counterpartyProfile(relationshipId: string, scope?: CoachingRequestScope) {
     return request<{ displayName: string | null; role: CoachingQrRole; trainerSummary: import('@/types/coaching').CoachingQrTrainerSummary | null }>(`/coaching/relationships/${encodeURIComponent(relationshipId)}/counterparty-profile`, { method: 'GET', ...requestScope(scope) });
   },
-  getRelationship(relationshipId: string) {
-    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}`, { method: 'GET' });
+  getRelationship(relationshipId: string, scope?: CoachingRequestScope) {
+    return request<CoachingOutcome>(`/coaching/relationships/${relationshipId}`, { method: 'GET', ...requestScope(scope) });
   },
   getRelationshipHistory(relationshipId: string, page = 0, size = COACHING_PAGE_SIZE) {
     return request<Page<CoachingStatusEvent>>(`/coaching/relationships/${relationshipId}/history?${pageQuery(page, size)}`, { method: 'GET' });

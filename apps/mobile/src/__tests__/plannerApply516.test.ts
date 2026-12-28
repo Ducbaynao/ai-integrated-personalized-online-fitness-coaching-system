@@ -38,7 +38,7 @@ it('collects all pages of existing sessions in local dates and excludes cancelle
       {status:'COMPLETED',plannedStartAt:'2026-12-31T18:00:00Z'}]});
   const scope = {authEpoch:1,capabilityEpoch:1,shouldContinue:()=>true};
   expect(await previewSchedule('2026-12-28','2027-01-04','Asia/Ho_Chi_Minh',scope))
-    .toEqual({scheduled:['2026-12-29'],blocked:['2027-01-01']});
+    .toEqual({scheduled:['2026-12-29'],retained:['2027-01-01']});
   expect(list).toHaveBeenCalledTimes(2);
   expect(list).toHaveBeenLastCalledWith('2026-12-27T17:00:00.000Z','2027-01-03T17:00:00.000Z',1,100,scope);
 });

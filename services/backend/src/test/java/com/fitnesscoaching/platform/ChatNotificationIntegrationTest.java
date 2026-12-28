@@ -50,6 +50,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
@@ -655,6 +656,13 @@ class ChatNotificationIntegrationTest {
                 .andExpect(jsonPath("$.hasMore").value(false)).andExpect(jsonPath("$.items.length()").value(1))
                 .andExpect(jsonPath("$.items[0].readAt").isEmpty());
         assertThat(notifications.list(trainer, 0, 20).items()).hasSize(initial.items().size() + 2);
+        chat.send(student, student, "Arrived after opening", UUID.randomUUID());
+        var through = first.items().getFirst().createdAt();
+        mvc.perform(post("/api/v1/notifications/me/read-all").param("through",through.toString())
+                .with(jwt().jwt(j -> j.subject(trainer.toString()))))
+                .andExpect(status().isOk()).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().string("1"));
+        assertThat(notifications.list(trainer,0,20,true).unreadCount()).isOne();
+        assertThat(notifications.markAllRead(trainer,through)).isZero();
         lifecycle.relationshipAction(student, relationship, "PAUSE", 1, null, UUID.randomUUID());
         assertThat(notifications.list(trainer, 0, 20, true).unreadCount()).isZero();
     }
@@ -722,6 +730,190 @@ class ChatNotificationIntegrationTest {
     }
 
     @Autowired SocialChatService social;
+
+    @Test void marksNotifyInboxOnlyAfterCommit(
+            @Autowired org.springframework.transaction.PlatformTransactionManager transactions) throws Exception {
+        UUID student = student(), trainer = trainer();
+        activate(student, trainer);
+        UUID thread = chat.send(student, student, "Hello", UUID.randomUUID()).conversationId();
+        WebSocketSession device = mock(WebSocketSession.class);
+        when(device.getId()).thenReturn("marks-" + UUID.randomUUID());
+        when(device.getAttributes()).thenReturn(Map.of("actor", student));
+        when(device.isOpen()).thenReturn(true);
+        socket.afterConnectionEstablished(device);
+        try {
+            socket.handleMessage(device, new TextMessage("{\"type\":\"SUBSCRIBE_INBOX\"}"));
+            var tx = new org.springframework.transaction.support.TransactionTemplate(transactions);
+            for (boolean rollback : new boolean[]{true, false}) {
+                tx.executeWithoutResult(status -> {
+                    try {
+                        mvc.perform(put("/api/v1/chat/marks/{id}", thread)
+                                        .with(jwt().jwt(j -> j.subject(student.toString())))
+                                        .contentType("application/json").content("{\"pinned\":true}"))
+                                .andExpect(status().isOk());
+                        verify(device, times(1)).sendMessage(any());
+                    } catch (Exception e) { throw new AssertionError(e); }
+                    if (rollback) status.setRollbackOnly();
+                });
+            }
+            var signals = org.mockito.ArgumentCaptor.forClass(TextMessage.class);
+            verify(device, times(2)).sendMessage(signals.capture());
+            assertThat(signals.getValue().getPayload()).isEqualTo("{\"type\":\"MARKS_UPDATED\"}");
+        } finally {
+            socket.afterConnectionClosed(device, CloseStatus.NORMAL);
+        }
+    }
+
+    @Test void simultaneousDevicesShareChatHistoryAndMarks(
+            @Autowired org.springframework.security.crypto.password.PasswordEncoder encoder) throws Exception {
+        UUID student = student(), trainer = trainer();
+        activate(student, trainer);
+        String password = UUID.randomUUID().toString();
+        jdbc.update("UPDATE fitness.users SET password_hash=? WHERE id IN (?,?)",
+                encoder.encode(password), student, trainer);
+        var original = chat.send(student, student, "Start", UUID.randomUUID());
+        UUID thread = original.conversationId();
+        for (UUID actor : java.util.List.of(trainer, student)) {
+            try (var pool = Executors.newFixedThreadPool(2)) {
+                var phone = pool.submit(() -> deviceLogin(actor, password, "Phone"));
+                var tablet = pool.submit(() -> deviceLogin(actor, password, "Tablet"));
+                String first = phone.get(20, TimeUnit.SECONDS);
+                String second = tablet.get(20, TimeUnit.SECONDS);
+                String text = actor.equals(trainer) ? "Coach reply" : "Student reply";
+                mvc.perform(post("/api/v1/chat/students/{id}/messages", student)
+                                .header("Authorization", first).contentType("application/json")
+                                .content("""
+                                        {"body":"%s","commandKey":"%s","replyToMessageId":"%s"}
+                                        """.formatted(text, UUID.randomUUID(), original.id())))
+                        .andExpect(status().isCreated());
+                mvc.perform(get("/api/v1/chat/conversations/{id}/messages", thread)
+                                .header("Authorization", second))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.items[0].body").value(text))
+                        .andExpect(jsonPath("$.items[0].replyToMessageId").value(original.id().toString()));
+                mvc.perform(put("/api/v1/chat/marks/{id}", thread).header("Authorization", second)
+                                .contentType("application/json").content("""
+                                        {"pinned":true,"needsReply":true}
+                                        """))
+                        .andExpect(status().isOk());
+                mvc.perform(get("/api/v1/chat/marks").header("Authorization", first))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$[0].conversationId").value(thread.toString()))
+                        .andExpect(jsonPath("$[0].pinned").value(true))
+                        .andExpect(jsonPath("$[0].needsReply").value(true));
+            }
+        }
+    }
+
+    private String deviceLogin(UUID actor, String password, String device) throws Exception {
+        String json = mvc.perform(post("/api/v1/auth/sessions").contentType("application/json")
+                        .content("""
+                                {"email":"%s@example.com","password":"%s","deviceName":"%s"}
+                                """.formatted(actor, password, device)))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String accessToken = com.jayway.jsonpath.JsonPath.read(json, "$.accessToken");
+        return "Bearer " + accessToken;
+    }
+
+    @Test void marksArePrivateAndRepliesStayInTheirOwnThread() throws Exception {
+        UUID student=student(), trainer=trainer(), pair=UUID.randomUUID();
+        // Simulate friends who predate trainer activation.
+        jdbc.update("""
+            INSERT INTO fitness.social_connections(id,user_low,user_high,requested_by,status)
+            VALUES (?,least(?::uuid,?::uuid),greatest(?::uuid,?::uuid),?,'ACCEPTED')
+            """,pair,student,trainer,student,trainer,student);
+        activate(student,trainer);
+        UUID direct=social.open(student,new SocialChatService.Open(trainer,"open")).id();
+        var original=chat.send(student,student,"Original",UUID.randomUUID());
+        UUID thread=original.conversationId(), key=UUID.randomUUID();
+        var reply=chat.send(trainer,student,"Plain",key,null,original.id());
+        assertThat(reply.body()).isEqualTo("Plain");
+        assertThat(chat.send(trainer,student,"Plain",key,null,original.id()).id()).isEqualTo(reply.id());
+        assertThatThrownBy(()->chat.send(trainer,student,"Plain",key)).hasMessage("CHAT_IDEMPOTENCY_CONFLICT");
+        assertThat(chat.messages(student,thread,0,20).items()).extracting(m->m.replyToMessageId()).contains(original.id());
+        var first=social.send(student,direct,new SocialChatService.Send("Hello","first"));
+        social.send(trainer,direct,new SocialChatService.Send("World","reply",first.id()));
+        assertThat(social.messages(student,direct,0,null).items()).anyMatch(m ->
+                first.id().equals(m.replyToMessageId()) && "World".equals(m.body()));
+        assertThatThrownBy(()->chat.send(student,student,"Cross",UUID.randomUUID(),null,first.id()))
+                .hasMessage("CHAT_REPLY_NOT_AVAILABLE");
+        assertThatThrownBy(()->social.send(student,direct,new SocialChatService.Send("Cross","cross",original.id())))
+                .hasMessage("CHAT_REPLY_NOT_AVAILABLE");
+
+        var legacy=chat.send(student,student,"Old\n↪ #"+original.id(),UUID.randomUUID());
+        var literal=chat.send(student,student,"Literal\n↪ #"+first.id(),UUID.randomUUID());
+        var migration = new org.springframework.core.io.ClassPathResource("db/migration/V101__chat_member_marks.sql")
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        jdbc.execute(migration.substring(migration.indexOf("WITH legacy")));
+        var history=chat.messages(student,thread,0,20).items();
+        assertThat(history).anyMatch(m->m.id().equals(legacy.id()) && "Old".equals(m.body())
+                && original.id().equals(m.replyToMessageId()));
+        assertThat(history).anyMatch(m->m.id().equals(literal.id()) && literal.body().equals(m.body())
+                && m.replyToMessageId()==null);
+
+        String path="/api/v1/chat/marks";
+        var owner=jwt().jwt(j->j.subject(student.toString()));
+        var peer=jwt().jwt(j->j.subject(trainer.toString()));
+        for(UUID id:java.util.List.of(thread,direct)) {
+            mvc.perform(put(path+"/{id}",id).with(owner).contentType("application/json").content("{\"pinned\":true}"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.pinned").value(true));
+            mvc.perform(put(path+"/{id}",id).with(owner).contentType("application/json").content("{\"needsReply\":true}"))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.pinned").value(true));
+        }
+        mvc.perform(get(path).with(peer)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get(path).with(owner)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].needsReply").value(true));
+        mvc.perform(put(path+"/{id}",thread).with(owner).contentType("application/json").content("{\"pinned\":false}"))
+                .andExpect(status().isOk());
+        mvc.perform(put(path+"/{id}",thread).with(owner).contentType("application/json")
+                .content("{\"pinned\":true,\"importOnly\":true}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pinned").value(false))
+                .andExpect(jsonPath("$.needsReply").value(true));
+        UUID outsider=student();
+        mvc.perform(put(path+"/{id}",direct).with(jwt().jwt(j->j.subject(outsider.toString())))
+                .contentType("application/json").content("{\"pinned\":true}")).andExpect(status().isNotFound());
+    }
+
+    @Test void multipleTrainerFriendsHaveNoOfficialCoachingAccess() {
+        UUID student=student(), first=trainer(), second=trainer();
+        activate(student,first);
+        var official=chat.send(student,student,"Private coaching",UUID.randomUUID());
+        assertThat(social.search(student,second+"@example.com")).anyMatch(p->p.id().equals(second) && p.canCoach());
+        assertThat(social.search(second,student+"@example.com")).anyMatch(p->p.id().equals(student));
+        var a=social.request(student,new SocialChatService.Contact(first,"ask-first"));
+        social.decide(first,a.id(),new SocialChatService.Decision("ACCEPT",a.version(),"accept-first"));
+        var b=social.request(second,new SocialChatService.Contact(student,"ask-second"));
+        assertThat(social.connections(student)).anyMatch(c->c.id().equals(b.id()) && c.incoming());
+        assertThat(notifications.list(student,0,20).items()).anyMatch(n->b.id().equals(n.relatedEntityId()));
+        assertThatThrownBy(()->social.open(student,new SocialChatService.Open(second,"early")))
+                .isInstanceOf(SocialChatService.Failure.class);
+        var accepted=social.decide(student,b.id(),new SocialChatService.Decision("ACCEPT",b.version(),"accept-second"));
+        assertThat(social.connections(student)).filteredOn(c->"ACCEPTED".equals(c.status())).hasSize(2);
+        for(UUID peer:java.util.List.of(first,second)) {
+            UUID thread=social.open(student,new SocialChatService.Open(peer,"open-"+peer)).id();
+            assertThat(thread).isNotEqualTo(official.conversationId());
+            social.send(student,thread,new SocialChatService.Send("Hi","hi-"+peer));
+            social.send(peer,thread,new SocialChatService.Send("Hello","hello"));
+            assertThat(social.messages(student,thread,0,null).items()).hasSize(2);
+        }
+        var dialogue = chat.dialogues(student).stream().filter(d->d.peer().equals(first)).findFirst().orElseThrow();
+        assertThat(dialogue.id()).isEqualTo(official.conversationId());
+        assertThat(dialogue.sources()).hasSize(2);
+        var recent = chat.timeline(student,dialogue.id(),0,2,null);
+        assertThat(recent.items()).hasSize(2);
+        assertThat(chat.timeline(student,dialogue.id(),1,2,recent.nextCursor()).items())
+                .extracting(ChatService.Message::id).containsExactly(official.id());
+        assertThatThrownBy(()->chat.timeline(second,dialogue.id(),0,2,null)).isInstanceOf(ChatFailure.class);
+        assertThat(chat.timeline(first,dialogue.socialId(),0,10,null).items()).hasSize(3);
+        assertThatThrownBy(()->chat.detail(second,official.conversationId())).isInstanceOf(ChatFailure.class);
+        assertThatThrownBy(()->lifecycle.initiate(student,student,second,UUID.randomUUID()))
+                .extracting("code").isEqualTo("COACHING_STUDENT_ALREADY_ASSIGNED");
+        assertThatThrownBy(()->social.request(first,new SocialChatService.Contact(second,"trainers")))
+                .isInstanceOf(SocialChatService.Failure.class);
+        social.decide(student,b.id(),new SocialChatService.Decision("BLOCK",accepted.version(),"block-second"));
+        assertThat(social.search(student,second+"@example.com")).isEmpty();
+        assertThat(chat.detail(first,official.conversationId()).sendAllowed()).isTrue();
+    }
 
     @Test void formerFriendsKeepIndependentCoachingChatAndNotifications() throws Exception {
         UUID student=student(), trainer=trainer(), pair=UUID.randomUUID();

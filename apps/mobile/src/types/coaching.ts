@@ -20,6 +20,10 @@ export interface TrainerDirectoryItem { trainerId: string; displayName: string }
 export interface StudentLookup { studentId: string; displayName: string }
 
 export interface CoachingRelationship {
+  periodId?: string | null;
+  workoutAccess?: 'VIEW' | 'CONTRIBUTE' | 'MANAGE' | null;
+  grantVersion?: number | null;
+  canAccept?: boolean | null;
   id: string;
   studentId: string;
   trainerId: string;
@@ -129,7 +133,7 @@ export interface CoachingQrProfilePreview {
 }
 
 export interface SharingGrantInput {
-  dataScope: DataScope;
+  dataScope: Exclude<DataScope, 'BODY_METRICS'>;
   decision: SharingDecision;
   accessLevel: DataAccessLevel;
   expectedPermissionVersion?: number;

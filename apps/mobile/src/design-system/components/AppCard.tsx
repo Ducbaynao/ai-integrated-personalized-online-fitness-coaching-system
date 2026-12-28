@@ -1,5 +1,6 @@
+import { ActivityIndicator, Text, View } from '@/design-system/surfaces';
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewProps, type ViewStyle } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '../tokens/colors';
 import { radius } from '../tokens/radius';

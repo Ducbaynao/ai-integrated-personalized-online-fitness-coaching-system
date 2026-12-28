@@ -10,7 +10,7 @@ import * as DocumentPicker from 'expo-document-picker';
 
 const mockPush = jest.fn();
 const mockDeletePicked = jest.fn();
-jest.mock('expo-router', () => ({ useFocusEffect: jest.fn(), useRouter: () => ({ push: mockPush, replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useFocusEffect: (fn:()=>void) => jest.requireActual('react').useEffect(fn,[fn]), useRouter: () => ({ push: mockPush, replace: jest.fn() }) }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/chat/useChatUpdates', () => ({ useChatUpdates: jest.fn() }));
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }));
@@ -69,6 +69,35 @@ describe('B08 chat screens', () => {
     clients.splice(0).forEach(client => client.clear());
   });
 
+  it('sends a starter once without inserting it in the composer',async()=>{
+    const tree=render(<ConversationScreen conversationId="conversation-1"/>);
+    await settle();
+    const press=tree.root.findByProps({accessibilityLabel:'Em muốn đổi giờ tập.'}).props.onPress;
+    await renderer.act(async()=>{press();press();});
+    expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toEqual('');
+    expect(chatApi.send).toHaveBeenCalledTimes(1);
+    expect((chatApi.send as jest.Mock).mock.calls[0][1].body).toBe('Em muốn đổi giờ tập.');
+  });
+
+  it('replies by reference and keeps the draft when cancelling the reply',async()=>{
+    (chatApi.messages as jest.Mock).mockResolvedValue({items:[{id:'msg-71',senderId:'trainer-1',body:'Tập chân',sentAt:'2026-10-17T08:00:00Z',status:'READ'}],page:0,hasMore:false});
+    (chatApi.send as jest.Mock).mockResolvedValue({conversationId:'conversation-1'});
+    const tree=render(<ConversationScreen conversationId="conversation-1"/>);
+    await settle();
+    const press=(label:string)=>renderer.act(()=>tree.root.findByProps({accessibilityLabel:label}).props.onPress());
+    renderer.act(()=>tree.root.findByProps({testID:'message-bubble-msg-71'}).props.onPress());
+    renderer.act(()=>tree.root.findByProps({testID:'message-bubble-msg-71'}).props.onLongPress());
+    press('Trả lời tin nhắn');
+    renderer.act(()=>tree.root.findByProps({testID:'chat-draft'}).props.onChangeText('Được ạ'));
+    press('Hủy trả lời');
+    expect(tree.root.findByProps({testID:'chat-draft'}).props.value).toBe('Được ạ');
+    renderer.act(()=>tree.root.findByProps({testID:'message-bubble-msg-71'}).props.onLongPress());
+    press('Trả lời tin nhắn');
+    press('Gửi tin nhắn');
+    await settle();
+    expect((chatApi.send as jest.Mock).mock.calls[0][1]).toMatchObject({body:'Được ạ',replyToMessageId:'msg-71'});
+  });
+
   it('resolves the exact trainer and period before showing the composer from a student profile', async () => {
     (useAuth as jest.Mock).mockReturnValue({ user: { id: 'trainer-1' }, activeCapability: 'TRAINER' });
     (chatApi.conversations as jest.Mock).mockResolvedValueOnce({
@@ -113,11 +142,53 @@ describe('B08 chat screens', () => {
     expect(tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.accessibilityState.expanded).toBe(false);
     renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.onPress());
     expect(tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.accessibilityState.expanded).toBe(true);
-    expect(tree.root.findByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toBeTruthy();
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
     expect(chatApi.receipt).toHaveBeenCalledWith('message-1', 'DELIVERED', expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
     expect((chatApi.receipt as jest.Mock).mock.calls.some(call => call[0] === 'message-1' && call[1] === 'READ')).toBe(false);
     renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-message-1' }).props.onPress());
     expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' })).toHaveLength(0);
+  });
+
+  it('reads only eligible incoming rows after they stay visible, without a manual action', async () => {
+    const rows = ['a','b','c','d'].map((id,i)=>({id,body:'Tin',senderId:i===3?'student-1':'trainer-1',
+      receiptAllowed:i!==2,deliveredAt:'2026-10-17T08:01:00Z',readAt:null,status:'DELIVERED',sentAt:'2026-10-17T08:00:00Z'}));
+    (chatApi.messages as jest.Mock).mockResolvedValue({items:rows,page:0,hasMore:false});
+    (chatApi.receipt as jest.Mock).mockResolvedValue({});
+    const tree=render(<ConversationScreen conversationId="conversation-1"/>);
+    await settle();
+    expect(chatApi.receipt).not.toHaveBeenCalled();
+    const scroll=tree.root.findByProps({testID:'chat-conversation'});
+    renderer.act(()=>{
+      scroll.props.onLayout({nativeEvent:{layout:{height:160}}});
+      for(const [id,y] of [['a',185],['b',40]]){
+        tree.root.findByProps({testID:'message-row-'+id}).props.onLayout({nativeEvent:{layout:{y,height:60}}});
+      }
+    });
+    const reads=()=>(chatApi.receipt as jest.Mock).mock.calls.map(c=>c.slice(0,2));
+    expect(reads()).toEqual([]);
+    await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,480));});
+    expect(reads()).toEqual([['b','READ']]);
+    renderer.act(()=>scroll.props.onScroll({nativeEvent:{contentOffset:{y:120},layoutMeasurement:{height:160},contentSize:{height:280}}}));
+    await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,480));});
+    expect(reads()).toEqual([['b','READ'],['a','READ']]);
+  });
+
+  it('does not read a message that scrolls past before the visibility delay', async () => {
+    (chatApi.messages as jest.Mock).mockResolvedValue({items:[{
+      id:'passing',senderId:'trainer-1',body:'Tin',receiptAllowed:true,status:'DELIVERED',
+      deliveredAt:'2026-10-17T08:00:00Z',sentAt:'2026-10-17T08:00:00Z',
+    }],page:0,hasMore:false});
+    const tree=render(<ConversationScreen conversationId="conversation-1"/>);
+    await settle();
+    const scroll=tree.root.findByProps({testID:'chat-conversation'});
+    renderer.act(()=>{
+      scroll.props.onLayout({nativeEvent:{layout:{height:160}}});
+      tree.root.findByProps({testID:'message-row-passing'}).props.onLayout({nativeEvent:{layout:{y:40,height:60}}});
+    });
+    await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,50));});
+    renderer.act(()=>scroll.props.onScroll({nativeEvent:{contentOffset:{y:120},layoutMeasurement:{height:160},contentSize:{height:280}}}));
+    await renderer.act(async()=>{await new Promise(resolve=>setTimeout(resolve,480));});
+    expect(chatApi.receipt).not.toHaveBeenCalled();
   });
 
   it.each([403, 404, 503])('keeps readable rows after receipt %i across refetch without replay', async status => {
@@ -188,7 +259,7 @@ describe('B08 chat screens', () => {
     const tree = render(<ConversationScreen conversationId="conversation-1" />);
     await settle();
     renderer.act(() => tree.root.findByProps({ testID: 'message-bubble-0' }).props.onPress());
-    expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc' }).length > 0).toBe(receiptAllowed);
+    expect(tree.root.findAllByProps({ accessibilityLabel: 'Đánh dấu đã đọc (30)' })).toHaveLength(0);
     expect(chatApi.receipt).toHaveBeenCalledTimes(receiptAllowed ? 1 : 0);
   });
 
@@ -265,7 +336,7 @@ describe('B08 chat screens', () => {
       .toBeGreaterThan(0);
   });
 
-  it.each(['TRAINER','STUDENT'])('keeps the coaching invitation route from the bell for %s', async role => {
+  it.each(['TRAINER','STUDENT'])('opens the specific coaching invitation in Messages from the bell for %s', async role => {
     (useAuth as jest.Mock).mockReturnValue({user:{id:'viewer'},activeCapability:role});
     (chatApi.notifications as jest.Mock).mockResolvedValue({items:[{
       id:'invite', eventType:'COACHING_REQUEST_PENDING', relatedEntityType:'COACHING_REQUEST',
@@ -276,7 +347,8 @@ describe('B08 chat screens', () => {
     await settle();
     renderer.act(() => tree.root.findByProps({testID:'notification-invite'}).props.onPress());
     renderer.act(() => tree.root.findByProps({label:'Xem yêu cầu huấn luyện'}).props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/coaching/relation');
+    expect(mockPush).toHaveBeenCalledWith('/messages?invitation=relation&invitationType=coaching');
+    expect(mockPush).toHaveBeenCalledTimes(1);
   });
 
   it('shows generic in-app notification without message body', async () => {

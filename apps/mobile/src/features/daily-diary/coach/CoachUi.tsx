@@ -1,6 +1,9 @@
+import { useMotion } from '@/design-system/feedback';
+import { Pressable, ScrollView, Text, View, AnimatedView } from '@/design-system/surfaces';
 import { KeyboardSafeOverlay } from '@/design-system/components/ModalSurface';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Animated, StyleSheet } from 'react-native';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { layout, spacing } from '@/design-system/tokens/spacing';
@@ -41,16 +44,17 @@ export function CoachCalendar({ month, onMonth, dates, selected, onSelect }: { m
 }
 
 export function CoachSuccess({ title, message, onClose }: { title: string; message: string; onClose: () => void }) {
+  const motion = useMotion();
   const [progress] = useState(() => new Animated.Value(0));
   const closeRef = useRef(onClose); useEffect(() => { closeRef.current = onClose; }, [onClose]);
   useEffect(() => {
-    const animation = Animated.timing(progress, { toValue: 1, duration: 1400, useNativeDriver: false }); animation.start();
-    const timer = setTimeout(() => closeRef.current(), 1600);
+    const animation = Animated.timing(progress, { toValue: 1, duration: motion ? 480 : 0, useNativeDriver: false }); animation.start();
+    const timer = setTimeout(() => closeRef.current(), 2600);
     return () => { animation.stop(); clearTimeout(timer); };
-  }, [progress]);
+  }, [progress, motion]);
   const quarter = (from: number, until: number) => progress.interpolate({ inputRange: [from, until], outputRange: [palette.aiSurface, palette.primary], extrapolate: 'clamp' });
   return <Modal visible transparent animationType="fade" onRequestClose={onClose}><View style={coachStyles.backdrop}><View accessibilityViewIsModal testID="coach-success" style={coachStyles.success}>
-    <Animated.View style={[coachStyles.successRing, { borderTopColor: quarter(0, 0.25), borderRightColor: quarter(0.25, 0.5), borderBottomColor: quarter(0.5, 0.75), borderLeftColor: quarter(0.75, 1) }]}><AppIcon name="like" color={palette.primary} size={36} /></Animated.View>
+    <AnimatedView style={[coachStyles.successRing, { borderTopColor: quarter(0, 0.25), borderRightColor: quarter(0.25, 0.5), borderBottomColor: quarter(0.5, 0.75), borderLeftColor: quarter(0.75, 1) }]}><AppIcon name="like" color={palette.primary} size={36} /></AnimatedView>
     <Text accessibilityRole="header" style={coachStyles.h2}>{title}</Text><Text accessibilityLiveRegion="polite" style={coachStyles.body}>{message}</Text>
   </View></View></Modal>;
 }

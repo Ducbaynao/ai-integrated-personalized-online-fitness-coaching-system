@@ -108,6 +108,8 @@ public class AgentWorkflowRouter {
     static boolean createsPlan(String text) {
         String normalized=text.toLowerCase(java.util.Locale.ROOT).trim();
         return PLAN_RANGE_CREATE_PATTERN.matcher(text).find()
+                || normalized.matches("(?s)^(?:tôi |mình )?muốn tập (?:gym |tại nhà |ở nhà )?(?:trong )?[1-9][0-9]? (?:ngày|tuần)\\b.*")
+                    && !normalized.endsWith("?")
                 || (normalized.startsWith("tập ") && !normalized.contains("?")
                     && normalized.matches("(?s).*\\b(?:buổi|ngày) (?:mỗi|một) tuần\\b.*")
                     && normalized.matches("(?s).*\\b(?:trong|kéo dài)\\b.*"));
@@ -125,7 +127,7 @@ public class AgentWorkflowRouter {
         if (text.matches("chỉ tập(?:,? không (?:cần )?(?:ăn uống|thực đơn))?")) {
             return java.util.Optional.of(PlanContent.WORKOUT);
         }
-        if (text.matches("tập (?:và ăn|kèm thực đơn)")) {
+        if (text.matches("tập (?:và ăn|kèm thực đơn)|cả (?:hai|thực đơn)")) {
             return java.util.Optional.of(PlanContent.BOTH);
         }
         return java.util.Optional.empty();
@@ -137,7 +139,7 @@ public class AgentWorkflowRouter {
         String text = message.toLowerCase(java.util.Locale.ROOT);
         boolean meals = text.matches("(?s).*(tập và ăn|thực đơn|ăn uống|bữa ăn|chế độ ăn|meal plan|dinh dưỡng).*");
         boolean workout = text.matches("(?s).*(giáo án kèm thực đơn|tập và ăn|lịch tập|tập luyện|bài tập|gym).*");
-        if (text.matches("(?s).*(chỉ tập(?! ở| được| tại)|không (cần )?(thực đơn|ăn uống|bữa ăn)).*")) return PlanContent.WORKOUT;
+        if (text.matches("(?s).*(chỉ tập(?=\\s*(?:[,!.]|thôi|nhé|$))|không (cần )?(thực đơn|ăn uống|bữa ăn)).*")) return PlanContent.WORKOUT;
         if (text.matches("(?s).*(chỉ (cần )?(thực đơn|ăn uống|chế độ ăn)|không (cần )?(lịch tập|tập luyện)).*")) return PlanContent.MEALS;
         if (meals && workout) return PlanContent.BOTH;
         if (meals) return PlanContent.MEALS;
@@ -149,9 +151,16 @@ public class AgentWorkflowRouter {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern NUTRITION_MEAL_PLAN_PATTERN = Pattern.compile(
-            "(?:(?:lập|tạo|lên|đ[ềể]\\s+xuất|gợi\\s+ý|sinh|thiết\\s+kế)\\s+(?:cho\\s+tôi\\s+)?(?:thực\\s+đơn|menu\\s+(?:ăn|dinh\\s+dưỡng)|bữa\\s+ăn)"
+            "(?:(?:lập|tạo|lên|đ[ềể]\\s+xuất|gợi\\s+ý|sinh|thiết\\s+kế)\\s+(?:cho\\s+(?:tôi|mình)\\s+)?(?:(?:cả|luôn|kèm|thêm)\\s+)?(?:thực\\s+đơn|menu\\s+(?:ăn|dinh\\s+dưỡng)|bữa\\s+ăn)"
                     + "|\\b(?:meal\\s+plan|daily\\s+menu)\\b)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    static boolean requestsCompanionMeals(String lower) {
+        return planContent(lower) == PlanContent.MEALS
+                && NUTRITION_MEAL_PLAN_PATTERN.matcher(lower).find()
+                && !lower.matches("(?sU).*\\b(?:riêng|mới|khác|đừng|khỏi|(?:không|chưa|ko|k) (?:cần|muốn|lên|lập|tạo))\\b.*")
+                && !lower.contains("?");
+    }
 
     private static final Pattern KNOWLEDGE_OR_READ_PATTERN = Pattern.compile(
             "(?:gì|nào|bao\\s+nhiêu|thế\\s+nào|như\\s+thế\\s+nào|tại\\s+sao|có\\s+nên|có\\s+bị|không\\s*\\?|\\?$"
@@ -621,6 +630,13 @@ public class AgentWorkflowRouter {
                     plan.waitingFor(),plan.waitingFor(),started);
         }
         var period=new PlanTime(plan.duration(),null,plan.start(),plan.slots(),null).resolve(clock,null);
+        if (period.status()!=AgentResolvedPeriod.Status.RESOLVED)
+            return codeDecision(WorkflowRoute.NEEDS_CLARIFICATION,WorkflowRoute.PLAN_RANGE_CREATE,
+                    ResolutionMethod.CLARIFICATION,WorkflowCapabilityStatus.NEEDS_USER_DATA,period,
+                    null,null,null,"MISSING_TARGET_DATE","Hãy xác nhận lại khoảng ngày.","Hãy xác nhận lại khoảng ngày.",started);
+        if ("MEALS".equals(plan.content()))
+            return codeDecision(WorkflowRoute.NUTRITION_MEAL_PLAN,null,ResolutionMethod.CODE,
+                    WorkflowCapabilityStatus.SUPPORTED,period,null,null,null,"NONE","Chuẩn bị thực đơn.",null,started);
         return codeDecision(WorkflowRoute.PLAN_RANGE_CREATE,null,ResolutionMethod.CODE,
                 WorkflowCapabilityStatus.NOT_IMPLEMENTED,period,null,null,null,
                 "WF_CONTEXT_NEEDS_INPUT","Đang chuẩn bị giáo án.",null,started);

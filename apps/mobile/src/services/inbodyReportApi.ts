@@ -20,3 +20,17 @@ export async function getLatestInbodyReport(binding = getAuthSessionBinding(), s
     shouldContinue, signal,
   });
 }
+
+export type SaveInbodyReport = Pick<SavedInbodyReport, 'fields' | 'history'> & {
+  expectedVersion: number;
+  commandKey: string;
+};
+
+export function saveInbodyReport(body: SaveInbodyReport, shouldContinue: () => boolean) {
+  const binding = getAuthSessionBinding();
+  return request<SavedInbodyReport>('/inbody-reports/latest', {
+    method: 'PUT', body, requiresAuth: true,
+    expectedAuthEpoch: binding.authEpoch, expectedCapabilityEpoch: binding.capabilityEpoch,
+    shouldContinue,
+  });
+}

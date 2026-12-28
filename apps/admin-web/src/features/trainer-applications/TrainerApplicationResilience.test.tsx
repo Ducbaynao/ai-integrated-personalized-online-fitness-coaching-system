@@ -16,7 +16,10 @@ function mount() {
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValue(application)
-  vi.mocked(trainerApplicationApi.getApplicationDocuments).mockResolvedValue([])
+    vi.mocked(trainerApplicationApi.getApplicationDocuments).mockResolvedValue([{
+      id: 'doc-1', originalFilename: 'coach.pdf', contentType: 'application/pdf', documentType: 'VERIFICATION_DOCUMENT',
+      sizeBytes: 1024, scanStatus: 'CLEAN', downloadUrl: '/documents/doc-1/download', createdAt: '2026-12-04T00:00:00Z',
+    }])
   vi.mocked(trainerApplicationApi.getApplicationCertificates).mockResolvedValue([])
 })
 it('does not describe a denied document query or failed certificate query as empty', async () => {
@@ -34,12 +37,12 @@ it('keeps retry errors and rejection draft inside the dialog, and prevents dupli
   const user = userEvent.setup(); mount()
   await user.click(await screen.findByRole('button', { name: 'Từ chối hồ sơ' }))
   await user.type(screen.getByLabelText('Lý do từ chối', { exact: true }), 'Cần tài liệu rõ hơn')
-  await user.click(screen.getByRole('button', { name: 'Xác nhận từ chối' }))
+  await user.click(screen.getByRole('button', { name: 'Từ chối' }))
   const dialog = screen.getByRole('alertdialog')
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('Vui lòng thử lại')
   expect(screen.getByLabelText('Lý do từ chối', { exact: true })).toHaveValue('Cần tài liệu rõ hơn')
   vi.mocked(trainerApplicationApi.decideApplication).mockReturnValue(new Promise(() => {}))
-  await user.dblClick(screen.getByRole('button', { name: 'Xác nhận từ chối' }))
+  await user.dblClick(screen.getByRole('button', { name: 'Từ chối' }))
   expect(trainerApplicationApi.decideApplication).toHaveBeenCalledTimes(2)
   expect(screen.getByRole('button', { name: 'Đang xử lý…' })).toBeDisabled()
 })
@@ -48,7 +51,7 @@ it('refetches after a concurrent decision and does not offer a second decision',
   vi.mocked(trainerApplicationApi.getApplicationDetail).mockResolvedValueOnce(application).mockResolvedValue({ ...application, status: 'VERIFIED' })
   const user = userEvent.setup(); mount()
   await user.click(await screen.findByRole('button', { name: 'Phê duyệt hồ sơ' }))
-  await user.click(screen.getByRole('button', { name: 'Xác nhận phê duyệt' }))
+  await user.click(screen.getByRole('button', { name: 'Phê duyệt' }))
   expect(await screen.findByText(/hồ sơ đã được người khác xử lý/)).toBeInTheDocument()
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Phê duyệt hồ sơ' })).not.toBeInTheDocument())
   expect(trainerApplicationApi.decideApplication).toHaveBeenCalledTimes(1)
@@ -77,7 +80,7 @@ it('does not repopulate an auth-cleared cache when a decision finishes after unm
   const view = render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/trainer-applications/app-1']}><Routes><Route path="/trainer-applications/:applicationId" element={<TrainerApplicationDetailPage />} /></Routes></MemoryRouter></QueryClientProvider>)
   const user = userEvent.setup()
   await user.click(await screen.findByRole('button', { name: 'Phê duyệt hồ sơ' }))
-  await user.click(screen.getByRole('button', { name: 'Xác nhận phê duyệt' }))
+  await user.click(screen.getByRole('button', { name: 'Phê duyệt' }))
   view.unmount()
   client.clear()
   await act(async () => { finish({ ...application, status: 'VERIFIED' }); await Promise.resolve() })

@@ -1,8 +1,9 @@
+import { ScrollView, Text, TextInput } from '@/design-system/surfaces';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getAuthSessionBinding } from '@/services/apiClient';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import React, { useRef, useState } from 'react';
-import { RefreshControl, ScrollView, Text, TextInput } from 'react-native';
+import { RefreshControl } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';

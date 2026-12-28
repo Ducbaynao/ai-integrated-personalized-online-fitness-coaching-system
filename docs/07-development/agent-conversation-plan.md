@@ -1,5 +1,23 @@
 # Kế hoạch triển khai hội thoại đa lượt
 
+## Cập nhật ngày 21/12/2026
+
+### Bản nháp tập và ăn
+
+Hai bước tạo lịch và thực đơn dùng chung thời gian tính từ đầu lượt. Với cấu hình mặc định, giới hạn cho lượt kết hợp là 45 giây, còn lượt thông thường là 25 giây. Không đặt lại bộ đếm khi thử lại trong lượt. Khi chỉ phần ăn chưa hoàn tất, giữ lịch đã kiểm tra và cho phép “Thử lại phần ăn” ở lượt sau. Việc tăng thời gian chờ không bảo đảm nhà cung cấp luôn phản hồi kịp.
+
+Khi tạo cả hai phần, bộ sinh lịch tập và thực đơn nhận cùng danh sách ngày địa phương. Khoảng thời gian không bao gồm ngày kết thúc loại trừ. Tần suất và thời lượng gợi ý trong hồ sơ vẫn cần học viên xác nhận khi trò chuyện.
+
+Trong một bản nháp chung đã sẵn sàng, có thể yêu cầu “Đổi giờ tập ngày 1 sang 18h và đổi bữa sáng ngày 1 sang 7h15”. Hệ thống tách hai yêu cầu có động từ rõ ràng, kiểm tra trên bản sao rồi ghi một phiên bản. Nếu một phần không hợp lệ, giữ nguyên cả hai. “Hoàn tác thao tác vừa rồi” khôi phục hai phần của lần sửa chung khi nguồn và khoảng ngày chưa thay đổi.
+
+Nếu cả hai phần cùng nhắc một ngày, câu tiếp theo có thể dùng “ngày đó”. Tham chiếu gắn với bản nháp và phiên bản trong cuộc hội thoại hiện tại. Không tự áp dụng bản nháp vào lịch thật. Cần xác nhận trước khi lưu. Các món chưa đối chiếu được với danh mục vẫn giữ trạng thái chưa xác minh.
+
+- Với yêu cầu đọc nhiều ý, bộ điều phối OpenAI có thể gọi lần lượt giáo án, tiến độ và lịch theo quyền đã cấp. Khoảng lịch sử dùng windowDays (1–90), lịch tương lai dùng days (1–30). Không dùng buổi mẫu trong giáo án để xác nhận lịch. Không tự lưu thay đổi.
+- Mỗi công cụ vẫn qua gateway và được kiểm tra quyền theo tài khoản. Khi HLV hỏi số đo học viên kèm lịch, phần trả lời có thể liệt kê lịch và giải thích cơ chế chia sẻ qua Tin nhắn. Nếu gateway từ chối, không trả dữ liệu đã đọc.
+- Với yêu cầu trích dụng cụ từ ghi chú có dấu ngoặc kép, backend chỉ trả tên dụng cụ nhận biết được từ câu nhắc mang theo. Các tình huống khác tiếp tục qua luồng xử lý thông thường.
+- Khi người dùng nêu mã tài liệu, kiểm tra mã trong tập kết quả được phép. Đoạn trích phải là chuỗi nguyên văn từ đúng nguồn. Không tìm thấy trong tập kết quả không chứng minh tài liệu không tồn tại.
+- Kiểm thử hồi quy trong AgentDateResolverTest, WorkoutNoteTest, test_read_plan.py và test_agent_loop.py.
+
 12/12/2026 · [Roadmap](agent-conversation-roadmap.md) · [Bảng công việc](agent-conversation-progress.md) · [Quyết định mở](agent-workflow-extension-decisions.md)
 
 ## 1. Tái hiện trước khi sửa

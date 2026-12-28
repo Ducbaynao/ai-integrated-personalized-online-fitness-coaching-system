@@ -31,6 +31,10 @@ export function useFrozenAction(live: () => boolean) {
       const definitive = failure instanceof ApiError && failure.status >= 400 && failure.status < 500 && ![408, 429].includes(failure.status);
       if (definitive) current.current = null;
       setUncertain(!definitive);
+      if (definitive && failure.errorResponse?.errorCode === 'CHAT_REPLY_NOT_AVAILABLE') {
+        setError('Tin gốc không còn khả dụng. Hãy hủy trả lời hoặc chọn tin khác.');
+        return;
+      }
       setError(definitive ? failure instanceof ApiError && failure.status === 409 ? 'Dữ liệu đã thay đổi. Tải lại rồi thực hiện lại.' : 'Không thực hiện được. Kiểm tra quyền và thông tin rồi thử lại.' : 'Chưa xác nhận được kết quả. Thử lại đúng thao tác đang chờ.');
     } finally { if (generation.current === ownGeneration) { sending.current = false; if (live()) setBusy(false); } }
   };

@@ -70,22 +70,33 @@ public interface MonthlyPlannerReadPort {
         }
     }
 
+    record WorkoutSession(String id, String start, Integer durationMinutes) {}
+    record MealItem(String id, String name, String quantity, String unit) {}
+
     record PlannerMealSnapshot(
             String name,
             String food,
             String time,
             String kcal,
             String itemId,
-            Integer order
-    ) {}
+            Integer order, List<MealItem> items, String mealType
+    ) {
+        public PlannerMealSnapshot(String name, String food, String time, String kcal, String itemId, Integer order) {
+            this(name, food, time, kcal, itemId, order, null, null);
+        }
+    }
 
     record PlannerDaySnapshot(
             String title,
             String workoutTime,
             List<PlannerExerciseSnapshot> exercises,
             List<PlannerMealSnapshot> meals,
-            Map<String,Object> nutritionDay
+            Map<String,Object> nutritionDay, List<WorkoutSession> workoutSessions
     ) {
+        public PlannerDaySnapshot(String title, String workoutTime, List<PlannerExerciseSnapshot> exercises,
+                List<PlannerMealSnapshot> meals, Map<String,Object> nutritionDay) {
+            this(title, workoutTime, exercises, meals, nutritionDay, null);
+        }
         public PlannerDaySnapshot(String title, String workoutTime, List<PlannerExerciseSnapshot> exercises,
                 List<PlannerMealSnapshot> meals) {
             this(title, workoutTime, exercises, meals, null);
@@ -125,7 +136,7 @@ public interface MonthlyPlannerReadPort {
 
     Optional<PlannerTemplateSnapshot> findOwnedTemplate(UUID actorId, UUID templateId);
 
-    /** Re-read after the student lock at proposal acceptance. Personal entries have a start, no duration. */
+    /** Re-read after the student lock at proposal acceptance. Legacy entries have only a start. New sessions occupy a half-open interval. */
     boolean hasPersonalWorkoutStart(UUID student, java.time.Instant start, java.time.Instant end);
 
     PlannerMonthSnapshot readOwnedMonth(UUID actorId, YearMonth month);

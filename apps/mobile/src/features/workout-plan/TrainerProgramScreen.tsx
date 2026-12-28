@@ -1,3 +1,4 @@
+import { ScrollView, Text, View, Pressable } from '@/design-system/surfaces';
 import { ActionRow } from '@/features/coaching/components/ActionRow';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
@@ -5,7 +6,7 @@ import { AppIcon } from '@/design-system/components/AppIcon';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, View, Pressable, useWindowDimensions } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';

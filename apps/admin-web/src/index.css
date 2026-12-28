@@ -490,3 +490,17 @@ pre { max-width: 100%; overflow: auto; white-space: pre-wrap; overflow-wrap: any
 .correction-detail-dialog .correction-comparison { width: 100%; min-width: 520px; table-layout: fixed; }
 .correction-detail-dialog .correction-comparison th:first-child { width: 18%; }
 .correction-detail-dialog .correction-comparison th:last-child { width: 18%; }
+@media (prefers-reduced-motion: no-preference) {
+  button, .badge, .status-badge, tbody tr, input, select, textarea {
+    transition: background-color 150ms, border-color 150ms, box-shadow 150ms, color 150ms;
+  }
+  button:enabled:active { scale: .98; }
+  .managed-dialog[aria-modal="true"] > div { animation: dialog-in 180ms ease-out; }
+  .correction-applied .correction-row--changed td:nth-child(3) { animation: corrected-value 300ms ease-out; }
+  @keyframes corrected-value { from { background-color: rgba(113,86,218,.25); } }
+  .success-alert, .banner-success, .banner--success { animation: saved-in 240ms ease-out; }
+  .badge[data-reviewed="true"] { animation: review-change 300ms ease-out; }
+  @keyframes review-change { from { box-shadow: 0 0 0 4px currentColor; } }
+  @keyframes dialog-in { from { opacity: .65; translate: 0 6px; } }
+  @keyframes saved-in { from { opacity: .55; } }
+}

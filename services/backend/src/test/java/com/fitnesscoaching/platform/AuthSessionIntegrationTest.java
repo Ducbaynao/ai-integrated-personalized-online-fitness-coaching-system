@@ -144,6 +144,58 @@ class AuthSessionIntegrationTest {
     }
 
     @Test
+    void concurrentLoginsCreateIndependentRefreshableSessions() throws Exception {
+        String email = "multi.device@example.com";
+        String password = "StrongPassword123!";
+        UUID userId = registerAndConfirm(email, password);
+        assignRole(userId, "STUDENT");
+
+        // Hold both requests at the account UPDATE. With the old lock upgrade,
+        // each request also held FOR SHARE and neither writer could proceed.
+        try (ExecutorService workers = Executors.newFixedThreadPool(2)) {
+            List<Future<Map<String,Object>>> requests = new ArrayList<>();
+            try (Connection gate = jdbcTemplate.getDataSource().getConnection();
+                 var lock = gate.prepareStatement("SELECT id FROM fitness.users WHERE id=? FOR SHARE")) {
+                gate.setAutoCommit(false);
+                try {
+                    lock.setObject(1, userId);
+                    lock.executeQuery().close();
+                    for (String device : List.of("Phone", "Tablet")) {
+                        requests.add(workers.submit(() -> login(email, password, device)));
+                    }
+                    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
+                    int waiting;
+                    do {
+                        waiting = jdbcTemplate.queryForObject("""
+                                SELECT count(*) FROM pg_stat_activity
+                                WHERE datname=current_database() AND wait_event_type='Lock'
+                                AND query ILIKE '%UPDATE fitness.users SET last_login_at%'
+                                """, Integer.class);
+                        if (waiting == 2) break;
+                        Thread.sleep(25);
+                    } while (System.nanoTime() < deadline);
+                    assertThat(waiting).isEqualTo(2);
+                } finally {
+                    gate.rollback();
+                }
+            }
+            for (var request : requests) {
+                var session = request.get(15, TimeUnit.SECONDS);
+                assertThat(jwtDecoder.decode((String) session.get("accessToken")).getSubject())
+                        .isEqualTo(userId.toString());
+                mockMvc.perform(post("/api/v1/auth/token-refreshes")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(
+                                        new RefreshTokenRequest((String) session.get("refreshToken"), null))))
+                        .andExpect(status().isOk());
+            }
+            assertThat(jdbcTemplate.queryForList("""
+                    SELECT device_name FROM fitness.refresh_tokens WHERE user_id=? AND revoked_at IS NULL
+                    """, String.class, userId)).containsExactlyInAnyOrder("Phone", "Tablet");
+        }
+    }
+
+    @Test
     @DisplayName("M1B: Verified user logs in, receives signed access token with active roles and hashed refresh token")
     void testLoginIssuesSignedAccessAndHashedRefreshToken() throws Exception {
         String email = "athlete.login@example.com";
@@ -611,7 +663,7 @@ class AuthSessionIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(new LoginRequest(pendingEmail, password, null))))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.errorCode", is("ACCOUNT_UNAVAILABLE")));
+                .andExpect(jsonPath("$.errorCode", is("EMAIL_VERIFICATION_REQUIRED")));
 
         Integer tokenCount = jdbcTemplate.queryForObject(
                 "SELECT count(*) FROM fitness.refresh_tokens", Integer.class);
@@ -1141,7 +1193,7 @@ class AuthSessionIntegrationTest {
             // 2. Email verification
             mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(verificationToken))))
+                            .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(email, verificationToken))))
                     .andExpect(status().isNoContent());
 
             // 3. Login
@@ -1218,12 +1270,86 @@ class AuthSessionIntegrationTest {
         }
     }
 
+    @Test
+    void resetRequiresDedicatedCodeAndRevokesPriorSessions() throws Exception {
+        String email = "reset@example.com";
+        String password = "StrongPassword123!";
+        String path = "/api/v1/auth/password-resets";
+        registerAndConfirm(email, password);
+        var session = login(email, password, "Phone");
+        for (String address : List.of("unknown@example.com", email)) {
+            mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON)
+                    .content(objectMapper.writeValueAsString(Map.of("email", address))))
+                    .andExpect(status().isAccepted());
+        }
+        for (int i = 0; i < 100 && emailSender.getLastTokenFor("reset:" + email) == null; i++) {
+            Thread.sleep(50);
+        }
+        String code = emailSender.getLastTokenFor("reset:" + email);
+        assertThat(code).matches("[0-9]{6}");
+        assertThat(emailSender.getLastTokenFor("reset:unknown@example.com")).isNull();
+        mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(email, code))))
+                .andExpect(status().isBadRequest());
+        String next = "NewPassword123!";
+        String wrong = "000000".equals(code) ? "111111" : "000000";
+        String verification = objectMapper.writeValueAsString(Map.of("email", email, "otp", code));
+        mockMvc.perform(post(path + "/verifications").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("email", email, "otp", wrong))))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post(path + "/confirmations").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of("email", email, "otp", code, "newPassword", next))))
+                .andExpect(status().isBadRequest());
+        var verified = mockMvc.perform(post(path + "/verifications").contentType(MediaType.APPLICATION_JSON)
+                .content(verification)).andExpect(status().isOk()).andReturn().getResponse();
+        assertThat(verified.getHeader("Cache-Control")).contains("no-store");
+        String grant = objectMapper.readTree(verified.getContentAsString()).get("resetToken").asString();
+        assertThat(grant).matches("[A-Za-z0-9_-]{43}");
+        mockMvc.perform(post(path + "/verifications").contentType(MediaType.APPLICATION_JSON)
+                .content(verification)).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/users/me").header("Authorization", "Bearer " + session.get("accessToken")))
+                .andExpect(status().isOk());
+        String body = objectMapper.writeValueAsString(Map.of("email", email, "resetToken", grant, "newPassword", next));
+        mockMvc.perform(post(path + "/confirmations").contentType(MediaType.APPLICATION_JSON)
+                .content(body.replace(email, "another@example.com"))).andExpect(status().isBadRequest());
+        mockMvc.perform(post(path + "/confirmations").contentType(MediaType.APPLICATION_JSON)
+                .content(body)).andExpect(status().isNoContent());
+        mockMvc.perform(post(path + "/confirmations").contentType(MediaType.APPLICATION_JSON)
+                .content(body)).andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/v1/users/me").header("Authorization", "Bearer " + session.get("accessToken")))
+                .andExpect(status().isUnauthorized());
+        assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.refresh_tokens WHERE revoked_at IS NULL",
+                Integer.class)).isZero();
+        mockMvc.perform(post("/api/v1/auth/sessions").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new LoginRequest(email, password, null))))
+                .andExpect(status().isUnauthorized());
+        login(email, next, "Phone");
+    }
+
+    @Test
+    void expiredResetGrantCannotChangePassword() throws Exception {
+        String email = "expired-reset@example.com";
+        String password = "StrongPassword123!";
+        UUID user = registerAndConfirm(email, password);
+        String grant = com.fitnesscoaching.platform.modules.auth.domain.TokenGenerator.generateSecureToken();
+        jdbcTemplate.update("""
+                INSERT INTO fitness.one_time_tokens (user_id, purpose, token_hash, created_at, expires_at)
+                VALUES (?, 'PASSWORD_RESET_GRANT', ?, now() - interval '6 minutes', now() - interval '1 minute')
+                """, user, TokenHasher.sha256Hex(grant));
+        mockMvc.perform(post("/api/v1/auth/password-resets/confirmations").contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(Map.of(
+                        "email", email, "resetToken", grant, "newPassword", "NewPassword123!"))))
+                .andExpect(status().isBadRequest());
+        login(email, password, "Phone");
+    }
+
     private UUID registerAndConfirm(String email, String password) throws Exception {
         UUID userId = register(email, password);
         String verificationToken = emailSender.getLastTokenFor(email);
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(verificationToken))))
+                        .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(email, verificationToken))))
                 .andExpect(status().isNoContent());
         return userId;
     }

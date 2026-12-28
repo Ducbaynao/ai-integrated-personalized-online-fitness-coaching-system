@@ -1,0 +1,59 @@
+{
+  "document_id": "WHO-PA-SB-2020-VI-04",
+  "source_id": "WHO-PA-SB-2020",
+  "title": "Vận động và ít vận động ở tuổi 5–17",
+  "language": "vi",
+  "version": "1.1.0",
+  "status": "DRAFT",
+  "reviewer": "Chủ dự án — xác nhận trực tiếp của người dùng",
+  "reviewed_at": "2026-12-26",
+  "prepared_at": "2026-12-26",
+  "source_publication_year": 2020,
+  "source_pdf_page_ranges": [
+    [
+      35,
+      41
+    ]
+  ],
+  "source_printed_page_ranges": [
+    [
+      "25",
+      "31"
+    ]
+  ],
+  "source_url": "https://www.who.int/publications/i/item/9789240015128",
+  "source_sha256": "50b66c44e7083cc3752849f301ae1d60d9360d511e34c0c948b39bdf6e13dc88",
+  "population_tags": [
+    "children_5_17"
+  ],
+  "content_role": "recommendation",
+  "recommendation_ids": [
+    "C01",
+    "C02",
+    "C03"
+  ],
+  "retrieval_enabled": false,
+  "license": "CC BY-NC-SA 3.0 IGO",
+  "official_translation": false,
+  "commercial_use_clearance": "NOT_CONFIRMED",
+  "source_currentness": "2020 edition; later updates not assessed in this normalization",
+  "translation_review_status": "PENDING",
+  "technical_checks": "PDF SHA-256, snapshot SHA-256, recommendation IDs, population, statement, conditions, grades, page references",
+  "source_pdf": "../../packages/who-2020-rag-normalized-v1/data/knowledge/raw/who-physical-activity-sedentary-behaviour-2020.pdf",
+  "technical_review_status": "TECHNICAL_REVIEW_PASSED",
+  "lineage": {
+    "base_document_id": "WHO-PA-SB-2020-VI-04",
+    "base_version": "1.0.0",
+    "base_package": "who-2020-rag-normalized-v1",
+    "base_content_path": "data/knowledge/curated/who-2020/04-children.vi.md",
+    "base_sha256": "df6d40ff8fb90337c6afa2315fd8abbae08bb6226adad9f5a3a0813073e647e2",
+    "changelog": "Chuẩn hóa phiên bản, tiêu đề nhóm đối tượng, dấu câu, liên kết trang và trạng thái duyệt. Giữ nội dung khuyến nghị và điều kiện áp dụng."
+  },
+  "specialist_review_status": "APPROVED",
+  "publication_lifecycle": "DRAFT",
+  "technical_readiness": "HELD_AS_DRAFT",
+  "specialist_review_readiness": "HELD_AS_DRAFT",
+  "hold_reason": "Chưa xác minh hỗ trợ tài khoản và giới hạn tư vấn cho trẻ vị thành niên.",
+  "specialist_review_record": "data/knowledge/staging/who-2020/review-record.json",
+  "blocker_reason": "Chưa xác minh hỗ trợ tài khoản và giới hạn tư vấn cho trẻ vị thành niên."
+}

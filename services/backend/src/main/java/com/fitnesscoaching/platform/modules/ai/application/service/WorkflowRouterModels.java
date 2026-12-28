@@ -128,6 +128,7 @@ public final class WorkflowRouterModels {
      * Deadline is anchored at startedNanos and never resets across retries.
      */
     public static final class WorkflowOperationBudget {
+        ExecutionTraceV8 trace;
         private boolean simulated;
         void markSimulated() { simulated=true; }
         String provenance() { return simulated ? "SIMULATED" : null; }
@@ -169,6 +170,42 @@ public final class WorkflowRouterModels {
             this.startedNanos = startedNanos;
         }
 
+        private int outputReservation;
+        private int outputShare = 1;
+        private boolean joined;
+
+        int outputAllowance(int configured) {
+            int remaining = Math.max(0, configured - outputReservation);
+            return Math.max(0, remaining / outputShare - (outputTokens == null ? 0 : outputTokens));
+        }
+
+        // Branches have one original deadline and disjoint model, retry and completion budgets.
+        WorkflowOperationBudget branch(boolean workout) {
+            if (remainingModelCalls() < 2 || !tokensComplete() || remainingDeadlineMs() <= 0)
+                throw new IllegalStateException("No parallel budget");
+            var child = new WorkflowOperationBudget(1, 0, remainingToolCalls()/2,
+                    workout ? remainingRetries() : 0, totalDeadlineMs, startedNanos);
+            if (trace != null) child.trace = trace.branch();
+            child.outputShare = 2;
+            child.outputReservation = outputTokens == null ? 0 : outputTokens;
+            return child;
+        }
+
+        void join(WorkflowOperationBudget child) {
+            if (child.joined || child.outputShare != 2 || child.startedNanos != startedNanos)
+                throw new IllegalStateException("Invalid budget join");
+            child.joined = true;
+            if (trace != null && child.trace != null) trace.join(child.trace);
+            recordModelUsage(child.usedModelCalls, child.usedVisionCalls, child.usedToolCalls, child.usedCacheHits,
+                    child.providerAttempts, child.visionAttempts, child.retryCount,
+                    child.inputTokens, child.outputTokens, child.totalTokens);
+            if (child.simulated) markSimulated();
+            for (var s : child.steps) addStep(new WorkflowStepMetric(steps.size()+1,
+                    s.stepType(), s.route(), s.resolutionMethod(), s.modelCalls(), s.visionCalls(), s.toolCalls(),
+                    s.cacheHits(), s.providerAttempts(), s.retryCount(), s.inputTokens(), s.outputTokens(),
+                    s.totalTokens(), s.latencyMs(), s.estimatedCostUsd(), s.status(), s.stopReason()));
+        }
+
         public int maxModelCalls() { return maxModelCalls; }
         public int maxVisionCalls() { return maxVisionCalls; }
         public int maxToolCalls() { return maxToolCalls; }
@@ -181,7 +218,23 @@ public final class WorkflowRouterModels {
         public int providerAttempts() { return providerAttempts; }
         public int retryCount() { return retryCount; }
         public Integer outputTokens() { return outputTokens; }
-        public boolean tokensComplete() { return tokensComplete; }
+        // Only the single-call V5 classifier has a contractual 256-token ceiling.
+        // Reserve it in full on missing usage without pretending that it was measured.
+        private boolean unmeteredTurn;
+        void recordUnmeteredTurn() { recordUnmeteredTurn(1,256); }
+
+        void recordUnmeteredTurn(int calls, int perCall) {
+            if (unmeteredTurn) throw new IllegalStateException("Turn already accounted");
+            unmeteredTurn = true;
+            sawProviderCall = true;
+            usedModelCalls += calls;
+            providerAttempts += calls;
+            retryCount += calls-1;
+            outputReservation += calls*perCall;
+        }
+
+        public boolean tokensComplete() { return tokensComplete && !unmeteredTurn; }
+        boolean hasOutputBound() { return tokensComplete; }
 
         public int remainingModelCalls() {
             return Math.max(0, maxModelCalls - usedModelCalls);
@@ -288,7 +341,7 @@ public final class WorkflowRouterModels {
                 boolean replayed,
                 String stopReason
         ) {
-            boolean complete = sawProviderCall && tokensComplete;
+            boolean complete = sawProviderCall && tokensComplete();
             return new WorkflowTurnMetrics(
                     route,
                     resolutionMethod,

@@ -108,7 +108,8 @@ public class AiWorkflowDraftController {
             boolean nutritionMealPlanEnabled,
             boolean nutritionMealPlanSaveEnabled,
             boolean datedPlannerApplyEnabled,
-            int datedPlannerMaxDays
+            int datedPlannerMaxDays,
+            boolean rangeBatchTimeEnabled
     ) {}
 
     @GetMapping("/capabilities")
@@ -124,7 +125,8 @@ public class AiWorkflowDraftController {
                 nutritionMealPlanEnabled,
                 nutritionMealPlanEnabled && nutritionMealPlanSaveEnabled,
                 datedPlannerEnabled && datedPlannerApplyEnabled,
-                datedPlannerMaxDays
+                datedPlannerMaxDays,
+                planRangeGenerateEnabled && commandService != null && commandService.rangeBatchTimeEnabled()
         ));
     }
 

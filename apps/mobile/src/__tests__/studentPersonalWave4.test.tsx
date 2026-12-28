@@ -1,8 +1,9 @@
 import React from 'react';
 import renderer from 'react-test-renderer';
-import { Linking, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import * as Picker from 'expo-image-picker';
+import SettingsScreen from '@/features/settings/SettingsScreen';
 import { StudentPersonalScreen } from '@/features/student/StudentPersonalScreen';
 import { StudentProfileFooterHub } from '@/features/daily-diary/StudentProfileFooterHub';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -36,28 +37,54 @@ describe('personal modal and retained hub', () => {
   afterEach(() => act(() => tree?.unmount()));
   it('prefills server values, keeps months and cancelling discards the local draft without a request', () => {
     const root = mount();
-    expect(root.findByProps({ testID: 'personal-experience' }).props.children).toBe('18.25 tháng');
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
     expect(root.findByProps({ testID: 'personal-name' }).props.value).toBe('Ngọc Anh');
+    expect(root.findByProps({ testID: 'personal-months' }).props.value).toBe('6.25');
+    expect(root.findByProps({ testID: 'personal-years' }).props.value).toBe('1');
     expect(root.findByProps({ testID: 'personal-dob' }).props.value).toBe('2000-01-02');
     act(() => root.findByProps({ testID: 'personal-months' }).props.onChangeText('99'));
     act(() => root.findByProps({ testID: 'personal-cancel' }).props.onPress());
     expect(request).not.toHaveBeenCalled();
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
-    expect(root.findByProps({ testID: 'personal-months' }).props.value).toBe('18.25');
+    expect(root.findByProps({ testID: 'personal-months' }).props.value).toBe('6.25');
+    expect(root.findByProps({ testID: 'personal-years' }).props.value).toBe('1');
+  });
+  it('shares onboarding presets, validates remaining months and saves total months independently of level', async () => {
+    const root = mount();
+    const find = (id: string) => root.findByProps({ testID: 'personal-' + id }).props;
+    const tap = (id: string) => act(() => { find(id).onPress(); });
+    tap('edit');
+    tap('months-0');
+    expect(find('level-BEGINNER').accessibilityState.selected).toBe(true);
+    tap('level-INTERMEDIATE');
+    expect(find('years').value).toBe('');
+    tap('months-24');
+    expect(find('years').value).toBe('2');
+    expect(find('months').value).toBe('0');
+    expect(find('level-INTERMEDIATE').accessibilityState.selected).toBe(true);
+    act(() => find('months').onChangeText('12'));
+    tap('save');
+    expect(find('save-error').children).toMatch(/11/);
+    expect(request).not.toHaveBeenCalled();
+    act(() => find('months').onChangeText('6'));
+    (request as jest.Mock).mockResolvedValueOnce({ ...profile, trainingExperienceMonths: 30 });
+    await act(async () => find('save').onPress());
+    expect(request).toHaveBeenCalledWith('/student-profiles/me', expect.objectContaining({
+      body: expect.objectContaining({ trainingExperienceMonths: 30 }),
+    }));
   });
   it('retains the draft on error and retries the identical pending body with a synchronous submit lock', async () => {
     const root = mount(); act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
-    act(() => root.findByProps({ testID: 'personal-months' }).props.onChangeText('19.5'));
+    act(() => root.findByProps({ testID: 'personal-months' }).props.onChangeText('7'));
     (request as jest.Mock).mockRejectedValueOnce(new ApiError(500, 'failed'));
     await act(async () => {
       const save = root.findByProps({ testID: 'personal-save' }).props.onPress;
       await Promise.all([save(), save()]);
     });
     expect(request).toHaveBeenCalledTimes(1);
-    expect(root.findByProps({ testID: 'personal-months' }).props.value).toBe('19.5');
+    expect(root.findByProps({ testID: 'personal-months' }).props.value).toBe('7');
     expect(root.findByProps({ testID: 'personal-save-error' })).toBeTruthy();
-    (request as jest.Mock).mockResolvedValueOnce({ ...profile, trainingExperienceMonths: 19.5 });
+    (request as jest.Mock).mockResolvedValueOnce({ ...profile, trainingExperienceMonths: 19 });
     await act(async () => root.findByProps({ testID: 'personal-save' }).props.onPress());
     expect((request as jest.Mock).mock.calls[0][1].body).toBe((request as jest.Mock).mock.calls[1][1].body);
     expect(root.findAllByProps({ testID: 'personal-editor' })).toHaveLength(0);
@@ -89,13 +116,16 @@ describe('personal modal and retained hub', () => {
     expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
     expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
-    expect(root.findByProps({ testID: 'personal-zalo' })).toBeTruthy();
+    expect(root.findAllByProps({ testID: 'personal-zalo' })).toHaveLength(0);
     act(() => root.findByProps({ testID: 'personal-cancel' }).props.onPress());
     expect(mockPush).not.toHaveBeenCalled();
-    expect(root.findByProps({ testID: 'logout-button' })).toBeTruthy();
+    expect(root.findAllByProps({ testID: 'logout-button' })).toHaveLength(0);
+    act(() => root.findByProps({ testID: 'profile-settings' }).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/settings');
   });
   it('cancels logout without changing the session and prevents simultaneous logout calls', async () => {
-    const root = mount();
+    act(() => { tree = renderer.create(<SettingsScreen />); });
+    const root = tree.root;
     act(() => root.findByProps({ testID: 'logout-button' }).props.onPress());
     act(() => root.findByProps({ testID: 'logout-cancel-button' }).props.onPress());
     expect(logout).not.toHaveBeenCalled();
@@ -114,55 +144,12 @@ describe('personal modal and retained hub', () => {
     act(() => hubTree.unmount());
   });
 
-  it('displays social links state, opens valid links, and saves edited social links via PUT /users/me/social-links', async () => {
-    const openSpy = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    (useQuery as jest.Mock).mockImplementation(({ queryKey }) => {
-      if (queryKey[0] === 'personal-profile') return { data: profile, refetch };
-      if (queryKey[0] === 'personal-social-links') {
-        return {
-          data: { version: 2, zaloUrl: 'https://zalo.me/0901234567', facebookUrl: null, instagramUrl: null, updatedAt: null },
-          refetch,
-        };
-      }
-      return { data: { title: 'Mục tiêu thật', status: 'PAUSED' }, refetch };
-    });
-
+  it('shows the profile without requesting or displaying social links', () => {
     const root = mount();
-    const zaloBtn = root.findByProps({ testID: 'personal-social-zalo' });
-    const fbBtn = root.findByProps({ testID: 'personal-social-facebook' });
-    expect(zaloBtn.props.disabled).toBe(false);
-    expect(fbBtn.props.disabled).toBe(true);
-    await act(async () => { await zaloBtn.props.onPress(); });
-    expect(openSpy).toHaveBeenCalledWith('https://zalo.me/0901234567');
-    openSpy.mockRestore();
-
-    act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
-    act(() => root.findByProps({ testID: 'personal-facebook' }).props.onChangeText('http://facebook.com/invalid'));
-    await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
-    expect(root.findByProps({ testID: 'personal-save-error' }).props.children).toContain('Facebook');
-    expect(request).not.toHaveBeenCalled();
-
-    act(() => root.findByProps({ testID: 'personal-facebook' }).props.onChangeText('https://www.facebook.com/ngocanh'));
-    (request as jest.Mock).mockResolvedValueOnce({
-      version: 3,
-      zaloUrl: 'https://zalo.me/0901234567',
-      facebookUrl: 'https://www.facebook.com/ngocanh',
-      instagramUrl: null,
-      updatedAt: '2026-12-05T00:00:00Z',
-    });
-    await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
-    expect(request).toHaveBeenCalledWith(
-      '/users/me/social-links',
-      expect.objectContaining({
-        method: 'PUT',
-        body: expect.objectContaining({
-          expectedVersion: 2,
-          zaloUrl: 'https://zalo.me/0901234567',
-          facebookUrl: 'https://www.facebook.com/ngocanh',
-          instagramUrl: null,
-        }),
-      }),
-    );
+    expect(root.findAllByType(Text).map(node => node.props.children)).toEqual(expect.arrayContaining(['Ngọc Anh', 'NA']));
+    expect(root.findAllByProps({ testID: 'personal-edit-social' })).toHaveLength(0);
+    expect(root.findAllByProps({ testID: 'personal-social-zalo' })).toHaveLength(0);
+    expect((useQuery as jest.Mock).mock.calls.some(([options]) => options.queryKey[0] === 'personal-social-links')).toBe(false);
   });
 
   it('picks and uploads an avatar image when saving the profile editor', async () => {
@@ -179,6 +166,7 @@ describe('personal modal and retained hub', () => {
 
     const root = mount();
     act(() => root.findByProps({ testID: 'personal-edit' }).props.onPress());
+    act(() => root.findByProps({ testID: 'personal-avatar-menu' }).props.onPress());
     await act(async () => { await root.findByProps({ testID: 'personal-avatar-pick' }).props.onPress(); });
     await act(async () => { await root.findByProps({ testID: 'personal-save' }).props.onPress(); });
 
@@ -210,7 +198,7 @@ describe('personal modal and retained hub', () => {
         expect(enabled).toBe(false);
         return { isPending: true, refetch: personalFetch };
       }
-      if (queryKey[0] === 'personal-trainer-profile') return {data: {bio: 'Đã lưu'}, refetch};
+      if (queryKey[0] === 'personal-trainer-profile') return {data: {bio: 'Đã lưu', verificationStatus: 'VERIFIED', activityStatus: 'ACTIVE', coachingEligibility: {eligible: true}}, refetch};
       return { refetch };
     });
     const root = mount();
@@ -219,7 +207,8 @@ describe('personal modal and retained hub', () => {
     expect(JSON.stringify(tree.toJSON())).not.toMatch(/Ảnh tiến độ|Thêm ảnh/);
     expect(request).not.toHaveBeenCalled();
     expect(JSON.stringify((useQuery as jest.Mock).mock.calls)).not.toMatch(/progress.?photo/i);
-    act(() => root.findByProps({testID: 'personal-edit'}).props.onPress());
+    act(() => root.findByProps({testID: 'personal-coach-toggle'}).props.onPress());
+    act(() => root.findByProps({testID: 'personal-edit-coach'}).props.onPress());
     expect(root.findAllByProps({ testID: 'personal-details' })).toHaveLength(0);
     expect(root.findByProps({accessibilityLabel: 'Giới thiệu nghề nghiệp'}).props.value).toBe('Đã lưu');
     expect(root.findAllByProps({testID: 'personal-editor-goals'})).toHaveLength(0);
@@ -227,28 +216,48 @@ describe('personal modal and retained hub', () => {
     expect(mockPush).toHaveBeenCalledWith('/(onboarding)/student');
   });
 
-  it('reflects real trainer application status on the coach card below BodyMap', () => {
+  it('expands the invitation before opening the application', () => {
+    const root = mount();
+    const toggle = () => root.findByProps({testID: 'personal-activate-trainer'});
+    expect(toggle().props.accessibilityState.expanded).toBe(false);
+    expect(root.findAllByProps({testID:'personal-register-coach'})).toHaveLength(0);
+    act(() => toggle().props.onPress());
+    expect(toggle().props.accessibilityState.expanded).toBe(true);
+    expect(mockPush).not.toHaveBeenCalled();
+    act(() => root.findByProps({testID: 'personal-register-coach'}).props.onPress());
+    expect(mockPush).toHaveBeenCalledWith('/coach-application');
+  });
+
+  it.each([
+    ['PENDING', 'ACTIVE', 'Chờ xét duyệt', '/coach-application'],
+    ['REJECTED', 'ACTIVE', 'Bị từ chối', '/coach-application'],
+    ['NOT_SUBMITTED', 'INACTIVE', 'Tiếp tục', '/coach-application'],
+    ['SUSPENDED', 'ACTIVE', 'Tạm ngưng', '/trainer-profile'],
+    ['VERIFIED', 'SUSPENDED', 'Tạm ngưng', '/trainer-profile'],
+    ['VERIFIED', 'INACTIVE', 'Chưa hoạt động', '/trainer-profile'],
+    ['VERIFIED', 'ACTIVE', 'Chưa thể huấn luyện', '/trainer-profile'],
+  ])('renders %s and %s inside the profile', (verificationStatus, activityStatus, caption, path) => {
     (useAuth as jest.Mock).mockReturnValue({
       user: {
         id: 'student-a',
         displayName: 'Ngọc Anh',
-        capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: false },
+        capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: verificationStatus === 'VERIFIED' },
       },
-      refreshUser,
-      logout,
+      refreshUser, logout,
     });
     (useQuery as jest.Mock).mockImplementation(({ queryKey }) => {
       if (queryKey[0] === 'personal-profile') return { data: profile, refetch };
       if (queryKey[0] === 'personal-trainer-profile') {
-        return { data: { verificationStatus: 'PENDING', activityStatus: 'ACTIVE' }, refetch };
+        return { data: { verificationStatus, activityStatus, coachingEligibility: {eligible: false} }, refetch };
       }
       return { data: { title: 'Mục tiêu thật', status: 'ACTIVE' }, refetch };
     });
     const root = mount();
     const card = root.findByProps({ testID: 'personal-trainer-application' });
-    expect(card.props.accessibilityLabel).toContain('Chờ xét duyệt');
+    expect(card.props.accessibilityLabel).toContain(caption);
+    expect(root.findAllByProps({accessibilityLabel: 'Nhận học viên mới'})).toHaveLength(0);
     act(() => card.props.onPress());
-    expect(mockPush).toHaveBeenLastCalledWith('/coach-application');
+    expect(mockPush).toHaveBeenLastCalledWith(path);
 
     const texts = root.findAllByType(Text).map(n => n.props.children);
     expect(texts).not.toContain('HÀNH TRÌNH CỦA BẠN');

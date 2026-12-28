@@ -1,9 +1,10 @@
+import { SafeAreaView, ActivityIndicator, Pressable, TextInput, ScrollView, Text, View } from '@/design-system/surfaces';
 import React from 'react';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { AppIcon } from '@/design-system/components/AppIcon';
-import { ActivityIndicator, RefreshControl, Pressable, TextInput, ScrollView, Text, View } from 'react-native';
+import { RefreshControl } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useRelationships } from './coachingQueries';
@@ -42,7 +43,7 @@ export function CoachingHubScreen() {
   const invitations = own.filter(row => row.status === 'PENDING').length;
   const relationships = managing ? own.filter(row => {
     if (term) return true;
-    return filter === 'HISTORY' ? !['ACTIVE', 'PENDING'].includes(row.status) : row.status === filter;
+    return row.status === filter;
   }) : own;
 
   return <SafeAreaView edges={['top']} style={[styles.screen, { backgroundColor: theme.canvas }]}><ScrollView testID="coaching-hub-screen" style={styles.screen} keyboardShouldPersistTaps="handled"
@@ -61,7 +62,7 @@ export function CoachingHubScreen() {
       </View>
       {term ? <Text style={[styles.label, {color: theme.textSecondary}]}>Tất cả học viên</Text> : null}
       {!term ? <View style={{ flexDirection: 'row' }}>
-        {Object.entries({ ACTIVE: 'Đang tập', PENDING: invitations ? 'Lời mời · ' + invitations : 'Lời mời', HISTORY: 'Lịch sử' }).map(([key, name]) =>
+        {Object.entries({ ACTIVE: 'Đang tập', PENDING: invitations ? 'Lời mời · ' + invitations : 'Lời mời', PAUSED: 'Tạm dừng' }).map(([key, name]) =>
           <Pressable key={key} testID={'hub-' + key} accessibilityRole="tab" accessibilityState={{ selected: filter === key }} onPress={() => setFilter(key)}
             style={{ flex: 1, minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: filter === key ? theme.primary : 'transparent' }}>
             <Text style={[styles.label, { textAlign: 'center', color: filter === key ? theme.primary : theme.textSecondary }]}>{name}</Text>
@@ -87,7 +88,7 @@ export function CoachingHubScreen() {
     </>}
     {waiting || query.isPending ? <ActivityIndicator accessibilityRole="progressbar" testID="relationships-loading" color={theme.primary} /> : null}
     {!waiting && query.isError ? <AppCard state="error" testID="relationships-error" title="Chưa thể tải quan hệ" message={coachingErrorMessage(query.error)} onRetry={() => query.refetch()} /> : null}
-    {!waiting && !query.isPending && !query.isError && relationships.length === 0 ? <AppCard state="empty" testID="relationships-empty" title={managing ? (term ? 'Không tìm thấy học viên' : filter === 'ACTIVE' ? 'Chưa có học viên' : filter === 'PENDING' ? 'Chưa có lời mời' : 'Chưa có lịch sử huấn luyện') : 'Chưa có quan hệ huấn luyện'} message={managing ? (query.hasNextPage ? 'Tải thêm để xem các kết quả khác.' : undefined) : activeCapability === 'TRAINER' ? 'Các lời mời và quan hệ được phép xem sẽ xuất hiện tại đây.' : 'Chọn biểu tượng QR tại Tin nhắn để kết nối với HLV.'} /> : null}
+    {!waiting && !query.isPending && !query.isError && relationships.length === 0 ? <AppCard state="empty" testID="relationships-empty" title={managing ? (term ? 'Không tìm thấy học viên' : filter === 'ACTIVE' ? 'Chưa có học viên' : filter === 'PENDING' ? 'Chưa có lời mời' : 'Không có học viên tạm dừng') : 'Chưa có quan hệ huấn luyện'} message={managing ? (query.hasNextPage ? 'Tải thêm để xem các kết quả khác.' : undefined) : activeCapability === 'TRAINER' ? 'Các lời mời và quan hệ được phép xem sẽ xuất hiện tại đây.' : 'Chọn biểu tượng QR tại Tin nhắn để kết nối với HLV.'} /> : null}
     {!managing ? <Text accessibilityRole="header" aria-level={2} style={[styles.h2, { color: theme.textPrimary }]}>Lời mời và quan hệ</Text> : null}
     {relationships.map((relationship) => managing ? (
       <Pressable key={relationship.id} accessibilityRole="button" testID={`relationship-${relationship.id}`}

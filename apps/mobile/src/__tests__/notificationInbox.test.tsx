@@ -6,6 +6,9 @@ import { NotificationBell } from '@/features/chat/NotificationBell';
 import { NotificationsScreen } from '@/features/chat/ChatScreens';
 import { useChatUpdates } from '@/features/chat/useChatUpdates';
 import { chatApi } from '@/services/chatApi';
+import { workoutScheduleProposalApi } from '@/services/workoutScheduleProposalApi';
+
+jest.mock('@/services/workoutScheduleProposalApi', () => ({ workoutScheduleProposalApi: { listMine: jest.fn() } }));
 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -13,7 +16,7 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('@/features/auth/AuthContext', () => ({ useAuth: jest.fn() }));
 jest.mock('@/features/chat/useChatUpdates', () => ({ useChatUpdates: jest.fn() }));
-jest.mock('@/services/chatApi', () => ({ chatApi: { notifications: jest.fn(), readNotification: jest.fn() } }));
+jest.mock('@/services/chatApi', () => ({ chatApi: { notifications: jest.fn(), readNotification: jest.fn(), readAllNotifications: jest.fn() } }));
 jest.mock('expo-document-picker', () => ({}));
 jest.mock('expo-file-system', () => ({}));
 jest.mock('expo-sharing', () => ({}));
@@ -23,6 +26,14 @@ const row = { id: 'n1', title: 'Tin nhắn mới', eventType: 'CHAT_MESSAGE', bo
 const readRow = { ...row, id: 'n2', readAt: row.createdAt };
 const list = chatApi.notifications as jest.Mock;
 const mark = chatApi.readNotification as jest.Mock;
+const proposalNotice = {
+  ...row, eventType:'WORKOUT_SCHEDULE_PROPOSAL_PENDING', relatedEntityType:'WORKOUT_SCHEDULE_PROPOSAL',
+  relatedEntityId:'schedule', coachingPeriodId:'period', title:'Thông báo mới', body:'Bạn có cập nhật mới',
+};
+const proposal = {
+  proposalId:'schedule', studentId:'actor', coachingPeriodId:'period', trainerDisplayName:'Coach Alex Smoke',
+  sourcePlanName:'Gehihi', status:'PENDING',
+};
 let client: QueryClient;
 let tree: renderer.ReactTestRenderer;
 const mount = (screen: React.ReactElement) => {
@@ -38,6 +49,29 @@ beforeEach(() => {
   (useAuth as jest.Mock).mockReturnValue({user:{id:'actor'},activeCapability:'STUDENT'});
 });
 afterEach(() => { act(() => tree.unmount()); client.clear(); });
+
+it('names the coach and plan in the bell, even for a previously read notice on another proposal page', async () => {
+  list.mockResolvedValue({items:[{...proposalNotice,readAt:row.createdAt}],page:0,hasMore:false});
+  const plans = workoutScheduleProposalApi.listMine as jest.Mock;
+  plans.mockResolvedValueOnce({items:[{...proposal,proposalId:'unrelated'}],totalPages:2})
+    .mockResolvedValueOnce({items:[proposal],totalPages:2});
+  mount(<NotificationsScreen />);
+  await settle(); await settle();
+  expect(tree.root.findAllByProps({accessibilityLabel:'Tùy chọn thông báo'})).toHaveLength(0);
+  expect(button('notification-n1').props.accessibilityLabel).toContain('Coach Alex Smoke vừa đề xuất lịch tập Gehihi');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Bạn có cập nhật mới');
+  expect(plans).toHaveBeenCalledTimes(2);
+  expect(mark).not.toHaveBeenCalled();
+});
+
+it.each([{studentId:'other'}, {coachingPeriodId:'other'}, {proposalId:'other'}])('conceals mismatched proposal details %p',async mismatch=>{
+  list.mockResolvedValue({items:[proposalNotice],page:0,hasMore:false});
+  (workoutScheduleProposalApi.listMine as jest.Mock).mockResolvedValue({items:[{...proposal,...mismatch}],totalPages:1});
+  mount(<NotificationsScreen />);
+  await settle(); await settle();
+  expect(button('notification-n1').props.accessibilityLabel).toContain('Đề xuất lịch tập');
+  expect(JSON.stringify(tree.toJSON())).not.toMatch(/Coach Alex Smoke|Gehihi/);
+});
 
 it('uses trainer session identity inside the personal scope and server count beyond page one', async () => {
   (useAuth as jest.Mock).mockReturnValue({user:{id:'dual'},activeCapability:'STUDENT',sessionCapability:'TRAINER'});
@@ -60,6 +94,34 @@ it('counts unique unread items from an older paginated server and conceals stale
   await settle();
   expect(button('home-notifications').props.accessibilityLabel).toBe('Thông báo');
 });
+it('previews at most three items and leaves the inbox unread until an explicit action', async () => {
+  const items = Array.from({length:4}, (_,i)=>({...row,id:'id'+i,body:'Notice '+i}));
+  list.mockResolvedValue({items,page:0,hasMore:false,unreadCount:4});
+  mount(<NotificationBell />);
+  await settle();
+  act(()=>button('home-notifications').props.onPress());
+  await settle();
+  expect(button('see-all-notifications')).toBeTruthy();
+  expect(tree.root.findAllByProps({accessibilityLabel:'Tùy chọn thông báo'})).toHaveLength(0);
+  expect(JSON.stringify(tree.toJSON())).toContain('Notice 2');
+  expect(JSON.stringify(tree.toJSON())).not.toContain('Notice 3');
+  expect(mark).not.toHaveBeenCalled();
+  expect(chatApi.readAllNotifications).not.toHaveBeenCalled();
+});
+
+it('uses the newest visible server timestamp for one bulk read across unloaded pages',async()=>{
+  list.mockResolvedValue({items:[row],page:0,hasMore:true,unreadCount:55});
+  const bulk=chatApi.readAllNotifications as jest.Mock;
+  bulk.mockResolvedValue(55);
+  mount(<NotificationsScreen/>);
+  await settle();
+  act(()=>button('notifications-read-all').props.onPress());
+  await settle();
+  expect(bulk).toHaveBeenCalledTimes(1);
+  expect(bulk.mock.calls[0][0]).toBe(row.createdAt);
+  expect(mark).not.toHaveBeenCalled();
+});
+
 it('opens all, filters on the server and reads only the opened item, then refreshes the bell', async () => {
   let read = false;
   list.mockImplementation(async (_page, unread) => ({

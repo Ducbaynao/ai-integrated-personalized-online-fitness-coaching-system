@@ -1,8 +1,9 @@
+import { SafeAreaView, TextInput, Pressable, ScrollView, Text, View } from '@/design-system/surfaces';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import { ChatAvatar } from '@/features/chat/ConversationUi';
 import React, { useState } from 'react';
-import { TextInput, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
+
 import { useRouter } from 'expo-router';
 import moment from 'moment-timezone';
 import { AppButton } from '@/design-system/components/AppButton';

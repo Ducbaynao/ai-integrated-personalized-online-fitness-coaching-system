@@ -209,7 +209,8 @@ public class CoachingQrService implements CoachingQrUseCase {
         UUID trainerId = expectedTargetRole == QrRole.TRAINER ? qr.userId() : actorId;
         Relationship pair = coachingStore.currentPairRelationship(studentId, trainerId).orElse(null);
         RelationshipState relationshipState = pair == null
-                ? new RelationshipState("NONE", null, null, null, true)
+                ? new RelationshipState("NONE", null, null, null, coachingStore.currentRelationship(studentId).isEmpty()
+                        && availability.isAcceptingStudents(trainerId))
                 : new RelationshipState(pair.status(), pair.id(), pair.directionFor(actorId), pair.version(), false);
 
         return new QrProfilePreview(
@@ -243,11 +244,19 @@ public class CoachingQrService implements CoachingQrUseCase {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<UUID> currentPairId(UUID studentId, UUID trainerId) {
-        if (!isTargetAccountAndCapabilityAvailable(studentId, QrRole.STUDENT) || !trainers.canCoach(trainerId)) {
-            return Optional.empty();
+    public Connection connection(UUID actor, UUID studentId, UUID trainerId) {
+        if ((!actor.equals(studentId) && !actor.equals(trainerId))
+                || !isTargetAccountAndCapabilityAvailable(studentId, QrRole.STUDENT)
+                || !trainers.canCoach(trainerId)) {
+            throw new CoachingFailure(HttpStatus.NOT_FOUND, "COACHING_QR_NOT_FOUND");
         }
-        return coachingStore.currentPairRelationship(studentId, trainerId).map(Relationship::id);
+        var pair = coachingStore.currentPairRelationship(studentId, trainerId).orElse(null);
+        if (pair != null) return new Connection(pair.status(), pair.id(), pair.directionFor(actor), pair.version(), false);
+        if (coachingStore.currentRelationship(studentId).isPresent()) {
+            return new Connection(actor.equals(studentId) ? "ASSIGNED" : "UNAVAILABLE", null, null, null, false);
+        }
+        boolean ready = availability.isAcceptingStudents(trainerId);
+        return new Connection(ready ? "READY" : "NOT_ACCEPTING", null, null, null, ready);
     }
 
     private void verifyOwnerCapability(UUID actorId, QrRole role) {

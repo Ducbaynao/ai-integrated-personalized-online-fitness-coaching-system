@@ -291,8 +291,13 @@ class AiExerciseImageCrossLayerE2EIntegrationTest {
 
         String token = bearer();
         var imageBytes = new java.io.ByteArrayOutputStream();
-        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(
-                8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpeg", imageBytes);
+        var image = new java.awt.image.BufferedImage(128, 128, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                image.setRGB(x, y, (2 * x << 16) | (2 * y << 8) | ((x ^ y) * 2));
+            }
+        }
+        javax.imageio.ImageIO.write(image, "jpeg", imageBytes);
         byte[] jpegBytes = imageBytes.toByteArray();
         MockMultipartFile file = new MockMultipartFile("file", "smoke.jpg", "image/jpeg", jpegBytes);
 

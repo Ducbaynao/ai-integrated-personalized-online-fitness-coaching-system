@@ -9,10 +9,10 @@ it('uses the app timezone and exact server instants, not local wall-clock string
 it('separates midnight in Vietnam even within two minutes', () => {
   expect(messageSeparator('2026-12-10T16:59:00Z', '2026-12-10T17:01:00Z')).toMatchObject({ kind: 'day' });
 });
-it('uses the initial two-hour threshold only within one display day', () => {
-  expect(MESSAGE_GROUP_GAP_MS).toBe(7200000);
-  expect(messageSeparator('2026-12-10T01:00:00Z', '2026-12-10T02:59:59Z')).toBeNull();
-  expect(messageSeparator('2026-12-10T01:00:00Z', '2026-12-10T03:00:00Z')).toEqual({kind:'time',label:'10:00'});
+it('uses the fifteen-minute threshold only within one display day', () => {
+  expect(MESSAGE_GROUP_GAP_MS).toBe(900000);
+  expect(messageSeparator('2026-12-10T01:00:00Z', '2026-12-10T01:14:59Z')).toBeNull();
+  expect(messageSeparator('2026-12-10T01:00:00Z', '2026-12-10T01:15:00Z')).toEqual({kind:'time',label:'08:15'});
   expect(messageSeparator('2026-12-10T01:00:00Z', '2026-12-10T01:00:00Z')).toBeNull();
 });
 it('recomputes the former first-row separator when an older page supplies its predecessor', () => {

@@ -1,32 +1,29 @@
+import { useMotion } from '@/design-system/feedback';
+import { ChangeCue } from '@/design-system/ChangeCue';
+import { nightColor } from '@/design-system/nightPalette';
+import { SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
+import { useAppearance } from '@/design-system/appearance';
+import { AppearanceControls } from '@/design-system/AppearanceControls';
 import { AppIcon } from '@/design-system/components/AppIcon';
+import { activeCoach, CoachProfileEntry } from './CoachProfileEntry';
 import { CoachRing } from '@/features/chat/CoachRing';
 import { trainerApplicationApi } from '@/services/trainerApplicationApi';
 import type { TrainerProfileResponse } from '@/types/trainer';
-import { genderLabels, genderOptions } from '@/localization/displayLabels';
+import { WelcomeIcon } from './WelcomeArt';
+import { periodError, splitPeriod, totalMonths, TrainingPeriodFields } from './TrainingPeriodFields';
+import { Reveal } from '@/features/chat/MotionSurface';
+import { experienceLabels, genderLabels, genderOptions } from '@/localization/displayLabels';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Switch,
-  Image,
-  KeyboardAvoidingView,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Animated, Easing, Switch, Image, Platform, StyleSheet } from 'react-native';
+
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import * as Picker from 'expo-image-picker';
-import Svg, { Defs, LinearGradient as SvgLinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
-import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
+import { useTabCommands } from '@/features/daily-diary/StudentTabShellContext';
 import { STUDENT_BOTTOM_NAV_CLEARANCE } from '@/design-system/components/StudentBottomNav';
 import { DateInputField } from '@/components/ui/DateInputField';
 import { getTodayDateOnly } from '@/features/shared/dateInputUtils';
@@ -39,30 +36,21 @@ import {
   ALLOWED_AVATAR_MIMES,
   MAX_AVATAR_BYTES,
   releaseAvatarUri,
-  socialLinksApi,
   userAvatarApi,
-  type UserSocialLinksResponse,
 } from '@/services/userProfileMediaApi';
 import { shouldRetryQuery } from '@/services/queryClient';
 import { StudentProfileResponse } from '@/types/student';
 import { BodyMap } from '@/features/measurements/BodyMap';
-import { StudentLogoutAction } from './StudentLogoutAction';
-import { EditPencilIcon, SocialPlatformIcon } from './SocialContactIcons';
+import { ExperienceCard } from '@/features/experience/ExperienceCard';
+import { EditPencilIcon } from './SocialContactIcons';
 import {
   createPersonalSaveIntent,
-  createSocialCommandKey,
   executePersonalSave,
-  hasSocialLinksChanged,
   isDefinitiveProfileFailure,
-  isValidSocialUrl,
   personalDraft,
   personalInitials,
   PersonalSaveIntent,
-  SOCIAL_LABELS,
-  SocialLinksDraft,
-  SocialPlatform,
   validatePersonalDraft,
-  validateSocialLinksDraft,
 } from './personalProfileData';
 
 type AvatarDraft =
@@ -72,14 +60,6 @@ type AvatarDraft =
 
 interface CombinedSaveOperation {
   profileIntent: PersonalSaveIntent;
-  socialPayload?: {
-    commandKey: string;
-    expectedVersion: number;
-    zaloUrl: string | null;
-    facebookUrl: string | null;
-    instagramUrl: string | null;
-  };
-  socialDone: boolean;
   avatarAction: AvatarDraft;
   avatarDone: boolean;
   professionalDone: boolean;
@@ -99,39 +79,41 @@ function inferAvatarMime(uri: string, fileName?: string | null, mimeType?: strin
 function PersonalEditor({
   name,
   profile,
-  socialLinks,
   currentAvatarUri,
   hasExistingAvatar,
   actorId,
   onClose,
   onSaved,
   professional,
+  section,
 }: {
   name: string;
   profile?: StudentProfileResponse;
-  socialLinks: UserSocialLinksResponse;
   currentAvatarUri: string | null;
   hasExistingAvatar: boolean;
   actorId: string;
   onClose: () => void;
   onSaved: () => Promise<void>;
   professional?: TrainerProfileResponse;
+  section: 'profile' | 'coach';
 }) {
+  const { dark: appearanceDark } = useAppearance();
   const { refreshUser } = useAuth();
   const [bioHeight, setBioHeight] = useState(120);
   const [bio, setBio] = useState(professional?.bio ?? '');
   const [years, setYears] = useState(professional?.yearsExperience?.toString() ?? '');
-  const [draft, setDraft] = useState(() => personalDraft(name, profile));
-  const [socialDraft, setSocialDraft] = useState<SocialLinksDraft>(() => ({
-    zaloUrl: socialLinks.zaloUrl ?? '',
-    facebookUrl: socialLinks.facebookUrl ?? '',
-    instagramUrl: socialLinks.instagramUrl ?? '',
-  }));
+  const [fields, setFields] = useState(() => personalDraft(name, profile));
+  const [initialPeriod] = useState(() => splitPeriod(profile?.trainingExperienceMonths));
+  const [period, setPeriod] = useState(initialPeriod);
+  const changedPeriod = period.years !== initialPeriod.years || period.months !== initialPeriod.months;
+  const duration = totalMonths(period.years, period.months);
+  const draft = changedPeriod ? { ...fields, months: duration?.toString() ?? '' } : fields;
+  const [avatarMenu, setAvatarMenu] = useState(false);
+  const nameInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const [avatarDraft, setAvatarDraft] = useState<AvatarDraft>({ kind: 'unchanged' });
   const [pickingAvatar, setPickingAvatar] = useState(false);
   const [baselineName, setBaselineName] = useState(name);
   const [baselineProfile, setBaselineProfile] = useState(profile);
-  const [baselineSocial, setBaselineSocial] = useState(socialLinks);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [uncertain, setUncertain] = useState(false);
@@ -214,21 +196,17 @@ function PersonalEditor({
 
   const save = async () => {
     if (lock.current || pickingAvatar || !isLive()) return;
-    if (professional && years && !/^\d{1,2}$/.test(years)) {
+    if (section === 'coach' && professional && years && !/^\d{1,2}$/.test(years)) {
       setError('Kiểm tra lại số năm huấn luyện.');
       return;
     }
-    const invalidProfile = validatePersonalDraft(draft);
+    const invalidProfile = section === 'profile' && (
+      (changedPeriod ? periodError(period.years, period.months) : null) ?? validatePersonalDraft(draft)
+    );
     if (invalidProfile) {
       setError(invalidProfile);
       return;
     }
-    const invalidSocial = validateSocialLinksDraft(socialDraft);
-    if (invalidSocial) {
-      setError(invalidSocial);
-      return;
-    }
-
     lock.current = true;
     setBusy(true);
     setError(null);
@@ -236,22 +214,13 @@ function PersonalEditor({
 
     let op = operationRef.current;
     if (!op) {
-      const profileIntent = createPersonalSaveIntent(draft, baselineName, baselineProfile);
-      const socialChanged = hasSocialLinksChanged(socialDraft, baselineSocial);
+      const profileIntent = section === 'profile'
+        ? createPersonalSaveIntent(draft, baselineName, baselineProfile)
+        : { nameDone: true, studentDone: true };
       op = {
         profileIntent,
-        socialPayload: socialChanged
-          ? {
-              commandKey: createSocialCommandKey(),
-              expectedVersion: baselineSocial.version ?? 0,
-              zaloUrl: socialDraft.zaloUrl.trim() || null,
-              facebookUrl: socialDraft.facebookUrl.trim() || null,
-              instagramUrl: socialDraft.instagramUrl.trim() || null,
-            }
-          : undefined,
-        socialDone: !socialChanged,
         avatarAction: avatarDraft,
-        professionalDone: !professional || (bio.trim() === (professional.bio ?? '') && years === (professional.yearsExperience?.toString() ?? '')),
+        professionalDone: section !== 'coach' || !professional || (bio.trim() === (professional.bio ?? '') && years === (professional.yearsExperience?.toString() ?? '')),
         avatarDone: avatarDraft.kind === 'unchanged',
       };
       operationRef.current = op;
@@ -262,13 +231,6 @@ function PersonalEditor({
       if (!isLive()) return;
       if (op.profileIntent.nameDone && op.profileIntent.name) {
         setBaselineName(op.profileIntent.name);
-      }
-
-      if (!op.socialDone && op.socialPayload) {
-        const updatedSocial = await socialLinksApi.updateMySocialLinks(op.socialPayload, isLive);
-        if (!isLive()) return;
-        op.socialDone = true;
-        setBaselineSocial(updatedSocial);
       }
 
       if (!op.avatarDone) {
@@ -297,14 +259,14 @@ function PersonalEditor({
       if (op.profileIntent.nameDone && op.profileIntent.name) {
         setBaselineName(op.profileIntent.name);
       }
-      const allDone = op.profileIntent.nameDone && op.profileIntent.studentDone && op.socialDone && op.avatarDone && op.professionalDone;
+      const allDone = op.profileIntent.nameDone && op.profileIntent.studentDone && op.avatarDone && op.professionalDone;
       const definitive = isDefinitiveProfileFailure(failure) && !allDone;
       if (definitive) {
         operationRef.current = null;
       }
       setUncertain(!definitive);
       if (definitive) {
-        const msg = !op.professionalDone && op.avatarDone && op.socialDone && op.profileIntent.studentDone ? 'Chưa lưu được thông tin huấn luyện. Phần cá nhân đã lưu được giữ nguyên.' : null;
+        const msg = !op.professionalDone && op.avatarDone && op.profileIntent.studentDone ? 'Chưa lưu được thông tin huấn luyện. Hãy kiểm tra và thử lại.' : null;
         setError(msg || 'Không lưu được hồ sơ. Kiểm tra thông tin và thử lại. Phần đã lưu thành công vẫn được giữ.');
       } else if (allDone) {
         setError('Đã lưu trên máy chủ nhưng chưa tải lại được. Thử lại để cập nhật hiển thị.');
@@ -334,9 +296,10 @@ function PersonalEditor({
         <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Đóng chỉnh sửa hồ sơ" onPress={close} />
         <View accessibilityViewIsModal style={styles.modal} testID="personal-editor">
           <View style={styles.modalHeader}>
-            <Text accessibilityRole="header" style={styles.modalTitle}>Chỉnh sửa hồ sơ</Text>
+            <Text accessibilityRole="header" style={styles.modalTitle}>{section === 'coach' ? 'Hồ sơ huấn luyện' : 'Chỉnh sửa hồ sơ'}</Text>
             <Pressable
               accessibilityRole="button"
+              testID="personal-cancel"
               accessibilityLabel="Đóng chỉnh sửa hồ sơ"
               disabled={busy}
               onPress={close}
@@ -348,105 +311,122 @@ function PersonalEditor({
           </View>
 
           <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.form}>
-            <View style={styles.editAvatarRow}>
-              <View style={styles.editAvatarCircle}>
-                {previewUri ? (
-                  <Image source={{ uri: previewUri }} style={styles.avatarImage} resizeMode="cover" accessibilityLabel="Xem trước ảnh đại diện" />
-                ) : (
-                  <Text style={styles.editAvatarInitials}>{personalInitials(draft.name)}</Text>
-                )}
-              </View>
-              <View style={styles.editAvatarControls}>
-                <View style={styles.editAvatarButtons}>
-                  <Pressable
-                    testID="personal-avatar-pick"
-                    accessibilityRole="button"
-                    accessibilityLabel="Thay ảnh đại diện"
-                    disabled={disabled || pickingAvatar}
-                    onPress={() => { void pickAvatar(); }}
-                    style={({ pressed }) => [styles.avatarPickButton, pressed && { opacity: 0.85 }, (disabled || pickingAvatar) && { opacity: 0.55 }]}
-                  >
-                    <Text style={styles.avatarPickText}>{pickingAvatar ? 'Đang chọn...' : 'Thay ảnh đại diện'}</Text>
+            {section === 'profile' ? <>
+              <Reveal y={-5} duration={220} style={styles.editAvatarRow}>
+                <ProfileGradient />
+                <Pressable testID="personal-avatar-menu" accessibilityRole="button" accessibilityLabel="Ảnh đại diện"
+                  accessibilityState={{ expanded: avatarMenu }} disabled={disabled || pickingAvatar}
+                  onPress={() => setAvatarMenu(value => !value)}>
+                  <View style={styles.editAvatarCircle}>
+                    {previewUri ? (
+                      <Image source={{ uri: previewUri }} style={styles.avatarImage} resizeMode="cover" accessibilityLabel="Xem trước ảnh đại diện" />
+                    ) : <>
+                      <ProfileGradient avatar />
+                      <Text style={styles.initials}>{personalInitials(draft.name)}</Text>
+                    </>}
+                  </View>
+                  <View style={styles.camera}><AppIcon name="camera" size={16} color={palette.primary} /></View>
+                </Pressable>
+                <View style={{ flex: 1 }}>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Sửa họ và tên" hitSlop={6}
+                    style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}
+                    disabled={disabled} onPress={() => nameInput.current?.focus()}>
+                    <Text style={styles.avatarCaption}>Họ và tên</Text>
+                    <EditPencilIcon color={palette.primary} size={15} />
                   </Pressable>
-                  {canRemoveAvatar ? (
-                    <Pressable
-                      testID="personal-avatar-remove"
-                      accessibilityRole="button"
-                      accessibilityLabel="Xóa ảnh đại diện"
-                      disabled={disabled || pickingAvatar}
-                      onPress={removeAvatarDraft}
-                      style={styles.avatarRemoveButton}
-                    >
-                      <Text style={styles.avatarRemoveText}>Xóa ảnh</Text>
-                    </Pressable>
-                  ) : null}
+                  <TextInput ref={nameInput} testID="personal-name" accessibilityLabel="Họ và tên"
+                    style={styles.editName} value={draft.name} maxLength={160} editable={!disabled}
+                    onChangeText={value => setFields(previous => ({ ...previous, name: value }))} />
+                </View>
+              </Reveal>
+              {avatarMenu && <Reveal y={-4} duration={160}>
+                <View style={styles.editAvatarButtons}>
+                  <Pressable testID="personal-avatar-pick" accessibilityRole="button" disabled={disabled || pickingAvatar}
+                    onPress={() => { setAvatarMenu(false); void pickAvatar(); }} style={styles.avatarPickButton}>
+                    <Text style={styles.avatarPickText}>Thay ảnh đại diện</Text>
+                  </Pressable>
+                  {canRemoveAvatar && <Pressable testID="personal-avatar-remove" accessibilityRole="button"
+                    disabled={disabled || pickingAvatar} onPress={() => { removeAvatarDraft(); setAvatarMenu(false); }}
+                    style={styles.avatarRemoveButton}>
+                    <Text style={styles.avatarRemoveText}>Xóa ảnh</Text>
+                  </Pressable>}
                 </View>
                 <Text style={styles.avatarCaption}>JPG, PNG, WebP · Tối đa 2 MB</Text>
+              </Reveal>}
+
+              {profile ? <>
+              <View style={styles.birthRow}>
+                <AppIcon name="calendar" color={palette.primary} size={18} />
+                <Text style={styles.birthLabel}>Ngày sinh</Text>
+                <View style={{ flex: 1, minWidth: 176 }}>
+                  <DateInputField isDark={appearanceDark} testID="personal-dob" accessibilityLabel="Ngày sinh"
+                    value={draft.dob} onChange={value => setFields(previous => ({ ...previous, dob: value }))}
+                    allowClear disabled={disabled} maxDate={getTodayDateOnly()} />
+                </View>
               </View>
-            </View>
+              <Text style={styles.fieldLabel}>Giới tính</Text>
+              <View style={styles.genderChoices}>
+                {genderOptions.map(option => (
+                  <Pressable
+                    key={option.value}
+                    accessibilityRole="radio"
+                    aria-checked={draft.gender === option.value}
+                    accessibilityLabel={`Giới tính: ${option.label}`}
+                    accessibilityState={{ selected: draft.gender === option.value, disabled }}
+                    disabled={disabled}
+                    onPress={() => setFields(previous => ({ ...previous, gender: option.value }))}
+                    style={[
+                      styles.genderChoice,
+                      { flex: option.value === 'PREFER_NOT_TO_SAY' ? 2.4 : 1 },
+                      draft.gender === option.value && styles.activeGender,
+                    ]}
+                  >
+                    <Text style={[styles.genderChoiceText, draft.gender === option.value && { color: palette.primary, fontWeight: '600' }]}>
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
 
-            <Text style={styles.fieldLabel}>Họ và tên</Text>
-            <TextInput
-              testID="personal-name"
-              accessibilityLabel="Họ và tên"
-              style={styles.input}
-              value={draft.name}
-              maxLength={160}
-              editable={!disabled}
-              onChangeText={value => setDraft(previous => ({ ...previous, name: value }))}
-            />
-
-            {profile ? <>
-            <Text style={styles.fieldLabel}>Giới tính</Text>
-            <View style={styles.genderChoices}>
-              {genderOptions.map(option => (
-                <Pressable
-                  key={option.value}
-                  accessibilityRole="radio"
-                  aria-checked={draft.gender === option.value}
-                  accessibilityLabel={`Giới tính: ${option.label}`}
-                  accessibilityState={{ selected: draft.gender === option.value, disabled }}
-                  disabled={disabled}
-                  onPress={() => setDraft(previous => ({ ...previous, gender: option.value }))}
-                  style={[
-                    styles.genderChoice,
-                    draft.gender === option.value && { borderColor: palette.primary, backgroundColor: palette.brandSoft },
-                  ]}
-                >
-                  <Text style={[styles.genderChoiceText, draft.gender === option.value && { color: palette.primary, fontWeight: '600' }]}>
-                    {option.label}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <DateInputField
-              isDark={false}
-              testID="personal-dob"
-              label="Ngày sinh"
-              value={draft.dob}
-              onChange={value => setDraft(previous => ({ ...previous, dob: value }))}
-              allowClear
-              disabled={disabled}
-              maxDate={getTodayDateOnly()}
-            />
-
-            <Text style={styles.fieldLabel}>Kinh nghiệm tập luyện (tháng)</Text>
-            <TextInput
-              testID="personal-months"
-              accessibilityLabel="Kinh nghiệm tập luyện (tháng)"
-              style={styles.input}
-              value={draft.months}
-              placeholder="Chưa cập nhật"
-              placeholderTextColor={palette.textSecondary}
-              keyboardType="decimal-pad"
-              editable={!disabled}
-              onChangeText={value => setDraft(previous => ({ ...previous, months: value }))}
-            />
-
+              <View style={styles.trainingHeading}>
+                <AppIcon name="workout" color={palette.primary} size={18} />
+                <Text style={styles.birthLabel}>Trình độ tập luyện</Text>
+              </View>
+              <View style={styles.levels}>
+                {(['BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const).map((level, index) => {
+                  const selected = draft.level === level;
+                  const [backgroundColor, color] = [
+                    ['#DAF7EB', '#128166'], ['#E6EFFF', '#396CD9'], ['#FFEEDB', '#CB5A1B'],
+                  ][index];
+                  return (
+                    <Pressable key={level} testID={'personal-level-' + level} accessibilityRole="radio"
+                      aria-checked={selected} accessibilityLabel={experienceLabels[level]}
+                      accessibilityState={{ selected, disabled }} disabled={disabled}
+                      onPress={() => {
+                        if (level !== 'BEGINNER' && duration === 0) setPeriod(splitPeriod(null));
+                        setFields(previous => ({ ...previous, level }));
+                      }}
+                      style={({pressed}) => [styles.level, selected && styles.activeLevel, pressed && styles.pressed]}>
+                      <View style={[styles.levelIcon, { backgroundColor }]}><WelcomeIcon name={level} color={color} /></View>
+                      <Text style={[styles.levelText, selected && { color: palette.primary }]}>{experienceLabels[level]}</Text>
+                      {selected && <Reveal y={3} duration={160} style={styles.tick}>
+                        <AppIcon name="check" size={12} color="#FFFFFF" />
+                      </Reveal>}
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <TrainingPeriodFields editing years={period.years} trainingExperienceMonths={period.months}
+                isSubmitting={disabled} changePeriod={(nextYears, nextMonths) => {
+                  setPeriod({ years: nextYears, months: nextMonths });
+                  if (totalMonths(nextYears, nextMonths) === 0) {
+                    setFields(previous => ({ ...previous, level: 'BEGINNER' }));
+                  }
+                  setError(null);
+                }} />
+              </> : null}
             </> : null}
-            {professional ? <>
-              <Text accessibilityRole="header" style={[styles.coachHeading, { marginTop: 24 }]}>Thông tin huấn luyện</Text>
+            {professional && section === 'coach' ? <>
               <Text style={styles.fieldLabel}>Kinh nghiệm huấn luyện (năm)</Text>
               <TextInput accessibilityLabel="Số năm huấn luyện" keyboardType="number-pad" value={years} editable={!disabled} style={styles.input} onChangeText={setYears} />
               <Text style={styles.fieldLabel}>Giới thiệu nghề nghiệp</Text>
@@ -454,56 +434,7 @@ function PersonalEditor({
                 value={bio} editable={!disabled} style={[styles.input, styles.bioInput, { height: bioHeight }]}
                 onContentSizeChange={({ nativeEvent }) => setBioHeight(Math.max(120, Math.ceil(nativeEvent.contentSize.height) + (Platform.OS === 'web' ? 2 : 0)))} onChangeText={setBio} />
             </> : null}
-            <Text style={styles.socialFormCaption}>LIÊN KẾT MẠNG XÃ HỘI · KHÔNG BẮT BUỘC</Text>
-
-            <Text style={styles.fieldLabel}>Zalo</Text>
-            <TextInput
-              testID="personal-zalo"
-              accessibilityLabel="Liên kết Zalo"
-              style={styles.input}
-              value={socialDraft.zaloUrl}
-              placeholder="https://zalo.me/…"
-              placeholderTextColor="#B0A6BE"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              maxLength={512}
-              editable={!disabled}
-              onChangeText={value => setSocialDraft(previous => ({ ...previous, zaloUrl: value }))}
-            />
-
-            <Text style={styles.fieldLabel}>Facebook</Text>
-            <TextInput
-              testID="personal-facebook"
-              accessibilityLabel="Liên kết Facebook"
-              style={styles.input}
-              value={socialDraft.facebookUrl}
-              placeholder="https://www.facebook.com/…"
-              placeholderTextColor="#B0A6BE"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              maxLength={512}
-              editable={!disabled}
-              onChangeText={value => setSocialDraft(previous => ({ ...previous, facebookUrl: value }))}
-            />
-
-            <Text style={styles.fieldLabel}>Instagram</Text>
-            <TextInput
-              testID="personal-instagram"
-              accessibilityLabel="Liên kết Instagram"
-              style={styles.input}
-              value={socialDraft.instagramUrl}
-              placeholder="https://www.instagram.com/…"
-              placeholderTextColor="#B0A6BE"
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              maxLength={512}
-              editable={!disabled}
-              onChangeText={value => setSocialDraft(previous => ({ ...previous, instagramUrl: value }))}
-            />
-
+          </ScrollView>
             {error ? (
               <View style={styles.errorBanner}>
                 <Text testID="personal-save-error" accessibilityRole="alert" style={styles.errorText}>{error}</Text>
@@ -511,16 +442,6 @@ function PersonalEditor({
             ) : null}
 
             <View style={styles.modalActions}>
-              <Pressable
-                testID="personal-cancel"
-                accessibilityRole="button"
-                accessibilityLabel="Hủy"
-                disabled={busy}
-                onPress={close}
-                style={({ pressed }) => [styles.cancelButton, pressed && { backgroundColor: '#FAF9FD' }]}
-              >
-                <Text style={styles.cancelButtonText}>Hủy</Text>
-              </Pressable>
               <Pressable
                 testID="personal-save"
                 accessibilityRole="button"
@@ -537,7 +458,6 @@ function PersonalEditor({
                 )}
               </Pressable>
             </View>
-          </ScrollView>
         </View>
       </KeyboardAvoidingView>
       </SafeAreaView>
@@ -545,74 +465,28 @@ function PersonalEditor({
   );
 }
 
-function trainerEntryCopy(
-  hasTrainerProfile: boolean,
-  canCoach: boolean,
-  verificationStatus?: string,
-  activityStatus?: string,
-): { title: string; caption: string } {
-  if (!hasTrainerProfile) {
-    return {
-      title: 'Trở thành huấn luyện viên',
-      caption: 'Đăng ký và gửi hồ sơ',
-    };
-  }
-  switch (verificationStatus) {
-    case 'PENDING':
-      return {
-        title: 'Hồ sơ đăng ký HLV',
-        caption: 'Chờ xét duyệt',
-      };
-    case 'REJECTED':
-      return {
-        title: 'Hồ sơ đăng ký HLV',
-        caption: 'Cần bổ sung hồ sơ',
-      };
-    case 'NOT_SUBMITTED':
-      return {
-        title: 'Hồ sơ đăng ký HLV',
-        caption: 'Hoàn thiện hồ sơ',
-      };
-    case 'VERIFIED':
-      return {
-        title: 'Hồ sơ huấn luyện viên',
-        caption: canCoach
-          ? 'Đã xác minh · Đủ điều kiện huấn luyện'
-          : activityStatus && activityStatus !== 'ACTIVE'
-          ? 'Hồ sơ đang tạm ngưng hoạt động · Xem chi tiết'
-          : 'Đã xác minh · Xem hồ sơ huấn luyện viên',
-      };
-    case 'SUSPENDED':
-      return {
-        title: 'Hồ sơ huấn luyện viên',
-        caption: 'Hồ sơ đang bị tạm ngưng · Xem chi tiết',
-      };
-    default:
-      return {
-        title: 'Hồ sơ huấn luyện viên',
-        caption: 'Xem trạng thái hồ sơ và xác minh',
-      };
-  }
-}
-
-export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBottomInset?: number }) {
+export const StudentPersonalScreen = React.memo(StudentPersonalScreenContent);
+function StudentPersonalScreenContent({ contentBottomInset = 0 }: { contentBottomInset?: number }) {
   const { user, refreshUser } = useAuth();
   const router = useRouter();
-  const tabShell = useStudentTabShell();
-  const [editing, setEditing] = useState(false);
+  const tabShell = useTabCommands();
+  const [editing, setEditing] = useState<'profile' | 'coach' | null>(null);
+  const [showBio, setShowBio] = useState(false);
+  const [longBio, setLongBio] = useState(false);
+  const [preview, setPreview] = useState(false);
   const [rulerScrollLocked, setRulerScrollLocked] = useState(false);
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [avatarTick, setAvatarTick] = useState(0);
-  const [socialNotice, setSocialNotice] = useState<string | null>(null);
   const avatarUriRef = useRef<string | null>(null);
 
   const hasTrainerProfile = Boolean(user?.capabilities?.hasTrainerProfile);
-  const canCoach = Boolean(user?.capabilities?.canCoach);
+  const permission = Boolean(user?.capabilities?.canCoach);
+  const switchLock = useRef(false);
   const [switchBusy, setSwitchBusy] = useState(false);
   const [switchError, setSwitchError] = useState(false);
   const stillHere = useDiaryScope('accepting:' + user?.id);
   const application = useQuery({
-    queryKey: ['professional-summary', user?.id], enabled: canCoach, retry: false, gcTime: 0,
+    queryKey: ['professional-summary', user?.id], enabled: permission && hasTrainerProfile, retry: false, gcTime: 0,
     queryFn: async () => {
       const { specialties, certificateTitle } = await trainerApplicationApi.getCurrentApplication();
       return { specialties, certificateTitle };
@@ -620,7 +494,7 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   });
   const needsPersonalProfile = hasTrainerProfile && !user?.capabilities?.hasStudentProfile;
   const editProfile = () => {
-    setEditing(true);
+    setEditing('profile');
   };
   const canCrossActivateTrainer = Boolean(user?.capabilities?.hasStudentProfile) && !hasTrainerProfile;
 
@@ -628,12 +502,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
     queryKey: ['personal-profile', user?.id],
     queryFn: () => studentProfileApi.getMyStudentProfile(),
     enabled: !!user?.id && !needsPersonalProfile,
-    retry: shouldRetryQuery,
-  });
-  const socialLinksQuery = useQuery({
-    queryKey: ['personal-social-links', user?.id],
-    queryFn: () => socialLinksApi.getMySocialLinks(),
-    enabled: !!user?.id,
     retry: shouldRetryQuery,
   });
   const trainerProfileQuery = useQuery({
@@ -644,7 +512,6 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   });
 
   const refetchProfile = profile.refetch;
-  const refetchSocial = socialLinksQuery.refetch;
   const refetchTrainer = trainerProfileQuery.refetch;
 
   useFocusEffect(
@@ -652,12 +519,11 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
       if (!needsPersonalProfile) {
         void refetchProfile();
       }
-      void refetchSocial();
       if (hasTrainerProfile) {
         void refetchTrainer();
       }
       setAvatarTick(t => t + 1);
-    }, [needsPersonalProfile, refetchProfile, refetchSocial, refetchTrainer, hasTrainerProfile]),
+    }, [needsPersonalProfile, refetchProfile, refetchTrainer, hasTrainerProfile]),
   );
 
   useEffect(() => {
@@ -731,41 +597,41 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
   const name = user?.displayName ?? '';
   const resolvedBottomInset = tabShell?.hostedInTabs ? STUDENT_BOTTOM_NAV_CLEARANCE : contentBottomInset;
 
-  const socialData: UserSocialLinksResponse = {
-    version: typeof socialLinksQuery.data?.version === 'number' ? socialLinksQuery.data.version : 0,
-    zaloUrl: typeof socialLinksQuery.data?.zaloUrl === 'string' ? socialLinksQuery.data.zaloUrl : null,
-    facebookUrl: typeof socialLinksQuery.data?.facebookUrl === 'string' ? socialLinksQuery.data.facebookUrl : null,
-    instagramUrl: typeof socialLinksQuery.data?.instagramUrl === 'string' ? socialLinksQuery.data.instagramUrl : null,
-    updatedAt: typeof socialLinksQuery.data?.updatedAt === 'string' ? socialLinksQuery.data.updatedAt : null,
-  };
+  const personal = profile.isError || needsPersonalProfile ? undefined : profile.data;
+  const birthday = personal?.dateOfBirth;
+  const today = getTodayDateOnly(user?.timezone);
+  const age = birthday && birthday <= today
+    ? Number(today.slice(0, 4)) - Number(birthday.slice(0, 4)) - Number(today.slice(5) < birthday.slice(5))
+    : null;
+  const months = personal?.trainingExperienceMonths;
+  const experience = months == null ? null : [
+    months >= 12 && Math.floor(months / 12) + ' năm',
+    (months % 12 !== 0 || months === 0) && Number((months % 12).toFixed(2)).toLocaleString('vi-VN') + ' tháng',
+  ].filter(Boolean).join(' ');
+  const bio = trainerProfileQuery.data?.bio;
+  const trainer = trainerProfileQuery.data;
+  const canCoach = hasTrainerProfile && !trainerProfileQuery.isError && activeCoach(permission, trainer);
 
-  const openSocialLink = async (platform: SocialPlatform, rawUrl: string | null) => {
-    setSocialNotice(null);
-    if (!rawUrl || !isValidSocialUrl(rawUrl, platform)) return;
-    try {
-      if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        window.open(rawUrl, '_blank', 'noopener,noreferrer');
-        return;
-      }
-      await Linking.openURL(rawUrl);
-    } catch {
-      setSocialNotice(`Không thể mở liên kết ${SOCIAL_LABELS[platform]}.`);
-    }
-  };
+  const motion = useMotion();
+  const [approval] = useState(() => new Animated.Value(1));
+  const baseline = useRef({ id: user?.id, eligible: user?.capabilities?.canCoach === false });
+  useEffect(() => {
+    if (baseline.current.id !== user?.id) baseline.current = { id: user?.id, eligible: false };
+    if (user?.capabilities?.canCoach === false) baseline.current.eligible = true;
+    if (!canCoach || !baseline.current.eligible) return;
+    baseline.current.eligible = false;
+    if (!motion) return;
+    approval.setValue(0);
+    const run = Animated.timing(approval, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web', isInteraction: false });
+    run.start();
+    return () => { run.stop(); approval.setValue(1); };
+  }, [approval, canCoach, motion, user?.id, user?.capabilities?.canCoach]);
 
-  const socialItems: { platform: SocialPlatform; url: string | null }[] = [
-    { platform: 'zalo', url: socialData.zaloUrl },
-    { platform: 'facebook', url: socialData.facebookUrl },
-    { platform: 'instagram', url: socialData.instagramUrl },
-  ];
-
-  const trainerCopy = trainerEntryCopy(
-    hasTrainerProfile,
-    canCoach,
-    trainerProfileQuery.data?.verificationStatus,
-    trainerProfileQuery.data?.activityStatus,
-  );
-
+  const demographics = [
+    personal?.gender && personal.gender !== 'PREFER_NOT_TO_SAY' && genderLabels[personal.gender],
+    age != null && age + ' tuổi',
+  ].filter(Boolean).join(' · ');
   return (
     <SafeAreaView edges={['top']} style={styles.root}>
       <ScrollView
@@ -775,89 +641,106 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
       >
         <View style={styles.header}>
           <Text accessibilityRole="header" style={styles.title}>Cá nhân</Text>
-          <Pressable
-            testID="personal-edit"
-            accessibilityRole="button"
-            accessibilityLabel="Chỉnh sửa hồ sơ"
-            disabled={!needsPersonalProfile && (!profile.data || profile.isError)}
-            onPress={editProfile}
-            style={({ pressed }) => [
-              styles.editButton,
-              pressed && { backgroundColor: '#F4F1FF' },
-              !needsPersonalProfile && (!profile.data || profile.isError) && { opacity: 0.5 },
-            ]}
-          >
-            <EditPencilIcon color={palette.primary} size={17} />
-            <Text style={styles.editButtonText}>Chỉnh sửa</Text>
-          </Pressable>
+          <AppearanceControls onOpenSettings={() => router.push('/settings')} />
         </View>
+        <Reveal y={-8} duration={230} style={styles.heroCard}>
 
-        <View style={styles.heroCard}>
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-            <Svg width="100%" height="100%">
-              <Defs>
-                <SvgLinearGradient id="studentHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor="#F1EBFF" />
-                  <Stop offset="0.85" stopColor="#FFFFFF" />
-                  <Stop offset="1" stopColor="#FFFFFF" />
-                </SvgLinearGradient>
-              </Defs>
-              <Rect x="0" y="0" width="100%" height="100%" fill="url(#studentHeroGrad)" />
-            </Svg>
-          </View>
+          <ProfileGradient />
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={canCoach ? 'Ảnh đại diện huấn luyện viên. Chạm để chỉnh sửa hồ sơ.' : 'Ảnh đại diện học viên. Chạm để chỉnh sửa hồ sơ.'}
-            disabled={!needsPersonalProfile && (!profile.data || profile.isError)}
-            onPress={editProfile}
-            style={[styles.avatar, canCoach && { borderWidth: 0 }]}
-          >
+          <View style={styles.identity}>
+          <Pressable accessibilityRole="button" accessibilityLabel={avatarUri ? 'Xem ảnh đại diện' : 'Chỉnh sửa ảnh đại diện'}
+            disabled={!avatarUri && !needsPersonalProfile && (!profile.data || profile.isError)}
+            onPress={avatarUri ? () => setPreview(true) : editProfile}
+            style={({pressed}) => [styles.avatar, canCoach && {borderWidth: 0}, pressed && styles.pressed]}>
             {avatarUri ? (
               <Image source={{ uri: avatarUri }} style={styles.avatarImage} resizeMode="cover" accessibilityLabel={canCoach ? "Ảnh đại diện huấn luyện viên" : "Ảnh đại diện học viên"} />
             ) : (
-              <Text style={styles.initials}>{personalInitials(name)}</Text>
+              <>
+                <ProfileGradient avatar />
+                <Text style={styles.initials}>{personalInitials(name)}</Text>
+              </>
             )}
-            {canCoach ? <CoachRing size={98} /> : null}
+            {canCoach ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, {transform: [{rotate: approval.interpolate({inputRange:[0,1],outputRange:["-360deg","0deg"]})}]}]}><CoachRing size={76} /></Animated.View> : null}
           </Pressable>
 
-          <Text style={styles.name}>{name || 'Chưa cập nhật tên'}</Text>
-          {!needsPersonalProfile ? <Text style={styles.gender}>
-            {!profile.isError && profile.data?.gender
-              ? genderLabels[profile.data.gender] ?? 'Chưa cập nhật giới tính'
-              : 'Chưa cập nhật giới tính'}
-          </Text> : null}
-          <Text style={styles.roleLabel}>{canCoach ? 'Huấn luyện viên' : 'Học viên'}</Text>
-
-          <View style={styles.socialsRow}>
-            {socialItems.map(({ platform, url }) => {
-              const title = SOCIAL_LABELS[platform];
-              const configured = Boolean(url && isValidSocialUrl(url, platform));
-              return (
-                <Pressable
-                  key={platform}
-                  testID={`personal-social-${platform}`}
-                  accessibilityRole={configured ? 'link' : 'button'}
-                  accessibilityLabel={configured ? `Mở ${title} của bạn` : `Chưa thêm liên kết ${title}`}
-                  accessibilityState={{ disabled: !configured }}
-                  disabled={!configured}
-                  onPress={() => { void openSocialLink(platform, url); }}
-                  style={({ pressed }) => [
-                    styles.socialButton,
-                    !configured && styles.socialButtonDisabled,
-                    configured && pressed && styles.socialButtonPressed,
-                  ]}
-                >
-                  <SocialPlatformIcon platform={platform} color="#1877F2" size={27} />
-                </Pressable>
-              );
-            })}
+          <View style={{ flex: 1 }}>
+            <ChangeCue value={name ?? ''} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Text style={[styles.name, { flexShrink: 1 }]}>{name || 'Chưa cập nhật tên'}</Text>
+              {canCoach && <Animated.View accessible accessibilityLabel="Đã xác minh" style={{opacity: approval.interpolate({inputRange: [0, 0.8, 1],outputRange: [0, 0, 1]})}}><AppIcon name="check" color="#265DCF" size={18} /></Animated.View>}
+            </ChangeCue>
+            <View style={styles.roleRow}>
+              <Text style={styles.roleLabel}>{canCoach ? 'Huấn luyện viên' : 'Học viên'}</Text>
+              {demographics ? <Text style={styles.meta}>{demographics}</Text> : null}
+            </View>
           </View>
-          {socialNotice ? (
-            <Text accessibilityRole="alert" style={styles.socialNotice}>{socialNotice}</Text>
-          ) : null}
-        </View>
-
+          <Pressable testID="personal-edit" accessibilityRole="button" accessibilityLabel="Chỉnh sửa hồ sơ"
+            disabled={!needsPersonalProfile && (!profile.data || profile.isError)} onPress={editProfile}
+            hitSlop={5} style={({pressed}) => [styles.pencil, styles.heroPencil, pressed && styles.pressed]}>
+            <EditPencilIcon color={palette.primary} size={19} />
+          </Pressable>
+          </View>
+          {birthday || experience ? <View style={styles.facts}>
+            {birthday ? <View style={styles.fact}><AppIcon name="calendar" color={palette.primary} size={16} />
+              <Text style={styles.meta}>{birthday.split('-').reverse().join('/')}</Text></View> : null}
+            {experience ? <View style={styles.fact}><AppIcon name="workout" color={palette.primary} size={17} />
+              <Text style={styles.meta}>Tập {experience}</Text></View> : null}
+          </View> : null}
+          {(canCrossActivateTrainer || hasTrainerProfile) && (
+            <CoachProfileEntry key={user?.id + ':' + hasTrainerProfile + ':' + canCoach}
+              hasProfile={hasTrainerProfile} active={canCoach} profile={trainer}
+              error={trainerProfileQuery.isError} retry={() => void refetchTrainer()}>
+              {canCoach && trainer && <>
+                {application.isError && <Pressable accessibilityRole="button" style={styles.menuRow} onPress={() => void application.refetch()}>
+                  <Text style={styles.errorText}>Chưa tải được chuyên môn. Thử lại</Text>
+                </Pressable>}
+                {!!application.data?.specialties && <View style={styles.coachFact}><AppIcon name="workout" color={palette.primary} size={18} />
+                  <Text style={styles.coachLabel}>{application.data.specialties}</Text></View>}
+                {trainer.yearsExperience != null && <View style={styles.coachFact}><AppIcon name="calendar" color={palette.primary} size={18} />
+                  <Text style={styles.coachLabel}>{trainer.yearsExperience} năm huấn luyện</Text></View>}
+                {!!application.data?.certificateTitle && <View style={styles.coachFact}><AppIcon name="coachAward" color={palette.primary} size={18} />
+                  <Text style={styles.coachLabel}>{application.data.certificateTitle}</Text></View>}
+                {bio ? <View>
+                  <Text onTextLayout={event => { if (event.nativeEvent.lines.length > 2) setLongBio(true); }} numberOfLines={showBio ? undefined : 2} style={styles.coachBody}>{bio}</Text>
+                  {(longBio || bio.length > 55 || bio.split(/\r?\n/).length > 2) && <Pressable onPress={() => setShowBio(v => !v)} hitSlop={6}>
+                    <Text style={styles.editButtonText}>{showBio ? 'Thu gọn' : 'Xem thêm'}</Text>
+                  </Pressable>}
+                </View> : null}
+                <View style={[styles.menuRow, styles.divider]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.coachLabel}>Nhận học viên mới</Text>
+                    {switchBusy && <ActivityIndicator color={palette.primary} />}
+                  </View>
+                  <Switch thumbColor={colors.neutral[0]} ios_backgroundColor={palette.border}
+                    {...(Platform.OS === 'web' ? { activeThumbColor: colors.neutral[0], activeTrackColor: palette.primary } : {})}
+                    style={{ opacity: switchBusy || !trainer.coachingEligibility?.eligible ? 0.45 : 1 }}
+                    trackColor={{true: palette.primary, false: colors.neutral[600]}} accessibilityLabel="Nhận học viên mới" disabled={switchBusy || !trainer.coachingEligibility?.eligible}
+                    value={trainer.acceptingStudents} onValueChange={async acceptingStudents => {
+                      if (switchLock.current || !stillHere() || !canCoach) return;
+                      switchLock.current = true;
+                      setSwitchBusy(true); setSwitchError(false);
+                      try {
+                        await trainerProfileApi.updateMyTrainerProfile({ acceptingStudents });
+                        if (stillHere()) await refetchTrainer({ throwOnError: true });
+                      } catch { if (stillHere()) setSwitchError(true); }
+                      finally { switchLock.current = false; if (stillHere()) setSwitchBusy(false); }
+                    }} />
+                </View>
+                {switchError ? <Text accessibilityRole="alert" style={styles.errorText}>Chưa cập nhật được. Vui lòng thử lại.</Text> : null}
+                <Pressable testID="personal-edit-coach" accessibilityRole="button" accessibilityLabel="Sửa hồ sơ huấn luyện"
+                  style={({pressed}) => [styles.editCoach, pressed && styles.pressed]} onPress={() => setEditing('coach')}>
+                  <AppIcon name="edit" color={palette.primary} size={17} />
+                  <Text style={styles.editButtonText}>Chỉnh sửa hồ sơ HLV</Text>
+                </Pressable>
+              </>}
+            </CoachProfileEntry>
+          )}
+        </Reveal>
+        <ExperienceCard />
+        {preview && avatarUri ? <Modal visible transparent animationType="fade" onRequestClose={() => setPreview(false)}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Đóng ảnh đại diện" style={styles.backdrop} onPress={() => setPreview(false)}>
+            <Image source={{uri: avatarUri}} resizeMode="contain" style={styles.avatarImage} />
+          </Pressable>
+        </Modal> : null}
         {needsPersonalProfile ? (
           <Pressable accessibilityRole="button" testID="complete-personal-profile" onPress={() => router.push('/(onboarding)/student')} style={[styles.profileCard, styles.profileHeading]}>
             <Text style={styles.coachHeading}>Hoàn thiện hồ sơ cá nhân</Text><AppIcon name="chevron" color={palette.primary} />
@@ -878,112 +761,27 @@ export function StudentPersonalScreen({ contentBottomInset = 0 }: { contentBotto
               <Text style={styles.retryButtonText}>Thử lại hồ sơ</Text>
             </Pressable>
           </View>
-        ) : profile.data ? (
-          <View style={styles.facts}>
-            <View style={styles.fact}>
-              <Text style={styles.factLabel}>Ngày sinh</Text>
-              <Text style={styles.factValue}>
-                {profile.data.dateOfBirth?.split('-').reverse().join('/') ?? 'Chưa cập nhật'}
-              </Text>
-            </View>
-            <View style={styles.fact}>
-              <Text style={styles.factLabel}>Kinh nghiệm tập luyện</Text>
-              <Text testID="personal-experience" style={styles.factValue}>
-                {profile.data.trainingExperienceMonths === null
-                  ? 'Chưa cập nhật'
-                  : `${profile.data.trainingExperienceMonths} tháng`}
-              </Text>
-            </View>
-          </View>
         ) : null}
 
-        {!needsPersonalProfile ? <BodyMap onGestureLockChange={setRulerScrollLocked} /> : null}
-        {canCoach && trainerProfileQuery.data && !trainerProfileQuery.isError ? <View style={[styles.profileCard, {gap: 12}]}>
-          <Text style={styles.coachHeading}>Thông tin huấn luyện</Text>
-          {[
-            ['Chuyên môn', application.data?.specialties],
-            ['Kinh nghiệm', trainerProfileQuery.data.yearsExperience != null ? trainerProfileQuery.data.yearsExperience + ' năm' : null],
-            ['Giới thiệu', trainerProfileQuery.data.bio],
-            ['Chứng chỉ', application.data?.certificateTitle],
-          ].map(([label, value]) => value ? <View key={label} style={{gap: 4}}>
-            <Text style={styles.coachLabel}>{label}</Text>
-            <Text style={styles.coachBody}>{value}</Text>
-          </View> : null)}
-          <View style={styles.profileHeading}><Text style={[styles.coachLabel, { flex: 1 }]}>Nhận học viên mới</Text>
-            <Switch thumbColor={colors.neutral[0]} ios_backgroundColor={palette.border}
-              {...(Platform.OS === 'web' ? { activeThumbColor: colors.neutral[0], activeTrackColor: palette.primary } : {})}
-              style={{ opacity: switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible ? 0.45 : 1 }}
-              trackColor={{true: palette.primary, false: palette.border}} accessibilityLabel="Nhận học viên mới" disabled={switchBusy || !trainerProfileQuery.data.coachingEligibility?.eligible}
-              value={trainerProfileQuery.data.acceptingStudents} onValueChange={async acceptingStudents => {
-                if (switchBusy || !stillHere()) return;
-                setSwitchBusy(true); setSwitchError(false);
-                try {
-                  await trainerProfileApi.updateMyTrainerProfile({ acceptingStudents });
-                  if (stillHere()) await refetchTrainer({ throwOnError: true });
-                } catch { if (stillHere()) setSwitchError(true); }
-                finally { if (stillHere()) setSwitchBusy(false); }
-              }} />
-          </View>
-          {switchError ? <Text accessibilityRole="alert" style={styles.errorText}>Chưa cập nhật được. Vui lòng thử lại.</Text> : null}
-        </View> : null}
-        {canCrossActivateTrainer || hasTrainerProfile ? (
-          <Pressable
-            testID={canCrossActivateTrainer ? 'personal-activate-trainer' : 'personal-trainer-application'}
-            accessibilityRole="button"
-            accessibilityLabel={`${canCoach ? 'Trạng thái huấn luyện' : trainerCopy.title}. ${trainerCopy.caption}`}
-            onPress={() => {
-              const verificationStatus = trainerProfileQuery.data?.verificationStatus;
-              const openTrainerManage =
-                canCoach ||
-                verificationStatus === 'VERIFIED' ||
-                verificationStatus === 'SUSPENDED';
-              router.push((openTrainerManage ? '/trainer-profile' : '/coach-application') as never);
-            }}
-            style={({ pressed }) => [styles.coachEntryCard, pressed && { opacity: 0.9 }]}
-          >
-            <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-              <Svg width="100%" height="100%">
-                <Defs>
-                  <SvgLinearGradient id="coachEntryGrad" x1="0" y1="0" x2="1" y2="0.4">
-                    <Stop offset="0" stopColor="#EEE6FB" />
-                    <Stop offset="1" stopColor="#FAF7FF" />
-                  </SvgLinearGradient>
-                </Defs>
-                <Rect x="0" y="0" width="100%" height="100%" fill="url(#coachEntryGrad)" />
-              </Svg>
-            </View>
-            <View style={styles.coachEntryIconBox} accessible={false} aria-hidden>
-              <Text style={styles.coachEntrySparkle}>✧</Text>
-            </View>
-            <View style={styles.coachEntryText}>
-              <Text style={styles.coachEntryTitle}>{canCoach ? 'Trạng thái huấn luyện' : trainerCopy.title}</Text>
-              <Text style={styles.coachEntryCaption}>{trainerCopy.caption}</Text>
-            </View>
-            <AppIcon name="chevron" color={palette.primary} />
-          </Pressable>
-        ) : null}
-
-        <StudentLogoutAction isDark={false} />
+        {!needsPersonalProfile && <BodyMap onGestureLockChange={setRulerScrollLocked} />}
       </ScrollView>
 
-      {editing && (needsPersonalProfile || profile.data) && user ? (
+      {editing && (editing !== 'profile' || needsPersonalProfile || profile.data) && user ? (
         <PersonalEditor
+          section={editing}
           professional={canCoach ? trainerProfileQuery.data : undefined}
           name={name}
           profile={needsPersonalProfile ? undefined : profile.data}
-          socialLinks={socialData}
           currentAvatarUri={avatarUri}
           hasExistingAvatar={Boolean(avatarMediaId)}
           actorId={user.id}
-          onClose={() => setEditing(false)}
+          onClose={() => setEditing(null)}
           onSaved={async () => {
-            await Promise.all([
-              ...(needsPersonalProfile ? [] : [profile.refetch({ throwOnError: true })]),
-              socialLinksQuery.refetch(),
-              ...(canCoach ? [refetchTrainer({ throwOnError: true })] : []),
-              refreshUser(),
-            ]);
-            setAvatarTick(t => t + 1);
+            if (editing === 'coach') await refetchTrainer({ throwOnError: true });
+            else {
+              if (!needsPersonalProfile) await profile.refetch({ throwOnError: true });
+              setAvatarTick(t => t + 1);
+            }
           }}
         />
       ) : null}
@@ -1005,7 +803,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 16,
+    marginBottom: 8,
   },
   title: {
     ...typography.h1,
@@ -1015,18 +813,19 @@ const styles = StyleSheet.create({
     color: palette.textPrimary,
     flexShrink: 1,
   },
-  editButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: '#E2D9F6',
-    borderRadius: 12,
-    backgroundColor: colors.neutral[0],
+  identity: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingHorizontal: 15, paddingTop: 18, paddingBottom: 15 },
+  heroPencil: { width: 36, height: 36, backgroundColor: '#FFFFFFCC' },
+  pressed: { opacity: 0.65, transform: [{scale: 0.94}] },
+  pencil: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#F4F0FF' },
+  facts: {
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 4,
+    marginTop: -10,
+    paddingHorizontal: 15, paddingVertical: 13,
   },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  meta: { ...typography.bodySmall, fontSize: 12.5, color: '#4D4267' },
+  coachFact: {flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 22},
+  editCoach: {flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: palette.brandSoft, minHeight: 44, borderRadius: 14},
   editButtonText: {
     ...typography.label,
     fontSize: 13,
@@ -1034,27 +833,22 @@ const styles = StyleSheet.create({
     color: palette.primary,
   },
   heroCard: {
-    borderRadius: 23,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: '#E3DAFA',
     overflow: 'hidden',
-    paddingTop: 27,
-    paddingBottom: 22,
-    paddingHorizontal: 20,
-    marginBottom: 19,
-    alignItems: 'center',
-    backgroundColor: colors.neutral[0],
+    marginBottom: 10,
+    backgroundColor: '#EAE2FF',
   },
   avatar: {
-    width: 98,
-    height: 98,
-    borderRadius: 49,
-    borderWidth: 5,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 3,
     borderColor: colors.neutral[0],
     backgroundColor: '#DCD0F7',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 15,
     overflow: 'hidden',
     shadowColor: '#7055DB',
     shadowOffset: { width: 0, height: 4 },
@@ -1068,60 +862,19 @@ const styles = StyleSheet.create({
   },
   initials: {
     ...typography.h1,
-    fontSize: 30,
+    fontSize: 24,
     fontWeight: '700',
-    color: '#6B50AD',
+    color: '#FFFFFF',
   },
-  name: {
-    ...typography.h2,
-    fontSize: 26,
-    lineHeight: 32,
-    color: palette.textPrimary,
-    textAlign: 'center',
-    marginBottom: 4,
-  },
-  gender: {
-    ...typography.bodySmall,
-    fontSize: 13,
-    color: '#A69AB2',
-    marginBottom: 5,
-    textAlign: 'center',
-  },
+  name: { ...typography.h2, fontSize: 22, lineHeight: 28, fontWeight: '700', color: '#211844', letterSpacing: -0.85 },
+  roleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 6 },
   roleLabel: {
-    ...typography.bodySmall,
-    fontSize: 14,
-    color: palette.textSecondary,
-    textAlign: 'center',
+    ...typography.bodySmall, fontSize: 12, color: '#5831BA', fontWeight: '600',
+    paddingHorizontal: 9, paddingVertical: 3, backgroundColor: '#FFFFFFB8', borderRadius: 14, overflow: 'hidden',
   },
-  socialsRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 12,
-    marginTop: 18,
-  },
-  socialButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#E4E8F5',
-    backgroundColor: '#F4F7FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  socialButtonPressed: {
-    backgroundColor: '#E8EEFF',
-    borderColor: '#B5C6F1',
-  },
-  socialButtonDisabled: {
-    opacity: 0.4,
-  },
-  socialNotice: {
-    ...typography.caption,
-    color: palette.dangerText,
-    marginTop: 6,
-    textAlign: 'center',
-  },
+  menuRow: { flexDirection: 'row', alignItems: 'center', minHeight: 52, gap: 10, paddingVertical: 10 },
+  divider: { borderTopWidth: 1, borderColor: palette.border },
+  rowText: { ...typography.label, fontSize: 15, flex: 1, color: palette.textPrimary },
   loadingState: {
     paddingVertical: 18,
     alignItems: 'center',
@@ -1151,99 +904,22 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: palette.primary,
   },
-  coachHeading: { ...typography.label, fontSize: 16, fontWeight: '600', color: palette.textPrimary },
-  coachLabel: { ...typography.label, fontSize: 14, fontWeight: '500', color: palette.textPrimary },
+  coachHeading: { ...typography.label, fontSize: 18, fontWeight: '700', color: palette.textPrimary },
+  coachLabel: { flexShrink: 1, ...typography.label, fontSize: 14, fontWeight: '500', color: palette.textPrimary },
   coachBody: { ...typography.bodySmall, fontSize: 14, lineHeight: 21, fontWeight: '400', textAlign: 'left', color: palette.textSecondary },
-  facts: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 19,
-  },
-  fact: {
-    flex: 1,
-    paddingVertical: 18,
-    paddingHorizontal: 10,
-    backgroundColor: colors.neutral[0],
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  factLabel: {
-    ...typography.caption,
-    fontSize: 12,
-    fontWeight: '400',
-    color: palette.textSecondary,
-    marginBottom: 6,
-    textAlign: 'center',
-  },
-  factValue: {
-    ...typography.label,
-    fontSize: 17,
-    fontWeight: '700',
-    color: palette.textPrimary,
-    textAlign: 'center',
-  },
   profileCard: {
     backgroundColor: colors.neutral[0],
     borderWidth: 1,
     borderColor: palette.border,
     borderRadius: 20,
-    padding: 20,
-    marginBottom: 13,
+    padding: 16,
+    marginBottom: 14,
   },
   profileHeading: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
     marginBottom: 12,
-  },
-  coachEntryCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    width: '100%',
-    minHeight: 74,
-    padding: 17,
-    marginTop: 24,
-    borderWidth: 1,
-    borderColor: '#E2D6F4',
-    borderRadius: 17,
-    overflow: 'hidden',
-    backgroundColor: '#FAF7FF',
-  },
-  coachEntryIconBox: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    backgroundColor: 'rgba(255, 255, 255, 0.65)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  coachEntrySparkle: {
-    fontSize: 24,
-    color: palette.primary,
-  },
-  coachEntryText: {
-    flex: 1,
-  },
-  coachEntryTitle: {
-    ...typography.label,
-    fontSize: 14,
-    fontWeight: '700',
-    color: palette.primary,
-  },
-  coachEntryCaption: {
-    ...typography.caption,
-    fontSize: 11,
-    fontWeight: '400',
-    color: '#A18CB5',
-    marginTop: 5,
-  },
-  coachEntryArrow: {
-    fontSize: 22,
-    color: palette.primary,
   },
   backdrop: {
     flex: 1,
@@ -1268,11 +944,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 22,
-    paddingTop: 22,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: palette.border,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    paddingBottom: 12,
     backgroundColor: colors.neutral[0],
   },
   modalTitle: {
@@ -1293,43 +967,22 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     color: '#746E82',
   },
-  form: {
-    paddingHorizontal: 22,
-    paddingTop: 20,
-    paddingBottom: 24,
-  },
+  form: { paddingHorizontal: 16, paddingBottom: 6 },
   editAvatarRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 15,
-    marginBottom: 16,
+    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20,
+    overflow: 'hidden', backgroundColor: '#EAE2FF', marginBottom: 8,
   },
   editAvatarCircle: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    borderWidth: 5,
-    borderColor: colors.neutral[0],
-    backgroundColor: '#DCD0F7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    flexShrink: 0,
-    shadowColor: '#7055DB',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 2,
+    width: 66, height: 66, borderRadius: 33, borderWidth: 3, borderColor: '#FFFFFF',
+    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
-  editAvatarInitials: {
-    ...typography.h2,
-    fontSize: 22,
-    color: '#6B50AD',
+  camera: {
+    position: 'absolute', right: -2, bottom: 0, backgroundColor: '#FFFFFF', borderRadius: 14,
+    width: 27, height: 27, alignItems: 'center', justifyContent: 'center',
   },
-  editAvatarControls: {
-    flex: 1,
-    gap: 5,
-  },
+  editName: { ...typography.h2, color: '#211844', fontSize: 20, padding: 0, minHeight: 34 },
+  birthRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center', paddingTop: 6 },
+  birthLabel: { ...typography.label, color: palette.textPrimary, fontSize: 14, fontWeight: '600' },
   editAvatarButtons: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1391,33 +1044,25 @@ const styles = StyleSheet.create({
     color: palette.textPrimary,
     fontSize: 15,
   },
-  genderChoices: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
+  genderChoices: { flexDirection: 'row', backgroundColor: '#F6F5FB', padding: 4, borderRadius: 14 },
+  genderChoice: { minHeight: 39, alignItems: 'center', justifyContent: 'center', borderRadius: 11 },
+  activeGender: { backgroundColor: '#FFFFFF', elevation: 2, boxShadow: '0 2px 7px #27166E18' },
+  genderChoiceText: { ...typography.bodySmall, fontSize: 13, color: palette.textSecondary, textAlign: 'center' },
+  trainingHeading: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, marginBottom: 10,
+    paddingTop: 15, borderTopWidth: 1, borderColor: palette.border,
   },
-  genderChoice: {
-    minHeight: 42,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: '#E3E0EA',
-    borderRadius: 10,
-    backgroundColor: colors.neutral[0],
+  levels: { flexDirection: 'row', gap: 7 },
+  level: {
+    flex: 1, alignItems: 'center', gap: 7, paddingVertical: 11, paddingHorizontal: 2,
+    borderRadius: 17, borderWidth: 1, borderColor: palette.border,
   },
-  genderChoiceText: {
-    ...typography.bodySmall,
-    fontSize: 13,
-    color: palette.textSecondary,
-  },
-  socialFormCaption: {
-    ...typography.caption,
-    fontSize: 12,
-    fontWeight: '600',
-    color: palette.textSecondary,
-    letterSpacing: 0.4,
-    marginTop: 19,
-    marginBottom: 4,
+  activeLevel: { backgroundColor: palette.brandSoft, borderColor: palette.primary },
+  levelIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  levelText: { ...typography.label, fontSize: 13, textAlign: 'center', color: palette.textPrimary },
+  tick: {
+    position: 'absolute', right: 5, top: 5, width: 16, height: 16, borderRadius: 8,
+    backgroundColor: palette.primary, alignItems: 'center', justifyContent: 'center',
   },
   errorBanner: {
     backgroundColor: '#FFF1F3',
@@ -1434,24 +1079,8 @@ const styles = StyleSheet.create({
   modalActions: {
     flexDirection: 'row',
     gap: 10,
-    marginTop: 24,
-  },
-  cancelButton: {
-    flex: 1,
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: '#E4DFEC',
-    borderRadius: 12,
-    padding: 12,
-    backgroundColor: colors.neutral[0],
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cancelButtonText: {
-    ...typography.label,
-    fontSize: 15,
-    fontWeight: '600',
-    color: palette.textSecondary,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
   },
   saveButton: {
     flex: 1,
@@ -1469,3 +1098,28 @@ const styles = StyleSheet.create({
     color: colors.neutral[0],
   },
 });
+
+function ProfileGradient({ avatar = false }: { avatar?: boolean }) {
+  const id = 'mist' + React.useId().replace(/[^a-z0-9]/gi, '');
+  const { dark } = useAppearance();
+  const stops = avatar ? ['#9A76FF', '#6D45DB', '#5437B7'] : ['#D4C5FF', '#F6E8FF', '#C1CFFF'];
+  const colors = dark && !avatar ? stops.map(c => nightColor(c, 'gradient')) : stops;
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%" viewBox="0 0 350 154" preserveAspectRatio="none">
+        <Defs>
+          <SvgLinearGradient id={id} x1="0%" y1="0%" x2="100%" y2={avatar ? '100%' : '25%'}>
+            <Stop offset="0" stopColor={colors[0]} />
+            <Stop offset="0.5" stopColor={colors[1]} />
+            <Stop offset="1" stopColor={colors[2]} />
+          </SvgLinearGradient>
+        </Defs>
+        <Rect width="350" height="154" fill={`url(#${id})`} />
+      </Svg>
+      {!avatar && <Svg style={{position: 'absolute', top: 0, right: 0}} width="100%" height={154} viewBox="0 0 350 154" preserveAspectRatio="xMaxYMin meet">
+          <Path d="M180 -15 Q233 94 365 78 M212 -14 Q253 82 365 61" stroke="#FFFFFF" strokeOpacity={0.55} fill="none" />
+          <Path d="M269 15q1 6 6 6q-5 0-6 6q-1-6-6-6q5 0 6-6 M308 79q1 8 8 8q-7 0-8 8q-1-8-8-8q7 0 8-8" fill="#FFFFFF" />
+      </Svg>}
+    </View>
+  );
+}

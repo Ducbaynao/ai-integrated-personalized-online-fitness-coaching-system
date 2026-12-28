@@ -1,3 +1,4 @@
+import { ScrollView, Text, View } from '@/design-system/surfaces';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import { PlanAvailability } from './PlanAvailability';
 import moment from 'moment-timezone';
@@ -6,7 +7,7 @@ import { ChatAvatar } from '@/features/chat/ConversationUi';
 import { PlannerTimeSelector } from '@/features/daily-diary/components/PlannerTimePicker';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';

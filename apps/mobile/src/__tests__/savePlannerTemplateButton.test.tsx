@@ -2,6 +2,8 @@ import React from 'react';
 import { AccessibilityInfo, Animated } from 'react-native';
 import renderer, { act } from 'react-test-renderer';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {plannerLibraryApi} from '@/services/plannerLibraryApi';
+import {duplicateName} from '@/features/daily-diary/components/TemplateNameWarning';
 import { SavePlannerTemplateButton } from '@/features/daily-diary/components/SavePlannerTemplateButton';
 import { monthlyPlannerApi } from '@/services/monthlyPlannerApi';
 import { plannerCalendarBuckets } from '@/features/daily-diary/monthlyPlanner';
@@ -11,6 +13,7 @@ jest.mock('@/features/auth/AuthContext', () => ({ useAuth: () => ({ activeCapabi
 jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: () => ({ authEpoch: 1, capabilityEpoch: 1 }) }));
 let mockSequence = 0;
 jest.mock('@/services/coachingApi', () => ({ createCommandKey: () => `quick-${++mockSequence}` }));
+jest.mock('@/services/plannerLibraryApi', () => ({ plannerLibraryApi: { list: jest.fn(async()=>[]) } }));
 jest.mock('@/services/monthlyPlannerApi', () => ({ monthlyPlannerApi: { saveTemplate: jest.fn(), saveCalendars: jest.fn(), apply: jest.fn() } }));
 const day = { title: '', workoutTime: '', exercises: [
   { id: '', itemId: 'ex', name: 'Squat', source: 'CUSTOM' as const, time: '08:00', sets: '', kind: 'reps' as const, count: '', load: '', order: 0 },
@@ -42,6 +45,30 @@ beforeEach(() => {
 });
 afterEach(() => { if (tree) act(() => tree.unmount()); client.clear(); jest.restoreAllMocks(); });
 
+it('offers the next unused name within the length limit and excludes the template being edited',()=>{
+  const name='a'.repeat(155)+'🏋️123';
+  expect(duplicateName([{name,id:'x'}],name,'x')).toBeNull();
+  expect(duplicateName([{name,id:'x'}],name)?.suggestion).toBe('a'.repeat(155)+' (2)');
+  expect(duplicateName([{name:'Lịch tập',id:'x'}],'Lich tap')).toBeNull();
+  expect(duplicateName([{name:'Tháng (2)',id:'x'}],'Tháng (2)')?.suggestion).toBe('Tháng (3)');
+});
+it('checks a quick snapshot before assigning its save identity and allows editing the suggestion',async()=>{
+  (plannerLibraryApi.list as jest.Mock).mockResolvedValueOnce([{id:'a',name:'Lịch cũ'},{id:'b',name:'Lịch cũ (2)'}]);
+  mount();open('Lịch cũ');await confirm();
+  expect(monthlyPlannerApi.saveTemplate).not.toHaveBeenCalled();
+  await act(async()=>tree.root.findByProps({testID:'duplicate-rename'}).props.onPress());
+  expect(tree.root.findByProps({accessibilityLabel:'Tên giáo án'}).props.value).toBe('Lịch cũ (3)');
+  await confirm();
+  expect(monthlyPlannerApi.saveTemplate).toHaveBeenCalledWith(expect.any(String),expect.objectContaining({name:'Lịch cũ (3)',expectedVersion:0}));
+});
+it('does not send a write or freeze the draft after an unavailable name check',async()=>{
+  (plannerLibraryApi.list as jest.Mock).mockRejectedValueOnce(new Error('offline'));
+  mount();open();await confirm();
+  expect(monthlyPlannerApi.saveTemplate).not.toHaveBeenCalled();
+  expect(tree.root.findByProps({accessibilityLabel:'Tên giáo án'}).props.editable).toBe(true);
+  await confirm();
+  expect(monthlyPlannerApi.saveTemplate).toHaveBeenCalledTimes(1);
+});
 it('requires a name and confirmation, saves an independent 1–30 snapshot, and never applies it to the current month', async () => {
   mount(); open('');
   await confirm();

@@ -23,21 +23,8 @@ import com.fitnesscoaching.platform.modules.nutrition.application.port.in.Nutrit
 import com.fitnesscoaching.platform.modules.nutrition.application.port.in.NutritionContextQuery.NutritionAvailability;
 import com.fitnesscoaching.platform.modules.nutrition.application.port.in.NutritionContextQuery.NutritionContextSnapshot;
 import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ContinuitySignal;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ContinuityState;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.HistoricalLimitsSummary;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.MeasurementProgressSection;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ProgressSnapshot;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.SourceAvailability;
-import com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.WorkoutProgressSection;
-import com.fitnesscoaching.platform.modules.student.application.port.in.GetStudentProfileUseCase;
-import com.fitnesscoaching.platform.modules.student.domain.Gender;
-import com.fitnesscoaching.platform.modules.student.domain.StudentProfile;
-import com.fitnesscoaching.platform.modules.student.domain.TrainingExperienceLevel;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserAccountStatusQuery;
 import com.fitnesscoaching.platform.modules.user.application.port.in.UserRoleQuery;
-import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutPlanQueryUseCase;
-import com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleCalendarQuery;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
@@ -56,7 +43,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -90,30 +76,7 @@ class WorkflowRangeContextBuilderTest {
         UserAccountStatusQuery accountStatus = mock(UserAccountStatusQuery.class);
         when(accountStatus.getAccountStatus(studentId)).thenReturn(Optional.of(AccountStatus.ACTIVE));
 
-        GetStudentProfileUseCase profileUseCase = mock(GetStudentProfileUseCase.class);
-        when(profileUseCase.getStudentProfile(studentId)).thenReturn(new StudentProfile(
-                studentId, LocalDate.of(1995, 1, 1), Gender.MALE,
-                TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(12),
-                4, 60, now, now, now));
 
-
-        ProgressEngineQuery progressQuery = mock(ProgressEngineQuery.class);
-        when(progressQuery.query(eq(studentId), eq(studentId), any(LocalDate.class), any(LocalDate.class), any(), any()))
-                .thenReturn(new ProgressSnapshot(
-                        studentId, studentId, LocalDate.of(2026, 11, 11), LocalDate.of(2026, 12, 8),
-                        ZoneId.of("Asia/Ho_Chi_Minh"), now,
-                        new WorkoutProgressSection(SourceAvailability.NO_DATA, null, null, List.of(), List.of(), "w-wm", null),
-                        new MeasurementProgressSection(SourceAvailability.NO_DATA, null, List.of(), List.of(), "m-wm", null),
-                        new ContinuitySignal(ContinuityState.UNKNOWN_HISTORY, null, null, null, List.of(), "no history"),
-                        new HistoricalLimitsSummary(false, false, false, null),
-                        "pe-wm-1"));
-
-        WorkoutPlanQueryUseCase planQuery = mock(WorkoutPlanQueryUseCase.class);
-        when(planQuery.findActive(studentId, studentId)).thenReturn(Optional.empty());
-
-        WorkoutScheduleCalendarQuery calendarQuery = mock(WorkoutScheduleCalendarQuery.class);
-        when(calendarQuery.listMine(eq(studentId), any(), any(), eq(0), eq(100)))
-                .thenReturn(new WorkoutScheduleCalendarQuery.Page(List.of(), 0, 100, 0, 0));
 
         InbodyReportContextQuery inbodyQuery = mock(InbodyReportContextQuery.class);
         UUID secretReportId = UUID.randomUUID();
@@ -142,11 +105,8 @@ class WorkflowRangeContextBuilderTest {
                 providerOf(accountStatus),
                 providerOf(mock(UserRoleQuery.class)),
                 providerOf(mock(CoachingAuthorityQuery.class)),
-                providerOf(profileUseCase),
+                (actor, student, from, count) -> List.of(),
                 providerOf(inbodyQuery),
-                providerOf(progressQuery),
-                providerOf(planQuery),
-                providerOf(calendarQuery),
                 providerOf(nutritionQuery),
                 Clock.fixed(now, ZoneOffset.UTC)
         );
@@ -166,11 +126,15 @@ class WorkflowRangeContextBuilderTest {
         assertThat(envelope.studentId()).isEqualTo(studentId);
         assertThat(envelope.coachingMode()).isEqualTo("SELF_DIRECTED");
         assertThat(envelope.preferences().equipmentStatus()).isEqualTo(EquipmentStatus.UNKNOWN);
-        assertThat(envelope.preferences().daysPerWeekSource()).isEqualTo(ValueSource.DOMAIN_PROFILE);
+        assertThat(envelope.preferences().daysPerWeekSource()).isEqualTo(ValueSource.UNKNOWN);
+        assertThat(envelope.preferences().preferredDaysPerWeek()).isNull();
+        assertThat(envelope.preferences().preferredSessionMinutes()).isNull();
+        assertThat(envelope.preferences().trainingExperienceLevel()).isNull();
+        assertThat(envelope.trainingContinuity().daysSinceLastWorkout()).isNull();
         assertThat(envelope.nutrition().availability()).isEqualTo(SectionAvailability.UNAVAILABLE);
         assertThat(envelope.nutrition().targets()).isEmpty();
         assertThat(envelope.clarifications()).extracting("field")
-                .containsExactlyInAnyOrder("equipment");
+                .containsExactlyInAnyOrder("equipment", "preferredDaysPerWeek", "preferredSessionMinutes");
 
         ModelFacingRangeContext modelContext = envelope.toModelContext();
         String json = new ObjectMapper().writeValueAsString(modelContext);
@@ -193,40 +157,15 @@ class WorkflowRangeContextBuilderTest {
         UserAccountStatusQuery accountStatus = mock(UserAccountStatusQuery.class);
         when(accountStatus.getAccountStatus(studentId)).thenReturn(Optional.of(AccountStatus.ACTIVE));
 
-        GetStudentProfileUseCase profileUseCase = mock(GetStudentProfileUseCase.class);
-        when(profileUseCase.getStudentProfile(studentId)).thenReturn(new StudentProfile(
-                studentId, null, null, TrainingExperienceLevel.BEGINNER, BigDecimal.ZERO,
-                3, 45, now, now, now));
 
-
-        ProgressEngineQuery progressQuery = mock(ProgressEngineQuery.class);
-        when(progressQuery.query(any(), any(), any(LocalDate.class), any(LocalDate.class), any(), any()))
-                .thenReturn(new ProgressSnapshot(
-                        studentId, studentId, LocalDate.of(2026, 11, 11), LocalDate.of(2026, 12, 8),
-                        ZoneId.of("Asia/Ho_Chi_Minh"), now,
-                        new WorkoutProgressSection(SourceAvailability.NO_DATA, null, null, List.of(), List.of(), null, null),
-                        new MeasurementProgressSection(SourceAvailability.NO_DATA, null, List.of(), List.of(), null, null),
-                        new ContinuitySignal(ContinuityState.CONFIRMED_NEW, null, null, null, List.of(), "confirmed new"),
-                        new HistoricalLimitsSummary(false, false, false, null),
-                        "pe-wm"));
-
-        WorkoutPlanQueryUseCase planQuery = mock(WorkoutPlanQueryUseCase.class);
-        when(planQuery.findActive(studentId, studentId)).thenReturn(Optional.empty());
-
-        WorkoutScheduleCalendarQuery calendarQuery = mock(WorkoutScheduleCalendarQuery.class);
-        when(calendarQuery.listMine(eq(studentId), any(), any(), eq(0), eq(100)))
-                .thenReturn(new WorkoutScheduleCalendarQuery.Page(List.of(), 0, 100, 0, 0));
 
         WorkflowRangeContextBuilder builder = new WorkflowRangeContextBuilder(
                 f02,
                 providerOf(accountStatus),
                 providerOf(mock(UserRoleQuery.class)),
                 providerOf(mock(CoachingAuthorityQuery.class)),
-                providerOf(profileUseCase),
+                (actor, student, from, count) -> List.of(),
                 providerOf(null),
-                providerOf(progressQuery),
-                providerOf(planQuery),
-                providerOf(calendarQuery),
                 providerOf(null),
                 Clock.fixed(now, ZoneOffset.UTC)
         );
@@ -237,7 +176,7 @@ class WorkflowRangeContextBuilderTest {
 
         WorkflowRangeContextEnvelope envelope = builder.build(new BuildRangeContextRequest(
                 studentId, "STUDENT", studentId, "PLAN_RANGE_CREATE", tc, period,
-                Map.of("bodyweightOnly", true), false));
+                Map.of("bodyweightOnly", true, "preferredDaysPerWeek", 3, "preferredSessionMinutes", 45), false));
 
         assertThat(envelope.readiness()).isEqualTo(ReadinessStatus.READY);
     }
@@ -256,28 +195,7 @@ class WorkflowRangeContextBuilderTest {
         UserAccountStatusQuery accountStatus = mock(UserAccountStatusQuery.class);
         when(accountStatus.getAccountStatus(studentId)).thenReturn(Optional.of(AccountStatus.ACTIVE));
 
-        GetStudentProfileUseCase profileUseCase = mock(GetStudentProfileUseCase.class);
-        when(profileUseCase.getStudentProfile(studentId)).thenReturn(new StudentProfile(
-                studentId, null, null, TrainingExperienceLevel.INTERMEDIATE, BigDecimal.valueOf(10),
-                4, 60, now, now, now));
 
-
-        ProgressEngineQuery progressQuery = mock(ProgressEngineQuery.class);
-        when(progressQuery.query(any(), any(), any(LocalDate.class), any(LocalDate.class), any(), any()))
-                .thenReturn(new ProgressSnapshot(
-                        studentId, studentId, LocalDate.of(2026, 11, 11), LocalDate.of(2026, 12, 8),
-                        ZoneId.of("Asia/Ho_Chi_Minh"), now,
-                        new WorkoutProgressSection(SourceAvailability.NO_DATA, null, null, List.of(), List.of(), null, null),
-                        new MeasurementProgressSection(SourceAvailability.NO_DATA, null, List.of(), List.of(), null, null),
-                        new ContinuitySignal(ContinuityState.UNKNOWN_HISTORY, null, null, null, List.of(), "no history"),
-                        new HistoricalLimitsSummary(false, false, false, null),
-                        "pe-wm"));
-
-        WorkoutPlanQueryUseCase planQuery = mock(WorkoutPlanQueryUseCase.class);
-        when(planQuery.findActive(studentId, studentId)).thenReturn(Optional.empty());
-        WorkoutScheduleCalendarQuery calendarQuery = mock(WorkoutScheduleCalendarQuery.class);
-        when(calendarQuery.listMine(eq(studentId), any(), any(), eq(0), eq(100)))
-                .thenReturn(new WorkoutScheduleCalendarQuery.Page(List.of(), 0, 100, 0, 0));
 
         UUID measWeightId = UUID.randomUUID();
         UUID measBmiId = UUID.randomUUID();
@@ -320,9 +238,8 @@ class WorkflowRangeContextBuilderTest {
 
         WorkflowRangeContextBuilder builder = new WorkflowRangeContextBuilder(
                 f02, providerOf(accountStatus), providerOf(mock(UserRoleQuery.class)),
-                providerOf(mock(CoachingAuthorityQuery.class)), providerOf(profileUseCase),
-                providerOf(inbodyQuery), providerOf(progressQuery),
-                providerOf(planQuery), providerOf(calendarQuery), providerOf(null),
+                providerOf(mock(CoachingAuthorityQuery.class)), (actor, student, from, count) -> List.of(),
+                providerOf(inbodyQuery), providerOf(null),
                 Clock.fixed(now, ZoneOffset.UTC));
         builder.setMeasurementProgressQueryProvider(providerOf(measQuery));
 
@@ -346,7 +263,7 @@ class WorkflowRangeContextBuilderTest {
         // 2. equipment + allowBodyweight=true -> EXPLICIT keeping equipment and allowBodyweight=true
         var explicitPlusBw = builder.build(new BuildRangeContextRequest(
                 studentId, "STUDENT", studentId, "PLAN_RANGE_CREATE", tc, period,
-                Map.of("equipment", List.of("Dumbbell"), "allowBodyweight", true), false));
+                Map.of("equipment", List.of("Dumbbell"), "allowBodyweight", true, "preferredDaysPerWeek", 3, "preferredSessionMinutes", 45), false));
         assertThat(explicitPlusBw.readiness()).isEqualTo(ReadinessStatus.READY);
         assertThat(explicitPlusBw.preferences().equipmentStatus()).isEqualTo(EquipmentStatus.EXPLICIT);
         assertThat(explicitPlusBw.preferences().equipment()).containsExactly("DUMBBELL");

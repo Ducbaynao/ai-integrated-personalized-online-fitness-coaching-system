@@ -1,8 +1,9 @@
+import { ScrollView, Text } from '@/design-system/surfaces';
 import { ProposalSummary } from '../workout-schedule-proposals/ProposalSummary';
 import { CoachHeading, coachFrame } from '../coaching/CoachHeading';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createCommandKey } from '@/services/coachingApi';

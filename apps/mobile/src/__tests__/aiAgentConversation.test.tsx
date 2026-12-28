@@ -1387,8 +1387,10 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-range-2' })).toBeTruthy();
       const chatText = tree.root.findAllByType(Text).map((t) => String(t.props.children ?? '')).join(' ');
       expect(chatText).toContain('Bổ sung Lat pulldown (10/12/2026)');
-      expect(chatText).toContain(combined ? 'Giáo án 7 ngày' : 'Giáo án 10/12/2026 (7 ngày)');
-      expect(chatText).toContain('10/12/2026 – 16/12/2026 · 7 ngày');
+      expect(chatText).toContain(combined ? 'Lịch tập và thực đơn' : 'Lịch tập đề xuất');
+      expect(chatText).toContain('1 tuần · 1 buổi');
+      expect(tree.root.findByProps({ testID: 'inline-plan-meta-draft-range-2' }).props.children)
+        .toBe('10/12 – 16/12');
       expect(chatText).toContain('Xem chi tiết');
       expect(chatText).toContain('Lưu giáo án');
       expect(chatText).not.toContain('Mở trong kho giáo án');
@@ -1421,7 +1423,7 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
       expect(apiAny.decideWorkflowDraft).not.toHaveBeenCalled();
       expect(tree.root.findByProps({ testID: 'inline-workflow-ready-draft-day-2' })).toBeTruthy();
 
-      for (const testID of ['inline-workflow-ready-draft-range-2', 'open-workflow-draft-draft-range-2', 'inline-save-draft-draft-range-2']) {
+      for (const testID of ['inline-workflow-ready-draft-range-2', 'open-workflow-draft-draft-range-2']) {
         expect(tree.root.findAll(node => node.props.testID === testID && typeof node.type === 'string')).toHaveLength(1);
       }
       // Open PLAN_RANGE_CREATE minimal popup -> inspect calendar -> close cleanly without saving
@@ -1432,20 +1434,21 @@ describe('AiAgentConversationScreen (AG-M4)', () => {
         await Promise.resolve();
         await Promise.resolve();
       });
-      expect(tree.root.findByProps({ testID: 'wf-dated-calendar' })).toBeTruthy();
+      expect(tree.root.findByProps({ testID: 'plan-strip' })).toBeTruthy();
       if (combined) {
         await act(async () => {
-          tree.root.findByProps({ testID: 'wf-dated-day-2026-12-12' }).props.onPress();
+          tree.root.findByProps({ testID: 'plan-date-2026-12-12' }).props.onPress();
         });
-        const detail = tree.root.findByProps({ testID: 'wf-popup-day-detail' });
+        const detail = tree.root.findByProps({ testID: 'plan-detail' });
         expect(detail.findAllByType(Text).map(t => String(t.props.children)).join(' ')).toContain('Trứng luộc');
       }
       await act(async () => {
-        tree.root.findByProps({ testID: 'wf-close-preview' }).props.onPress();
+        tree.root.findByProps({ testID: 'plan-close' }).props.onPress();
       });
       expect(apiAny.decideWorkflowDraft).not.toHaveBeenCalled();
 
-      // Save PLAN_RANGE_CREATE directly from chat card ("Lưu giáo án") -> transitions button to disabled "Đã lưu"
+      expect(tree.root.findAllByProps({testID:'inline-save-draft-draft-range-2'})).toHaveLength(0);
+      await act(async () => tree.root.findByProps({testID:'open-workflow-draft-draft-range-2'}).props.onPress());
       await act(async () => {
         tree.root.findByProps({ testID: 'inline-save-draft-draft-range-2' }).props.onPress();
       });

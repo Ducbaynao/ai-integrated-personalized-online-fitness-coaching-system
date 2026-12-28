@@ -1,3 +1,4 @@
+import { useChangeFeedback } from '../../components/useChangeFeedback.ts'
 import { errorDescription } from '../../components/adminErrors.ts'
 import { TechnicalDetails } from '../../components/TechnicalDetails.tsx'
 import { QueryErrorPanel } from '../../components/QueryErrorPanel.tsx'
@@ -30,6 +31,7 @@ export function ModerationCaseDetailPage() {
   const queryKey = ['moderationApi-detail', caseId]
   const query = useQuery({ queryKey, queryFn: () => moderationApi.getModerationCaseDetail(caseId!), enabled: Boolean(caseId), retry: false })
   const detail = query.data
+  const statusRef = useChangeFeedback<HTMLSpanElement>(caseId, detail?.summary.status)
   const loading = query.isPending
   const error = query.error?.message
   const setDetail = (data: ModerationCaseDetail) => client.setQueryData(queryKey, data)
@@ -101,7 +103,7 @@ export function ModerationCaseDetailPage() {
           </span>
         </div>
         <div>
-          <span
+          <span ref={statusRef}
             style={{
               padding: '0.3rem 0.8rem',
               borderRadius: '6px',

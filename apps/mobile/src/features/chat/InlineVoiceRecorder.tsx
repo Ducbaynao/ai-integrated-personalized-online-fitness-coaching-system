@@ -1,5 +1,6 @@
+import { ActivityIndicator, Pressable, Text, View } from '@/design-system/surfaces';
 import React, { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { ActivityIndicator, AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, StyleSheet } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { RecordingPresets, useAudioRecorder } from 'expo-audio';
 import { AppIcon } from '@/design-system/components/AppIcon';

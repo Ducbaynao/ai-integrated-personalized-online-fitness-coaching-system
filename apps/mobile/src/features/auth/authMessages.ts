@@ -14,7 +14,7 @@ const FIELD_MESSAGES: Record<string, string> = {
   displayName: 'Họ và tên chưa hợp lệ.',
   email: 'Email chưa hợp lệ.',
   password: 'Mật khẩu chưa đáp ứng yêu cầu.',
-  token: 'Mã xác minh chưa hợp lệ.',
+  otp: 'Mã xác minh phải gồm 6 chữ số.',
 };
 
 export function getAuthErrorMessage(error: unknown, fallback: string): string {

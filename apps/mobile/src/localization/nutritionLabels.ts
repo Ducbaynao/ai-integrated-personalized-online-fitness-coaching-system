@@ -1,7 +1,6 @@
 /**
  * Display names for system nutrients seeded by Flyway V39 (English `name`: Energy, Protein, Carbohydrate,
- * Fat). Wording matches the existing Nutrition UI (NutritionScreen.nutrientLabel, FoodAnalysisScreen
- * summaries) but without a unit, because callers append the catalog unit symbol themselves.
+ * Fat). Labels omit units because callers append the catalog unit symbol themselves.
  * Any other nutrient keeps its server/catalog name; a missing name gets a neutral fallback.
  * Callers that only have a nutrient `code` use `nutrientCodeLabel`.
  */

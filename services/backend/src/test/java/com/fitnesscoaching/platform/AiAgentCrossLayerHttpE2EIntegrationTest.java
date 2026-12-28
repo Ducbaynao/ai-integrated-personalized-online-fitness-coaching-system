@@ -371,8 +371,9 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
                         """, UUID.randomUUID(), relId, studentId, trainerId, studentId);
                 jdbcTemplate.update("""
                         INSERT INTO fitness.data_sharing_permissions
-                        (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
-                        VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?)
+                        (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, history_from, granted_by)
+                        VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level,
+                                clock_timestamp() - interval '1 day', clock_timestamp() - interval '1 day', ?)
                         """, UUID.randomUUID(), relId, studentId, trainerId, studentId);
             }
         }
@@ -419,6 +420,13 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
         seedStudentAndTrainer(s1, t1, true);
         seedActivePlanForStudent(s1, t1);
 
+        // Only scheduled sessions belong to the current calendar, not the legacy plan.
+        jdbcTemplate.update("""
+                INSERT INTO fitness.planned_workouts
+                  (id, student_id, planned_start_at, planned_end_at, original_planned_start_at,
+                   status, version, schedule_timezone, created_by)
+                VALUES (?, ?, now() + interval '15 minutes', now() + interval '60 minutes', now() + interval '15 minutes', 'SCHEDULED', 1, 'Asia/Ho_Chi_Minh', ?)
+                """, UUID.randomUUID(), s1, s1);
         int plansBefore = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM fitness.workout_plans", Integer.class);
         int recsBefore = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM fitness.ai_recommendations", Integer.class);
 
@@ -437,7 +445,7 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
         var studentRes = objectMapper.readTree(sTurnRes.getResponse().getContentAsString());
         assertThat(studentRes.get("status").asText()).isEqualTo("SUCCEEDED");
         assertThat(studentRes.get("resultType").asText()).isEqualTo("INFORMATION");
-        assertThat(studentRes.get("assistantMessage").asText()).contains("Hypertrophy Foundation");
+        assertThat(studentRes.get("assistantMessage").asText()).contains("Lịch cá nhân hóa tháng", "scheduled=1").doesNotContain("Hypertrophy Foundation");
         String studentSteps = jdbcTemplate.queryForObject("SELECT steps_json::text FROM fitness.ai_conversation_turns WHERE id = ?::uuid",
                 String.class, studentRes.get("turnId").asText());
         assertThat(studentSteps).contains("get_current_plan", "get_progress_summary", "get_availability").doesNotContain("DENIED");
@@ -457,7 +465,7 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
         var trainerJson = objectMapper.readTree(trainerTurnRes.getResponse().getContentAsString());
         assertThat(trainerJson.get("status").asText()).isEqualTo("SUCCEEDED");
         assertThat(trainerJson.get("resultType").asText()).isEqualTo("INFORMATION");
-        assertThat(trainerJson.get("assistantMessage").asText()).contains("Hypertrophy Foundation");
+        assertThat(trainerJson.get("assistantMessage").asText()).contains("Lịch cá nhân hóa tháng", "scheduled=1").doesNotContain("Hypertrophy Foundation");
 
         // Verify zero business mutations
         assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM fitness.workout_plans", Integer.class)).isEqualTo(plansBefore);
@@ -594,7 +602,8 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
                 .getResponse().getContentAsString());
         assertThat(res.get("status").asText()).isEqualTo("SUCCEEDED");
         assertThat(res.get("resultType").asText()).isEqualTo("INSUFFICIENT_DATA");
-        assertThat(res.get("assistantMessage").isNull() || res.get("assistantMessage").asText().isBlank()).isTrue();
+        assertThat(res.get("reasonCode").asText()).isEqualTo("NO_RELEVANT_EVIDENCE");
+        assertThat(res.get("assistantMessage").asText()).isEqualTo("Mình chưa tra cứu được nguồn để xác nhận thông tin này.");
 
         var infoRes = objectMapper.readTree(turn(studentConv, "DOMAIN_NOT_FOUND_INFO plan", UUID.randomUUID())
                 .getResponse().getContentAsString());
@@ -675,7 +684,7 @@ class AiAgentCrossLayerHttpE2EIntegrationTest {
         assertThat(futureNoAvailRes.get("assistantMessage").isNull() || futureNoAvailRes.get("assistantMessage").asText().isBlank()).isTrue();
 
         // Wrong window regression: 7-day future question answered after get_availability(days=3) MUST be rejected fail-closed
-        var wrongWindowRes = objectMapper.readTree(turn(studentConv, "DOMAIN_FUTURE_WRONG_WINDOW 7 ngày tới", UUID.randomUUID())
+        var wrongWindowRes = objectMapper.readTree(turn(studentConv, "DOMAIN_FUTURE_WRONG_WINDOW Tôi có bao nhiêu buổi trong 7 ngày tới?", UUID.randomUUID())
                 .getResponse().getContentAsString());
         assertThat(wrongWindowRes.get("resultType").asText()).isEqualTo("BLOCKED");
         assertThat(wrongWindowRes.get("reasonCode").asText()).isEqualTo("UNVERIFIED_FUTURE_SCHEDULE");

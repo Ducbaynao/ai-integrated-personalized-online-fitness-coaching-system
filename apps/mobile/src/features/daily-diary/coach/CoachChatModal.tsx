@@ -1,6 +1,8 @@
+import { Pressable, View } from '@/design-system/surfaces';
 import { ModalChat } from '@/features/chat/ModalChat';
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { StyleSheet } from 'react-native';
 import { useAuth } from '@/features/auth/AuthContext';
 import { GalleryReturn } from '@/features/chat/ChatPhotoReturn';
 import { useQuery } from '@tanstack/react-query';

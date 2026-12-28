@@ -1,6 +1,8 @@
 import { ApiError } from '@/types/auth';
 import { CoachingStatus, DataAccessLevel, DataScope, PermissionState } from '@/types/coaching';
 
+export const sharingNotice = 'HLV có thể xem kế hoạch, lịch sử tập và dinh dưỡng theo quyền chia sẻ. HLV chỉ xem được số đo học viên chủ động gửi qua Tin nhắn. Lịch HLV đề xuất chỉ áp dụng khi học viên đồng ý.';
+
 export const coachingStatusLabels: Record<CoachingStatus, string> = {
   PENDING: 'Đang chờ', ACTIVE: 'Đang huấn luyện', PAUSED: 'Đang tạm dừng',
   ENDED: 'Đã kết thúc', REJECTED: 'Đã từ chối', CANCELLED: 'Đã hủy',
@@ -14,8 +16,8 @@ export const dataScopeLabels: Record<DataScope, string> = {
   WORKOUT_PLAN: 'Kế hoạch tập luyện',
   WORKOUT_HISTORY: 'Lịch sử buổi tập', WORKOUT_PLAN_HISTORY: 'Lịch sử kế hoạch',
   BODY_METRICS: 'Chỉ số cơ thể',
-  NUTRITION_LOGS: 'Nhật ký dinh dưỡng', AI_RECOMMENDATIONS: 'Đề xuất AI',
-  NUTRITION_GOAL: 'Mục tiêu dinh dưỡng',
+  NUTRITION_LOGS: 'Dữ liệu dinh dưỡng đã ghi nhận', AI_RECOMMENDATIONS: 'Đề xuất AI',
+  NUTRITION_GOAL: 'Chỉ tiêu dinh dưỡng trước đây',
 };
 
 const codeMessages: Record<string, string> = {

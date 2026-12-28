@@ -186,7 +186,7 @@ class WorkflowRangeContextIntegrationTest {
         // 1. Self-directed student with explicit equipment + nutrition -> READY
         WorkflowRangeContextEnvelope selfEnv = rangeContextBuilder.build(new BuildRangeContextRequest(
                 student, "STUDENT", student, "PLAN_RANGE_CREATE", tc, period,
-                Map.of("equipment", List.of("DUMBBELL", "BARBELL")),
+                Map.of("equipment", List.of("DUMBBELL", "BARBELL"), "daysPerWeek", 3, "sessionMinutes", 45),
                 true
         ));
         assertThat(selfEnv.readiness()).isEqualTo(ReadinessStatus.READY);
@@ -214,7 +214,7 @@ class WorkflowRangeContextIntegrationTest {
         // 2. Cross-student -> RESTRICTED
         WorkflowRangeContextEnvelope crossEnv = rangeContextBuilder.build(new BuildRangeContextRequest(
                 otherStudent, "STUDENT", student, "PLAN_RANGE_CREATE", tc, period,
-                Map.of("bodyweightOnly", true), true));
+                Map.of("bodyweightOnly", true, "daysPerWeek", 3, "sessionMinutes", 45), true));
         assertThat(crossEnv.readiness()).isEqualTo(ReadinessStatus.RESTRICTED);
 
         // 3. Trainer with WORKOUT_PLAN + BODY_METRICS, WITHOUT NUTRITION_GOAL -> nutrition RESTRICTED
@@ -240,10 +240,14 @@ class WorkflowRangeContextIntegrationTest {
 
         WorkflowRangeContextEnvelope trainerEnv = rangeContextBuilder.build(new BuildRangeContextRequest(
                 trainer, "TRAINER", student, "PLAN_RANGE_CREATE", tc, period,
-                Map.of("bodyweightOnly", true), true));
+                Map.of("bodyweightOnly", true, "daysPerWeek", 3, "sessionMinutes", 45), true));
         assertThat(trainerEnv.readiness()).isEqualTo(ReadinessStatus.READY);
         assertThat(trainerEnv.coachingMode()).isEqualTo("HUMAN_COACH");
-        assertThat(trainerEnv.bodyMetrics().availability()).isEqualTo(SectionAvailability.AVAILABLE);
+        assertThat(trainerEnv.bodyMetrics().availability()).isEqualTo(SectionAvailability.RESTRICTED);
+        assertThat(trainerEnv.bodyMetrics().usableMetrics()).isEmpty();
+        assertThat(trainerEnv.bodyMetrics().measurementObservationIds()).isEmpty();
+        assertThat(trainerEnv.bodyMetrics().inbodyReportId()).isNull();
+        assertThat(trainerEnv.bodyMetrics().sourceWatermark()).isNull();
         assertThat(trainerEnv.nutrition().availability()).isEqualTo(SectionAvailability.RESTRICTED);
         assertThat(trainerEnv.nutrition().targets()).isEmpty();
 
@@ -253,7 +257,7 @@ class WorkflowRangeContextIntegrationTest {
                 "Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút", null, "wf20-prep-1");
         assertThat(turn.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
         assertThat(turn.reasonCode()).isEqualTo("WF_CONTEXT_NEEDS_INPUT");
-        assertThat(turn.clarificationQuestion()).contains("thiết bị");
+        assertThat(turn.clarificationQuestion()).contains("dụng cụ");
         assertThat(turn.workflowDraftSummary()).isNotNull();
         assertThat(turn.workflowDraftSummary().draftType()).isEqualTo("PLAN_RANGE_CREATE");
         assertThat(turn.workflowDraftSummary().status()).isEqualTo("NEEDS_INPUT");
@@ -319,7 +323,7 @@ class WorkflowRangeContextIntegrationTest {
                 """, UUID.randomUUID(), otherStudent, measBatchId, otherStudent);
         var measOnlyEnv = rangeContextBuilder.build(new BuildRangeContextRequest(
                 otherStudent, "STUDENT", otherStudent, "PLAN_RANGE_CREATE", tc, period,
-                Map.of("bodyweightOnly", true), false));
+                Map.of("bodyweightOnly", true, "daysPerWeek", 3, "sessionMinutes", 45), false));
         assertThat(measOnlyEnv.readiness()).isEqualTo(ReadinessStatus.READY);
         assertThat(measOnlyEnv.bodyMetrics().availability()).isEqualTo(SectionAvailability.AVAILABLE);
         assertThat(measOnlyEnv.bodyMetrics().usableMetrics()).anySatisfy(m -> {
@@ -335,7 +339,7 @@ class WorkflowRangeContextIntegrationTest {
                 startLatch.await(3, TimeUnit.SECONDS);
                 return rangeContextBuilder.build(new BuildRangeContextRequest(
                         trainer, "TRAINER", student, "PLAN_RANGE_CREATE", tc, period,
-                        Map.of("bodyweightOnly", true), false));
+                        Map.of("bodyweightOnly", true, "daysPerWeek", 3, "sessionMinutes", 45), false));
             });
             Future<?> revokeFuture = pool.submit(() -> {
                 startLatch.await(3, TimeUnit.SECONDS);

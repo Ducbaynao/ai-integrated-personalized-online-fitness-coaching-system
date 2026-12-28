@@ -107,6 +107,7 @@ class PlanRangeUsageMetrics(BaseModel):
 
 
 class PlanRangeGenerateResponse(BaseModel):
+    reviewCode: str | None = Field(default=None, exclude_if=lambda v: v is None)
     model_config = ConfigDict(extra="forbid")
 
     status: Literal["GENERATED", "INSUFFICIENT_DATA", "PROVIDER_ERROR"]

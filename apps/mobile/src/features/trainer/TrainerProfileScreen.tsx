@@ -1,3 +1,6 @@
+import { SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
+import { AppearanceControls } from '@/design-system/AppearanceControls';
+import { ApprovalNotice } from './ApprovalNotice';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import { CoachRing } from '@/features/chat/CoachRing';
 import { GymStarSheet } from '@/features/daily-diary/components/GymStarSheet';
@@ -6,26 +9,13 @@ import { useDiaryScope } from '@/features/daily-diary/useDiaryScope';
 import { DraftDiscardSheet, useDraftDiscard } from '@/features/shared/useDraftDiscard';
 import { BodyMap } from '@/features/measurements/BodyMap';
 import { personalInitials } from '@/features/student/personalProfileData';
-import { StudentLogoutAction } from '@/features/student/StudentLogoutAction';
 import { formatInstantDateVietnam } from '@/localization/instantDisplay';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Platform, RefreshControl, StyleSheet, Switch } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { apiErrorMessage, coachingBlockingLabels, trainerActivityLabels, unspecified, verificationLabels } from '@/localization/displayLabels';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import * as DocumentPicker from 'expo-document-picker';
 import { useAuth } from '@/features/auth/AuthContext';
 import { coachingQueryKeys } from '@/features/coaching/coachingQueries';
@@ -46,7 +36,7 @@ import { colors, getSemanticColors, semanticColors } from '@/design-system/token
 import { layout, spacing } from '@/design-system/tokens/spacing';
 import { radius } from '@/design-system/tokens/radius';
 import { fontFamily, typography } from '@/design-system/tokens/typography';
-import { useStudentTabShell } from '@/features/daily-diary/StudentTabShellContext';
+import { useTabCommands } from '@/features/daily-diary/StudentTabShellContext';
 
 export function TrainerProfileScreen(props: { isTabActive?: boolean; statusOnly?: boolean } = {}) {
   const { user, activeCapability } = useAuth();
@@ -55,7 +45,7 @@ export function TrainerProfileScreen(props: { isTabActive?: boolean; statusOnly?
 }
 function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive?: boolean; statusOnly?: boolean }) {
   const router = useRouter();
-  const tabShell = useStudentTabShell();
+  const tabShell = useTabCommands();
   const [inputFocused, setInputFocused] = useState(false);
   const { user, activeCapability, refreshUser } = useAuth();
   const isDark = useColorScheme() === 'dark';
@@ -141,7 +131,12 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
   const [applicationConfirm, setApplicationConfirm] = useState<SubmitTrainerApplicationRequest | null>(null);
   const applicationConfirmRef = useRef<SubmitTrainerApplicationRequest | null>(null);
   const closeApplicationConfirm = () => { if (appSubmitting.current || applicationConfirmRef.current !== applicationConfirm) return; applicationConfirmRef.current = null; setApplicationConfirm(null); };
-  const prepareApplication = () => { if (!isProfileLive() || appSubmitting.current || activeUploadRef.current || applicationConfirmRef.current) return; const intent = { applicantNote: applicantNote.trim() || undefined, documentMediaIds: uploadedDocs.length ? uploadedDocs.map(doc => doc.id) : undefined }; applicationConfirmRef.current = intent; setApplicationConfirm(intent); };
+  const prepareApplication = () => {
+    if (!uploadedDocs.length || !isProfileLive() || appSubmitting.current || activeUploadRef.current || applicationConfirmRef.current) return;
+    const intent = { applicantNote: applicantNote.trim() || undefined, documentMediaIds: uploadedDocs.map(doc => doc.id) };
+    applicationConfirmRef.current = intent;
+    setApplicationConfirm(intent);
+  };
   const [appError, setAppError] = useState<string | null>(null);
   const [appSuccess, setAppSuccess] = useState<string | null>(null);
   const [uploadedDocsState, setUploadedDocsState] = useState<{
@@ -660,7 +655,7 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
     );
   }
 
-  if (statusOnly && profile && ['VERIFIED', 'SUSPENDED', 'PENDING'].includes(profile.verificationStatus)) {
+  if (statusOnly && profile && (profile.activityStatus === 'SUSPENDED' || ['VERIFIED', 'SUSPENDED', 'PENDING'].includes(profile.verificationStatus))) {
     return <SafeAreaView style={{flex: 1, backgroundColor: themeColors.canvas}}>
       <ScrollView contentContainerStyle={[coachFrame, {padding: 16, gap: 16}]}>
         <CoachHeading title="Trạng thái huấn luyện" back="/profile" />
@@ -669,7 +664,8 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
             ['Xác minh', verificationLabels[profile.verificationStatus]],
             ['Hoạt động', trainerActivityLabels[profile.activityStatus]],
             ['Quyền huấn luyện', profile.coachingEligibility?.eligible ? 'Được phép' : 'Chưa được phép'],
-            ['Nhận học viên mới', profile.acceptingStudents ? 'Đang bật' : 'Đang tắt'],
+            ['Nhận học viên mới', profile.coachingEligibility?.eligible && profile.activityStatus === 'ACTIVE' && profile.verificationStatus === 'VERIFIED'
+              ? (profile.acceptingStudents ? 'Đang bật' : 'Đang tắt') : 'Không khả dụng'],
             ['Ngày xác minh', profile.verifiedAt && formatInstantDateVietnam(profile.verifiedAt)],
           ].map(([label, value]) => value ? <View key={label} style={{gap: 4}}>
             <Text style={[typography.label, {color: themeColors.textPrimary}]}>{label}</Text>
@@ -746,6 +742,7 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
 
         <View style={styles.header}>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>{tabShell?.hostedInTabs ? 'Cá nhân' : 'Hồ sơ huấn luyện viên'}</Text>
+          <AppearanceControls onOpenSettings={() => router.push('/settings')} />
           <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
             Thông tin chuyên môn và điều kiện được huấn luyện
           </Text>
@@ -1021,13 +1018,13 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
 
               <View style={[styles.fieldGroup, { marginTop: spacing.sm }]}>
                 <Text style={[styles.fieldLabel, { color: themeColors.textPrimary }]}>
-                  Tài liệu xác minh (PDF, PNG, JPEG)
+                  Chứng chỉ chuyên môn bắt buộc (PDF, PNG, JPEG)
                 </Text>
                 <Pressable
                   testID="trainer-document-upload-button"
                   accessibilityRole="button"
-                  accessibilityLabel="Đính kèm tài liệu xác minh"
-                  disabled={isUploadingDoc || isSubmittingApp}
+                  accessibilityLabel="Đính kèm chứng chỉ xác minh"
+                  disabled={isUploadingDoc || isSubmittingApp || uploadedDocs.length >= 5}
                   onPress={handlePickAndUploadDocument}
                   style={[
                     styles.uploadDocButton,
@@ -1041,7 +1038,7 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
                     <ActivityIndicator size="small" color={themeColors.primary} />
                   ) : (
                     <Text style={[styles.uploadDocButtonText, { color: themeColors.primary }]}>
-                      + Đính kèm tài liệu (tối đa 10 MB)
+                      + Đính kèm chứng chỉ (tối đa 10 MB)
                     </Text>
                   )}
                 </Pressable>
@@ -1091,7 +1088,7 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
                 testID="trainer-application-submit-button"
                 accessibilityRole="button"
                 accessibilityLabel="Nộp hồ sơ xác minh"
-                disabled={isSubmittingApp || isUploadingDoc}
+                disabled={isSubmittingApp || isUploadingDoc || !uploadedDocs.length}
                 onPress={prepareApplication}
                 style={[
                   styles.primaryButton,
@@ -1204,13 +1201,13 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
 
               <View style={[styles.fieldGroup, { marginTop: spacing.sm }]}>
                 <Text style={[styles.fieldLabel, { color: themeColors.textPrimary }]}>
-                  Tài liệu xác minh được cập nhật (PDF, PNG, JPEG)
+                  Chứng chỉ chuyên môn (bắt buộc) (PDF, PNG, JPEG)
                 </Text>
                 <Pressable
                   testID="trainer-document-resubmit-upload-button"
                   accessibilityRole="button"
-                  accessibilityLabel="Đính kèm tài liệu xác minh đã cập nhật"
-                  disabled={isUploadingDoc || isSubmittingApp}
+                  accessibilityLabel="Đính kèm chứng chỉ xác minh đã cập nhật"
+                  disabled={isUploadingDoc || isSubmittingApp || uploadedDocs.length >= 5}
                   onPress={handlePickAndUploadDocument}
                   style={[
                     styles.uploadDocButton,
@@ -1224,7 +1221,7 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
                     <ActivityIndicator size="small" color={themeColors.primary} />
                   ) : (
                     <Text style={[styles.uploadDocButtonText, { color: themeColors.primary }]}>
-                      + Đính kèm tài liệu (tối đa 10 MB)
+                      + Đính kèm chứng chỉ (tối đa 10 MB)
                     </Text>
                   )}
                 </Pressable>
@@ -1274,7 +1271,7 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
                 testID="trainer-application-resubmit-button"
                 accessibilityRole="button"
                 accessibilityLabel="Gửi lại hồ sơ xác minh"
-                disabled={isSubmittingApp || isUploadingDoc}
+                disabled={isSubmittingApp || isUploadingDoc || !uploadedDocs.length}
                 onPress={prepareApplication}
                 style={[
                   styles.primaryButton,
@@ -1567,10 +1564,16 @@ function TrainerProfileContent({ isTabActive = true, statusOnly }: { isTabActive
           )}
         </View>
         <BodyMap />
-        <StudentLogoutAction isDark={false} />
       </ScrollView>
     </KeyboardAvoidingView>
-    {applicationConfirm ? <GymStarSheet title="Gửi hồ sơ xác minh?" onClose={closeApplicationConfirm}><Text style={[typography.bodySmall, { color: themeColors.textSecondary }]}>Gửi ghi chú và {applicationConfirm.documentMediaIds?.length ?? 0} tài liệu để quản trị viên xét duyệt. Nộp hồ sơ chưa cấp quyền huấn luyện.</Text><AppButton label="Hủy gửi" testID="trainer-application-confirm-cancel" variant="secondary" disabled={isSubmittingApp} onPress={closeApplicationConfirm} /><AppButton label="Xác nhận gửi" testID="trainer-application-confirm-send" loading={isSubmittingApp} onPress={() => void handleSubmitApplication()} />{appError ? <Text accessibilityRole="alert" style={[typography.bodySmall, { color: themeColors.dangerText }]}>{appError}</Text> : null}</GymStarSheet> : null}
+    {applicationConfirm ? (
+      <GymStarSheet title="Gửi hồ sơ đăng ký HLV?" onClose={closeApplicationConfirm}>
+        <ApprovalNotice />
+        <AppButton label="Hủy" testID="trainer-application-confirm-cancel" variant="secondary" disabled={isSubmittingApp} onPress={closeApplicationConfirm} />
+        <AppButton label="Gửi hồ sơ" testID="trainer-application-confirm-send" loading={isSubmittingApp} onPress={() => void handleSubmitApplication()} />
+        {appError ? <Text accessibilityRole="alert" style={[typography.bodySmall, { color: themeColors.dangerText }]}>{appError}</Text> : null}
+      </GymStarSheet>
+    ) : null}
     <DraftDiscardSheet guard={discardGuard} /></SafeAreaView>
   );
 }

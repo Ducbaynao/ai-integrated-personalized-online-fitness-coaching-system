@@ -184,13 +184,13 @@ class UserRegistrationAndVerificationIntegrationTest {
         assertThat(tokenRow.get("purpose")).isEqualTo("EMAIL_VERIFICATION");
         assertThat(tokenRow.get("consumed_at")).isNull();
         String storedTokenHash = (String) tokenRow.get("token_hash");
-        assertThat(storedTokenHash).matches("^[a-f0-9]{64}$");
+        assertThat(storedTokenHash).startsWith("$2");
 
         // Verify verification email dispatched through port
         String rawToken = emailSender.getLastTokenFor(email);
         assertThat(rawToken).isNotNull();
         assertThat(rawToken).isNotEqualTo(storedTokenHash);
-        assertThat(TokenHasher.sha256Hex(rawToken)).isEqualTo(storedTokenHash);
+        assertThat(rawToken).matches("[0-9]{6}");
 
         // Verify audit log and security event in database
         Integer auditCount = jdbcTemplate.queryForObject(
@@ -208,7 +208,7 @@ class UserRegistrationAndVerificationIntegrationTest {
         assertThat(secEventCount).isEqualTo(1);
 
         // 3. Confirm Email
-        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(rawToken);
+        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(email, rawToken);
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .header("X-Request-ID", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -288,6 +288,61 @@ class UserRegistrationAndVerificationIntegrationTest {
     }
 
     @Test
+    void resendOnlyForPendingAccountsWithCooldown() throws Exception {
+        String email = "resend@example.com";
+        String path = "/api/v1/auth/email-verifications/resends";
+        String body = objectMapper.writeValueAsString(Map.of("email", "Resend@example.com"));
+        mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/v1/auth/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new RegisterRequest(
+                                email, "StrongPassword123!", "Resend Test", null, null))))
+                .andExpect(status().isCreated());
+        String first = emailSender.getLastTokenFor(email);
+        mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNoContent());
+        assertThat(emailSender.getLastTokenFor(email)).isEqualTo(first);
+        String age = "UPDATE fitness.one_time_tokens SET created_at = now() - interval '2 minutes' "
+                + "WHERE user_id = (SELECT id FROM fitness.users WHERE email = ?)";
+        jdbcTemplate.update(age, email);
+        mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNoContent());
+        String next = emailSender.getLastTokenFor(email);
+        assertThat(next).isNotBlank().isNotEqualTo(first);
+        mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(email, first))))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(email, next))))
+                .andExpect(status().isNoContent());
+        jdbcTemplate.update(age, email);
+        mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isNoContent());
+        assertThat(emailSender.getLastTokenFor(email)).isEqualTo(next);
+    }
+
+    @Test
+    void fiveWrongAttemptsInvalidateTheCode() throws Exception {
+        String email = "limit@example.com";
+        mockMvc.perform(post("/api/v1/auth/registrations").contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(new RegisterRequest(
+                                email, "StrongPassword123!", "Limit Test", null, null))))
+                .andExpect(status().isCreated());
+        String code = emailSender.getLastTokenFor(email);
+        String wrong = code.equals("000000") ? "111111" : "000000";
+        for (int i = 0; i <= 5; i++) {
+            mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(new ConfirmEmailRequest(email, i < 5 ? wrong : code))))
+                    .andExpect(status().isBadRequest());
+        }
+        assertThat(jdbcTemplate.queryForObject("SELECT failed_attempts FROM fitness.one_time_tokens "
+                + "WHERE user_id = (SELECT id FROM fitness.users WHERE email = ?)", Integer.class, email)).isEqualTo(5);
+    }
+
+    @Test
     @DisplayName("Verification token replay is rejected with 400 Bad Request")
     void testTokenReplayRejection() throws Exception {
         RegisterRequest registerRequest = new RegisterRequest(
@@ -303,8 +358,9 @@ class UserRegistrationAndVerificationIntegrationTest {
                         .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isCreated());
 
-        String token = emailSender.getLastTokenFor("replay.check@example.com");
-        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(token);
+        String email = "replay.check@example.com";
+        String token = emailSender.getLastTokenFor(email);
+        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(email, token);
 
         // First use: 204 No Content
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
@@ -337,16 +393,17 @@ class UserRegistrationAndVerificationIntegrationTest {
                         .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isCreated());
 
-        String token = emailSender.getLastTokenFor("expired.test@example.com");
+        String email = "expired.test@example.com";
+        String token = emailSender.getLastTokenFor(email);
 
         // Manually set token expiration in the past
         jdbcTemplate.update(
-                "UPDATE fitness.one_time_tokens SET expires_at = ? WHERE token_hash = ?",
+                "UPDATE fitness.one_time_tokens SET expires_at = ? WHERE user_id = (SELECT id FROM fitness.users WHERE email = ?)",
                 Timestamp.from(Instant.now().minus(1, ChronoUnit.HOURS)),
-                TokenHasher.sha256Hex(token)
+                email
         );
 
-        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(token);
+        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(email, token);
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(confirmRequest)))
@@ -371,15 +428,16 @@ class UserRegistrationAndVerificationIntegrationTest {
                         .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isCreated());
 
-        String token = emailSender.getLastTokenFor("exact.expiry@example.com");
+        String email = "exact.expiry@example.com";
+        String token = emailSender.getLastTokenFor(email);
 
         // Force expires_at to be in the past or now
         jdbcTemplate.update(
-                "UPDATE fitness.one_time_tokens SET expires_at = now() WHERE token_hash = ?",
-                TokenHasher.sha256Hex(token)
+                "UPDATE fitness.one_time_tokens SET expires_at = now() WHERE user_id = (SELECT id FROM fitness.users WHERE email = ?)",
+                email
         );
 
-        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(token);
+        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(email, token);
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(confirmRequest)))
@@ -390,7 +448,7 @@ class UserRegistrationAndVerificationIntegrationTest {
     @Test
     @DisplayName("Invalid verification token is rejected with 400 Bad Request")
     void testInvalidTokenRejection() throws Exception {
-        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest("non-existent-token-value-1234567890");
+        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest("missing@example.com", "012345");
 
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -427,7 +485,7 @@ class UserRegistrationAndVerificationIntegrationTest {
                 email
         );
 
-        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(token);
+        ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(email, token);
         mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(confirmRequest)))
@@ -460,7 +518,8 @@ class UserRegistrationAndVerificationIntegrationTest {
                         .content(objectMapper.writeValueAsString(registerRequest)))
                 .andExpect(status().isCreated());
 
-        String token = emailSender.getLastTokenFor("concurrent.test@example.com");
+        String email = "concurrent.test@example.com";
+        String token = emailSender.getLastTokenFor(email);
 
         int concurrency = 10;
         ExecutorService executor = Executors.newFixedThreadPool(concurrency);
@@ -468,7 +527,7 @@ class UserRegistrationAndVerificationIntegrationTest {
 
         for (int i = 0; i < concurrency; i++) {
             tasks.add(() -> {
-                ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(token);
+                ConfirmEmailRequest confirmRequest = new ConfirmEmailRequest(email, token);
                 MvcResult result = mockMvc.perform(post("/api/v1/auth/email-verifications/confirmations")
                                 .header("X-Request-ID", UUID.randomUUID().toString())
                                 .contentType(MediaType.APPLICATION_JSON)

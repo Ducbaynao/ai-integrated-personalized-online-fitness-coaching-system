@@ -19,6 +19,8 @@ import com.fitnesscoaching.platform.modules.user.application.model.UserSettingsV
 import com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -92,8 +94,9 @@ class AiAgentConversationTimeContextTest {
         return provider;
     }
 
-    @Test
-    void sendTurnSendsTimeContextAndCoachingModeToFastApiAndFreezesSnapshotAcrossMidnightRetry() throws Exception {
+    @ParameterizedTest
+    @ValueSource(ints = { 5_000, 120_000 })
+    void sendTurnSendsTimeContextAndCoachingModeToFastApiAndFreezesSnapshotAcrossMidnightRetry(int readMs) throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
         List<Map<String, Object>> capturedRequests = new ArrayList<>();
 
@@ -219,7 +222,7 @@ class AiAgentConversationTimeContextTest {
                     mock(AiRunRepository.class),
                     providerOf(null),
                     mock(KnowledgeRetrievalUseCase.class),
-                    new AiServiceProperties(true, "http", "http://127.0.0.1:" + server.getAddress().getPort(), "k", 2000, 5000),
+                    new AiServiceProperties(true, "http", "http://127.0.0.1:" + server.getAddress().getPort(), "k", 2000, readMs),
                     objectMapper,
                     clock,
                     txManager,
@@ -235,6 +238,11 @@ class AiAgentConversationTimeContextTest {
 
             var turn1 = service.sendTurn(actorId, convId, "Lịch ngày mai", null, "op-1", null);
             assertNotNull(turn1.timeContext());
+            var wire = capturedRequests.getFirst();
+            long remainingMs = ((Number) wire.get("remainingDeadlineMs")).longValue();
+            assertTrue(remainingMs > 0 && remainingMs <= Math.min(readMs, 90_000));
+            if (readMs == 120_000) assertEquals(90_000, remainingMs);
+            assertEquals(Math.max(1.0, remainingMs / 1000.0), ((Number) wire.get("deadlineSeconds")).doubleValue());
             assertEquals(LocalDate.of(2026, 12, 7), turn1.timeContext().localToday());
 
             @SuppressWarnings("unchecked")

@@ -1,0 +1,34 @@
+[
+  {
+    "run": "e0de4828-347d-4ead-bae0-b1d0705631c7",
+    "turn": 1,
+    "result": "CLARIFICATION_REQUIRED",
+    "reason": "WF_CONTEXT_NEEDS_INPUT",
+    "ms": 4047,
+    "input": 717,
+    "output": 95,
+    "steps": [
+      [
+        "PLANNER",
+        "gpt-4o-mini-2024-07-18",
+        "WORKOUT"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "PASS"
+      ]
+    ],
+    "revision": 1,
+    "preferences": {
+      "preferredDaysPerWeek": null,
+      "preferredSessionMinutes": null,
+      "temporaryGoal": "WEIGHT_LOSS"
+    },
+    "remembered": [],
+    "workouts": {},
+    "meals": {},
+    "daysDigest": "dee36ace772e1ed71145ee73f01e32ff75f471341ab8aa67fb7efebb93796fe5",
+    "nonTimeDigest": "dee36ace772e1ed71145ee73f01e32ff75f471341ab8aa67fb7efebb93796fe5"
+  }
+]

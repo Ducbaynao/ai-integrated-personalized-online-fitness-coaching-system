@@ -1,7 +1,9 @@
+import { ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { screenBack } from '@/features/shared/screenBack';
 import { formatInstantVietnam } from '@/localization/instantDisplay';
 import React, { useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Modal, ScrollView, Text, TextInput, View } from 'react-native';
+import { Modal } from '@/design-system/FeedbackModal';
+import { AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';

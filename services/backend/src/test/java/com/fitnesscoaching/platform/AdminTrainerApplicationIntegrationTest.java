@@ -112,7 +112,7 @@ class AdminTrainerApplicationIntegrationTest {
         try (Connection conn = jdbcTemplate.getDataSource().getConnection()) {
             String actualUrl = conn.getMetaData().getURL();
             int containerPort = postgres.getMappedPort(5432);
-            if (!actualUrl.contains(":" + containerPort) || actualUrl.contains(":5433")) {
+            if (!actualUrl.split("[?]", 2)[0].equals(postgres.getJdbcUrl().split("[?]", 2)[0]) || containerPort == 5433) {
                 throw new IllegalStateException(
                         "DANGER: Test is pointing to live database! URL: " + actualUrl);
             }
@@ -226,6 +226,21 @@ class AdminTrainerApplicationIntegrationTest {
         return certId;
     }
 
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private com.fitnesscoaching.platform.modules.trainer.application.service.TrainerDocumentStorageService files;
+
+    private byte[] certificateBytes() {
+        byte[] pdf = new byte[1024];
+        System.arraycopy("%PDF-1.7".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, pdf, 0, 8);
+        return pdf;
+    }
+
+    private void attachCertificate(UUID trainerId, UUID appId) {
+        UUID media = createMediaFile(trainerId, "certificate.pdf");
+        jdbcTemplate.update("INSERT INTO fitness.trainer_verification_documents (trainer_application_id, media_id, document_type) VALUES (?, ?, 'VERIFICATION_DOCUMENT')", appId, media);
+        org.mockito.Mockito.doReturn(certificateBytes()).when(files).loadFile("verification-docs/" + trainerId + "/" + media + "/certificate.pdf");
+    }
+
     private UUID createMediaFile(UUID ownerId, String filename) {
         UUID mediaId = UUID.randomUUID();
         jdbcTemplate.update("""
@@ -259,7 +274,7 @@ class AdminTrainerApplicationIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(1)))
                 .andExpect(jsonPath("$.items[0].id", is(last.toString())));
         mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin))
-                        .param("status", "ALL").param("q", "tìm kiếm").param("size", "1").param("page", "1"))
+                        .param("status", "ALL").param("q", "tìm kiếm").param("size", "1").param("page", "0"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems", is(2)))
                 .andExpect(jsonPath("$.totalPages", is(2))).andExpect(jsonPath("$.items[0].id", is(last.toString())));
         mockMvc.perform(get("/api/v1/admin/trainer-applications").with(adminJwt(admin))
@@ -289,7 +304,7 @@ class AdminTrainerApplicationIntegrationTest {
     }
 
     @Test
-    @DisplayName("1. Admin hợp lệ xem pending applications (default queue PENDING, deterministic sorting submitted_at ASC, id ASC)")
+    @DisplayName("1. Admin hợp lệ xem pending applications (default queue PENDING, deterministic sorting submitted_at DESC, id DESC)")
     void getApplications_admin_defaultsToPendingQueueSorted() throws Exception {
         UUID adminId = createActiveUser("admin@example.com");
         assignRole(adminId, "ADMIN");
@@ -318,8 +333,8 @@ class AdminTrainerApplicationIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItems", is(2)))
                 .andExpect(jsonPath("$.items", hasSize(2)))
-                .andExpect(jsonPath("$.items[0].id", is(app1.toString()))) // older submittedAt first
-                .andExpect(jsonPath("$.items[1].id", is(app2.toString())))
+                .andExpect(jsonPath("$.items[1].id", is(app1.toString()))) // newest first
+                .andExpect(jsonPath("$.items[0].id", is(app2.toString())))
                 .andExpect(jsonPath("$.page", is(0)))
                 .andExpect(jsonPath("$.size", is(20)));
     }
@@ -442,6 +457,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-approve", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now().minus(1, ChronoUnit.HOURS));
+        attachCertificate(trainerId, appId);
 
         String body = """
                 {
@@ -647,6 +663,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-repeat", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         String body = "{\"decision\": \"APPROVE\"}";
 
@@ -679,6 +696,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-conc", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
         CountDownLatch startLatch = new CountDownLatch(1);
@@ -750,6 +768,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-diff", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
         CountDownLatch startLatch = new CountDownLatch(1);
@@ -810,6 +829,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-audit-fail", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         // Spy audit service to throw exception
         doThrow(new RuntimeException("Simulated audit write failure"))
@@ -879,6 +899,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-inactive", TrainerVerificationStatus.PENDING, false, TrainerActivityStatus.ACTIVE); // isActive=false!
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         mockMvc.perform(post("/api/v1/admin/trainer-applications/" + appId + "/decisions")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -903,6 +924,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-verified-true", TrainerVerificationStatus.PENDING, true, TrainerActivityStatus.ACTIVE);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         mockMvc.perform(post("/api/v1/admin/trainer-applications/" + appId + "/decisions")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -964,6 +986,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-nocoach", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         mockMvc.perform(post("/api/v1/admin/trainer-applications/" + appId + "/decisions")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -988,6 +1011,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-prof-sus", TrainerVerificationStatus.SUSPENDED);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         mockMvc.perform(post("/api/v1/admin/trainer-applications/" + appId + "/decisions")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -1035,6 +1059,7 @@ class AdminTrainerApplicationIntegrationTest {
         assignRole(trainerId, "TRAINER");
         createTrainerProfile(trainerId, "coach-conc-prof", TrainerVerificationStatus.PENDING);
         UUID appId = createApplication(trainerId, TrainerVerificationStatus.PENDING, Instant.now());
+        attachCertificate(trainerId, appId);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
         CountDownLatch startLatch = new CountDownLatch(1);
@@ -1178,16 +1203,16 @@ class AdminTrainerApplicationIntegrationTest {
         mockMvc.perform(get("/api/v1/admin/trainer-applications")
                         .with(adminJwt(adminId)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[0].id", is(app1.toString())))
-                .andExpect(jsonPath("$.items[0].certificateIds", hasSize(1)))
-                .andExpect(jsonPath("$.items[0].certificateIds[0]", is(cert1.toString())))
-                .andExpect(jsonPath("$.items[0].documentMediaIds", hasSize(1)))
-                .andExpect(jsonPath("$.items[0].documentMediaIds[0]", is(media1.toString())))
-                .andExpect(jsonPath("$.items[1].id", is(app2.toString())))
+                .andExpect(jsonPath("$.items[1].id", is(app1.toString())))
                 .andExpect(jsonPath("$.items[1].certificateIds", hasSize(1)))
-                .andExpect(jsonPath("$.items[1].certificateIds[0]", is(cert2.toString())))
+                .andExpect(jsonPath("$.items[1].certificateIds[0]", is(cert1.toString())))
                 .andExpect(jsonPath("$.items[1].documentMediaIds", hasSize(1)))
-                .andExpect(jsonPath("$.items[1].documentMediaIds[0]", is(media2.toString())));
+                .andExpect(jsonPath("$.items[1].documentMediaIds[0]", is(media1.toString())))
+                .andExpect(jsonPath("$.items[0].id", is(app2.toString())))
+                .andExpect(jsonPath("$.items[0].certificateIds", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].certificateIds[0]", is(cert2.toString())))
+                .andExpect(jsonPath("$.items[0].documentMediaIds", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].documentMediaIds[0]", is(media2.toString())));
     }
 
     @Test
@@ -1217,9 +1242,9 @@ class AdminTrainerApplicationIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItems", is(3)))
                 .andExpect(jsonPath("$.items", hasSize(3)))
-                .andExpect(jsonPath("$.items[0].id", is(pendingApp.toString())))
+                .andExpect(jsonPath("$.items[2].id", is(pendingApp.toString())))
                 .andExpect(jsonPath("$.items[1].id", is(verifiedApp.toString())))
-                .andExpect(jsonPath("$.items[2].id", is(rejectedApp.toString())));
+                .andExpect(jsonPath("$.items[0].id", is(rejectedApp.toString())));
     }
 
     @Test

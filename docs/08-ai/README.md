@@ -1,5 +1,19 @@
 # AI subsystem
 
+- [V14 thử nghiệm, kết quả gọi model thật và đối chiếu V7](langgraph-v14.md)
+- [Nền tảng V8 và kế hoạch cải tiến](langgraph-v8.md)
+- [Agent V5 và điều phối hội thoại bằng LangGraph](langgraph-v5.md)
+
+- [Agent V4 và kết quả kiểm thử trước và sau](langgraph-v4.md)
+
+- [Nâng cấp LangGraph và kết quả kiểm thử so sánh](langgraph-v3.md)
+
+- [Thử nghiệm LangGraph V2 cho lịch tập và thực đơn](langgraph-v2.md)
+
+- [Kiểm thử hội thoại tự nhiên, trí nhớ và chi phí tạo giáo án](natural-dialogue-evaluation.md)
+
+- [Đánh giá lập kế hoạch qua nhiều lượt và gọi hàm](dialogue-functions-evaluation.md)
+
 - [Nhận diện ảnh LLM với danh sách mở](exercise-image-open-vocabulary.md): phạm vi sản phẩm hiện tại theo yêu cầu 03/12/2026; thay thế giới hạn ba bài của pilot, giữ tài liệu và kết quả pilot cũ làm lịch sử.
 
 ## Agent upgrade planning

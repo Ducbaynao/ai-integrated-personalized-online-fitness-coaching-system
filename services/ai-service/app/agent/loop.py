@@ -12,7 +12,9 @@ from typing import Any
 import httpx
 
 from app.agent.model_adapter import AgentModelAdapter, SimulatedAgentModelAdapter
+from app.agent.population_policy import supported
 from app.agent.prompts import AGENT_PROMPT_VERSION
+from app.agent.read_plan import document_code, evidence_excerpt, topic_supported
 from app.agent.schemas import (
     AgentStepTrace,
     AgentTurnRequest,
@@ -275,11 +277,23 @@ class BoundedAgentRunner:
                         durationMs=decision_ms,
                     )
                 )
-                citations = self._build_verified_citations(decision.cited_chunk_keys, chunk_index)
-                if len(citations) != len(decision.cited_chunk_keys):
+                citations = self._build_verified_citations(decision.cited_chunk_keys, chunk_index, decision.answer or "")
+                required_code = document_code(request.message)
+                if required_code and re.search(r"chỉ (?:dựa|dùng|theo|sử dụng)", request.message, re.IGNORECASE):
+                    citations = [c for c in citations if c.documentId.upper() == required_code]
+                if len(citations) != len(set(decision.cited_chunk_keys)):
                     return self._timeout_response(request, steps, usage_acc).model_copy(update={
                         "runStatus": "REJECTED_BY_VALIDATOR", "resultType": "BLOCKED",
                         "reasonCode": "UNVERIFIED_CITATION", "stopReason": "UNVERIFIED_CITATION",
+                    })
+                if (decision.result_type == "INFORMATION" and citations and
+                        (not supported(request.message, citations, decision.answer or "") or
+                         not all(topic_supported(request.message, c.quoteOrExcerpt or "") for c in citations))):
+                    return self._timeout_response(request, steps, usage_acc).model_copy(update={
+                        "runStatus": "SUCCEEDED", "resultType": "INSUFFICIENT_DATA",
+                        "reasonCode": "NO_RELEVANT_EVIDENCE", "stopReason": "FINAL_ANSWER",
+                        "answer": "Mình chưa tìm thấy đoạn tài liệu phù hợp để xác minh câu trả lời này.",
+                        "citations": [], "limitations": [], "missingData": ["Thiếu nguồn đúng chủ đề."],
                     })
                 if proposal_draft is not None:
                     result_type = "PROPOSAL_DRAFT"
@@ -359,6 +373,9 @@ class BoundedAgentRunner:
                         return self._timeout_response(request, steps, usage_acc).model_copy(update=extra_updates)
 
                 final_answer = (decision.answer or "").strip() if result_type == "BLOCKED" else decision.answer
+                if (result_type == "INSUFFICIENT_DATA" and decision.reason_code == "NO_RELEVANT_EVIDENCE"
+                        and not any(o.toolName == "search_knowledge" for o in observations)):
+                    final_answer = "Mình chưa tra cứu được nguồn để xác nhận thông tin này."
                 final_limitations = list(decision.limitations)
                 if result_type == "BLOCKED" and not final_answer:
                     final_answer, final_limitations = self._resolve_blocked_fallback(
@@ -935,13 +952,16 @@ class BoundedAgentRunner:
     def _build_verified_citations(
         cited_keys: list[str],
         chunk_index: dict[str, dict],
+        answer: str = "",
     ) -> list[CitationDto]:
         citations: list[CitationDto] = []
-        for key in cited_keys:
+        for key in dict.fromkeys(cited_keys):
             c = chunk_index.get(key)
             if not c:
                 continue
-            excerpt = str(c.get("rawContent", ""))[:200]
+            excerpt = evidence_excerpt(str(c.get("rawContent") or ""), answer)
+            if not excerpt.strip():
+                continue
             citations.append(
                 CitationDto(
                     documentId=c["documentCode"],

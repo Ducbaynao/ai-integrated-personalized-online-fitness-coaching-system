@@ -38,6 +38,9 @@ public class OneTimeTokenEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "failed_attempts", nullable = false)
+    private short failedAttempts;
+
     protected OneTimeTokenEntity() {
     }
 

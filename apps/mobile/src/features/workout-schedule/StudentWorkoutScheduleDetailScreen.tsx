@@ -1,3 +1,4 @@
+import { ScrollView, Text, TextInput, View, SafeAreaView } from '@/design-system/surfaces';
 import { ScheduleTime, DurationChips } from '../workout-schedule-proposals/ScheduleTime';
 import { DateInputField } from '@/components/ui/DateInputField';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
@@ -5,12 +6,12 @@ import moment from 'moment-timezone';
 import { sessionTime, zonedSession } from '../shared/sessionTime';
 import { CoachHeading } from '../coaching/CoachHeading';
 import { SessionOverview, SessionExercises } from './SessionOverview';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { AppButton } from '@/design-system/components/AppButton';
 import { AppCard } from '@/design-system/components/AppCard';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

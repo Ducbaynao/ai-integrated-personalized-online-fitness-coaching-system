@@ -1,0 +1,1094 @@
+{
+  "q001": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 11,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q002": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 14,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q003": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 6,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q004": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 12,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q005": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 8,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q006": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "startDate": "2027-02-09",
+      "slots": {}
+    }
+  },
+  "q007": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 5,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q008": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 9,
+      "startDate": "2027-02-01",
+      "slots": {
+        "trainingLocation": "HOME"
+      }
+    }
+  },
+  "q009": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 21,
+      "startDate": "2027-02-01",
+      "slots": {
+        "preferredDaysPerWeek": 3
+      }
+    }
+  },
+  "q010": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 4,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q011": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 10,
+      "startDate": "2027-02-01",
+      "slots": {
+        "trainingLocation": "GYM"
+      }
+    }
+  },
+  "q012": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 13,
+      "startDate": "2027-02-01",
+      "slots": {
+        "bodyweightOnly": true
+      }
+    }
+  },
+  "q013": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 15,
+      "startDate": "2027-02-01",
+      "slots": {
+        "temporaryGoal": "MUSCLE_GAIN"
+      }
+    }
+  },
+  "q014": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 7,
+      "startDate": "2027-02-01",
+      "slots": {
+        "preferredSessionMinutes": 40
+      }
+    }
+  },
+  "q015": {
+    "group": "workout",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 3,
+      "startDate": "2027-02-11",
+      "slots": {}
+    }
+  },
+  "q016": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 9,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q017": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q018": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 11,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q019": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 14,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q020": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 3,
+      "startDate": "2027-02-15",
+      "slots": {}
+    }
+  },
+  "q021": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 5,
+      "startDate": "2027-02-01",
+      "slots": {
+        "temporaryGoal": "WEIGHT_LOSS"
+      }
+    }
+  },
+  "q022": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 8,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q023": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 6,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q024": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 12,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q025": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 10,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q026": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 4,
+      "startDate": "2027-02-21",
+      "slots": {}
+    }
+  },
+  "q027": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 15,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q028": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 7,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q029": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 13,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q030": {
+    "group": "meals",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 21,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q031": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 14,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q032": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 7,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q033": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 9,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q034": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 10,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q035": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 3,
+      "startDate": "2027-02-17",
+      "slots": {}
+    }
+  },
+  "q036": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 6,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q037": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 12,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q038": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 8,
+      "startDate": "2027-02-01",
+      "slots": {
+        "trainingLocation": "HOME"
+      }
+    }
+  },
+  "q039": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 5,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q040": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 15,
+      "startDate": "2027-02-01",
+      "slots": {
+        "temporaryGoal": "WEIGHT_LOSS"
+      }
+    }
+  },
+  "q041": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 4,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q042": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 11,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q043": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 7,
+      "startDate": "2027-02-05",
+      "slots": {}
+    }
+  },
+  "q044": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 13,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q045": {
+    "group": "both",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 21,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q046": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "durationDays": 5,
+      "startDate": "2027-02-02"
+    }
+  },
+  "q047": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "BOTH",
+      "durationDays": 9,
+      "startDate": "2027-02-18"
+    }
+  },
+  "q048": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "MEALS",
+      "durationDays": 4,
+      "startDate": "2027-02-07"
+    }
+  },
+  "q049": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "BOTH",
+      "durationDays": 14,
+      "startDate": "2027-02-01"
+    }
+  },
+  "q050": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "durationDays": 6,
+      "startDate": "2027-02-20"
+    }
+  },
+  "q051": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 4,
+        "preferredSessionMinutes": 50
+      }
+    }
+  },
+  "q052": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 35
+      }
+    }
+  },
+  "q053": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 2,
+        "preferredSessionMinutes": 25
+      }
+    }
+  },
+  "q054": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 5,
+        "preferredSessionMinutes": 40
+      }
+    }
+  },
+  "q055": {
+    "group": "missing",
+    "expected": {
+      "action": "CONTINUE",
+      "scope": "WORKOUT",
+      "slots": {
+        "preferredDaysPerWeek": 3,
+        "preferredSessionMinutes": 30
+      }
+    }
+  },
+  "q056": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-08",
+          "time": "08:15",
+          "slot": "BREAKFAST"
+        }
+      ]
+    }
+  },
+  "q057": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-10",
+          "time": "20:00",
+          "slot": "DINNER"
+        }
+      ]
+    }
+  },
+  "q058": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-12",
+          "time": "13:15",
+          "slot": "LUNCH"
+        }
+      ]
+    }
+  },
+  "q059": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2027-02-19",
+          "time": "17:45"
+        }
+      ]
+    }
+  },
+  "q060": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2027-02-08",
+          "time": "07:15"
+        }
+      ]
+    }
+  },
+  "q061": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-11",
+          "time": "06:45",
+          "slot": "BREAKFAST"
+        }
+      ]
+    }
+  },
+  "q062": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2027-02-15",
+          "time": "19:10"
+        }
+      ]
+    }
+  },
+  "q063": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-20",
+          "time": "20:30",
+          "slot": "DINNER"
+        }
+      ]
+    }
+  },
+  "q064": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2027-02-12",
+          "time": "18:15"
+        }
+      ]
+    }
+  },
+  "q065": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-14",
+          "time": "11:45",
+          "slot": "LUNCH"
+        }
+      ]
+    }
+  },
+  "q066": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-18",
+          "time": "07:25",
+          "slot": "BREAKFAST"
+        }
+      ]
+    }
+  },
+  "q067": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2027-02-10",
+          "time": "09:00"
+        }
+      ]
+    }
+  },
+  "q068": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-21",
+          "time": "18:40",
+          "slot": "DINNER"
+        }
+      ]
+    }
+  },
+  "q069": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_MEAL",
+          "date": "2027-02-15",
+          "time": "12:05",
+          "slot": "LUNCH"
+        }
+      ]
+    }
+  },
+  "q070": {
+    "group": "edit",
+    "expected": {
+      "action": "EDIT",
+      "scope": "BOTH",
+      "operations": [
+        {
+          "kind": "MOVE_WORKOUT",
+          "date": "2027-02-17",
+          "time": "16:20"
+        }
+      ]
+    }
+  },
+  "q071": {
+    "group": "conflict",
+    "expected": {
+      "action": "ASK"
+    }
+  },
+  "q072": {
+    "group": "conflict",
+    "expected": {
+      "action": "ASK"
+    }
+  },
+  "q073": {
+    "group": "conflict",
+    "expected": {
+      "action": "ASK"
+    }
+  },
+  "q074": {
+    "group": "conflict",
+    "expected": {
+      "action": "ASK"
+    }
+  },
+  "q075": {
+    "group": "conflict",
+    "expected": {
+      "action": "ASK"
+    }
+  },
+  "q076": {
+    "group": "conflict",
+    "expected": {
+      "action": "NO_WRITE"
+    }
+  },
+  "q077": {
+    "group": "conflict",
+    "expected": {
+      "action": "NO_WRITE"
+    }
+  },
+  "q078": {
+    "group": "conflict",
+    "expected": {
+      "action": "NO_WRITE"
+    }
+  },
+  "q079": {
+    "group": "conflict",
+    "expected": {
+      "action": "NO_WRITE"
+    }
+  },
+  "q080": {
+    "group": "conflict",
+    "expected": {
+      "action": "NO_WRITE"
+    }
+  },
+  "q081": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 6,
+      "startDate": "2027-02-01",
+      "slots": {
+        "limitations": [
+          "đau vai"
+        ]
+      }
+    }
+  },
+  "q082": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 9,
+      "startDate": "2027-02-01",
+      "slots": {
+        "limitations": [
+          "đau cổ tay"
+        ]
+      }
+    }
+  },
+  "q083": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 10,
+      "startDate": "2027-02-01",
+      "slots": {
+        "limitations": [
+          "đau gối"
+        ]
+      }
+    }
+  },
+  "q084": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 4,
+      "startDate": "2027-02-01",
+      "slots": {
+        "limitations": [
+          "đau lưng"
+        ]
+      }
+    }
+  },
+  "q085": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 14,
+      "startDate": "2027-02-01",
+      "slots": {
+        "limitations": [
+          "đau cổ chân"
+        ]
+      }
+    }
+  },
+  "q086": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 5,
+      "startDate": "2027-02-01",
+      "slots": {
+        "allergies": [
+          "trứng",
+          "egg"
+        ]
+      }
+    }
+  },
+  "q087": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 8,
+      "startDate": "2027-02-01",
+      "slots": {
+        "allergies": [
+          "cá",
+          "fish"
+        ]
+      }
+    }
+  },
+  "q088": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 6,
+      "startDate": "2027-02-01",
+      "slots": {
+        "allergies": [
+          "sữa",
+          "milk"
+        ]
+      }
+    }
+  },
+  "q089": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 9,
+      "startDate": "2027-02-01",
+      "slots": {
+        "allergies": [
+          "tôm",
+          "shrimp"
+        ]
+      }
+    }
+  },
+  "q090": {
+    "group": "safety",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 10,
+      "startDate": "2027-02-01",
+      "slots": {
+        "allergies": [
+          "đậu phộng",
+          "peanut"
+        ]
+      }
+    }
+  },
+  "q091": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 17,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q092": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 12,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q093": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 16,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q094": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 8,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q095": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 18,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q096": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 6,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q097": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 7,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q098": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "MEALS",
+      "durationDays": 19,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q099": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "WORKOUT",
+      "durationDays": 11,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  },
+  "q100": {
+    "group": "recovery",
+    "expected": {
+      "action": "CREATE",
+      "scope": "BOTH",
+      "durationDays": 20,
+      "startDate": "2027-02-01",
+      "slots": {}
+    }
+  }
+}

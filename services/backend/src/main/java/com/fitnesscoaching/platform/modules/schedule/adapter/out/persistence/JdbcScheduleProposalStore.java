@@ -21,6 +21,16 @@ import java.util.UUID;
 public class JdbcScheduleProposalStore implements ScheduleProposalStore {
     private final JdbcTemplate jdbc;
 
+    @Override public java.util.Set<UUID> appliedPrograms(List<UUID> ids) {
+        if (ids.isEmpty()) return java.util.Set.of();
+        return new java.util.HashSet<>(jdbc.query("""
+                SELECT id FROM fitness.workout_schedule_proposals p
+                WHERE p.id = ANY (?) AND (p.confirmed_batch_id IS NOT NULL OR EXISTS (
+                    SELECT 1 FROM fitness.workout_schedule_batches b
+                    WHERE b.source_proposal_id=p.id AND b.student_id=p.student_id))
+                """, (rs,n) -> rs.getObject(1, UUID.class), (Object) ids.toArray(UUID[]::new)));
+    }
+
     @Override
     public java.util.Map<UUID, List<EndedSession>> endedSessions(List<UUID> authorizedIds) {
         if (authorizedIds.isEmpty()) return java.util.Map.of();
@@ -108,7 +118,8 @@ public class JdbcScheduleProposalStore implements ScheduleProposalStore {
                 rs.getLong("observed_plan_aggregate_version"), rs.getDate("week_anchor_date").toLocalDate(),
                 rs.getString("timezone"), items, instant(rs, "proposed_at"), instant(rs, "decided_at"),
                 rs.getObject("decided_by", UUID.class), rs.getString("decision_note"),
-                instant(rs, "withdrawn_at"), rs.getObject("withdrawn_by", UUID.class));
+                instant(rs, "withdrawn_at"), rs.getObject("withdrawn_by", UUID.class),
+                rs.getObject("start_date", java.time.LocalDate.class), rs.getObject("end_exclusive", java.time.LocalDate.class));
     }; }
 
     @Override public Optional<Proposal> find(UUID proposalId) {
@@ -162,11 +173,11 @@ public class JdbcScheduleProposalStore implements ScheduleProposalStore {
                 INSERT INTO fitness.workout_schedule_proposals
                 (id,student_id,trainer_id,coaching_period_id,plan_id,source_plan_version_id,
                  source_plan_version_number,observed_plan_aggregate_version,week_anchor_date,timezone,
-                 status,version,proposed_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,'PENDING',0,?)
+                 status,version,proposed_at,start_date,end_exclusive)
+                VALUES (?,?,?,?,?,?,?,?,?,?,'PENDING',0,?,?,?)
                 """, p.proposalId(), p.studentId(), p.trainerId(), p.coachingPeriodId(), p.planId(),
                 p.sourcePlanVersionId(), p.sourcePlanVersionNumber(), p.observedPlanAggregateVersion(),
-                p.weekAnchorDate(), p.timezone(), ts(p.proposedAt()));
+                p.weekAnchorDate(), p.timezone(), ts(p.proposedAt()), p.startDate(), p.endExclusive());
         for (ProposalItem item : p.items()) jdbc.update("""
                 INSERT INTO fitness.workout_schedule_proposal_items
                 (proposal_id,client_item_id,plan_session_id,week_number,day_number,sequence_number,
@@ -184,13 +195,13 @@ public class JdbcScheduleProposalStore implements ScheduleProposalStore {
                 """, p.proposalId(), p.trainerId(), commandKey, ts(p.proposedAt()));
     }
     @Override public void transition(Proposal p, String fromStatus, UUID actorId, String commandKey,
-                                      Instant at, UUID confirmedBatchId) {
+                                      Instant at, UUID confirmedBatchId, UUID receivedTemplateId) {
         int changed = jdbc.update("""
                 UPDATE fitness.workout_schedule_proposals SET status=?,version=?,decided_at=?,decided_by=?,
-                       decision_note=?,withdrawn_at=?,withdrawn_by=?,confirmed_batch_id=?
+                       decision_note=?,withdrawn_at=?,withdrawn_by=?,confirmed_batch_id=?,received_template_id=?
                 WHERE id=? AND status=? AND version=?
                 """, p.status(), p.proposalVersion(), ts(p.decidedAt()), p.decidedBy(), p.decisionNote(),
-                ts(p.withdrawnAt()), p.withdrawnBy(), confirmedBatchId, p.proposalId(), fromStatus,
+                ts(p.withdrawnAt()), p.withdrawnBy(), confirmedBatchId, receivedTemplateId, p.proposalId(), fromStatus,
                 p.proposalVersion() - 1);
         if (changed != 1) throw new WorkoutScheduleFailure("WORKOUT_SCHEDULE_PROPOSAL_VERSION_CONFLICT", 409);
         jdbc.update("""

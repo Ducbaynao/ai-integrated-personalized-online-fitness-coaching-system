@@ -26,6 +26,11 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
@@ -38,6 +43,9 @@ import java.util.concurrent.Future;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -135,6 +143,138 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return "Bearer " + jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
+
+    @org.springframework.boot.test.web.server.LocalServerPort private int port;
+
+    private String call(String method, String path, String token, Object body, int status) throws Exception {
+        boolean stream = path.endsWith("/turns");
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/v1/ai/conversations" + path))
+                .timeout(Duration.ofSeconds(15))
+                .header("Authorization", token)
+                .header("Content-Type", "application/json")
+                .header("Accept", stream ? "text/event-stream, application/json;q=0.9" : "application/json")
+                .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
+                        : HttpRequest.BodyPublishers.ofByteArray(objectMapper.writeValueAsBytes(body))).build();
+        try (var client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
+            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertThat(response.statusCode()).as("%s %s", method, path).isEqualTo(status);
+            if (stream && status == 200) {
+                assertThat(response.headers().firstValue("content-type").orElse("")).startsWith("text/event-stream");
+            }
+            return response.body();
+        }
+    }
+
+    @Test
+    void streamFeedbackAndHistoryOverHttp() throws Exception {
+        String token = bearer(STUDENT_1, "STUDENT");
+        String other = bearer(STUDENT_2, "STUDENT");
+        String id = objectMapper.readTree(call("POST", "", token, Map.of("title", "Bản nháp"), 200))
+                .get("conversationId").asString();
+        String path = "/" + id;
+        String turns = path + "/turns";
+        UUID turn = UUID.randomUUID();
+        Map<String,Object> request = Map.of("message", "tư vấn", "operationKey", "same", "turnId", turn);
+        assertThat(call("POST", turns, other, request, 403)).doesNotContain("event: ");
+        String first = call("POST", turns, token, request, 200);
+        assertThat(first).startsWith("event: processing\ndata: {}\n\nevent: turn\ndata: ")
+                .contains("CLARIFICATION_REQUIRED", turn.toString()).doesNotContain("event: delta");
+        assertThat(call("PUT", turns + "/" + turn + "/feedback", token,
+                Map.of("rating", "DOWN", "reason", "Cần rõ hơn"), 200)).contains("DOWN");
+        assertThat(call("POST", turns, token, request, 200)).startsWith("event: turn")
+                .contains("Cần rõ hơn").doesNotContain("event: processing");
+        String blocked = call("POST", turns, token, Map.of("message", "cách dùng steroid tăng cơ"), 200);
+        assertThat(blocked).contains("event: turn", "BLOCKED", "RULE_BLOCKED").doesNotContain("event: delta");
+        // Replay a prevalidated fixture to exercise UTF-8 framing without an external provider.
+        UUID sample = UUID.randomUUID();
+        String answer = "Lịch tập cá nhân của bạn chưa thay đổi. ".repeat(3) + "💪";
+        jdbcTemplate.update("""
+                INSERT INTO fitness.ai_conversation_turns
+                    (id, conversation_id, turn_index, user_message, assistant_message, operation_key, status, result_type)
+                VALUES (?, ?::uuid, 3, 'Lịch tập', ?, 'saved', 'SUCCEEDED', 'INFORMATION')
+                """, sample, id, answer);
+        String replay = call("POST", turns, token,
+                Map.of("message", "Lịch tập", "operationKey", "saved", "turnId", sample), 200);
+        assertThat(replay).startsWith("event: delta").contains("event: turn").doesNotContain("event: processing");
+        StringBuilder parts = new StringBuilder();
+        for (String frame : replay.split("\n\n")) {
+            if (frame.startsWith("event: delta")) parts.append(objectMapper.readTree(frame.split("data: ", 2)[1])
+                    .get("text").asString());
+        }
+        assertThat(parts.toString()).isEqualTo(answer);
+        call("PATCH", path, token, Map.of("title", "Hỏi đáp", "pinned", true), 200);
+        var detail = objectMapper.readTree(call("GET", path, token, null, 200));
+        assertThat(detail.get("turns").size()).isEqualTo(3);
+        assertThat(detail.get("title").asString()).isEqualTo("Hỏi đáp");
+        assertThat(detail.get("turns").toString()).contains("Cần rõ hơn");
+        assertThat(call("PATCH", path, token, Map.of("archived", true), 200)).contains("ARCHIVED");
+        assertThat(call("PATCH", path, token, Map.of("archived", false), 200)).contains("ACTIVE");
+        call("DELETE", path, token, null, 204);
+        call("GET", path, token, null, 404);
+    }
+
+    @Test
+    void historyAndFeedbackStayWithOwner() throws Exception {
+        String token = bearer(STUDENT_1, "STUDENT");
+        String other = bearer(STUDENT_2, "STUDENT");
+        String root = "/api/v1/ai/conversations";
+        MvcResult created = mockMvc.perform(post(root).header("Authorization", token))
+                .andExpect(status().isOk()).andReturn();
+        UUID conversation = UUID.fromString(objectMapper.readTree(created.getResponse().getContentAsString())
+                .get("conversationId").asText());
+        String path = root + "/" + conversation;
+        UUID turn = UUID.randomUUID();
+        String feedback = path + "/turns/" + turn + "/feedback";
+        jdbcTemplate.update("""
+                INSERT INTO fitness.ai_conversation_turns(id, conversation_id, turn_index, user_message, status)
+                VALUES (?, ?, 1, 'test', 'PENDING')
+                """, turn, conversation);
+        mockMvc.perform(delete(path).header("Authorization", token)).andExpect(status().isConflict());
+        mockMvc.perform(patch(path).header("Authorization", other).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"pinned\":true}")).andExpect(status().isForbidden());
+        mockMvc.perform(delete(path).header("Authorization", other)).andExpect(status().isForbidden());
+        mockMvc.perform(patch(path).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"title\":\"   \"}")).andExpect(status().isBadRequest());
+        mockMvc.perform(patch(path).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"title\":\"New name\",\"pinned\":true}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.title", is("New name"))).andExpect(jsonPath("$.pinned", is(true)));
+        String newer = objectMapper.readTree(mockMvc.perform(post(root).header("Authorization", token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("conversationId").asText();
+        MvcResult pinnedPage = mockMvc.perform(get(root).param("limit", "1").header("Authorization", token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].pinned", is(true))).andReturn();
+        String cursor = objectMapper.readTree(pinnedPage.getResponse().getContentAsString()).get("nextCursor").asText();
+        mockMvc.perform(get(root).param("limit", "1").param("cursor", cursor).header("Authorization", token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].conversationId", is(newer)));
+        mockMvc.perform(delete(root + "/" + newer).header("Authorization", token)).andExpect(status().isNoContent());
+        jdbcTemplate.update("""
+                UPDATE fitness.ai_conversation_turns SET status='SUCCEEDED', assistant_message='Done', result_type='INFORMATION'
+                WHERE id=?
+                """, turn);
+        mockMvc.perform(put(feedback).header("Authorization", other).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\":\"UP\"}")).andExpect(status().isForbidden());
+        mockMvc.perform(put(feedback).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\":\"BAD\"}")).andExpect(status().isBadRequest());
+        mockMvc.perform(put(feedback).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\":\"DOWN\",\"reason\":\"Not relevant\"}")).andExpect(status().isOk());
+        mockMvc.perform(get(path).header("Authorization", token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.turns[0].feedback.rating", is("DOWN")))
+                .andExpect(jsonPath("$.turns[0].feedback.reason", is("Not relevant")));
+        mockMvc.perform(put(feedback).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"rating\":null}")).andExpect(status().isOk());
+        mockMvc.perform(get(path).header("Authorization", token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.turns[0].feedback").doesNotExist());
+        mockMvc.perform(patch(path).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"archived\":true}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("ARCHIVED"))).andExpect(jsonPath("$.pinned", is(false)));
+        mockMvc.perform(patch(path).header("Authorization", token).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"archived\":false}")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("ACTIVE")));
+        mockMvc.perform(delete(path).header("Authorization", token)).andExpect(status().isNoContent());
+        mockMvc.perform(get(path).header("Authorization", token)).andExpect(status().isNotFound());
+        mockMvc.perform(get(root).header("Authorization", token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM fitness.ai_conversation_turns WHERE id=?", Integer.class, turn)).isEqualTo(1);
     }
 
     @Test
@@ -312,11 +452,12 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                         clock_timestamp() - interval '1 day', ?)
                 """, permId, relationshipId, STUDENT_1, TRAINER_1, STUDENT_1);
         UUID historyPermId = UUID.randomUUID();
+        // The current-plan reader requires an explicit history window before it can read check-ins.
         jdbcTemplate.update("""
                 INSERT INTO fitness.data_sharing_permissions
-                (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
+                (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by, history_from)
                 VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level,
-                        clock_timestamp() - interval '1 day', ?)
+                        clock_timestamp() - interval '1 day', ?, clock_timestamp() - interval '2 days')
                 """, historyPermId, relationshipId, STUDENT_1, TRAINER_1, STUDENT_1);
 
         String trainerToken = bearer(TRAINER_1, "TRAINER");
@@ -387,7 +528,7 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         var planOut = gatewayService.getCurrentPlan(
                 new AgentToolGatewayService.ToolCallInput(runId, STUDENT_1, "STUDENT", STUDENT_1, Map.of())
         );
-        assertThat(planOut.status()).isEqualTo("NOT_FOUND");
+        assertThat(planOut.status()).isEqualTo("OK");
         assertThat(planOut.data()).containsEntry("activePlan", false);
 
         var progOut = gatewayService.getProgressSummary(
@@ -396,9 +537,8 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         assertThat(progOut.status()).isEqualTo("OK");
         assertThat(progOut.data()).containsEntry("timezone", "Asia/Ho_Chi_Minh");
         assertThat(progOut.data()).containsEntry("windowDays", 14);
-        assertThat(progOut.data()).containsKey("daysSinceLastWorkout");
-        assertThat(progOut.data().get("daysSinceLastWorkout")).isNull();
-        assertThat(progOut.data().get("continuityState")).isIn("UNKNOWN_HISTORY", "CONFIRMED_NEW");
+        assertThat(progOut.data()).containsEntry("confirmedDays", 0);
+        assertThat(progOut.data()).doesNotContainKeys("continuityState", "daysSinceLastWorkout", "measurement");
 
         var availOut = gatewayService.getAvailability(
                 new AgentToolGatewayService.ToolCallInput(runId, STUDENT_1, "STUDENT", STUDENT_1, Map.of("days", 7))
@@ -412,15 +552,15 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         assertThat(availOut.data()).containsKey("localUntil");
     }
 
-    @Test
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     @org.junit.jupiter.api.Order(10)
     @DisplayName("AG-M3: Subject timezone overrides actor timezone across UTC boundary, fallback defaults to Asia/Ho_Chi_Minh, and missing WORKOUT_PLAN denies 403 instead of NOT_FOUND")
-    void subjectTimezoneFallbackInclusiveWindowAndMissingWorkoutPlanScopeDenied() throws Exception {
+    void subjectTimezoneFallbackInclusiveWindowAndMissingWorkoutPlanScopeDenied(boolean historyGranted) throws Exception {
         // 1. Fixed clock at 2026-11-28T18:30:00Z = 2026-11-29T01:30:00+07:00 (crosses UTC day boundary)
         var fixedClock = java.time.Clock.fixed(Instant.parse("2026-11-28T18:30:00Z"), java.time.ZoneOffset.UTC);
         var runRepo = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.ai.application.port.out.AiRunRepository.class);
         var userQuery = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery.class);
-        var progQuery = org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.class);
         var runIdFixed = UUID.randomUUID();
         var sFixed = UUID.randomUUID();
         org.mockito.Mockito.when(runRepo.findById(runIdFixed)).thenReturn(java.util.Optional.of(
@@ -438,33 +578,16 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                         null, Instant.now(), null, List.of("STUDENT"), List.of(), null, null
                 )
         ));
-        org.mockito.Mockito.when(progQuery.query(
-                org.mockito.ArgumentMatchers.eq(sFixed),
-                org.mockito.ArgumentMatchers.eq(sFixed),
-                org.mockito.ArgumentMatchers.eq(java.time.LocalDate.of(2026, 11, 16)),
-                org.mockito.ArgumentMatchers.eq(java.time.LocalDate.of(2026, 11, 29)),
-                org.mockito.ArgumentMatchers.eq(java.time.ZoneId.of("Asia/Ho_Chi_Minh")),
-                org.mockito.ArgumentMatchers.eq(Instant.parse("2026-11-28T18:30:00Z"))
-        )).thenReturn(new com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.ProgressSnapshot(
-                sFixed, sFixed,
-                java.time.LocalDate.of(2026, 11, 16),
-                java.time.LocalDate.of(2026, 11, 29),
-                java.time.ZoneId.of("Asia/Ho_Chi_Minh"),
-                Instant.parse("2026-11-28T18:30:00Z"),
-                com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.WorkoutProgressSection.restricted("No workout history permission"),
-                null, null, null, "wm-restricted"
-        ));
-
         var factory = new org.springframework.beans.factory.support.StaticListableBeanFactory();
         factory.addBean("userQuery", userQuery);
-        factory.addBean("progQuery", progQuery);
         var isolatedGw = new AgentToolGatewayService(
                 runRepo,
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiRunF01UseCase.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.coaching.application.port.in.CoachingAuthorityQuery.class),
-                factory.getBeanProvider(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutPlanQueryUseCase.class),
-                factory.getBeanProvider(com.fitnesscoaching.platform.modules.progress.application.port.in.ProgressEngineQuery.class),
-                factory.getBeanProvider(com.fitnesscoaching.platform.modules.workout.application.port.in.WorkoutScheduleCalendarQuery.class),
+                (actor, subject, from, count) -> List.of(
+                        new com.fitnesscoaching.platform.modules.workout.application.port.in.PlannerActivityQuery.ActivityDay(
+                                from, true, List.of())),
+                org.mockito.Mockito.mock(com.fitnesscoaching.platform.modules.workout.application.port.in.MonthlyPlannerReadPort.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.user.application.port.in.CurrentUserQuery.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiWorkoutAdjustmentUseCase.class),
                 factory.getBeanProvider(com.fitnesscoaching.platform.modules.ai.application.port.in.AiWorkoutRescheduleUseCase.class),
@@ -479,6 +602,8 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
         assertThat(fixedOut.data()).containsEntry("fromDate", "2026-11-16");
         assertThat(fixedOut.data()).containsEntry("toDate", "2026-11-29");
         assertThat(fixedOut.data()).doesNotContainKey("adherence");
+        assertThat(fixedOut.data()).containsEntry("confirmedDays", 1);
+        assertThat(fixedOut.data()).containsEntry("checkinDates", List.of("2026-11-16"));
 
         // 2. DB end-to-end: UTC Trainer querying Asia/Ho_Chi_Minh Student with WORKOUT_HISTORY only (no WORKOUT_PLAN)
         UUID sIso = UUID.randomUUID();
@@ -509,9 +634,15 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                 """, UUID.randomUUID(), sIso, relId, tIso, tIso);
         jdbcTemplate.update("""
                 INSERT INTO fitness.data_sharing_permissions
-                (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by)
-                VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?)
-                """, UUID.randomUUID(), relId, sIso, tIso, sIso);
+                (id, relationship_id, student_id, trainer_id, data_scope, decision, access_level, valid_from, granted_by, history_from)
+                VALUES (?, ?, ?, ?, 'WORKOUT_HISTORY', 'ALLOW', 'VIEW'::fitness.data_access_level, clock_timestamp() - interval '1 day', ?,
+                        CASE WHEN ? THEN clock_timestamp() - interval '2 days' ELSE NULL END)
+                """, UUID.randomUUID(), relId, sIso, tIso, sIso, historyGranted);
+        jdbcTemplate.update("""
+                INSERT INTO fitness.daily_workout_checkins(student_id, local_day, revision, command_id, result, recorded_at)
+                SELECT ?, (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - n, 1, gen_random_uuid(), 'DONE', now() - n * interval '1 day'
+                FROM (VALUES (1), (4)) a(n)
+                """, sIso);
 
         UUID runId = UUID.randomUUID();
         jdbcTemplate.update("""
@@ -519,16 +650,23 @@ class AiAgentConversationAndToolGatewayIntegrationTest {
                 VALUES (?, ?, ?, 'F01_GENERAL_KNOWLEDGE', 'RUNNING', ?, '{}'::jsonb)
                 """, runId, tIso, sIso, UUID.randomUUID());
 
-        // History scope allowed -> 200 OK with subject's timezone (Asia/Ho_Chi_Minh), never actor's UTC
-        MvcResult progRes = mockMvc.perform(post("/internal/v1/agent/tools/progress-summary")
+        // A current grant without history_from cannot authorize historical check-ins.
+        var progress = mockMvc.perform(post("/internal/v1/agent/tools/progress-summary")
                         .header("X-Internal-Service-Key", INTERNAL_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"runId\":\"" + runId + "\",\"actorId\":\"" + tIso + "\",\"actorRole\":\"TRAINER\",\"subjectId\":\"" + sIso + "\",\"arguments\":{\"windowDays\":14}}"))
-                .andExpect(status().isOk())
-                .andReturn();
-        JsonNode progData = objectMapper.readTree(progRes.getResponse().getContentAsString()).get("data");
-        assertThat(progData.get("timezone").asText()).isEqualTo("Asia/Ho_Chi_Minh");
-        assertThat(progData.get("timezoneSource").asText()).isEqualTo("USER_PROFILE");
+                        .content("{\"runId\":\"" + runId + "\",\"actorId\":\"" + tIso + "\",\"actorRole\":\"TRAINER\",\"subjectId\":\"" + sIso + "\",\"arguments\":{\"windowDays\":14}}"));
+        if (historyGranted) {
+            var response = progress.andExpect(status().isOk()).andReturn().getResponse();
+            JsonNode data = objectMapper.readTree(response.getContentAsString()).get("data");
+            assertThat(data.has("measurementAvailability")).isFalse();
+            assertThat(data.has("measurement")).isFalse();
+            assertThat(data.get("timezone").asText()).isEqualTo("Asia/Ho_Chi_Minh");
+            assertThat(data.get("timezoneSource").asText()).isEqualTo("USER_PROFILE");
+            assertThat(data.get("confirmedDays").asInt()).isEqualTo(1);
+            assertThat(data.get("checkinDates").size()).isEqualTo(1);
+        } else {
+            progress.andExpect(status().isForbidden());
+        }
 
         // Missing WORKOUT_PLAN permission MUST deny 403 (never disguise as NOT_FOUND)
         mockMvc.perform(post("/internal/v1/agent/tools/current-plan")

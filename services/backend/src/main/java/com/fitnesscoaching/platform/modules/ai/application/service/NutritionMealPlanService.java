@@ -189,12 +189,10 @@ public class NutritionMealPlanService {
             return MealPlanOutcome.nonProposed("NEEDS_INPUT", "INPUT_UNKNOWN", "MISSING_OR_UNRESOLVED_PERIOD",
                     "Vui lòng chọn rõ khoảng ngày cần lập thực đơn.");
         }
-        if (envelope.nutritionTarget() == null
-                || envelope.nutritionTarget().availability() != SectionAvailability.AVAILABLE
-                || envelope.nutritionTarget().effectiveTargets().isEmpty()
-                || "PAUSED".equalsIgnoreCase(envelope.nutritionTarget().goalStatus())) {
+        boolean chatOnly = isChatGoal(envelope);
+        if (needsMealGoal(envelope)) {
             return MealPlanOutcome.nonProposed("NEEDS_INPUT", "INPUT_UNKNOWN", "WF_MISSING_NUTRITION_TARGET",
-                    "Bạn chưa có Nutrition Target đang hiệu lực. Vui lòng thiết lập hoặc kích hoạt mục tiêu dinh dưỡng trước (AI không tự tính thay kcal/macro).");
+                    MealPlanChatPreferences.GOAL_QUESTION);
         }
         if (envelope.dietaryProfile() == null
                 || envelope.dietaryProfile().allergyStatus() == AllergyStatus.UNKNOWN) {
@@ -202,10 +200,10 @@ public class NutritionMealPlanService {
                     "Chưa có thông tin dị ứng thực phẩm. Vui lòng khai báo dị ứng (hoặc xác nhận không có dị ứng) trước khi lập thực đơn.");
         }
 
-        NutritionCatalogMealPort catalogPort = catalogMealPortProvider != null
+        NutritionCatalogMealPort catalogPort = !chatOnly && catalogMealPortProvider != null
                 ? catalogMealPortProvider.getIfAvailable()
                 : null;
-        if (catalogPort == null) {
+        if (!chatOnly && catalogPort == null) {
             return MealPlanOutcome.nonProposed("ERROR", "NOT_VALIDATED", "FOOD_DB_UNAVAILABLE",
                     "Cổng dữ liệu Food DB hiện không khả dụng.");
         }
@@ -215,12 +213,12 @@ public class NutritionMealPlanService {
                 catalogPort, envelope, period.startDate(), period.endExclusive(), zone);
         boolean anyDayHasEffectiveTarget = perDayTargets.values().stream()
                 .anyMatch(ResolvedDailyTargetContext::targetEffective);
-        if (!anyDayHasEffectiveTarget) {
+        if (!chatOnly && !anyDayHasEffectiveTarget) {
             return MealPlanOutcome.nonProposed("NEEDS_INPUT", "INPUT_UNKNOWN", "WF_MISSING_NUTRITION_TARGET",
-                    "Nutrition Target hiện tại không có hiệu lực trong khoảng ngày được yêu cầu.");
+                    MealPlanChatPreferences.GOAL_QUESTION);
         }
 
-        List<CatalogFoodSummary> publishedFoods = catalogPort.listPublishedFoods(MAX_FOOD_CANDIDATES);
+        List<CatalogFoodSummary> publishedFoods = mealFoods(catalogPort, chatOnly);
 
         if (budget != null) {
             if (budget.remainingDeadlineMs() <= 0) {
@@ -231,15 +229,13 @@ public class NutritionMealPlanService {
                 return MealPlanOutcome.nonProposed("BUDGET_EXCEEDED", "NOT_VALIDATED", "WF_BUDGET_EXCEEDED",
                         "Đã hết ngân sách lượt gọi model cho thao tác lập thực đơn.");
             }
-            if (budget.providerAttempts() > 0 && !budget.tokensComplete()) {
+            if (budget.providerAttempts() > 0 && !budget.hasOutputBound()) {
                 return MealPlanOutcome.nonProposed("BUDGET_EXCEEDED", "NOT_VALIDATED", "WF_INSUFFICIENT_TOKEN_BUDGET",
                         "Không xác định được token đã tiêu thụ ở bước gọi provider trước; dừng gọi tiếp để không vượt ngân sách.");
             }
         }
-        int effectiveTokenBudget = configuredMaxCompletionTokens;
-        if (budget != null && budget.outputTokens() != null) {
-            effectiveTokenBudget = Math.max(0, configuredMaxCompletionTokens - budget.outputTokens());
-        }
+        int effectiveTokenBudget = budget == null ? configuredMaxCompletionTokens
+                : budget.outputAllowance(configuredMaxCompletionTokens);
         if (effectiveTokenBudget < MIN_VIABLE_COMPLETION_TOKENS) {
             return MealPlanOutcome.nonProposed("BUDGET_EXCEEDED", "NOT_VALIDATED", "WF_INSUFFICIENT_TOKEN_BUDGET",
                     "Ngân sách output token không đủ để đề xuất thực đơn hợp lệ.");
@@ -267,6 +263,11 @@ public class NutritionMealPlanService {
         }
 
         Map<String, Object> modelContextPayload = new LinkedHashMap<>(envelope.toModelContext());
+        if (chatOnly) {
+            modelContextPayload.remove("nutritionTarget");
+            modelContextPayload.remove("nutritionHistory");
+            modelContextPayload.put("mealGoal", envelope.nutritionTarget().goalTypeName());
+        }
         Map<String, String> verifiedScheduleDayTypes = new LinkedHashMap<>();
         for (ResolvedDailyTargetContext dtc : perDayTargets.values()) {
             if (dtc.scheduleContextVerified()) {
@@ -380,6 +381,10 @@ public class NutritionMealPlanService {
         boolean lateAfterTotalDeadline = budget != null && budget.remainingDeadlineMs() <= 0;
         if (budget != null) {
             budget.recordModelUsage(modelCalls, 0, 0, 0, attempts, retries, inTok, outTok, totTok);
+            if (budget.trace != null) budget.trace.model("MEALS", model, promptVersion,
+                    modelCalls, inTok, outTok, elapsedMs(t0), respStatus);
+            if (budget.trace != null) budget.trace.recovery("MEALS", retries,
+                    str(rawResp.get("reviewCode")), "PROPOSED".equals(respStatus));
             String stepStatus = (!lateAfterTotalDeadline && "PROPOSED".equals(respStatus)) ? "SUCCEEDED" : "FAILED";
             String stopReason = lateAfterTotalDeadline
                     ? "WF_PROVIDER_TIMEOUT"
@@ -466,12 +471,10 @@ public class NutritionMealPlanService {
             return MealPlanOutcome.nonProposed("NEEDS_INPUT", "INPUT_UNKNOWN", "MISSING_OR_UNRESOLVED_PERIOD",
                     "Vui lòng chọn rõ khoảng ngày cần lập thực đơn.");
         }
-        if (envelope.nutritionTarget() == null
-                || envelope.nutritionTarget().availability() != SectionAvailability.AVAILABLE
-                || envelope.nutritionTarget().effectiveTargets().isEmpty()
-                || "PAUSED".equalsIgnoreCase(envelope.nutritionTarget().goalStatus())) {
+        boolean chatOnly = isChatGoal(envelope);
+        if (needsMealGoal(envelope)) {
             return MealPlanOutcome.nonProposed("NEEDS_INPUT", "INPUT_UNKNOWN", "WF_MISSING_NUTRITION_TARGET",
-                    "Bạn chưa có Nutrition Target đang hiệu lực. Vui lòng thiết lập hoặc kích hoạt mục tiêu dinh dưỡng trước (AI không tự tính thay kcal/macro).");
+                    MealPlanChatPreferences.GOAL_QUESTION);
         }
         if (envelope.dietaryProfile() == null
                 || envelope.dietaryProfile().allergyStatus() == AllergyStatus.UNKNOWN) {
@@ -483,10 +486,10 @@ public class NutritionMealPlanService {
                     "Bản nháp chưa có thực đơn từng ngày để tính lại.");
         }
 
-        NutritionCatalogMealPort catalogPort = catalogMealPortProvider != null
+        NutritionCatalogMealPort catalogPort = !chatOnly && catalogMealPortProvider != null
                 ? catalogMealPortProvider.getIfAvailable()
                 : null;
-        if (catalogPort == null) {
+        if (!chatOnly && catalogPort == null) {
             return MealPlanOutcome.nonProposed("ERROR", "NOT_VALIDATED", "FOOD_DB_UNAVAILABLE",
                     "Cổng dữ liệu Food DB hiện không khả dụng.");
         }
@@ -496,12 +499,12 @@ public class NutritionMealPlanService {
                 catalogPort, envelope, period.startDate(), period.endExclusive(), zone);
         boolean anyDayHasEffectiveTarget = perDayTargets.values().stream()
                 .anyMatch(ResolvedDailyTargetContext::targetEffective);
-        if (!anyDayHasEffectiveTarget) {
+        if (!chatOnly && !anyDayHasEffectiveTarget) {
             return MealPlanOutcome.nonProposed("NEEDS_INPUT", "INPUT_UNKNOWN", "WF_MISSING_NUTRITION_TARGET",
-                    "Nutrition Target hiện tại không có hiệu lực trong khoảng ngày được yêu cầu.");
+                    MealPlanChatPreferences.GOAL_QUESTION);
         }
 
-        List<CatalogFoodSummary> publishedFoods = catalogPort.listPublishedFoods(MAX_FOOD_CANDIDATES);
+        List<CatalogFoodSummary> publishedFoods = mealFoods(catalogPort, chatOnly);
 
         List<Map<String, Object>> daysList = new ArrayList<>();
         LocalDate cur = period.startDate();
@@ -543,6 +546,21 @@ public class NutritionMealPlanService {
                 .build();
     }
 
+    private static boolean needsMealGoal(WorkflowNutritionContextEnvelope envelope) {
+        var target = envelope.nutritionTarget();
+        if (isChatGoal(envelope)) return target.goalTypeName() == null;
+        return target == null || target.availability() != SectionAvailability.AVAILABLE
+                || target.effectiveTargets().isEmpty() || "PAUSED".equalsIgnoreCase(target.goalStatus());
+    }
+
+    private static List<CatalogFoodSummary> mealFoods(NutritionCatalogMealPort port, boolean chatOnly) {
+        return chatOnly ? List.of() : port.listPublishedFoods(MAX_FOOD_CANDIDATES);
+    }
+
+    private static boolean isChatGoal(WorkflowNutritionContextEnvelope envelope) {
+        return envelope.nutritionTarget() != null && "CHAT_ONLY".equals(envelope.nutritionTarget().availabilityReason());
+    }
+
     private Map<LocalDate, ResolvedDailyTargetContext> resolvePerDayTargets(
             NutritionCatalogMealPort catalogPort,
             WorkflowNutritionContextEnvelope envelope,
@@ -550,6 +568,7 @@ public class NutritionMealPlanService {
             LocalDate endExclusive,
             ZoneId zone
     ) {
+        if (isChatGoal(envelope)) return Map.of();
         Optional<Map<LocalDate, ResolvedDailyTargetContext>> fromPort =
                 catalogPort.resolveDailyTargetsForRange(
                         envelope.actorId(), envelope.studentId(), startDate, endExclusive, zone);
@@ -639,6 +658,9 @@ public class NutritionMealPlanService {
         }
 
         Map<String, Object> daysByIsoDate = new LinkedHashMap<>();
+        // Only reuse identical portions within this validation of this catalog snapshot.
+        record PortionKey(UUID food, UUID revision, BigDecimal quantity, String basis, UUID portion) {}
+        Map<PortionKey, CatalogCalculationResult> calculations = new LinkedHashMap<>();
         List<Map<String, Object>> findings = new ArrayList<>();
         List<Map<String, Object>> unresolvedItems = new ArrayList<>();
         boolean planTotalsComplete = true;
@@ -660,6 +682,13 @@ public class NutritionMealPlanService {
                 return failValidation("WF_MEAL_PLAN_DATE_OUT_OF_RANGE",
                         "Day date out of requested range or duplicated: " + isoDate,
                         providerSource, model, promptVersion, modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete);
+            }
+            // Only the server's edit path can intentionally omit meals on a specific date.
+            if (!checkForbiddenProviderKeys && "CODE_REVALIDATION".equals(providerSource)
+                    && PlanPatch.mealSkip(isoDate).equals(dMap)) {
+                daysByIsoDate.put(isoDate,PlanPatch.mealSkip(isoDate));
+                planTotalsComplete=false;
+                continue;
             }
             LocalDate parsedDate = LocalDate.parse(isoDate);
             String llmDeclaredDayType = str(dMap.get("dayType")) != null
@@ -729,7 +758,12 @@ public class NutritionMealPlanService {
                     CatalogFoodSummary matched = null;
                     String matchIssue = null;
                     List<CatalogFoodSummary> ambiguousCandidates = List.of();
-                    if (catalogFoodIdStr != null && !catalogFoodIdStr.isBlank()) {
+                    if (isChatGoal(envelope)) {
+                        // Never resolve a supplied id, even when revalidating a previously saved edit.
+                        catalogFoodIdStr = null;
+                        catalogKey = null;
+                        matchIssue = "FOOD_NOT_FOUND";
+                    } else if (catalogFoodIdStr != null && !catalogFoodIdStr.isBlank()) {
                         try {
                             UUID foodUuid = UUID.fromString(catalogFoodIdStr.trim());
                             matched = publishedFoods.stream()
@@ -749,6 +783,10 @@ public class NutritionMealPlanService {
                         }
                     } else if (catalogKey != null && catalogByKey.containsKey(catalogKey)) {
                         matched = catalogByKey.get(catalogKey);
+                        if (foodQuery != null && !matched.name().equalsIgnoreCase(foodQuery.trim())) {
+                            matched = null;
+                            matchIssue = "CATALOG_NAME_MISMATCH";
+                        }
                     } else if (catalogKey != null) {
                         matchIssue = "UNKNOWN_CATALOG_KEY";
                     } else if (foodQuery != null && !foodQuery.isBlank()) {
@@ -790,6 +828,13 @@ public class NutritionMealPlanService {
                             itemOut.put("resolutionStatus", "CUSTOM_REFERENCE");
                             itemOut.put("computedNutrients", null);
                             itemOut.put("nutritionSource", "UNKNOWN");
+                            // A display-only estimate must never enter catalog totals or target comparison.
+                            if (isChatGoal(envelope) && "GRAM".equals(basis)
+                                    && iMap.get("aiKcalPer100g") instanceof Number density
+                                    && density.doubleValue() >= 0 && density.doubleValue() <= 900
+                                    && density.doubleValue() == density.intValue()) {
+                                itemOut.put("aiKcalPer100g", density.intValue());
+                            }
                             itemOut.put("allergenVerificationStatus", allergies.isEmpty() ? "NOT_APPLICABLE_NONE_DECLARED" : "UNVERIFIED");
                             itemOut.put("restrictionVerificationStatus", restrictions.isEmpty() ? "NOT_APPLICABLE_NONE_DECLARED" : "UNVERIFIED");
                             String queryLower = foodQuery.toLowerCase(Locale.ROOT);
@@ -799,7 +844,7 @@ public class NutritionMealPlanService {
                                         isoDate, mealSlot, stableItemId, "Món đề xuất trùng với dị ứng hoặc hạn chế bạn đã khai báo: " + foodQuery));
                             }
                             dayHasUnverified = true;
-                            findings.add(itemFinding("UNVERIFIED", "CUSTOM_REFERENCE", "CUSTOM_FOOD_NUTRIENTS_UNKNOWN",
+                            if (!isChatGoal(envelope)) findings.add(itemFinding("UNVERIFIED", "CUSTOM_REFERENCE", "CUSTOM_FOOD_NUTRIENTS_UNKNOWN",
                                     isoDate, mealSlot, stableItemId, "Món ngoài danh mục tham khảo; chưa có dữ liệu dinh dưỡng đã đối chiếu."));
                             materializedItems.add(itemOut);
                             continue;
@@ -835,7 +880,7 @@ public class NutritionMealPlanService {
                     }
 
                     itemOut.put("catalogFoodId", matched.foodId().toString());
-                    itemOut.put("catalogFdcId", matched.fdcId());
+                    if (matched.fdcId() > 0) itemOut.put("catalogFdcId", matched.fdcId());
                     itemOut.put("catalogFoodName", matched.name());
                     itemOut.put("catalogRevisionId", matched.revisionId().toString());
                     itemOut.put("catalogRevisionNumber", matched.revisionNumber());
@@ -851,8 +896,10 @@ public class NutritionMealPlanService {
 
                     // 2. Raw vs Cooked check (never silently convert)
                     String nameLower = matched.name().toLowerCase(Locale.ROOT);
-                    boolean foodIsRaw = nameLower.contains("raw") || nameLower.contains("sống");
-                    boolean foodIsCooked = nameLower.contains("cooked") || nameLower.contains("chín");
+                    boolean foodIsRaw = nameLower.contains("raw") || nameLower.contains("sống") || nameLower.contains("chưa nấu");
+                    boolean foodIsCooked = nameLower.contains("cooked") || nameLower.contains("luộc")
+                            || nameLower.contains("nướng") || nameLower.contains("nấu chín")
+                            || matched.fdcId() > 0 && nameLower.contains("chín");
                     if (("RAW".equals(prepState) && foodIsCooked) || ("COOKED".equals(prepState) && foodIsRaw)) {
                         dayHasActionRequired = true;
                         findings.add(itemFinding("ACTION_REQUIRED", "CONFLICT_DETECTED", "PREPARATION_STATE_MISMATCH", isoDate,
@@ -934,7 +981,13 @@ public class NutritionMealPlanService {
                     }
 
                     // 5. Deterministic calculation via NutritionCatalogMealPort (decoupled from allergen/restriction verification)
-                    CatalogCalculationResult calc = catalogPort.calculateForFood(matched.foodId(), quantity, basis, portionId);
+                    var key = new PortionKey(matched.foodId(), matched.revisionId(), quantity.stripTrailingZeros(), basis, portionId);
+                    CatalogCalculationResult calc = calculations.computeIfAbsent(key,
+                            k -> catalogPort.calculateForFood(k.food(), k.quantity(), k.basis(), k.portion()));
+                    if (calc.food() != null && !key.revision().equals(calc.food().revisionId())) {
+                        return failValidation("WF_MEAL_PLAN_CATALOG_CHANGED", "Food revision changed during calculation.",
+                                providerSource, model, promptVersion, modelCalls, attempts, retries, inTok, outTok, totTok, tokensComplete);
+                    }
                     if (calc.status() != CalculationStatus.COMPUTED) {
                         mealTotalsComplete = false;
                         dayTotalsComplete = false;
@@ -999,20 +1052,23 @@ public class NutritionMealPlanService {
                 }
             }
 
-            Map<String, Object> targetComparison = compareWithEffectiveTarget(
-                    isoDate,
-                    dayTypeEval,
-                    dayTargetCtx,
-                    dayTotalsComplete,
-                    dayKcal,
-                    dayProtein,
-                    dayCarb,
-                    dayFat,
-                    findings
-            );
-            if (!Boolean.TRUE.equals(targetComparison.get("targetEffectiveOnDate"))
-                    || "PARTIAL_UNIT_INCOMPATIBLE".equals(targetComparison.get("overallStatus"))) {
-                dayHasActionRequired = true;
+            Map<String, Object> targetComparison;
+            if (isChatGoal(envelope)) {
+                targetComparison = new LinkedHashMap<>();
+                targetComparison.put("overallStatus", "CHAT_GOAL_ONLY");
+                targetComparison.put("targetEffectiveOnDate", false);
+                targetComparison.put("targetMet", null);
+                targetComparison.put("totalsComplete", dayTotalsComplete);
+                dayHasUnverified = true;
+                if (isoDate.equals(period.startDate().toString())) findings.add(finding("UNVERIFIED", "TARGET_COVERAGE", "CHAT_GOAL_ONLY", isoDate,
+                        "Thực đơn gợi ý theo yêu cầu của bạn. Hãy kiểm tra thành phần và khẩu phần trước khi dùng."));
+            } else {
+                targetComparison = compareWithEffectiveTarget(isoDate, dayTypeEval, dayTargetCtx,
+                        dayTotalsComplete, dayKcal, dayProtein, dayCarb, dayFat, findings);
+                if (!Boolean.TRUE.equals(targetComparison.get("targetEffectiveOnDate"))
+                        || "PARTIAL_UNIT_INCOMPATIBLE".equals(targetComparison.get("overallStatus"))) {
+                    dayHasActionRequired = true;
+                }
             }
 
             String dayValidationStatus = dayHasConflict ? "CONFLICT_DETECTED"
@@ -1083,7 +1139,7 @@ public class NutritionMealPlanService {
             outcomeStatus = "UNVERIFIED";
             validationStatus = "UNVERIFIED";
             reasonCode = "WF_MEAL_PLAN_UNVERIFIED_EVIDENCE";
-            message = "Đã đề xuất thực đơn tham khảo. Một số thông tin dinh dưỡng hoặc thành phần món chưa được xác minh.";
+            message = isChatGoal(envelope) ? "Đã tạo thực đơn gợi ý. Bạn có thể thay món hoặc điều chỉnh khẩu phần." : "Đã đề xuất thực đơn tham khảo. Một số thông tin dinh dưỡng hoặc thành phần món chưa được xác minh.";
             fullyValidated = false;
         } else {
             outcomeStatus = "VALIDATED_READY";
@@ -1430,7 +1486,7 @@ public class NutritionMealPlanService {
     private static Map<String, Object> toCandidateOptionDto(CatalogFoodSummary food) {
         Map<String, Object> opt = new LinkedHashMap<>();
         opt.put("catalogFoodId", food.foodId().toString());
-        opt.put("fdcId", food.fdcId());
+        if (food.fdcId() > 0) opt.put("fdcId", food.fdcId());
         opt.put("name", food.name());
         opt.put("portions", food.portions().stream().map(p -> {
             Map<String, Object> pm = new LinkedHashMap<>();
@@ -1547,12 +1603,8 @@ public class NutritionMealPlanService {
         List<CatalogFoodSummary> exact = foods.stream()
                 .filter(f -> f.name().trim().equalsIgnoreCase(q))
                 .toList();
-        if (!exact.isEmpty()) {
-            return exact;
-        }
-        return foods.stream()
-                .filter(f -> f.name().toLowerCase(Locale.ROOT).contains(q))
-                .toList();
+        // A substring can describe a different preparation or a single ingredient of a dish.
+        return exact;
     }
 
     private static String findKeywordMatch(String foodNameLower, List<String> keywords) {

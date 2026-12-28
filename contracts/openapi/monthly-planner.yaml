@@ -5,6 +5,10 @@ paths:
       operationId: savePlannerCalendarsAtomically
       summary: Save one or two owned calendar months in one transaction
       description: >-
+        MONTHLY_PLANNER_409 rejects a changed day (including title, meals or removal) when an owned
+        IN_PROGRESS, COMPLETED or PARTIALLY_COMPLETED workout started on that local date in the profile
+        timezone, with or without a scheduled workout. ABORTED alone does not lock the day.
+        Unchanged days and exact successful retries remain valid. Actual logs are never updated.
         Supports moving or exchanging planned exercise and meals across months. Both observed
         versions are required. A failure rolls back both revisions, workout cancellations and receipts.
         Changed days in the past are rejected in the actor's stored timezone. No actual logs are changed.
@@ -42,7 +46,7 @@ paths:
         '400': { description: Invalid calendar, duplicate month or changed past day }
         '401': { description: Authentication required }
         '403': { description: Active Student profile required }
-        '409': { description: Stale month version, changed retry body or workout cannot be replaced }
+        '409': { description: "MONTHLY_PLANNER_409 if an ongoing or recorded workout locks a changed day. Stale month version, changed retry body or workout cannot be replaced" }
   templates:
     get:
       tags: [Workout Plan]
@@ -126,6 +130,11 @@ paths:
       tags: [Workout Plan]
       operationId: saveMonthlyPlannerCalendar
       summary: Save an owned monthly calendar design without recording actual consumption or exercise
+      description: >-
+        MONTHLY_PLANNER_409 rejects a changed day (including title, meals or removal) when an owned
+        IN_PROGRESS, COMPLETED or PARTIALLY_COMPLETED workout started on that local date in the profile
+        timezone, with or without a scheduled workout. ABORTED alone does not lock the day.
+        Unchanged days and exact successful retries remain valid. Actual logs are never updated.
       requestBody:
         required: true
         content:
@@ -144,7 +153,7 @@ paths:
         '400': { description: Invalid calendar content }
         '401': { description: Authentication required }
         '403': { description: Active Student profile required }
-        '409': { description: Stale version or a workout cannot be replaced }
+        '409': { description: "MONTHLY_PLANNER_409 if an ongoing or recorded workout locks a changed day. Stale version or a workout cannot be replaced" }
   apply:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -156,10 +165,10 @@ paths:
         With startDate, rebase all source days by their offsets onto that date, retaining rest days/gaps
         and timezone. Require replaceConfirmed=true, expectedSelectionVersion and every affected
         expectedMonthVersions from the preview. With startDate require replaceConfirmed=true. REPLACE_ALL shifts by source offsets.
-        FROM_TODAY keeps original dated keys from today and verifies the preview date.
-        Workout-only sources retain meals. Confirmed trainer sessions survive replacement.
+        FROM_TODAY keeps original dated keys at or after the requested start (today if omitted).
+        An occupied current day must be kept. The confirmed range replaces workouts and meals.
         An exercise starting during a confirmed slot conflicts. Pending proposals remain undecided.
-        Without startDate, retain the legacy days 1-30/current-month and FULL_RANGE/FROM_TODAY behavior.
+        Without startDate, legacy plans affect only the remaining dates through day 30 of this month.
         Account, template,
         month versions and command identity are checked. Replaceable SCHEDULED Workout
         occurrences are cancelled through their owning domain command in the same transaction;
@@ -179,7 +188,7 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Active Student profile required }
         '404': { description: Owned template not found }
-        '409': { description: Current month, source version or schedule changed; nothing applied }
+        '409': { description: "MONTHLY_PLANNER_409 if an ongoing or recorded workout locks a changed day. Current month, source version or schedule changed; nothing applied" }
   applyRange:
     parameters:
       - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -187,7 +196,7 @@ paths:
       tags: [Workout Plan]
       operationId: applyPlannerAtChosenStart
       summary: Apply a saved exercise or mixed plan at an explicitly chosen start
-      description: Uses the same Apply transaction. A separate route prevents older servers from ignoring startDate. Keeps source offsets, requires confirmed replacement scope and all observed month/selection versions.
+      description: Uses the same Apply transaction. A separate route prevents older servers from ignoring startDate. Keeps source offsets, requires confirmed replacement scope and all observed month/selection versions. Received programs require REPLACE_ALL and a current apply-preview token. Replaces planned workouts and meals throughout the applied date range, including rest days. An overlapping started or completed session blocks the change. Keep all earlier dates and retire only the previous program's remaining contributions from the selected start, including its tail outside the new range. Actual execution logs, independent appointments and unrelated personal entries outside the new range are preserved.
       requestBody:
         required: true
         content:
@@ -205,7 +214,7 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Account or calendar authority unavailable }
         '404': { description: Owned planner template not found }
-        '409': { description: Stale source or calendar; no partial commit }
+        '409': { description: "MONTHLY_PLANNER_409 if an ongoing or recorded workout locks a changed day. Stale source or calendar; no partial commit" }
         '503': { description: Dated planner apply is disabled }
   applyNutrition:
     parameters:
@@ -240,7 +249,7 @@ paths:
         '401': { description: Authentication required }
         '403': { description: Account or calendar authority unavailable }
         '404': { description: Saved nutrition plan not owned by actor }
-        '409': { description: Reference, selection, calendar or command identity changed; no partial write }
+        '409': { description: "MONTHLY_PLANNER_409 if an ongoing or recorded workout locks a changed day. Reference, selection, calendar or command identity changed; no partial write" }
         '503': { description: Dated planner apply is disabled }
 
 components:
@@ -260,6 +269,8 @@ components:
           additionalProperties: { type: integer, minimum: 0 }
         scopeMode: { type: string, enum: [FULL_RANGE, FROM_TODAY, REPLACE_ALL] }
         startDate: { type: string, format: date, description: 'Optional chosen start; mandatory for nutrition reference Apply. Preserve source offsets.' }
+        previewToken: { type: string, description: Required for a received trainer program at the reviewed date. }
+        savePersonalCopy: { type: boolean, description: Explicit choice required when the reviewed program replaces unstarted workouts. }
         useSuggestedTimes: { type: boolean, description: 'Explicit consent to confirm missing meal times from the preview. Saved clocks take precedence.' }
         replaceConfirmed: { type: boolean, description: 'Must be true for chosen-start Apply after previewing the replacement scope.' }
     TemplateDays:
@@ -296,6 +307,18 @@ components:
             The meal owns time. Missing portions and calories are unknown, never zero-filled.
         title: { type: string, maxLength: 160 }
         workoutTime: { type: string, description: 'HH:mm or empty when unknown' }
+        workoutSessions:
+          type: array
+          maxItems: 40
+          description: Non-overlapping local intervals. Each id must have exercises with matching sessionId and start time.
+          items:
+            type: object
+            required: [id, start, durationMinutes]
+            properties:
+              id: { type: string, pattern: "^[a-zA-Z0-9_:.~-]{1,128}$" }
+              start: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+              durationMinutes: { type: integer, minimum: 1, maximum: 1440 }
+          example: [{id: am, start: '07:00', durationMinutes: 45}]
         exercises:
           type: array
           maxItems: 40
@@ -309,7 +332,7 @@ components:
               kind: { type: string, enum: [reps, seconds], default: reps }
               count: { type: string, pattern: '^([1-9][0-9]{0,3})?$', description: Positive integer reps or seconds, or empty when unknown }
               load: { type: string, description: Nonnegative kilograms or empty when unknown }
-              time: { type: string, description: 'Per-exercise unique planned time (HH:mm) or empty when unknown' }
+              time: { type: string, description: 'Session start or unique legacy time (HH:mm) or empty when unknown' }
               source: { type: string, enum: [CATALOG, CUSTOM], default: CATALOG, description: Catalog-linked exercise or user-entered custom exercise }
               sessionId: { type: string, nullable: true, pattern: "^[a-zA-Z0-9_:.~-]{1,128}$", description: Optional session membership within this day }
               itemId: { type: string, maxLength: 60, description: Optional stable item identifier within the day }
@@ -323,6 +346,20 @@ components:
             properties:
               name: { type: string, minLength: 1, maxLength: 60 }
               food: { type: string, maxLength: 1000 }
+              mealType: { type: string, enum: [BREAKFAST, LUNCH, DINNER, SNACK] }
+              items:
+                type: array
+                minItems: 1
+                description: Manually planned portions only. AI nutrition remains in nutritionDay.
+                items:
+                  type: object
+                  required: [id, name, quantity, unit]
+                  properties:
+                    id: {type: string, minLength: 1, maxLength: 60}
+                    name: {type: string, minLength: 1, maxLength: 160}
+                    quantity: {type: string, pattern: '^[0-9]{1,7}([.,][0-9]{1,3})?$', description: Strictly positive quantity}
+                    unit: {type: string, minLength: 1, maxLength: 30}
+                example: [{id: food-1, name: Cơm, quantity: '150', unit: g}]
               time: { type: string, description: 'Unique planned time (HH:mm) or empty when unknown' }
               suggestedTime: { type: string, readOnly: true, description: Local clock pending explicit confirmation }
               kcal: { type: string, description: Planned nonnegative kcal or empty when unknown; never actual intake }
@@ -365,6 +402,17 @@ components:
         appliedAt: { type: string, format: date-time, nullable: true }
         templateModifiedAfterApply: { type: boolean }
         calendarModifiedAfterApply: { type: boolean }
+        periods:
+          type: array
+          description: Current and future periods after applying all cutovers. Cancellation never extends an earlier period.
+          items:
+            type: object
+            required: [selectionId, name, start, endExclusive]
+            properties:
+              selectionId: { type: string, format: uuid }
+              name: { type: string }
+              start: { type: string, format: date }
+              endExclusive: { type: string, format: date }
         syncStatus: { type: string, enum: [NONE, IN_SYNC, TEMPLATE_UPDATED, CALENDAR_MODIFIED, OUT_OF_SYNC] }
     Month:
       type: object

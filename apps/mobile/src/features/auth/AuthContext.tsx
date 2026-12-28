@@ -39,7 +39,8 @@ export interface AuthContextType {
   sessionNotice: string | null;
   login: (data: LoginRequest) => Promise<TokenPairResponse>;
   register: (data: RegisterRequest) => Promise<RegistrationResponse>;
-  confirmEmail: (token: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
+  confirmEmail: (email: string, otp: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: (preferredCapability?: ActiveCapability | null) => Promise<CurrentUserResponse>;
   setActiveCapability: (capability: ActiveCapability) => Promise<void>;
@@ -271,8 +272,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return authApi.register(data);
   }, []);
 
-  const confirmEmail = useCallback(async (token: string): Promise<void> => {
-    return authApi.confirmEmail({ token });
+  const confirmEmail = useCallback(async (email: string, otp: string): Promise<void> => {
+    return authApi.confirmEmail({ email, otp });
   }, []);
 
   const logout = useCallback(async (): Promise<void> => {
@@ -458,6 +459,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         sessionNotice,
         login,
         register,
+        resendVerification: authApi.resendVerification,
         confirmEmail,
         logout,
         refreshUser,

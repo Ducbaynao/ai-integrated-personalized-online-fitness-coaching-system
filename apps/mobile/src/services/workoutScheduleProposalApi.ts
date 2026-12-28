@@ -1,6 +1,6 @@
 import { request } from '@/services/apiClient';
 import type {
-  CreateWorkoutScheduleProposalRequest,
+  AcceptancePreview, CreateWorkoutScheduleProposalRequest,
   DecideWorkoutScheduleProposalRequest,
   WorkoutScheduleProposal,
   WorkoutScheduleProposalDecisionResult,
@@ -13,9 +13,16 @@ import type {
 export const WORKOUT_SCHEDULE_PROPOSAL_PAGE_SIZE = 20;
 
 export const workoutScheduleProposalApi = {
+  preview(id:string, version:number, scope:{authEpoch:number; capabilityEpoch:number}) {
+    return request<AcceptancePreview>('/planned-workout-schedule-proposals/'+encodeURIComponent(id)+
+      '/acceptance-preview?expectedProposalVersion='+version, {
+      method:'GET', expectedAuthEpoch:scope.authEpoch, expectedCapabilityEpoch:scope.capabilityEpoch,
+    });
+  },
   fromTemplate(studentId: string, body: {
+    rangeOrigin?:string; startDate?:string; endExclusive?:string;
     templateId: string; templateVersion: number; commandKey: string; timezone: string;
-    slots: {day: string; localStart: string; localEnd: string; startUtcOffset: string; endUtcOffset: string}[];
+    slots: {day: string; sessionId?: string; localStart: string; localEnd: string; startUtcOffset: string; endUtcOffset: string}[];
   }) {
     return request<WorkoutScheduleProposalCommandResult>(
       '/students/' + encodeURIComponent(studentId) + '/planned-workout-schedule-proposals/from-template',
@@ -37,8 +44,11 @@ export const workoutScheduleProposalApi = {
     if (status) params.set('status', status);
     return request<WorkoutScheduleProposalPage>(`/students/${encodeURIComponent(studentId)}/planned-workout-schedule-proposals?${params}`, { method: 'GET' });
   },
-  detail(proposalId: string) {
-    return request<WorkoutScheduleProposal>(`/planned-workout-schedule-proposals/${encodeURIComponent(proposalId)}`, { method: 'GET' });
+  detail(proposalId: string, scope?: { authEpoch: number; capabilityEpoch: number; shouldContinue: () => boolean }) {
+    return request<WorkoutScheduleProposal>(`/planned-workout-schedule-proposals/${encodeURIComponent(proposalId)}`, {
+      method: 'GET', ...(scope ? { expectedAuthEpoch: scope.authEpoch, expectedCapabilityEpoch: scope.capabilityEpoch,
+        shouldContinue: scope.shouldContinue } : {}),
+    });
   },
   decide(proposalId: string, body: DecideWorkoutScheduleProposalRequest, shouldContinue?: () => boolean) {
     return request<WorkoutScheduleProposalDecisionResult>(

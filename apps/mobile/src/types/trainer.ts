@@ -53,19 +53,13 @@ export interface UpdateTrainerProfileRequest {
   acceptingStudents?: boolean;
 }
 
-export type TrainerIdentityDocumentType =
-  | 'VERIFICATION_DOCUMENT'
-  | 'ID_CARD_FRONT'
-  | 'ID_CARD_BACK'
-  | 'FACE_CAPTURE';
-
 export interface TrainerDocumentUploadResponse {
   id: string;
   originalFilename: string;
   contentType: string;
   sizeBytes: number;
   scanStatus: string;
-  documentType?: TrainerIdentityDocumentType | string;
+  documentType?: string;
   createdAt: string;
 }
 
@@ -94,7 +88,7 @@ export interface TrainerApplicationResponse {
 
 export interface SubmitTrainerApplicationRequest {
   certificateIds?: string[];
-  documentMediaIds?: string[];
+  documentMediaIds: string[];
   applicantNote?: string;
   fullName?: string;
   dateOfBirth?: string;
@@ -107,8 +101,4 @@ export interface SubmitTrainerApplicationRequest {
   achievements?: string | null;
   certificateTitle?: string | null;
   submissionKey?: string;
-  idCardFrontMediaId?: string | null;
-  idCardBackMediaId?: string | null;
-  faceCaptureMediaId?: string | null;
-  collectionSessionId?: string | null;
 }

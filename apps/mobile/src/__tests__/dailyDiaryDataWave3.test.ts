@@ -1,12 +1,13 @@
-import { getAuthSessionBinding } from '@/services/apiClient';
+import type { Measurement } from '@/types/measurement';
 import { useQuery } from '@tanstack/react-query';
 import { measurementApi } from '@/services/measurementApi';
 import { nutritionApi } from '@/features/nutrition/nutritionApi';
 import { buildWeightSevenDaySummary } from '@/features/daily-diary/dailyDiaryCalendar';
-import { useSevenDayEnergy, useSevenDayWeight, useDiaryMonthNutrition } from '@/features/daily-diary/dailyDiaryQueries';
-import type { Measurement } from '@/types/measurement';
+import { useDiaryMonthSchedule, useSevenDayWeight } from '@/features/daily-diary/dailyDiaryQueries';
+import {workoutScheduleApi} from '@/services/workoutScheduleApi';
+jest.mock('@/services/workoutScheduleApi',()=>({workoutScheduleApi:{list:jest.fn()}}));
+jest.mock('@/features/shared/queryReadScope',()=>({assertQueryReadScope:jest.fn(),queryReadScope:jest.fn()}));
 
-jest.mock('@/services/apiClient', () => ({ getAuthSessionBinding: jest.fn(() => ({ authEpoch: 1, capabilityEpoch: 1 })) }));
 jest.mock('@tanstack/react-query', () => ({ useQuery: jest.fn(), useQueryClient: jest.fn(), useMutation: jest.fn() }));
 jest.mock('@/services/measurementApi', () => ({ measurementApi: { getMeasurements: jest.fn() } }));
 jest.mock('@/features/nutrition/nutritionApi', () => ({ nutritionApi: { day: jest.fn() } }));
@@ -16,7 +17,6 @@ const obs = (id: string, date: string, value: number | null, unitCode = 'KG', st
 } as Measurement);
 beforeEach(() => {
   jest.clearAllMocks();
-  (getAuthSessionBinding as jest.Mock).mockReturnValue({ authEpoch: 1, capabilityEpoch: 1 });
 });
 it('normalizes known mass units, excludes invalid/null/unknown units and never invents missing days', () => {
   const summary = buildWeightSevenDaySummary(['2026-11-28', '2026-11-29'], [
@@ -49,38 +49,13 @@ it('keeps last measured date older than the chart and does not create a trend fr
   expect(result.points.every((p) => p.value === null)).toBe(true);
   expect(result.deltaValue).toBeNull();
 });
-it('separates not logged, partial unknown and explicit complete zero without summing fixtures', async () => {
-  (nutritionApi.day as jest.Mock).mockImplementation(async (date: string) => ({
-    date, completeness: date.endsWith('29') ? 'COMPLETE' : date.endsWith('28') ? 'PARTIAL' : 'NOT_LOGGED',
-    nutrients: [{ code: 'B07_ENERGY_KCAL', total: date.endsWith('29') ? 0 : null,
-      knownSubtotal: date.endsWith('28') ? 125 : null }],
-  }));
-  useSevenDayEnergy('s1', '2026-11-29', 'UTC', true);
-  const result = await (useQuery as jest.Mock).mock.calls[0][0].queryFn();
-  expect(result.days[0].intakeKcal).toBeNull();
-  expect(result.days[5]).toMatchObject({ intakeKcal: 125, intakePartial: true });
-  expect(result.todayIntakeKcal).toBe(0);
-  expect(result.todayIntakePartial).toBe(false);
-  expect(result.days.every((p: { exerciseKcal: null }) => p.exerciseKcal === null)).toBe(true);
-});
-
-it('marks food-only history outside the seven-day chart across the whole calendar month', async () => {
-  (nutritionApi.day as jest.Mock).mockImplementation(async (date: string) => ({
-    completeness: date === '2026-11-01' ? 'PARTIAL' : 'NOT_LOGGED',
-  }));
-  useDiaryMonthNutrition('s1', 2026, 10, 'UTC', true);
-  expect(await (useQuery as jest.Mock).mock.calls[0][0].queryFn()).toEqual(['2026-11-01']);
-  expect(nutritionApi.day).toHaveBeenCalledTimes(30);
-});
-it('does not dispatch remaining calendar reads after the actor session changes', async () => {
-  (nutritionApi.day as jest.Mock).mockImplementation(async () => {
-    (getAuthSessionBinding as jest.Mock).mockReturnValue({ authEpoch: 2, capabilityEpoch: 2 });
-    return { completeness: 'NOT_LOGGED' };
-  });
-  useDiaryMonthNutrition('s1', 2026, 10, 'UTC', true);
-  await expect((useQuery as jest.Mock).mock.calls[0][0].queryFn()).rejects.toThrow('Diary session changed');
-  expect(nutritionApi.day).toHaveBeenCalledTimes(1);
-  expect((nutritionApi.day as jest.Mock).mock.calls[0][2].shouldContinue()).toBe(false);
+it('reads all schedule pages, never the nutrition log',async()=>{
+  (workoutScheduleApi.list as jest.Mock).mockImplementation(async(_,__,page)=>({page,size:100,totalPages:11,totalItems:1001,
+    items:Array.from({length:page===10?1:100},()=>({studentId:'s1',plannedStartAt:'2026-11-01T00:00Z'}))}));
+  useDiaryMonthSchedule('s1',2026,10,'UTC',true);
+  expect(await (useQuery as jest.Mock).mock.calls[0][0].queryFn({})).toHaveLength(1001);
+  expect(workoutScheduleApi.list).toHaveBeenCalledTimes(11);
+  expect(nutritionApi.day).not.toHaveBeenCalled();
 });
 
 it('orders same-day weights by instant and creation time, excluding future and replaced readings',()=>{

@@ -16,6 +16,30 @@ from app.schemas.plan_range_generate import (
 from app.services.plan_range_generator import OpenAiPlanRangeGenerator, SimulatedPlanRangeGenerator
 
 
+def test_invalid_daily_workout_retries_only_with_remaining_budget():
+    req = PlanRangeGenerateRequest(
+        requestedPeriod=RequestedPeriodInput(startDate="2026-12-28", endExclusive="2027-01-04",
+                                             inclusiveEndDate="2027-01-03", totalDays=7),
+        modelContext={"preferences": {"preferredDaysPerWeek": 7, "preferredSessionMinutes": 60}},
+        candidates=_sample_candidates(),
+        budget=PlanRangeBudgetInput(maxCompletionTokensBudget=1200, remainingRetries=1, remainingDeadlineMs=20000))
+    dates = ["2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-02","2027-01-03"]
+
+    def response(row):
+        output = {"summary": "test", "start": "17:00", "calendar": {d: [row] for d in dates}}
+        return httpx.Response(200, json={"usage": {"prompt_tokens": 150, "completion_tokens": 300},
+            "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(output)}}]})
+
+    with patch("app.services.plan_range_generator.httpx.Client") as client:
+        post = client.return_value.__enter__.return_value.post
+        post.side_effect = [response([1, 3, 12, 30, 60]), response([1, 3, 12, 0, 60])]
+        settings = Settings(openai_api_key="sk-test", plan_range_max_retries=1)
+        result = OpenAiPlanRangeGenerator(settings).generate(req)
+        assert result.status == "GENERATED" and len(result.days) == 7
+        assert result.usage.retryCount == 1 and result.usage.outputTokens == 600
+        assert post.call_args_list[1].kwargs["json"]["max_completion_tokens"] == 900
+
+
 def _sample_candidates() -> list[PlanRangeCandidateItem]:
     return [
         PlanRangeCandidateItem(

@@ -120,6 +120,33 @@ def _binding(allowed_actions: list[str] | None = None, sources: list[str] | None
     )
 
 
+def test_current_plan_distinguishes_empty_calendar_from_library_and_denied_access(monkeypatch):
+    gateway = ToolGateway()
+    binding = _binding(allowed_actions=["get_current_plan"])
+    data = {"activePlan": False, "scheduledCount": 0, "libraryCount": 0}
+    response = {"status": "OK", "data": data}
+
+    async def post(self, url, **kwargs):
+        return httpx.Response(200, json=response)
+
+    monkeypatch.setattr(httpx.AsyncClient, "post", post)
+
+    def status():
+        return asyncio.run(gateway.execute("get_current_plan", {}, binding))[0].status
+
+    assert status() == "NOT_FOUND"
+    data["libraryCount"] = 1
+    assert status() == "OK"
+    data["libraryCount"] = 0
+    data["todayMeals"] = ["Lunch"]
+    assert status() == "OK"
+    data.clear()
+    assert status() == "OK"
+    data.update(activePlan=False, scheduledCount=0)
+    response["status"] = "DENIED"
+    assert status() == "DENIED"
+
+
 def test_tool_gateway_rejects_disallowed_and_forged_fields():
     gateway = ToolGateway()
     binding = _binding(allowed_actions=["search_knowledge"])
@@ -1056,7 +1083,6 @@ def test_dom_live_02_domain_source_refs_vs_cited_chunk_keys_regression(monkeypat
         answer: str = "Tiến độ 14 ngày (Asia/Ho_Chi_Minh): daysSinceLastWorkout=3; 7 ngày tới có 2 buổi.",
     ):
         seen_obs_payloads: list[list[dict]] = []
-        idx = {"n": 0}
 
         def handler(request: httpx.Request) -> httpx.Response:
             body = json.loads(request.content.decode("utf-8"))
@@ -1064,8 +1090,8 @@ def test_dom_live_02_domain_source_refs_vs_cited_chunk_keys_regression(monkeypat
                 c = msg.get("content", "")
                 if c.startswith("[UNTRUSTED_TOOL_OBSERVATIONS_START]"):
                     seen_obs_payloads.append(json.loads(c.split("\n", 1)[1].rsplit("\n", 1)[0]))
-            i = idx["n"]
-            idx["n"] += 1
+            # Planned reads can run before the first provider request.
+            i = len(seen_obs_payloads[-1]) if seen_obs_payloads else 0
             if i < len(obs_list):
                 tname = obs_list[i][0].toolName
                 targs = {"windowDays": 14} if tname == "get_progress_summary" else ({"days": 7} if tname == "get_availability" else {"query": "WHO"})
@@ -1089,6 +1115,7 @@ def test_dom_live_02_domain_source_refs_vs_cited_chunk_keys_regression(monkeypat
 
             async def execute(self, tool_name, raw_args, binding):
                 obs, chunks = obs_list[self.pos]
+                assert obs.toolName == tool_name
                 self.pos += 1
                 return obs, chunks, None
 
@@ -1133,7 +1160,7 @@ def test_dom_live_02_domain_source_refs_vs_cited_chunk_keys_regression(monkeypat
 
     # 3. search_knowledge keeps sourceRefs in model prompt and valid knowledge citation succeeds
     mixed_ok, mixed_seen = run_dom02(
-        [(prog_obs, []), (search_obs, [who_chunk])],
+        [(prog_obs, []), (avail_obs, []), (search_obs, [who_chunk])],
         ["WHO-PA-SB-2020-VI-05@1.1.0#1"],
         basis="KNOWLEDGE_CITATIONS",
         answer="Tiến độ 14 ngày (Asia/Ho_Chi_Minh): daysSinceLastWorkout=3; theo WHO nên tập 150-300 phút.",
@@ -1144,7 +1171,7 @@ def test_dom_live_02_domain_source_refs_vs_cited_chunk_keys_regression(monkeypat
 
     # 4. Mixed domain + search_knowledge placing domain sourceRef in citedChunkKeys instead of knowledge chunk is BLOCKED
     mixed_bad, _ = run_dom02(
-        [(prog_obs, []), (search_obs, [who_chunk])],
+        [(prog_obs, []), (avail_obs, []), (search_obs, [who_chunk])],
         ["progress:c2fd09bbf10ec0d21adb3ae93ce7e94e74f7f08a6c1478f5d1d2648897f5d36e"],
         basis="DOMAIN_DATA_OBSERVED",
         answer="Tiến độ 14 ngày (Asia/Ho_Chi_Minh): daysSinceLastWorkout=3.",
@@ -3038,9 +3065,9 @@ def test_wf10_structured_recognition_output_and_recent_recognitions(monkeypatch)
 
 
 
-@pytest.mark.parametrize("size", [1, 4, 5, 1000, 1001, 2000, 2001])
+@pytest.mark.parametrize("size", [0, 1, 4, 5, 1000, 1001, 2000, 2001])
 def test_turn_message_boundaries(size):
-    if 5 <= size <= 1000:
+    if 1 <= size <= 1000:
         assert AgentTurnRequest(binding=_binding(), message="ế" * size).message == "ế" * size
     else:
         with pytest.raises(ValueError):

@@ -1,19 +1,11 @@
+import { ChangeCue } from '@/design-system/ChangeCue';
+import { useAppearance } from '@/design-system/appearance';
+import { SafeAreaView, ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
+import { ApprovalNotice } from './ApprovalNotice';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Keyboard,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal } from '@/design-system/FeedbackModal';
+import { Keyboard, Platform, StyleSheet, useWindowDimensions } from 'react-native';
+
 import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -40,7 +32,8 @@ import { apiErrorMessage, genderLabels } from '@/localization/displayLabels';
 import {
   buildInitialDraft,
   buildSubmitPayload,
-  classifyIdentityError,
+  COACH_APP_MAX_FILE_BYTES,
+  formatDocumentSize,
   COACH_APP_GENDERS,
   CoachApplicationFieldName,
   CoachApplicationFormDraft,
@@ -48,22 +41,11 @@ import {
   computeApplicationAge,
   findFirstInvalidStep,
   generateSubmissionKey,
-  IdentitySlotType,
-  IdentityVerificationBundle,
-  inferIdentityImageMime,
-  mapDocumentsToIdentityBundle,
   validateCoachApplicationDraft,
   validateCoachApplicationStep,
-  validateIdentityImageCandidate,
 } from './coachApplicationUtils';
-import {
-  CoachIdentityFlowModal,
-  IdentityCapturedAsset,
-  IdentityFlowMode,
-  IdentityFlowStage,
-  IdentityUploadOutcome,
-} from './CoachIdentityFlowModal';
-import { CoachIdentityVerificationSection } from './CoachIdentityVerificationSection';
+import * as DocumentPicker from 'expo-document-picker';
+import type { TrainerDocumentUploadResponse } from '@/types/trainer';
 
 const COACH_PURPLE = '#7055DB';
 const COACH_INK = '#252038';
@@ -97,12 +79,8 @@ function mapBackendFieldErrors(
       item.field === 'achievements'
     ) {
       mapped[item.field] = 'Vui lòng kiểm tra lại thông tin này.';
-    } else if (item.field === 'idCardFrontMediaId') {
-      mapped.idCardFront = 'Vui lòng kiểm tra lại thông tin này.';
-    } else if (item.field === 'idCardBackMediaId') {
-      mapped.idCardBack = 'Vui lòng kiểm tra lại thông tin này.';
-    } else if (item.field === 'faceCaptureMediaId' || item.field === 'documentMediaIds' || item.field === 'file') {
-      mapped.faceCapture = 'Vui lòng kiểm tra lại thông tin này.';
+    } else if (item.field === 'documentMediaIds' || item.field === 'file') {
+      mapped.certificates = 'Vui lòng kiểm tra lại chứng chỉ chuyên môn.';
     }
   }
   return mapped;
@@ -133,6 +111,7 @@ function ArrowIcon({ direction, color, size = 20 }: { direction: 'left' | 'right
 }
 
 export function CoachApplicationPreview() {
+  const { dark: appearanceDark } = useAppearance();
   const { user, refreshUser } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -212,19 +191,14 @@ export function CoachApplicationPreview() {
     ],
   );
 
-  const serverIdentity = useMemo(
-    () => mapDocumentsToIdentityBundle(currentAppQuery.data?.documents),
-    [currentAppQuery.data?.documents],
-  );
+  const savedCertificates = useMemo(() => (currentAppQuery.data?.documents ?? [])
+    .filter(doc => doc.documentType === 'VERIFICATION_DOCUMENT'), [currentAppQuery.data?.documents]);
 
   const [step, setStep] = useState<CoachApplicationStep>(1);
   const [draft, setDraft] = useState<CoachApplicationFormDraft | null>(null);
-  const [identityBundle, setIdentityBundle] = useState<IdentityVerificationBundle | null>(null);
-  const [remotePreviews, setRemotePreviews] = useState<Partial<Record<IdentitySlotType, string>>>({});
-  const [reCaptureNotice, setReCaptureNotice] = useState<string | null>(null);
-  const [identityFlowOpen, setIdentityFlowOpen] = useState(false);
-  const [identityFlowStage, setIdentityFlowStage] = useState<IdentityFlowStage>('GUIDE');
-  const [identityFlowMode, setIdentityFlowMode] = useState<IdentityFlowMode>('sequential');
+  const [attachments, setAttachments] = useState<TrainerDocumentUploadResponse[] | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const uploadLock = useRef(false);
   const [dateModalOpen, setDateModalOpen] = useState(false);
   const [genderSheetOpen, setGenderSheetOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -239,9 +213,6 @@ export function CoachApplicationPreview() {
   const stepLockUntilRef = useRef(0);
   const trainerProfileEnsuredRef = useRef(hasTrainerProfile);
   const submissionKeyRef = useRef<string>(generateSubmissionKey());
-  const collectionSessionIdRef = useRef<string>(generateSubmissionKey());
-  const identityRef = useRef<IdentityVerificationBundle>(serverIdentity);
-  const objectUrlsRef = useRef<string[]>([]);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const fieldPositionsRef = useRef<Partial<Record<CoachApplicationFieldName, number>>>({});
   const inputRefs = useRef<Partial<Record<CoachApplicationFieldName, React.ComponentRef<typeof TextInput> | null>>>({});
@@ -250,12 +221,6 @@ export function CoachApplicationPreview() {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      objectUrlsRef.current.forEach(url => {
-        if (Platform.OS === 'web' && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
-          URL.revokeObjectURL(url);
-        }
-      });
-      objectUrlsRef.current = [];
     };
   }, []);
 
@@ -270,58 +235,8 @@ export function CoachApplicationPreview() {
     (!hasTrainerProfile || (!trainerProfileQuery.isPending && (!shouldFetchCurrentApp || !currentAppQuery.isPending)));
 
   const activeDraft = draft ?? initialBaseline;
-  const activeIdentity = identityBundle ?? serverIdentity;
-
-  useEffect(() => {
-    identityRef.current = activeIdentity;
-  }, [activeIdentity]);
-
-  // Load authenticated preview images for server-persisted identity documents
-  useEffect(() => {
-    if (!dataReady) return;
-    const entries: { type: IdentitySlotType; mediaId?: string; localUri?: string }[] = [
-      { type: 'ID_CARD_FRONT', mediaId: activeIdentity.front.mediaId, localUri: activeIdentity.front.previewUri },
-      { type: 'ID_CARD_BACK', mediaId: activeIdentity.back.mediaId, localUri: activeIdentity.back.previewUri },
-      { type: 'FACE_CAPTURE', mediaId: activeIdentity.face.mediaId, localUri: activeIdentity.face.previewUri },
-    ];
-    const missing = entries.filter(e => e.mediaId && !e.localUri);
-    if (missing.length === 0) return;
-
-    let active = true;
-    const controller = new AbortController();
-    void (async () => {
-      for (const item of missing) {
-        if (!active || !item.mediaId) break;
-        try {
-          const uri = await trainerApplicationApi.loadOwnDocumentPreviewUri(
-            item.mediaId,
-            () => active && isMountedRef.current,
-            controller.signal,
-          );
-          if (!active || !uri) continue;
-          if (uri.startsWith('blob:')) {
-            objectUrlsRef.current.push(uri);
-          }
-          setRemotePreviews(prev => ({ ...prev, [item.type]: uri }));
-        } catch {
-          // Non-fatal: filename & status remain visible if preview cannot load
-        }
-      }
-    })();
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [
-    dataReady,
-    activeIdentity.front.mediaId,
-    activeIdentity.front.previewUri,
-    activeIdentity.back.mediaId,
-    activeIdentity.back.previewUri,
-    activeIdentity.face.mediaId,
-    activeIdentity.face.previewUri,
-  ]);
+  const certificates = attachments ?? savedCertificates;
+  const certificateIds = certificates.map(doc => doc.id);
 
   const isFormDirty = useMemo(() => {
     if (!isEditable) return false;
@@ -330,24 +245,16 @@ export function CoachApplicationPreview() {
       (Object.keys(initialBaseline) as (keyof CoachApplicationFormDraft)[]).some(
         k => draft[k] !== initialBaseline[k],
       );
-    const idChanged =
-      identityBundle !== null &&
-      (identityBundle.front.mediaId !== serverIdentity.front.mediaId ||
-        identityBundle.back.mediaId !== serverIdentity.back.mediaId ||
-        identityBundle.face.mediaId !== serverIdentity.face.mediaId);
-    return fieldChanged || idChanged;
-  }, [isEditable, draft, initialBaseline, identityBundle, serverIdentity]);
+    return fieldChanged || attachments !== null || uploading;
+  }, [isEditable, draft, initialBaseline, attachments, uploading]);
 
   const resetUnsavedDraft = useCallback(() => {
     setDraft(initialBaseline);
-    setIdentityBundle(serverIdentity);
-    identityRef.current = serverIdentity;
-    setReCaptureNotice(null);
+    setAttachments(null);
     setFieldErrors({});
     setFormError(null);
     submissionKeyRef.current = generateSubmissionKey();
-    collectionSessionIdRef.current = generateSubmissionKey();
-  }, [initialBaseline, serverIdentity]);
+  }, [initialBaseline]);
 
   const discardGuard = useDraftDiscard(
     isFormDirty,
@@ -399,22 +306,6 @@ export function CoachApplicationPreview() {
     return true;
   }, []);
 
-  const openIdentityFlow = (initialStage: IdentityFlowStage, mode: IdentityFlowMode) => {
-    if (!isEditable || isSubmitting) return;
-    if (initialStage === 'GUIDE' && mode === 'sequential') {
-      const allMissing =
-        !identityRef.current.front.mediaId &&
-        !identityRef.current.back.mediaId &&
-        !identityRef.current.face.mediaId;
-      if (allMissing) {
-        collectionSessionIdRef.current = generateSubmissionKey();
-      }
-    }
-    setIdentityFlowStage(initialStage);
-    setIdentityFlowMode(mode);
-    setIdentityFlowOpen(true);
-  };
-
   const handleNextStep = () => {
     if (isSubmitting || step >= 3 || !acquireStepLock()) return;
 
@@ -423,7 +314,7 @@ export function CoachApplicationPreview() {
         step,
         activeDraft,
         today,
-        activeIdentity,
+        certificateIds,
       );
       if (validation.summaryError) {
         setFieldErrors(prev => ({ ...prev, ...validation.fieldErrors }));
@@ -438,13 +329,6 @@ export function CoachApplicationPreview() {
     setStep(nextStep);
     scrollToTop();
 
-    if (
-      step === 2 &&
-      isEditable &&
-      !(activeIdentity.front.mediaId && activeIdentity.back.mediaId && activeIdentity.face.mediaId)
-    ) {
-      openIdentityFlow('GUIDE', 'sequential');
-    }
   };
 
   const handlePrevStep = () => {
@@ -469,12 +353,6 @@ export function CoachApplicationPreview() {
       return next;
     });
   };
-
-  const slotKeyForType = (type: IdentitySlotType): keyof IdentityVerificationBundle =>
-    type === 'ID_CARD_FRONT' ? 'front' : type === 'ID_CARD_BACK' ? 'back' : 'face';
-
-  const fieldNameForType = (type: IdentitySlotType): CoachApplicationFieldName =>
-    type === 'ID_CARD_FRONT' ? 'idCardFront' : type === 'ID_CARD_BACK' ? 'idCardBack' : 'faceCapture';
 
   const ensureTrainerProfileCreated = async (
     startBinding: ReturnType<typeof getAuthSessionBinding>,
@@ -503,170 +381,63 @@ export function CoachApplicationPreview() {
     trainerProfileEnsuredRef.current = true;
   };
 
-  const uploadIdentityImage = async (
-    slotType: IdentitySlotType,
-    asset: {
-      uri: string;
-      name: string;
-      mimeType?: string | null;
-      sizeBytes?: number | null;
-      width?: number | null;
-      height?: number | null;
-      fileBlob?: Blob;
-    },
-  ): Promise<IdentityUploadOutcome> => {
-    if (!isEditable || isSubmitting) {
-      return {
-        ok: false,
-        error: classifyIdentityError(new Error('Hồ sơ hiện không thể chỉnh sửa.'), 'upload'),
-      };
-    }
-    const slotKey = slotKeyForType(slotType);
-    const fieldName = fieldNameForType(slotType);
-
-    const validationError = validateIdentityImageCandidate({
-      name: asset.name,
-      mimeType: asset.mimeType,
-      sizeBytes: asset.sizeBytes,
-      width: asset.width,
-      height: asset.height,
-    });
-    if (validationError) {
-      const classified = classifyIdentityError(new Error(validationError), 'upload');
-      setIdentityBundle(prev => ({
-        ...(prev ?? identityRef.current),
-        [slotKey]: { ...(prev ?? identityRef.current)[slotKey], error: classified.detail },
-      }));
-      setFieldErrors(prev => ({ ...prev, [fieldName]: classified.detail }));
-      setFormError(classified.detail);
-      return { ok: false, error: classified };
-    }
-
-    const mime = inferIdentityImageMime(asset.name, asset.mimeType) ?? 'image/jpeg';
-    const startBinding = getAuthSessionBinding();
-    const activeSessionId = collectionSessionIdRef.current;
-    const isStillValid = () => {
-      if (!isMountedRef.current) return false;
-      const nowBinding = getAuthSessionBinding();
-      return (
-        nowBinding.authEpoch === startBinding.authEpoch &&
-        nowBinding.capabilityEpoch === startBinding.capabilityEpoch
-      );
-    };
-
-    const hadCompletedFace = Boolean(identityRef.current.face.mediaId);
+  const changeCertificates = (docs: TrainerDocumentUploadResponse[]) => {
+    submissionKeyRef.current = generateSubmissionKey();
+    setAttachments(docs);
     setFormError(null);
-    setFieldErrors(prev => {
-      const next = { ...prev };
-      delete next[fieldName];
-      return next;
-    });
-    setIdentityBundle(prev => {
-      const base = prev ?? identityRef.current;
-      return {
-        ...base,
-        [slotKey]: { ...base[slotKey], uploading: true, error: null },
-      };
-    });
+    setFieldErrors(prev => ({ ...prev, certificates: undefined }));
+  };
 
+  const addCertificate = async () => {
+    if (!isEditable || submittingRef.current || uploadLock.current || certificates.length >= 5) return;
+    uploadLock.current = true;
+    setUploading(true);
+    setFormError(null);
+    const binding = getAuthSessionBinding();
+    const live = () => {
+      const now = getAuthSessionBinding();
+      return isMountedRef.current && now.authEpoch === binding.authEpoch && now.capabilityEpoch === binding.capabilityEpoch;
+    };
     try {
-      await ensureTrainerProfileCreated(startBinding, isStillValid);
-      if (!isStillValid()) {
-        return {
-          ok: false,
-          error: classifyIdentityError(new ApiError(401, 'Phiên đăng nhập đã thay đổi.'), 'upload'),
-        };
-      }
-
-      const uploaded = await trainerApplicationApi.uploadDocument(
-        asset.uri,
-        asset.name,
-        mime,
-        asset.fileBlob,
-        {
-          documentType: slotType,
-          collectionSessionId: activeSessionId,
-          sessionBinding: startBinding,
-          shouldContinue: isStillValid,
-        },
-      );
-      if (!isStillValid()) {
-        return {
-          ok: false,
-          error: classifyIdentityError(new ApiError(401, 'Phiên đăng nhập đã thay đổi.'), 'upload'),
-        };
-      }
-
-      submissionKeyRef.current = generateSubmissionKey();
-      const shouldResetFace =
-        (slotType === 'ID_CARD_FRONT' || slotType === 'ID_CARD_BACK') && hadCompletedFace;
-
-      setIdentityBundle(prev => {
-        const base = prev ?? identityRef.current;
-        return {
-          ...base,
-          [slotKey]: {
-            mediaId: uploaded.id,
-            previewUri: asset.uri,
-            filename: uploaded.originalFilename,
-            mimeType: uploaded.contentType,
-            sizeBytes: uploaded.sizeBytes,
-            scanStatus: uploaded.scanStatus,
-            collectionSessionId: activeSessionId,
-            uploading: false,
-            error: null,
-          },
-          ...(shouldResetFace ? { face: {} } : {}),
-        };
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ['image/jpeg', 'image/png', 'application/pdf'], copyToCacheDirectory: true,
       });
-      if (shouldResetFace) {
-        setReCaptureNotice('Bạn vừa thay ảnh căn cước. Vui lòng chụp lại khuôn mặt để khớp bộ hồ sơ mới.');
-      } else if (slotType === 'FACE_CAPTURE') {
-        setReCaptureNotice(null);
+      if (result.canceled || !live()) return;
+      const asset = result.assets[0];
+      const mime = /\.pdf$/i.test(asset.name) ? 'application/pdf'
+        : /\.png$/i.test(asset.name) ? 'image/png' : /\.jpe?g$/i.test(asset.name) ? 'image/jpeg' : null;
+      if (!mime || (asset.size != null && (asset.size <= 0 || asset.size > COACH_APP_MAX_FILE_BYTES))) {
+        setFormError('Chọn tệp PDF, JPG hoặc PNG không rỗng, tối đa 10 MB.');
+        return;
       }
-      return { ok: true };
-    } catch (err) {
-      if (!isStillValid()) {
-        return {
-          ok: false,
-          error: classifyIdentityError(err, 'upload'),
-        };
+      await ensureTrainerProfileCreated(binding, live);
+      if (!live()) return;
+      const doc = await trainerApplicationApi.uploadDocument(asset.uri, asset.name, mime, asset.file,
+        { sessionBinding: binding, shouldContinue: live });
+      if (!live()) return;
+      if (!doc.id || doc.scanStatus !== 'CLEAN') {
+        setFormError('Chứng chỉ chưa vượt qua kiểm tra tệp. Vui lòng chọn lại.');
+        return;
       }
-      const classified = classifyIdentityError(err, 'upload');
-      setIdentityBundle(prev => {
-        const base = prev ?? identityRef.current;
-        return {
-          ...base,
-          [slotKey]: { ...base[slotKey], uploading: false, error: classified.detail },
-        };
-      });
-      setFieldErrors(prev => ({ ...prev, [fieldName]: classified.detail }));
-      return { ok: false, error: classified };
+      changeCertificates([...certificates, doc]);
+    } catch (error) {
+      if (live()) setFormError(error instanceof ApiError && error.status === 503
+        ? 'Dịch vụ lưu hoặc quét chứng chỉ đang gián đoạn. Vui lòng thử lại sau.'
+        : apiErrorMessage(error, 'Không thể tải chứng chỉ. Vui lòng thử lại.'));
+    } finally {
+      uploadLock.current = false;
+      if (isMountedRef.current) setUploading(false);
     }
   };
 
-  const handleFlowUploadPhoto = async (
-    slotType: IdentitySlotType,
-    asset: IdentityCapturedAsset,
-  ): Promise<IdentityUploadOutcome> =>
-    uploadIdentityImage(slotType, {
-      uri: asset.uri,
-      name: asset.name,
-      mimeType: asset.mimeType,
-      width: asset.width,
-      height: asset.height,
-    });
-
-  const documentIds = [activeIdentity.front.mediaId, activeIdentity.back.mediaId, activeIdentity.face.mediaId];
-  const submitDisabled = isSubmitting || identityFlowOpen || !isEditable ||
-    !documentIds.every(Boolean) || new Set(documentIds).size !== 3;
+  const submitDisabled = isSubmitting || uploading || !isEditable || !certificates.length;
 
   const handleOpenConfirm = () => {
     if (!isEditable || isSubmitting) return;
     const validation = validateCoachApplicationDraft(
       activeDraft,
       today,
-      activeIdentity,
+      certificateIds,
     );
     setFieldErrors(validation.fieldErrors);
     setFormError(validation.summaryError);
@@ -691,7 +462,7 @@ export function CoachApplicationPreview() {
     const validation = validateCoachApplicationDraft(
       activeDraft,
       today,
-      identityRef.current,
+      certificateIds,
     );
     if (validation.summaryError) {
       setFieldErrors(validation.fieldErrors);
@@ -722,17 +493,7 @@ export function CoachApplicationPreview() {
       await ensureTrainerProfileCreated(startBinding, isStillValid);
       if (!isStillValid()) return;
 
-      const activeSession = collectionSessionIdRef.current;
-      const allThreeFromSession =
-        identityRef.current.front.collectionSessionId === activeSession &&
-        identityRef.current.back.collectionSessionId === activeSession &&
-        identityRef.current.face.collectionSessionId === activeSession;
-      const payload = buildSubmitPayload(
-        activeDraft,
-        identityRef.current,
-        submissionKeyRef.current,
-        allThreeFromSession ? activeSession : null,
-      );
+      const payload = buildSubmitPayload(activeDraft, certificateIds, submissionKeyRef.current);
       const submittedApp = await trainerApplicationApi.submitApplication(payload, {
         sessionBinding: startBinding,
         shouldContinue: isStillValid,
@@ -743,7 +504,6 @@ export function CoachApplicationPreview() {
       await refreshUser('STUDENT');
       if (!isMountedRef.current) return;
 
-      const finalIdentity = mapDocumentsToIdentityBundle(submittedApp.documents);
       const savedDraft = buildInitialDraft({
         application: submittedApp,
         displayName: user?.displayName,
@@ -753,9 +513,7 @@ export function CoachApplicationPreview() {
       });
 
       setDraft(savedDraft);
-      setIdentityBundle(finalIdentity);
-      identityRef.current = finalIdentity;
-      setReCaptureNotice(null);
+      setAttachments((submittedApp.documents ?? []).filter(doc => doc.documentType === 'VERIFICATION_DOCUMENT'));
       setConfirmOpen(false);
       setFieldErrors({});
       setFormError(null);
@@ -840,7 +598,7 @@ export function CoachApplicationPreview() {
   const nextAccessibilityLabel =
     step === 1
       ? 'Tiếp tục đến Kinh nghiệm và chuyên môn'
-      : 'Tiếp tục đến Xác minh danh tính';
+      : 'Tiếp tục đến bước tải chứng chỉ';
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.root}>
@@ -1279,29 +1037,37 @@ export function CoachApplicationPreview() {
                 </View>
               ) : null}
 
-              {/* Trang 3/3 — Xác minh danh tính */}
+              {/* Trang 3/3 — Chứng chỉ chuyên môn */}
               {step === 3 ? (
                 <View testID="coach-app-step-3" style={[styles.card, isCompactWidth && styles.cardCompact]}>
                   <View style={styles.cardHeader}>
-                    <Text style={styles.cardTitle}>Xác minh danh tính</Text>
+                    <Text style={styles.cardTitle}>Chứng chỉ chuyên môn</Text>
                   </View>
 
-                  <CoachIdentityVerificationSection
-                    bundle={activeIdentity}
-                    previewUris={remotePreviews}
-                    editable={isEditable}
-                    disabled={isSubmitting}
-                    fieldErrors={{
-                      idCardFront: fieldErrors.idCardFront,
-                      idCardBack: fieldErrors.idCardBack,
-                      faceCapture: fieldErrors.faceCapture,
-                    }}
-                    reCaptureNotice={reCaptureNotice}
-                    onStartGuidedFlow={() => openIdentityFlow('GUIDE', 'sequential')}
-                    onRetakeFrontCamera={() => openIdentityFlow('ID_FRONT', 'single-slot')}
-                    onRetakeBackCamera={() => openIdentityFlow('ID_BACK', 'single-slot')}
-                    onRetakeFaceCamera={() => openIdentityFlow('FACE_CAPTURE', 'single-slot')}
-                  />
+                  <Text style={styles.confirmCopy}>Bắt buộc ít nhất 1 chứng chỉ. Chọn tối đa 5 tệp PDF, JPG hoặc PNG, mỗi tệp tối đa 10 MB.</Text>
+                  {isEditable && <Text style={styles.confirmCopy}>Bạn vẫn tập như bình thường khi chờ duyệt. Khi trở thành HLV, bạn sẽ tự tập và giữ toàn bộ lịch sử tập luyện.</Text>}
+                  {certificates.map(doc => (
+                    <ChangeCue key={doc.id} enter={!!attachments} value={doc.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                      {attachments?.some(file => file.id === doc.id) && <Text style={{color: COACH_PURPLE}}>✓</Text>}
+                      <Text style={{ flex: 1, color: COACH_INK }} numberOfLines={2}>
+                        {doc.originalFilename} · {formatDocumentSize(doc.sizeBytes)}
+                      </Text>
+                      {isEditable && <Pressable accessibilityRole="button" accessibilityLabel={`Gỡ ${doc.originalFilename}`}
+                        disabled={uploading || isSubmitting} style={{ paddingVertical: 14 }}
+                        onPress={() => changeCertificates(certificates.filter(item => item.id !== doc.id))}>
+                        <Text style={{ color: '#B42338' }}>Gỡ</Text>
+                      </Pressable>}
+                    </ChangeCue>
+                  ))}
+                  {isEditable && certificates.length < 5 && (
+                    <Pressable testID="coach-add-certificate" accessibilityRole="button" disabled={uploading || isSubmitting}
+                      onPress={addCertificate} style={{ padding: 15, backgroundColor: '#F1EDFF', borderRadius: 14 }}>
+                      {uploading && <ActivityIndicator color={COACH_PURPLE} />}
+                      <Text style={{ color: '#5134AD', textAlign: 'center', fontWeight: '700' }}>
+                        {uploading ? 'Đang tải chứng chỉ…' : '+ Thêm chứng chỉ'}
+                      </Text>
+                    </Pressable>
+                  )}
                 </View>
               ) : null}
 
@@ -1384,7 +1150,7 @@ export function CoachApplicationPreview() {
 
       <DatePickerModal
         visible={dateModalOpen}
-        isDark={false}
+        isDark={appearanceDark}
         title="Chọn ngày sinh"
         value={activeDraft.dateOfBirth}
         maxDate={today}
@@ -1442,13 +1208,10 @@ export function CoachApplicationPreview() {
             }}
           />
           <View testID="coach-app-confirm-modal" accessibilityViewIsModal style={styles.confirmCard}>
-            <View style={styles.confirmIconBox}>
-              <Text style={styles.confirmIconGlyph}>✧</Text>
-            </View>
-            <Text style={styles.confirmTitle}>Gửi hồ sơ xét duyệt?</Text>
-            <Text style={styles.confirmCopy}>
-              Thông tin và minh chứng sẽ được gửi tới quản trị viên để xét duyệt quyền huấn luyện viên. Trong thời gian chờ duyệt, bạn vẫn tiếp tục sử dụng tài khoản học viên.
-            </Text>
+            <ScrollView style={{ flexShrink: 1, alignSelf: 'stretch' }}>
+              <Text style={styles.confirmTitle}>Gửi hồ sơ đăng ký HLV?</Text>
+              {confirmOpen && <ApprovalNotice />}
+            </ScrollView>
             {submitStepText ? (
               <Text style={styles.confirmProgressText}>{submitStepText}</Text>
             ) : null}
@@ -1472,7 +1235,7 @@ export function CoachApplicationPreview() {
                 {isSubmitting ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text style={styles.confirmSubmitText}>Xác nhận gửi</Text>
+                  <Text style={styles.confirmSubmitText}>Gửi hồ sơ</Text>
                 )}
               </Pressable>
             </View>
@@ -1480,19 +1243,6 @@ export function CoachApplicationPreview() {
         </View>
       </Modal>
 
-      <CoachIdentityFlowModal
-        visible={identityFlowOpen}
-        initialStage={identityFlowStage}
-        mode={identityFlowMode}
-        sessionBindingEpoch={`${getAuthSessionBinding().authEpoch}:${getAuthSessionBinding().capabilityEpoch}`}
-        onClose={() => setIdentityFlowOpen(false)}
-        onCompleteToSummary={() => {
-          setIdentityFlowOpen(false);
-          setStep(3);
-          scrollToTop();
-        }}
-        onUploadPhoto={handleFlowUploadPhoto}
-      />
 
       <DraftDiscardSheet guard={discardGuard} />
     </SafeAreaView>
@@ -2017,6 +1767,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   confirmCard: {
+    maxHeight: '95%',
     width: '100%',
     maxWidth: 360,
     backgroundColor: '#FFFFFF',
@@ -2028,19 +1779,6 @@ const styles = StyleSheet.create({
     shadowRadius: 20,
     shadowOffset: { width: 0, height: 10 },
     elevation: 10,
-  },
-  confirmIconBox: {
-    width: 58,
-    height: 58,
-    borderRadius: 18,
-    backgroundColor: '#F2EBFC',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  confirmIconGlyph: {
-    color: '#8564B3',
-    fontSize: 32,
   },
   confirmTitle: {
     color: COACH_INK,

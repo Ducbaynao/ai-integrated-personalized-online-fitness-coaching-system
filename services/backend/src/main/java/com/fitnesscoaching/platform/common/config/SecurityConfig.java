@@ -76,8 +76,12 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/password-resets",
+                                "/api/v1/auth/password-resets/verifications",
+                                "/api/v1/auth/password-resets/confirmations").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/registrations").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/email-verifications/confirmations").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/email-verifications/resends").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/sessions").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/token-refreshes").permitAll()
                         // Only the high-entropy request-specific status capability survives bearer cutoff.

@@ -16,12 +16,11 @@ jest.mock('@/features/daily-diary/StudentDailyDiaryHome', () => {
   };
 });
 
-const legacyHubEntries = [
+const hubEntries = [
   ['profile-nav-workout-plans', '/workout-plans'],
   ['profile-nav-workout-schedule', '/workouts/schedule'],
   ['profile-nav-workout-current', '/workouts/current'],
   ['profile-nav-workout-history', '/workouts/history'],
-  ['profile-nav-nutrition', '/nutrition'],
   ['profile-nav-measurements', '/measurements'],
   ['profile-nav-progress', '/progress'],
   ['profile-nav-coaching', '/coaching'],
@@ -77,7 +76,7 @@ function action(tree: renderer.ReactTestRenderer, testID: string) {
   return tree.root.findByProps({ testID }).findByProps({ accessibilityRole: 'button' });
 }
 
-describe('Student Home diary and Profile Hub preserve all legacy entries', () => {
+describe('Student Home diary and Profile Hub preserve active entries', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('renders StudentDailyDiaryHome when active capability is STUDENT', () => {
@@ -88,7 +87,7 @@ describe('Student Home diary and Profile Hub preserve all legacy entries', () =>
 
   it('retains legacy Student entries and trainer activation without a manual role switcher', () => {
     const tree = renderProfileHub(true, false);
-    for (const [testID, route] of legacyHubEntries) {
+    for (const [testID, route] of hubEntries) {
       const button = action(tree, testID);
       expect(button.props.accessibilityRole).toBe('button');
       expect(button.props.accessibilityLabel.length).toBeGreaterThan(0);

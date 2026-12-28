@@ -4,14 +4,13 @@ import renderer from 'react-test-renderer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { CoachingHubScreen } from '@/features/coaching/CoachingHubScreen';
-import { RelationshipDetailScreen } from '@/features/coaching/RelationshipDetailScreen';
+import { CoachingActions } from '@/features/coaching/CoachingActions';
 import { TrainerDirectoryScreen } from '@/features/coaching/TrainerDirectoryScreen';
 import { StudentLookupScreen } from '@/features/coaching/StudentLookupScreen';
 import { useAuth } from '@/features/auth/AuthContext';
 import { coachingApi } from '@/services/coachingApi';
 import { useRelationshipDetail, useRelationshipHistory, useRelationships, useTrainerDirectory } from '@/features/coaching/coachingQueries';
 import { NavigationAction } from '@/design-system/components/NavigationAction';
-import { AppButton } from '@/design-system/components/AppButton';
 import { ApiError } from '@/types/auth';
 
 const mockPush = jest.fn();
@@ -90,7 +89,7 @@ describe('coaching screens', () => {
     renderer.act(() => tree.unmount());
   });
 
-  it('groups paused students with history and debounces scoped search without mixing roles', () => {
+  it('shows paused students separately and debounces scoped search without mixing roles', () => {
     (useAuth as jest.Mock).mockReturnValue({
       user: { ...student, id: 'trainer-1', capabilities: { hasStudentProfile: true, hasTrainerProfile: true, canCoach: true } },
       activeCapability: 'TRAINER',
@@ -100,7 +99,7 @@ describe('coaching screens', () => {
     (useRelationships as jest.Mock).mockReturnValue({ data: { pages: [{ items: [relationship] }, { items: [paused, otherRole] }] } });
     const tree = renderWithQueryClient(<CoachingHubScreen />);
     expect(tree.root.findAllByProps({ testID: 'relationship-paused' })).toHaveLength(0);
-    renderer.act(() => tree.root.findByProps({ testID: 'hub-HISTORY' }).props.onPress());
+    renderer.act(() => tree.root.findByProps({ testID: 'hub-PAUSED' }).props.onPress());
     expect(tree.root.findByProps({ testID: 'relationship-paused' })).toBeTruthy();
     renderer.act(() => tree.root.findByProps({ testID: 'hub-ACTIVE' }).props.onPress());
     jest.useFakeTimers();
@@ -205,8 +204,8 @@ describe('coaching screens', () => {
       data: { relationship, resume: null, currentPeriod: { id: 'period-1', mode: 'HUMAN_COACH', relationshipId: relationship.id, trainerId: relationship.trainerId, startedAt: relationship.startedAt, endedAt: null } },
       isPending: false, isError: false, refetch: jest.fn(),
     });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    expect(tree.root.findByType(SafeAreaView).props.edges).toEqual(['top']);
+    const tree = renderWithQueryClient(<CoachingActions relationshipId={relationship.id} />);
+    expect(tree.root.findAllByProps({testID:'relationship-detail-screen'})).toHaveLength(0);
     renderer.act(() => tree.root.findByProps({ accessibilityLabel: 'Kết thúc huấn luyện' }).props.onPress());
     let confirm = tree.root.findByProps({ testID: 'confirm-lifecycle-action' }).findByProps({ accessibilityRole: 'button' });
     expect(confirm.props.accessibilityState.disabled).toBe(true);
@@ -228,7 +227,7 @@ describe('coaching screens', () => {
   it('keeps historical actor and reason out of the relationship screen', () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'ENDED' }, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useRelationshipHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ id: 'event-1', relationshipId: relationship.id, fromStatus: 'ACTIVE', toStatus: 'ENDED', changedBy: 'student-1', reason: 'Hoàn tất chương trình', changedAt: '2026-10-06T03:00:00Z' }] }] }, isPending: false, isError: false, hasNextPage: false, refetch: jest.fn() });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    const tree = renderWithQueryClient(<CoachingActions relationshipId={relationship.id} />);
     expect(tree.root.findAllByProps({testID: 'toggle-history'})).toHaveLength(0);
     expect(JSON.stringify(tree.toJSON())).not.toContain('Hoàn tất chương trình');
     renderer.act(() => tree.unmount());
@@ -237,108 +236,49 @@ describe('coaching screens', () => {
   it('does not fetch relationship history', async () => {
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
     (useRelationshipHistory as jest.Mock).mockReturnValue({ data: { pages: [{ items: [{ id: 'event-1', fromStatus: 'PENDING', toStatus: 'ACTIVE', changedBy: 'student-1', reason: null, changedAt: TIME_BOUNDARY }] }] }, isPending: false, isError: false });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    const tree = renderWithQueryClient(<CoachingActions relationshipId={relationship.id} />);
     expect(JSON.stringify(tree.toJSON())).not.toContain(TIME_BOUNDARY);
     expect(useRelationshipHistory).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { capability: 'STUDENT', actorId: 'student-1', senderId: 'trainer-1', actions: ['Chấp nhận', 'Từ chối'], forbidden: ['Hủy yêu cầu'], action: 'accept', status: 'ACTIVE' },
-    { capability: 'TRAINER', actorId: 'trainer-1', senderId: 'student-1', actions: ['Chấp nhận', 'Từ chối'], forbidden: ['Hủy yêu cầu'], action: 'reject', status: 'REJECTED' },
-    { capability: 'STUDENT', actorId: 'student-1', senderId: 'student-1', actions: ['Hủy yêu cầu'], forbidden: ['Chấp nhận', 'Từ chối'], action: 'cancel', status: 'CANCELLED' },
-    { capability: 'TRAINER', actorId: 'trainer-1', senderId: 'trainer-1', actions: ['Hủy yêu cầu'], forbidden: ['Chấp nhận', 'Từ chối'], action: 'cancel', status: 'CANCELLED' },
-  ])('keeps pending $capability invitation decisions scoped to sender/recipient ($action)', async ({ capability, actorId, senderId, actions, forbidden, action, status }) => {
-    (useAuth as jest.Mock).mockReturnValue({ user: { ...student, id: actorId }, activeCapability: capability });
-    const pending = { ...relationship, status: 'PENDING', requestedBy: senderId, direction: senderId === actorId ? 'OUTGOING' : 'INCOMING' };
-    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: pending, resume: null, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
-    (coachingApi.relationshipAction as jest.Mock).mockResolvedValue({ relationship: { ...pending, status }, resume: null, currentPeriod: null });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    const findButton = (label: string) => tree.root.findAllByType(AppButton).find(node => node.props.label === label)!.findByProps({ accessibilityRole: 'button' });
-    const labels = tree.root.findAllByType(AppButton).map(node => node.props.label);
-    actions.forEach(label => expect(labels).toContain(label));
-    forbidden.forEach(label => expect(labels).not.toContain(label));
-    const actionLabel = action === 'accept' ? 'Chấp nhận' : action === 'reject' ? 'Từ chối' : 'Hủy yêu cầu';
-    renderer.act(() => findButton(actionLabel).props.onPress({ nativeEvent: { timestamp: 10 } }));
-    expect(coachingApi.relationshipAction).not.toHaveBeenCalled();
-    expect(tree.root.findByProps({ testID: 'lifecycle-confirmation' })).toBeTruthy();
-    renderer.act(() => findButton('Quay lại').props.onPress({ nativeEvent: { timestamp: 11 } }));
-    expect(coachingApi.relationshipAction).not.toHaveBeenCalled();
-    renderer.act(() => findButton(actionLabel).props.onPress({ nativeEvent: { timestamp: 12 } }));
-    await renderer.act(async () => { findButton('Xác nhận').props.onPress({ nativeEvent: { timestamp: 13 } }); await new Promise(resolve => setTimeout(resolve, 0)); });
-    expect(coachingApi.relationshipAction).toHaveBeenCalledTimes(1);
-    expect(coachingApi.relationshipAction).toHaveBeenCalledWith(relationship.id, action, 3, '', expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
-    renderer.act(() => tree.unmount());
-  });
-
-  it.each([
-    { senderId: 'student-1', allowed: ['Hủy yêu cầu tiếp tục'], forbidden: ['Chấp nhận tiếp tục', 'Từ chối tiếp tục'], action: 'cancel', label: 'Hủy yêu cầu tiếp tục' },
-    { senderId: 'trainer-1', allowed: ['Chấp nhận tiếp tục', 'Từ chối tiếp tục'], forbidden: ['Hủy yêu cầu tiếp tục'], action: 'accept', label: 'Chấp nhận tiếp tục' },
-  ])('keeps a paused relationship and resume versions separate ($action)', async ({ senderId, allowed, forbidden, action, label }) => {
-    const paused = { ...relationship, status: 'PAUSED' };
-    const resume = { id: 'resume-1', requestedBy: senderId, status: 'PENDING', version: 7 };
-    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: paused, resume, currentPeriod: null }, isPending: false, isError: false, refetch: jest.fn() });
-    (coachingApi.resumeAction as jest.Mock).mockResolvedValue({ relationship: { ...paused, status: action === 'accept' ? 'ACTIVE' : 'PAUSED' }, resume: { ...resume, status: action === 'accept' ? 'ACCEPTED' : 'CANCELLED' }, currentPeriod: null });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    const labels = tree.root.findAllByType(AppButton).map(node => node.props.label);
-    allowed.forEach(value => expect(labels).toContain(value));
-    forbidden.forEach(value => expect(labels).not.toContain(value));
-    expect(labels).not.toContain('Yêu cầu tiếp tục');
-    renderer.act(() => tree.root.findByProps({ accessibilityLabel: label }).props.onPress({ nativeEvent: { timestamp: 1 } }));
-    expect(coachingApi.resumeAction).not.toHaveBeenCalled();
-    await renderer.act(async () => { tree.root.findByProps({ testID: 'confirm-lifecycle-action' }).findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 2 } }); await new Promise(resolve => setTimeout(resolve, 0)); });
-    expect(coachingApi.resumeAction).toHaveBeenCalledWith(relationship.id, 'resume-1', action, 3, 7, expect.any(String), expect.objectContaining({ authEpoch: expect.any(Number), capabilityEpoch: expect.any(Number), shouldContinue: expect.any(Function) }));
-    renderer.act(() => tree.unmount());
+  describe.each(['STUDENT','TRAINER'])('chat actions for %s', capability => {
+    it.each(['ACTIVE','PAUSED','PENDING','ENDED'])('shows only the permitted end action for %s', status => {
+      const id = capability === 'TRAINER' ? relationship.trainerId : relationship.studentId;
+      (useAuth as jest.Mock).mockReturnValue({user:{...student,id,capabilities:{canCoach:true}}, activeCapability:capability});
+      (useRelationshipDetail as jest.Mock).mockReturnValue({data:{
+        relationship:{...relationship,status},currentPeriod:{mode:'HUMAN_COACH'},
+        resume:status==='PAUSED'?{status:'PENDING',requestedBy:'trainer-1'}:null
+      }});
+      const tree = renderWithQueryClient(<CoachingActions relationshipId={relationship.id} />);
+      const buttons=tree.root.findAllByProps({accessibilityRole:'button'}).map(node=>node.props.accessibilityLabel);
+      expect([...new Set(buttons)]).toEqual(['ACTIVE','PAUSED'].includes(status)?['Kết thúc huấn luyện']:[]);
+      expect(tree.root.findAllByType(NavigationAction)).toHaveLength(0);
+      expect(coachingApi.relationshipAction).not.toHaveBeenCalled();
+      renderer.act(()=>tree.unmount());
+    });
   });
 
   it('omits both student workout and relationship history', () => {
     (useAuth as jest.Mock).mockReturnValue({ activeCapability: 'TRAINER',
       user: { ...student, id: 'trainer-1', capabilities: { ...student.capabilities, hasTrainerProfile: true, canCoach: true } } });
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship }, isPending: false, isError: false });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    const tree = renderWithQueryClient(<CoachingActions relationshipId={relationship.id} />);
     expect(tree.root.findAllByProps({testID: 'open-workout-history'})).toHaveLength(0);
     expect(tree.root.findAllByProps({testID: 'toggle-history'})).toHaveLength(0);
     renderer.act(() => tree.unmount());
   });
 
-  it('opens the student’s own nutrition proposals only from their active coaching period', () => {
+  it('keeps retired nutrition proposals out of active and paused relationships', () => {
     const period = { id: 'period-1', mode: 'HUMAN_COACH' };
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, currentPeriod: period }, isPending: false, isError: false });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    const tree = renderWithQueryClient(<CoachingActions relationshipId={relationship.id} />);
     const entry = () => tree.root.findAllByType(NavigationAction).find(node => node.props.testID === 'open-own-nutrition-strategy');
-    renderer.act(() => entry()!.props.onPress());
-    expect(mockPush).toHaveBeenCalledWith('/nutrition/strategy');
+    expect(entry()).toBeUndefined();
     renderer.act(() => tree.unmount());
     (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'PAUSED' }, currentPeriod: period } });
-    const paused = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
+    const paused = renderWithQueryClient(<CoachingActions relationshipId={relationship.id} />);
     expect(paused.root.findAllByProps({ testID: 'open-own-nutrition-strategy' })).toHaveLength(0);
     renderer.act(() => paused.unmount());
-  });
-
-  it('preserves Trainer workspace navigation and removes active-only entries when paused', () => {
-    (useAuth as jest.Mock).mockReturnValue({ user: { ...student, id: 'trainer-1', capabilities: {canCoach: true} }, activeCapability: 'TRAINER' });
-    const period = { id: 'period-1', mode: 'HUMAN_COACH', startedAt: '2026-01-02T00:00:00Z', endedAt: null };
-    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship, currentPeriod: period, resume: null }, isPending: false, isError: false });
-    const tree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    const destinations: Record<string, string> = {
-      'open-chat-button': '/chat/new?studentId=student-1&origin=student&periodId=period-1',
-    'open-schedule': '/coaching/relationship-1/workout-schedule',
-      'open-proposals': '/coaching/relationship-1/schedule-proposals',
-      'open-student-progress-button': '/coaching/relationship-1/progress',
-    };
-    Object.entries(destinations).forEach(([testID, destination]) => {
-      const action = tree.root.findAllByType(NavigationAction).find(node => node.props.testID === testID)!;
-      renderer.act(() => action.findByProps({ accessibilityRole: 'button' }).props.onPress({ nativeEvent: { timestamp: 1 } }));
-      expect(mockPush).toHaveBeenLastCalledWith(destination);
-    });
-    expect(tree.root.findAllByProps({ testID: 'open-sharing-button' })).toHaveLength(0);
-    expect(mockPush).toHaveBeenCalledTimes(Object.keys(destinations).length);
-    renderer.act(() => tree.unmount());
-    (useRelationshipDetail as jest.Mock).mockReturnValue({ data: { relationship: { ...relationship, status: 'PAUSED' }, currentPeriod: null, resume: null }, isPending: false, isError: false });
-    const pausedTree = renderWithQueryClient(<RelationshipDetailScreen relationshipId={relationship.id} />);
-    expect(pausedTree.root.findAllByProps({ testID: 'open-sharing-button' })).toHaveLength(0);
-    const visibleEntries = pausedTree.root.findAllByType(NavigationAction).map(node => node.props.testID);
-    expect(visibleEntries).toEqual([]);
-    renderer.act(() => pausedTree.unmount());
   });
 
 });

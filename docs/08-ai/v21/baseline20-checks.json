@@ -1,0 +1,453 @@
+{
+  "cases": 100,
+  "median_ms": 19117.5,
+  "stages": {
+    "WF_PROVIDER_INVALID_OUTPUT": 76,
+    "readback": 10,
+    "verified": 13,
+    "WF_SOURCE_VERSION_DRIFT": 1
+  },
+  "applied": 23,
+  "strict": 13,
+  "verified_with_v21_rules": 11,
+  "rescheduled_meals": 33,
+  "checks": [
+    {
+      "id": 1,
+      "selection": "a531ff2b-4ac2-4826-9bdc-63fcdbbcaa8d",
+      "seconds": [
+        1790,
+        1790,
+        1790
+      ],
+      "resistance": [
+        5,
+        2,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 3,
+      "quality": []
+    },
+    {
+      "id": 7,
+      "selection": "61d33fb9-5c46-4f5c-a204-dd7e65197b85",
+      "seconds": [
+        2370,
+        2373,
+        2378
+      ],
+      "resistance": [
+        5,
+        6,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 3,
+      "quality": [
+        "sets",
+        "sets",
+        "sets"
+      ]
+    },
+    {
+      "id": 11,
+      "selection": "f2079fae-8bf8-47c9-b1df-7acd56ad037a",
+      "seconds": [
+        1790,
+        1790,
+        1788
+      ],
+      "resistance": [
+        3,
+        4,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 17,
+      "selection": "f4bd4598-4b54-4f58-8120-bc46bcb3308c",
+      "seconds": [
+        2370,
+        2370,
+        2378
+      ],
+      "resistance": [
+        5,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets"
+      ]
+    },
+    {
+      "id": 21,
+      "selection": "067fdd63-b1bc-4e32-9465-c37f88509d99",
+      "seconds": [
+        1790,
+        1790,
+        1788
+      ],
+      "resistance": [
+        5,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 3,
+      "quality": []
+    },
+    {
+      "id": 27,
+      "selection": "df0adebb-62f9-4d58-b077-50b43ff582f4",
+      "seconds": [
+        2375,
+        2375,
+        2380
+      ],
+      "resistance": [
+        6,
+        6,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets",
+        "sets"
+      ]
+    },
+    {
+      "id": 31,
+      "selection": "cdcddab5-efa5-424e-b276-a907bb34425c",
+      "seconds": [
+        1790,
+        1790,
+        1790
+      ],
+      "resistance": [
+        4,
+        2,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 3,
+      "quality": []
+    },
+    {
+      "id": 37,
+      "selection": "47e93737-bfce-4827-8de5-3c1db04ff18e",
+      "seconds": [
+        2370,
+        2370,
+        2370
+      ],
+      "resistance": [
+        5,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets",
+        "sets",
+        "sets"
+      ]
+    },
+    {
+      "id": 41,
+      "selection": "3ddab675-dcf6-4cbd-8d12-323d7f2d9065",
+      "seconds": [
+        1788,
+        1792,
+        1788
+      ],
+      "resistance": [
+        4,
+        5,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 3,
+      "quality": []
+    },
+    {
+      "id": 47,
+      "selection": "1f4d1b62-064f-49b9-bebb-42756389b486",
+      "seconds": [
+        2370,
+        2388,
+        2370
+      ],
+      "resistance": [
+        5,
+        6,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets",
+        "sets"
+      ]
+    },
+    {
+      "id": 51,
+      "selection": "694133f7-893a-47cf-91a7-508dc36b5b3d",
+      "seconds": [
+        1790,
+        1790,
+        1790
+      ],
+      "resistance": [
+        5,
+        2,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 55,
+      "selection": "dc53fec1-7fdd-409c-97d3-fa0aa49052e3",
+      "seconds": [
+        2112,
+        2112
+      ],
+      "resistance": [
+        6,
+        7
+      ],
+      "meals": 21,
+      "changedTimes": 2,
+      "quality": [
+        "duration",
+        "sets",
+        "duration",
+        "sets"
+      ]
+    },
+    {
+      "id": 56,
+      "selection": "39b71496-4032-4c4c-83e2-3ce3718b1249",
+      "seconds": [
+        1521,
+        1454,
+        1482,
+        1738
+      ],
+      "resistance": [
+        4,
+        4,
+        3,
+        2
+      ],
+      "meals": 21,
+      "changedTimes": 4,
+      "quality": [
+        "sets"
+      ]
+    },
+    {
+      "id": 57,
+      "selection": "9f7a2d64-98e2-4b12-82cf-f1d4384c6683",
+      "seconds": [
+        2375,
+        2378,
+        2378
+      ],
+      "resistance": [
+        5,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets"
+      ]
+    },
+    {
+      "id": 61,
+      "selection": "964b414c-13db-4dad-a992-3a4e400e3adb",
+      "seconds": [
+        1790,
+        1790,
+        1790
+      ],
+      "resistance": [
+        5,
+        4,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 67,
+      "selection": "a0044243-92d0-4203-a25d-f3df1b573b5b",
+      "seconds": [
+        2375,
+        2375,
+        2375
+      ],
+      "resistance": [
+        6,
+        6,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets",
+        "sets"
+      ]
+    },
+    {
+      "id": 71,
+      "selection": "fceab658-2c64-4075-819c-a9c24327158a",
+      "seconds": [
+        1790,
+        1792,
+        1788
+      ],
+      "resistance": [
+        4,
+        3,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 3,
+      "quality": []
+    },
+    {
+      "id": 76,
+      "selection": "3a4cee5d-82a4-4b1e-ae78-78d7b280af6b",
+      "seconds": [
+        1476,
+        1596,
+        1470,
+        1485
+      ],
+      "resistance": [
+        3,
+        3,
+        2,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 4,
+      "quality": []
+    },
+    {
+      "id": 77,
+      "selection": "6c5cc035-8257-4c4b-ab1c-bd13d6f3fd02",
+      "seconds": [
+        2375,
+        2381,
+        2378
+      ],
+      "resistance": [
+        5,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets",
+        "sets",
+        "sets"
+      ]
+    },
+    {
+      "id": 78,
+      "selection": "548f3ec9-06a6-46de-8217-7c571de62c11",
+      "seconds": [
+        1398,
+        1632,
+        1425,
+        1476,
+        1587
+      ],
+      "resistance": [
+        4,
+        4,
+        2,
+        0,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 5,
+      "quality": [
+        "duration",
+        "duration",
+        "recovery"
+      ]
+    },
+    {
+      "id": 81,
+      "selection": "fe06a56b-9b5e-43a9-8b87-d43dbaaf0e72",
+      "seconds": [
+        1790,
+        1790,
+        1788
+      ],
+      "resistance": [
+        5,
+        4,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 87,
+      "selection": "a8893eb7-2c2c-4cf4-a617-11abd99ad35e",
+      "seconds": [
+        2375,
+        2378,
+        2378
+      ],
+      "resistance": [
+        6,
+        6,
+        6
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 97,
+      "selection": "8c0b361c-16aa-4353-b846-9d21f2211929",
+      "seconds": [
+        2370,
+        2370,
+        2370
+      ],
+      "resistance": [
+        4,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": [
+        "sets",
+        "sets",
+        "sets"
+      ]
+    }
+  ]
+}

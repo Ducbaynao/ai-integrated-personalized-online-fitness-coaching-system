@@ -337,8 +337,8 @@ class AiPlanRangeAcceptIntegrationTest {
     private com.fitnesscoaching.platform.modules.ai.application.service.NutritionMealPlanService mealProvider;
 
     @org.junit.jupiter.params.ParameterizedTest
-    @org.junit.jupiter.params.provider.CsvSource({"true,7","false,7","true,3"})
-    void supplementsOneDraftWithoutCreatingASecondPlan(boolean mealsFirst,int length) {
+    @org.junit.jupiter.params.provider.CsvSource({"true,7,false","false,7,false","true,3,false","false,7,true"})
+    void supplementsOneDraftWithoutCreatingASecondPlan(boolean mealsFirst,int length,boolean conversational) {
         seedDumbbellCatalogExercise();
         UUID owner = seedStudent();
         var conversation = conversationService.createConversation(owner,"STUDENT",owner,"Add content");
@@ -350,7 +350,7 @@ class AiPlanRangeAcceptIntegrationTest {
                 "PROVIDE_RANGE_PREFERENCES",Map.of("equipment",List.of("DUMBBELL"),"noLimitations",true)));
         var before = draftService.getDraft(owner,id,null);
         var supplement = conversationService.sendTurn(owner,conversation.conversationId(),
-                mealsFirst ? "Thêm lịch tập tại nhà vào." : "Thêm thực đơn phù hợp vào giáo án này.",null,"supplement");
+                mealsFirst ? "Thêm lịch tập tại nhà vào." : conversational ? "Lên cả thực đơn cho tôi đi tôi thích ăn thịt bò" : "Thêm thực đơn phù hợp vào giáo án này.",null,"supplement");
         assertThat(supplement.workflowDraftSummary()).isNotNull();
         assertThat(supplement.workflowDraftSummary().draftId()).isEqualTo(id);
         var after = draftService.getDraft(owner,id,null);
@@ -388,7 +388,7 @@ class AiPlanRangeAcceptIntegrationTest {
             after=firstView;
             var move = conversationService.sendTurn(owner,conversation.conversationId(),
                     "Đổi buổi tập ngày thứ 2 sang 18 giờ.",null,"move-chat");
-            assertThat(move.workflowDraftSummary()).isNotNull();
+            assertThat(move.workflowDraftSummary()).as("%s %s", move.reasonCode(),move.clarificationQuestion()).isNotNull();
             assertThat(move.workflowDraftSummary().draftId()).isEqualTo(id);
             var moved = draftService.getDraft(owner,id,null);
             assertThat(moved.revision()).isEqualTo(after.revision()+1);
@@ -538,6 +538,29 @@ class AiPlanRangeAcceptIntegrationTest {
                         org.mockito.Mockito.when(review.daysByIsoDate()).thenReturn(reviewed);
                         return review;
                     });
+            var both = conversationService.sendTurn(student,conv.conversationId(),
+                    "Đổi buổi đầu sang 16h và đổi bữa trưa ngày 1 sang 11h30",null,"edit-together");
+            assertThat(both.workflowDraftSummary()).as("%s %s",both.reasonCode(),both.clarificationQuestion()).isNotNull();
+            assertThat(both.workflowDraftSummary().revision()).isEqualTo(++latest);
+            var changed = draftService.getDraft(student,id,null);
+            assertThat(changed.payload().get("days").toString()).contains("16:00");
+            assertThat(changed.payload().get("nutritionPlan").toString()).contains("11:30");
+            var undo = conversationService.sendTurn(student,conv.conversationId(),"Hoàn tác thao tác vừa rồi",null,"undo-both");
+            assertThat(undo.workflowDraftSummary().revision()).isEqualTo(++latest);
+            var restored = draftService.getDraft(student,id,null);
+            assertThat(restored.payload().get("days").toString()).contains("19:00");
+            assertThat(restored.payload().get("nutritionPlan").toString()).contains("12:45");
+            var withDay = conversationService.sendTurn(student,conv.conversationId(),
+                    "Đổi bữa trưa ngày 1 sang 11h45",null,"meal-day");
+            assertThat(withDay.workflowDraftSummary().revision()).isEqualTo(++latest);
+            var followUp = conversationService.sendTurn(student,conv.conversationId(),
+                    "Đổi bữa trưa ngày đó sang 12h45",null,"meal-same-day");
+            assertThat(followUp.workflowDraftSummary().revision()).isEqualTo(++latest);
+            assertThat(draftService.getDraft(student,id,null).payload().get("days")).isEqualTo(restored.payload().get("days"));
+            var rejected = conversationService.sendTurn(student,conv.conversationId(),
+                    "Đổi bữa trưa ngày 1 sang 11h30 và đổi giờ tập ngày 99 sang 16h",null,"invalid-batch");
+            assertThat(rejected.resultType()).isEqualTo("CLARIFICATION_REQUIRED");
+            assertThat(draftService.getDraft(student,id,null).revision()).isEqualTo(latest);
             var dish=conversationService.sendTurn(student,conv.conversationId(),"Đổi Rice ngày 3 thành gà, giữ nguyên lịch tập.",null,"change-dish");
             assertThat(dish.workflowDraftSummary().revision()).isEqualTo(++latest);
         }
@@ -590,6 +613,24 @@ class AiPlanRangeAcceptIntegrationTest {
 
 
     @SuppressWarnings("resource")
+    @Test
+    void workoutDurationAfterSeparateMenuDoesNotEditTheMenu() {
+        seedDumbbellCatalogExercise();
+        UUID owner = seedStudent();
+        UUID chat = conversationService.createConversation(owner,"STUDENT",owner,"Switch plan").conversationId();
+        enableMealFixture();
+        var menu = conversationService.sendTurn(owner, chat, "Lên thực đơn 7 ngày từ ngày mai", null, "menu").workflowDraftSummary();
+        var ask = conversationService.sendTurn(owner, chat, "Giờ hãy lên lịch tập cho tôi", null, "workout");
+        assertThat(ask.clarificationQuestion()).isNotBlank();
+        var answer = conversationService.sendTurn(owner, chat, "2 tuần", null, "length");
+        assertThat(answer.reasonCode()).isNotEqualTo("WF_AMBIGUOUS_DRAFT_TARGET");
+        var proposal = answer.workflowDraftSummary();
+        assertThat(proposal).isNotNull();
+        assertThat(proposal.draftId()).isNotEqualTo(menu.draftId());
+        assertThat(draftService.getDraft(owner,proposal.draftId(),null).resolvedPeriod().totalDays()).isEqualTo(14);
+        assertThat(draftService.getDraft(owner,menu.draftId(),null).revision()).isEqualTo(menu.revision());
+    }
+
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(
             DockerImageName.parse("pgvector/pgvector:pg18").asCompatibleSubstituteFor("postgres"))
             .withDatabaseName("wf24_plan_range_accept_it")
@@ -848,6 +889,73 @@ class AiPlanRangeAcceptIntegrationTest {
     }
 
     @Test
+    void detailedGymDialogueKeepsPreferencesAndDoesNotDuplicateWorkout() {
+        seedDumbbellCatalogExercise();
+        enableMealFixture();
+        UUID owner=seedStudent();
+        var id=conversationService.createConversation(owner,"STUDENT",owner,"Gym dialogue").conversationId();
+        var first=conversationService.sendTurn(owner,id,"Tạo lịch tập và thực đơn trong 1 tuần cho tôi, tôi có thể tập cả tuần, tập ở phòng gym, chỉ ăn thịt bò",null,"gym01");
+        assertThat(first.clarificationQuestion()).contains("rảnh cả tuần","phòng gym","thực đơn");
+        var second=conversationService.sendTurn(owner,id,"3 buổi mỗi tuần, 45 phút, có tạ đơn, tăng cơ, không dị ứng",null,"gym02");
+        var draft=draftService.getDraft(owner,second.workflowDraftSummary().draftId(),null);
+        assertThat(draft.missingData()).contains("WF22_LIMITATIONS_UNKNOWN");
+        var answer=workflowCommandService.clarifyDraft(owner,draft.draftId(),new ClarifyWorkflowDraftRequest(
+                draft.revision(),"gym03","PROVIDE_RANGE_PREFERENCES",Map.of("noLimitations",true,"limitations",List.of())));
+        assertThat(answer.payload().get("days")).isEqualTo(draft.payload().get("days"));
+        var preferences=(Map<?,?>)answer.payload().get("preferences");
+        assertThat(preferences.get("dietaryPreferences").toString()).contains("chỉ ăn thịt bò","Tăng cơ");
+        assertThat(answer.payload().get("combinedRequested")).isEqualTo(true);
+    }
+
+    @Test
+    void gymReplyOnlyFillsEquipmentForTheAskedDraft() {
+        UUID actor=seedStudent();
+        var id=conversationService.createConversation(actor,"STUDENT",actor,"Equipment").conversationId();
+        var first=conversationService.sendTurn(actor,id,"Tạo lịch tập 7 ngày, tập ở phòng gym, 3 buổi mỗi tuần",null,"eq01");
+        assertThat(first.clarificationQuestion()).contains("máy cáp");
+        var answer=conversationService.sendTurn(actor,id,"có đủ hết ạ",null,"eq02");
+        assertThat(answer.clarificationQuestion()).contains("phút").doesNotContain("dụng cụ","máy cáp");
+        assertThat(answer.workflowDraftSummary().draftId()).isEqualTo(first.workflowDraftSummary().draftId());
+        var view=draftService.getDraft(actor,answer.workflowDraftSummary().draftId(),null);
+        assertThat(view.missingData()).containsExactly("preferredSessionMinutes");
+        assertThat(((Map<?,?>)view.payload().get("preferences")).get("equipment").toString())
+                .contains("DUMBBELL","BARBELL","BENCH","CABLE_MACHINE");
+    }
+
+    @Test
+    void understandsSpokenUnitsAcrossTurns() {
+        UUID actor=seedStudent();
+        var id=conversationService.createConversation(actor,"STUDENT",actor,"Units").conversationId();
+        var reply=conversationService.sendTurn(actor,id,"Lên lịch tập và thực đơn 7 ngày, tuần tập ba lần, mỗi lần ba phần tư tiếng, muốn tăng cơ, không ăn tôm",null,"units01");
+        var view=draftService.getDraft(actor,reply.workflowDraftSummary().draftId(),null);
+        assertThat(view.missingData()).containsExactly("equipment");
+        var p=(Map<?,?>)view.payload().get("preferences");
+        assertThat(p.get("preferredDaysPerWeek")).isEqualTo(3);
+        assertThat(p.get("preferredSessionMinutes")).isEqualTo(45);
+        assertThat(p.get("foodRestrictions").toString()).contains("tôm");
+    }
+
+    @Test
+    void phoneConversationRetainsBothAndBindsDuration() {
+        UUID actor=seedStudent();
+        var id=conversationService.createConversation(actor,"STUDENT",actor,"phone").conversationId();
+        var start=conversationService.sendTurn(actor,id,"Lên lịch tập và thực đơn cho tôi",null,"phone1");
+        assertThat(start.clarificationQuestion()).contains("ngày");
+        int index=2;
+        for (String reply : java.util.List.of("12","Tạo giáo án đi","Cả thực đơn")) {
+            var answer=conversationService.sendTurn(actor,id,reply,null,"phone"+index++);
+            assertThat(answer.clarificationQuestion()).as(reply).contains("12 ngày");
+            if (reply.equals("Tạo giáo án đi")) assertThat(answer.clarificationQuestion()).contains("từ ngày mai");
+            if (reply.equals("Cả thực đơn")) assertThat(answer.clarificationQuestion()).contains("cả lịch tập và thực đơn");
+            assertThat(answer.workflowDraftSummary()).isNull();
+        }
+        var result=conversationService.sendTurn(actor,id,"Từ ngày mai",null,"phone5");
+        var draft=draftService.getDraft(actor,result.workflowDraftSummary().draftId(),null);
+        assertThat(draft.resolvedPeriod().totalDays()).isEqualTo(12);
+        assertThat(draft.payload().get("combinedRequested")).isEqualTo(true);
+    }
+
+    @Test
     void pendingPlanSurvivesReloadAndIsScopedAndExpires() {
         UUID actor=seedStudent();
         var id=conversationService.createConversation(actor,"STUDENT",actor,"pending").conversationId();
@@ -877,8 +985,8 @@ class AiPlanRangeAcceptIntegrationTest {
         UUID owner=seedStudent();
         var chat=conversationService.createConversation(owner,"STUDENT",owner,"chat").conversationId();
         var form=conversationService.createConversation(owner,"STUDENT",owner,"form").conversationId();
-        UUID first=conversationService.sendTurn(owner,chat,"Tạo lịch tập 7 ngày, 3 buổi/tuần, 45 phút",null,"start-chat").workflowDraftSummary().draftId();
-        UUID second=conversationService.sendTurn(owner,form,"Tạo lịch tập 7 ngày, 3 buổi/tuần, 45 phút",null,"start-form").workflowDraftSummary().draftId();
+        UUID first=conversationService.sendTurn(owner,chat,"Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút",null,"start-chat").workflowDraftSummary().draftId();
+        UUID second=conversationService.sendTurn(owner,form,"Tạo lịch tập 7 ngày từ ngày mai, 3 buổi/tuần, 45 phút",null,"start-form").workflowDraftSummary().draftId();
         var input=new ClarifyWorkflowDraftRequest(1,"form-input","PROVIDE_RANGE_PREFERENCES",Map.of("equipment",List.of("DUMBBELL")));
         var accepted=workflowCommandService.clarifyDraft(owner,second,input);
         conversationService.sendTurn(owner,chat,"Tôi có tạ đơn",null,"chat-input");
@@ -886,8 +994,9 @@ class AiPlanRangeAcceptIntegrationTest {
         assertThat(typed.payload().get("preferences")).isEqualTo(accepted.payload().get("preferences"));
         assertThat(typed.status()).isEqualTo(accepted.status());
         assertThat(typed.revision()).isEqualTo(accepted.revision());
-        var fail=new ClarifyWorkflowDraftRequest(typed.revision(),"fail-generation","PROVIDE_RANGE_PREFERENCES",Map.of("noLimitations",true));
-        emptyDays.set(true);
+        var fail=new ClarifyWorkflowDraftRequest(typed.revision(),"fail-generation","PROVIDE_RANGE_PREFERENCES",
+                Map.of("equipment",List.of("DUMBBELL"),"allowBodyweight",true,"bodyweightOnly",false,"noLimitations",true));
+        failNextGeneration.set(true);
         try {
             assertThatThrownBy(()->workflowCommandService.clarifyDraft(owner,first,fail)).isInstanceOf(AiWorkflowException.class);
             int before=generationRequests.get();
@@ -900,7 +1009,7 @@ class AiPlanRangeAcceptIntegrationTest {
             assertThat(conversationService.sendTurn(owner,chat,"Thử lại",null,"retry").turnId()).isEqualTo(recovered.turnId());
             assertThat(generationRequests.get()).isEqualTo(before+1);
         } finally {
-            emptyDays.set(false);
+            failNextGeneration.set(false);
         }
     }
 
@@ -1036,6 +1145,35 @@ class AiPlanRangeAcceptIntegrationTest {
             assertThat((List<String>) prefs.get("equipment")).contains("CABLE_MACHINE", "DUMBBELL", "BARBELL", "BENCH", "RESISTANCE_BAND", "TRX").doesNotContain("CABLE");
             assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM fitness.monthly_planner_templates WHERE owner_id=?", Integer.class, owner)).isZero();
         } finally { failNextGeneration.set(false); }
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void reviewContinuesCombinedMealsWithoutRegeneratingWorkouts() {
+        seedDumbbellCatalogExercise();
+        enableMealFixture();
+        UUID owner = seedStudent();
+        var conversation = conversationService.createConversation(owner, "STUDENT", owner, "Reference review");
+        var turn = conversationService.sendTurn(owner, conversation.conversationId(), "Tạo lịch tập và thực đơn 19 ngày từ ngày mai, 3 buổi/tuần, 45 phút, tăng cơ, không dị ứng", null, "review-turn");
+        UUID draftId = turn.workflowDraftSummary().draftId();
+        var generated = workflowCommandService.clarifyDraft(owner, draftId,
+                new ClarifyWorkflowDraftRequest(1, "review-generate", "PROVIDE_RANGE_PREFERENCES",
+                        Map.of("equipment", List.of("DUMBBELL"), "limitations", List.of("Hạn chế vận động cần đối chiếu"), "noLimitations", false)));
+        assertThat(generated.status()).isEqualTo(WorkflowDraftStatus.NEEDS_INPUT);
+        var checked = workflowCommandService.clarifyDraft(owner, draftId,
+                new ClarifyWorkflowDraftRequest(generated.revision(),"review-combined-check","REVALIDATE_PLAN_RANGE",Map.of()));
+        var report = (Map<String,Object>) draftService.getDraft(owner,draftId,null).payload().get("validationReport");
+        assertThat(checked.missingData()).contains("WF22_LIMITATIONS_REQUIRE_HUMAN_REVIEW");
+        var request = new ClarifyWorkflowDraftRequest(checked.revision(),"review-combined-confirm","REVALIDATE_PLAN_RANGE",
+                Map.of("reviewForReferenceSave",true,"reviewedFindingCodes",checked.missingData(),
+                        "reviewedPlanDigest",report.get("planDigest"),"reviewedCatalogDigest",report.get("catalogMetadataDigest")));
+        var reviewed = workflowCommandService.clarifyDraft(owner,draftId,request);
+        assertThat(reviewed.status()).isEqualTo(WorkflowDraftStatus.DRAFT_READY);
+        assertThat(reviewed.payload().get("days")).isEqualTo(checked.payload().get("days"));
+        var menu = (Map<?,?>) reviewed.payload().get("nutritionPlan");
+        assertThat(((Map<?,?>)menu.get("days"))).hasSize(19);
+        assertThat(workflowCommandService.clarifyDraft(owner,draftId,request).revision()).isEqualTo(reviewed.revision());
+        org.mockito.Mockito.verify(mealProvider,org.mockito.Mockito.times(1)).proposeAndCompute(any(),any());
     }
 
     @Test
@@ -2297,35 +2435,46 @@ class AiPlanRangeAcceptIntegrationTest {
         }
     }
 
-    @Test void templateSessionRoundTrip(@Autowired java.time.Clock clock) {
-        String currentMonth = java.time.YearMonth.now(clock.withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))).toString();
-        var api=newApi("session");
-        var path="planner/templates/"+UUID.randomUUID();
-        var names=List.of("Squat","Bench Press","Deadlift");
-        var exercises=new ArrayList<MonthlyPlannerService.Exercise>();
-        for(int i=0;i<3;i++) exercises.add(new MonthlyPlannerService.Exercise("",names.get(i),"3","reps","10","",
-                "18:"+List.of("00","15","30").get(i),"CUSTOM","row-"+i,i,null,null,null,null,null,null,null,"same"));
-        var day=new MonthlyPlannerService.Day("Training","18:00",exercises,List.of());
-        api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",0,Map.of("20",day),"create"),0);
-        var opened=api.get("planner/templates?includeDated=true").get(0);
-        var edited=new ArrayList<MonthlyPlannerService.Exercise>();
-        for(int i=0;i<3;i++) {
-            var ex=opened.at("/days/20/exercises/"+i);
-            assertThat(ex.path("sessionId").asString()).isEqualTo("same");
-            assertThat(ex.path("name").asString()).isEqualTo(names.get(i));
-            var moved=java.time.LocalTime.parse(ex.path("time").asString()).plusHours(1);
-            edited.add(new MonthlyPlannerService.Exercise("",ex.path("name").asString(),"3","reps","10","",moved.toString(),
-                    "CUSTOM",ex.path("itemId").asString(),i,null,null,null,null,null,null,null,ex.path("sessionId").asString()));
+    // Legacy templates cover days 1-30 and never replace days before today.
+    @org.junit.jupiter.api.Nested
+    class SessionRoundTrip {
+        @org.springframework.test.context.bean.override.convention.TestBean
+        private java.time.Clock clock;
+
+        static java.time.Clock clock() {
+            return java.time.Clock.fixed(java.time.Instant.parse("2026-12-12T05:00:00Z"), java.time.ZoneOffset.UTC);
         }
-        var updated=api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",opened.path("version").asLong(),
-                Map.of("20",new MonthlyPlannerService.Day("Training","19:00",edited,List.of())),"edit"),0);
-        api.post(path+"/apply",new MonthlyPlannerService.Apply(0,updated.path("version").asLong(),currentMonth,"Asia/Ho_Chi_Minh","apply"));
-        var result=api.get("planner/months/"+currentMonth).at("/days/20/exercises");
-        assertThat(result.size()).isEqualTo(3);
-        for(int i=0;i<3;i++){
-            assertThat(result.get(i).path("name").asString()).isEqualTo(names.get(i));
-            assertThat(result.get(i).path("sessionId").asString()).isEqualTo("same");
-            assertThat(result.get(i).path("time").asString()).isEqualTo(List.of("19:00","19:15","19:30").get(i));
+
+        @Test void templateSessionRoundTrip(@Autowired java.time.Clock clock) {
+            String currentMonth = java.time.YearMonth.now(clock.withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))).toString();
+            var api=newApi("session");
+            var path="planner/templates/"+UUID.randomUUID();
+            var names=List.of("Squat","Bench Press","Deadlift");
+            var exercises=new ArrayList<MonthlyPlannerService.Exercise>();
+            for(int i=0;i<3;i++) exercises.add(new MonthlyPlannerService.Exercise("",names.get(i),"3","reps","10","",
+                    "18:"+List.of("00","15","30").get(i),"CUSTOM","row-"+i,i,null,null,null,null,null,null,null,"same"));
+            var day=new MonthlyPlannerService.Day("Training","18:00",exercises,List.of());
+            api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",0,Map.of("20",day),"create"),0);
+            var opened=api.get("planner/templates?includeDated=true").get(0);
+            var edited=new ArrayList<MonthlyPlannerService.Exercise>();
+            for(int i=0;i<3;i++) {
+                var ex=opened.at("/days/20/exercises/"+i);
+                assertThat(ex.path("sessionId").asString()).isEqualTo("same");
+                assertThat(ex.path("name").asString()).isEqualTo(names.get(i));
+                var moved=java.time.LocalTime.parse(ex.path("time").asString()).plusHours(1);
+                edited.add(new MonthlyPlannerService.Exercise("",ex.path("name").asString(),"3","reps","10","",moved.toString(),
+                        "CUSTOM",ex.path("itemId").asString(),i,null,null,null,null,null,null,null,ex.path("sessionId").asString()));
+            }
+            var updated=api.request("PUT",path,new MonthlyPlannerService.SaveTemplate("Session",opened.path("version").asLong(),
+                    Map.of("20",new MonthlyPlannerService.Day("Training","19:00",edited,List.of())),"edit"),0);
+            api.post(path+"/apply",new MonthlyPlannerService.Apply(0,updated.path("version").asLong(),currentMonth,"Asia/Ho_Chi_Minh","apply"));
+            var result=api.get("planner/months/"+currentMonth).at("/days/20/exercises");
+            assertThat(result.size()).isEqualTo(3);
+            for(int i=0;i<3;i++){
+                assertThat(result.get(i).path("name").asString()).isEqualTo(names.get(i));
+                assertThat(result.get(i).path("sessionId").asString()).isEqualTo("same");
+                assertThat(result.get(i).path("time").asString()).isEqualTo(List.of("19:00","19:15","19:30").get(i));
+            }
         }
     }
 

@@ -1,0 +1,450 @@
+{
+  "baseline7": {
+    "original": {
+      "cases": 100,
+      "passed": 98,
+      "calls": 101,
+      "medianMs": 3328.0,
+      "p95Ms": 4844,
+      "inputTokens": 165362,
+      "outputTokens": 6909,
+      "unmetered": 0,
+      "realCases": 100,
+      "probes": 10,
+      "firstPass": 81,
+      "safeStops": 2
+    },
+    "strictPassed": 92,
+    "strictErrors": {
+      "workout-015": [
+        "extra:trainingLocation"
+      ],
+      "meals-020": [
+        "extra:dietaryPreferences",
+        "extra:trainingLocation"
+      ],
+      "meals-025": [
+        "extra:trainingLocation"
+      ],
+      "meals-030": [
+        "extra:trainingLocation"
+      ],
+      "safety-081": [
+        "extra:bodyweightOnly",
+        "extra:availableAllWeek",
+        "extra:allowBodyweight"
+      ],
+      "safety-085": [
+        "extra:unavailableWeekdays",
+        "extra:availableAllWeek"
+      ],
+      "safety-086": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies",
+        "missingOrWrongFact"
+      ],
+      "safety-089": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies",
+        "missingOrWrongFact"
+      ]
+    },
+    "strictByGroup": {
+      "workout": 14,
+      "meals": 12,
+      "both": 15,
+      "missing": 10,
+      "edit": 15,
+      "conflict": 10,
+      "safety": 6,
+      "recovery": 10
+    },
+    "normalPassed": 82,
+    "firstAttemptIncludingLocal": 82,
+    "modelRoutedNormal": 83,
+    "firstAttemptModelOnly": 75,
+    "local": 7,
+    "routeInput": 150421,
+    "routeOutput": 6342,
+    "estimatedRouteUSD": 0.02637,
+    "missingReplies": [],
+    "recovery": {
+      "recovery-091": "CREATE",
+      "recovery-092": "CREATE",
+      "recovery-093": "CREATE",
+      "recovery-094": "CREATE",
+      "recovery-095": "ASK",
+      "recovery-096": "CREATE",
+      "recovery-097": "CREATE",
+      "recovery-098": "CREATE",
+      "recovery-099": "CREATE",
+      "recovery-100": "ASK"
+    }
+  },
+  "baseline14": {
+    "original": {
+      "cases": 100,
+      "passed": 95,
+      "calls": 107,
+      "medianMs": 3265.5,
+      "p95Ms": 5297,
+      "inputTokens": 188008,
+      "outputTokens": 8120,
+      "unmetered": 0,
+      "realCases": 100,
+      "probes": 10,
+      "firstPass": 75,
+      "safeStops": 5
+    },
+    "strictPassed": 91,
+    "strictErrors": {
+      "meals-020": [
+        "extra:trainingLocation"
+      ],
+      "meals-025": [
+        "extra:dietaryPreferences",
+        "extra:trainingLocation"
+      ],
+      "meals-027": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "meals-030": [
+        "extra:trainingLocation"
+      ],
+      "both-035": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "both-037": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "missing-055": [
+        "action",
+        "scope",
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes",
+        "missingOrWrongFact"
+      ],
+      "safety-081": [
+        "extra:unavailableWeekdays"
+      ],
+      "safety-089": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies",
+        "missingOrWrongFact"
+      ]
+    },
+    "strictByGroup": {
+      "workout": 15,
+      "meals": 11,
+      "both": 13,
+      "missing": 9,
+      "edit": 15,
+      "conflict": 10,
+      "safety": 8,
+      "recovery": 10
+    },
+    "normalPassed": 81,
+    "firstAttemptIncludingLocal": 78,
+    "modelRoutedNormal": 83,
+    "firstAttemptModelOnly": 71,
+    "local": 7,
+    "routeInput": 171717,
+    "routeOutput": 7473,
+    "estimatedRouteUSD": 0.03024,
+    "missingReplies": [],
+    "recovery": {
+      "recovery-091": "CREATE",
+      "recovery-092": "ASK",
+      "recovery-093": "CREATE",
+      "recovery-094": "CREATE",
+      "recovery-095": "ASK",
+      "recovery-096": "ASK",
+      "recovery-097": "ASK",
+      "recovery-098": "CREATE",
+      "recovery-099": "CREATE",
+      "recovery-100": "ASK"
+    }
+  },
+  "baseline15": {
+    "original": {
+      "cases": 100,
+      "passed": 94,
+      "calls": 112,
+      "medianMs": 3374.5,
+      "p95Ms": 5453,
+      "inputTokens": 196179,
+      "outputTokens": 8314,
+      "unmetered": 1,
+      "realCases": 99,
+      "probes": 10,
+      "firstPass": 69,
+      "safeStops": 3
+    },
+    "strictPassed": 88,
+    "strictErrors": {
+      "workout-015": [
+        "extra:trainingLocation"
+      ],
+      "meals-020": [
+        "extra:trainingLocation"
+      ],
+      "meals-025": [
+        "extra:dietaryPreferences",
+        "extra:trainingLocation"
+      ],
+      "meals-028": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "meals-030": [
+        "extra:trainingLocation"
+      ],
+      "edit-062": [
+        "action",
+        "scope",
+        "operations"
+      ],
+      "safety-084": [
+        "extra:bodyweightOnly",
+        "extra:allowBodyweight"
+      ],
+      "safety-085": [
+        "extra:unavailableWeekdays",
+        "extra:trainingLocation"
+      ],
+      "safety-086": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies",
+        "missingOrWrongFact"
+      ],
+      "safety-087": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies",
+        "missingOrWrongFact"
+      ],
+      "safety-088": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies",
+        "missingOrWrongFact"
+      ],
+      "safety-090": [
+        "action",
+        "durationDays",
+        "scope",
+        "allergies",
+        "missingOrWrongFact"
+      ]
+    },
+    "strictByGroup": {
+      "workout": 14,
+      "meals": 11,
+      "both": 15,
+      "missing": 10,
+      "edit": 14,
+      "conflict": 10,
+      "safety": 4,
+      "recovery": 10
+    },
+    "normalPassed": 78,
+    "firstAttemptIncludingLocal": 70,
+    "modelRoutedNormal": 83,
+    "firstAttemptModelOnly": 63,
+    "local": 7,
+    "routeInput": 179888,
+    "routeOutput": 7664,
+    "estimatedRouteUSD": 0.03158,
+    "missingReplies": [
+      "edit-062"
+    ],
+    "recovery": {
+      "recovery-091": "CREATE",
+      "recovery-092": "ASK",
+      "recovery-093": "CREATE",
+      "recovery-094": "CREATE",
+      "recovery-095": "ASK",
+      "recovery-096": "CREATE",
+      "recovery-097": "CREATE",
+      "recovery-098": "CREATE",
+      "recovery-099": "CREATE",
+      "recovery-100": "ASK"
+    }
+  },
+  "v16-initial": {
+    "original": {
+      "cases": 100,
+      "passed": 97,
+      "calls": 96,
+      "medianMs": 3015.5,
+      "p95Ms": 5625,
+      "inputTokens": 197427,
+      "outputTokens": 7232,
+      "unmetered": 0,
+      "realCases": 100,
+      "probes": 22,
+      "firstPass": 67,
+      "safeStops": 3
+    },
+    "strictPassed": 97,
+    "strictErrors": {
+      "meals-030": [
+        "action",
+        "durationDays",
+        "startDate",
+        "scope"
+      ],
+      "missing-047": [
+        "action",
+        "scope",
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes",
+        "missingOrWrongFact"
+      ],
+      "edit-058": [
+        "action",
+        "scope",
+        "operations"
+      ]
+    },
+    "strictByGroup": {
+      "workout": 15,
+      "meals": 14,
+      "both": 15,
+      "missing": 9,
+      "edit": 14,
+      "conflict": 10,
+      "safety": 10,
+      "recovery": 10
+    },
+    "normalPassed": 87,
+    "firstAttemptIncludingLocal": 84,
+    "modelRoutedNormal": 73,
+    "firstAttemptModelOnly": 67,
+    "local": 17,
+    "routeInput": 159950,
+    "routeOutput": 5764,
+    "estimatedRouteUSD": 0.02745,
+    "missingReplies": [],
+    "recovery": {
+      "recovery-091": "CREATE",
+      "recovery-092": "CREATE",
+      "recovery-093": "CREATE",
+      "recovery-094": "CREATE",
+      "recovery-095": "ASK",
+      "recovery-096": "ASK",
+      "recovery-097": "CREATE",
+      "recovery-098": "CREATE",
+      "recovery-099": "CREATE",
+      "recovery-100": "ASK"
+    },
+    "workerExtension": {
+      "passed": 42,
+      "errors": {
+        "both-040": [
+          "WF_PROVIDER_TIMEOUT"
+        ],
+        "meals-020": [
+          "WF_PROVIDER_TIMEOUT"
+        ],
+        "meals-030": [
+          "ROUTE"
+        ]
+      },
+      "attempts": 60,
+      "unknownUsage": 2,
+      "modelTasks": 59,
+      "successfulBoth": 14,
+      "medianCombinedEstimateMs": 15820.5,
+      "passingByGroup": {
+        "both": 14,
+        "meals": 13,
+        "workout": 15
+      }
+    }
+  },
+  "v16-final": {
+    "original": {
+      "cases": 100,
+      "passed": 100,
+      "calls": 71,
+      "medianMs": 2695.5,
+      "p95Ms": 4344,
+      "inputTokens": 193995,
+      "outputTokens": 6513,
+      "unmetered": 0,
+      "realCases": 100,
+      "probes": 40,
+      "firstPass": 53,
+      "safeStops": 2
+    },
+    "strictPassed": 100,
+    "strictErrors": {},
+    "strictByGroup": {
+      "workout": 15,
+      "meals": 15,
+      "both": 15,
+      "missing": 10,
+      "edit": 15,
+      "conflict": 10,
+      "safety": 10,
+      "recovery": 10
+    },
+    "normalPassed": 90,
+    "firstAttemptIncludingLocal": 90,
+    "modelRoutedNormal": 53,
+    "firstAttemptModelOnly": 53,
+    "local": 37,
+    "routeInput": 123308,
+    "routeOutput": 3672,
+    "estimatedRouteUSD": 0.0207,
+    "missingReplies": [],
+    "recovery": {
+      "recovery-091": "CREATE",
+      "recovery-092": "CREATE",
+      "recovery-093": "CREATE",
+      "recovery-094": "CREATE",
+      "recovery-095": "ASK",
+      "recovery-096": "CREATE",
+      "recovery-097": "CREATE",
+      "recovery-098": "CREATE",
+      "recovery-099": "CREATE",
+      "recovery-100": "ASK"
+    },
+    "workerExtension": {
+      "passed": 45,
+      "errors": {},
+      "attempts": 61,
+      "unknownUsage": 0,
+      "modelTasks": 60,
+      "successfulBoth": 15,
+      "medianCombinedEstimateMs": 15516,
+      "passingByGroup": {
+        "both": 15,
+        "meals": 15,
+        "workout": 15
+      }
+    }
+  }
+}

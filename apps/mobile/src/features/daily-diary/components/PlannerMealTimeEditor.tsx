@@ -17,7 +17,7 @@ export function PlannerMealTimeEditor({ draft, onChange, disabled, selected, set
       suggestion={richPlannerMeal(draft, row.itemId)?.suggestedTime}
       testID={`planner-meal-time-${row.itemId}`} onPress={() => { if (!disabled) setSelected(row.itemId!); }}
       onClear={() => change(row.itemId!, '')} />)}
-    {meal && !disabled ? <PlannerTimeSelector key={selected} initialValue={meal.time || richPlannerMeal(draft, selected ?? '')?.suggestedTime || ''}
+    {meal && !disabled ? <PlannerTimeSelector explicit key={selected} initialValue={meal.time || richPlannerMeal(draft, selected ?? '')?.suggestedTime || ''}
       onCommit={() => {}} onDone={time => { change(meal.itemId!, time); setSelected(null); }} /> : null}
   </View>;
 }

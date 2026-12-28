@@ -1,0 +1,11 @@
+{
+  "id": 83,
+  "run": "f5023f49-48ad-49f2-93df-de62d0efb4de",
+  "cid": "532eaa5d-1658-4294-b2cd-b609e93e6a25",
+  "draft": "e125a8b4-2afe-447b-a4be-8e0446c64fa5",
+  "revision": 8,
+  "status": "NEEDS_INPUT",
+  "reason": "WF_UNKNOWN_ALLERGIES",
+  "keptWorkout": true,
+  "ok": false
+}

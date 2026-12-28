@@ -27,6 +27,13 @@ describe('personal profile real PATCH and retry boundaries', () => {
     expect(createPersonalSaveIntent({ name: 'An', dob: '', months: '0' }, 'An', profile).student).toEqual({ trainingExperienceMonths: 0 });
     expect(createPersonalSaveIntent({ name: 'An', dob: '', months: '' }, 'An', profile).student).toBeUndefined();
   });
+  it('saves training level independently of long prior experience and rank', () => {
+    const current = { ...profile, trainingExperienceMonths: 42, trainingExperienceLevel: 'INTERMEDIATE' as const };
+    const draft = personalDraft('An', current);
+    expect(draft.level).toBe('INTERMEDIATE');
+    expect(createPersonalSaveIntent({ ...draft, level: 'ADVANCED' }, 'An', current).student)
+      .toEqual({ trainingExperienceLevel: 'ADVANCED' });
+  });
   it('patches only a changed gender and preserves explicit null without clearing other profile fields', () => {
     const current = { ...profile, dateOfBirth: '2000-02-29', trainingExperienceMonths: 18.25, gender: 'FEMALE' as const };
     const draft = personalDraft('An', current);

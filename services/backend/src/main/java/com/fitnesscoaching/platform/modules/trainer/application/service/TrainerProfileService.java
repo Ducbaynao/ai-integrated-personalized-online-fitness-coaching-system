@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.trainer.application.service;
 
+import com.fitnesscoaching.platform.modules.student.application.port.out.StudentProfilePort;
 import com.fitnesscoaching.platform.common.exception.AccountUnavailableException;
 import com.fitnesscoaching.platform.common.exception.ApplicationValidationException;
 import com.fitnesscoaching.platform.common.exception.FieldErrorDto;
@@ -45,6 +46,7 @@ public class TrainerProfileService implements CreateTrainerProfileUseCase, GetTr
 
     private static final Pattern SLUG_PATTERN = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
 
+    private final StudentProfilePort studentProfiles;
     private final TrainerProfilePort trainerProfilePort;
     private final UserAccountStatusQuery userAccountStatusQuery;
     private final UserRoleUseCase userRoleUseCase;
@@ -54,6 +56,7 @@ public class TrainerProfileService implements CreateTrainerProfileUseCase, GetTr
     private final Clock clock;
 
     public TrainerProfileService(
+            StudentProfilePort studentProfiles,
             TrainerProfilePort trainerProfilePort,
             UserAccountStatusQuery userAccountStatusQuery,
             UserRoleUseCase userRoleUseCase,
@@ -62,6 +65,7 @@ public class TrainerProfileService implements CreateTrainerProfileUseCase, GetTr
             AuditService auditService,
             Clock clock
     ) {
+        this.studentProfiles = studentProfiles;
         this.trainerProfilePort = trainerProfilePort;
         this.userAccountStatusQuery = userAccountStatusQuery;
         this.userRoleUseCase = userRoleUseCase;
@@ -79,6 +83,10 @@ public class TrainerProfileService implements CreateTrainerProfileUseCase, GetTr
 
         // 1. Account status verification
         verifyActiveAccount(userId);
+
+        if (!studentProfiles.existsByUserId(userId) || !userRoleQuery.hasActiveRole(userId, "STUDENT")) {
+            throw new ApplicationValidationException("Hãy hoàn thiện hồ sơ học viên trước khi đăng ký HLV.");
+        }
 
         // 2. Profile existence check
         if (trainerProfilePort.existsByUserId(userId)) {

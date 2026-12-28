@@ -102,7 +102,8 @@ public class AiRunF01Service implements AiRunF01UseCase {
 
         // 2. Enforce capability (STUDENT or TRAINER). Base ADMIN alone is forbidden.
         boolean isStudent = userRoleQuery.hasActiveRole(actorId, "STUDENT");
-        boolean isTrainer = userRoleQuery.hasActiveRole(actorId, "TRAINER");
+        boolean forAnotherStudent = command != null && command.studentId() != null && !command.studentId().equals(actorId);
+        boolean isTrainer = (!isStudent || forAnotherStudent) && userRoleQuery.hasActiveRole(actorId, "TRAINER");
         if (!isStudent && !isTrainer) {
             throw new AiRunAccessDeniedException("User lacks STUDENT or TRAINER capability to initiate AI general knowledge query");
         }
@@ -153,7 +154,7 @@ public class AiRunF01Service implements AiRunF01UseCase {
 
         // 6a. Resolve acting role for dual-role accounts (STUDENT + TRAINER)
         String actingRole;
-        if (command.studentId() != null && !command.studentId().equals(actorId)) {
+        if (forAnotherStudent) {
             // Requesting for another student: must act as TRAINER if permitted
             actingRole = isTrainer ? "TRAINER" : "STUDENT";
         } else {
@@ -386,9 +387,7 @@ public class AiRunF01Service implements AiRunF01UseCase {
             throw new AccountUnavailableException("Actor account is not active");
         }
 
-        boolean isStudent = userRoleQuery.hasActiveRole(actorId, "STUDENT");
-        boolean isTrainer = userRoleQuery.hasActiveRole(actorId, "TRAINER");
-        if (!isStudent && !isTrainer) {
+        if (!userRoleQuery.hasActiveRole(actorId, "STUDENT") && !userRoleQuery.hasActiveRole(actorId, "TRAINER")) {
             throw new AiRunAccessDeniedException("User lacks STUDENT or TRAINER capability to access AI general knowledge output");
         }
     }

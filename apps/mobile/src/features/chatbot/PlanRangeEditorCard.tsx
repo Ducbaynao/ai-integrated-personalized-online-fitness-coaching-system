@@ -1,5 +1,6 @@
+import { Pressable, Text, TextInput, View } from '@/design-system/surfaces';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { lightSemanticColors as palette } from '@/design-system/tokens/colors';
 import { radius } from '@/design-system/tokens/radius';
 import { spacing } from '@/design-system/tokens/spacing';
@@ -132,6 +133,14 @@ export function PlanRangeEditorCard({
     markDirty();
   };
 
+  const hasPhases = !isRestDay && rows[0]?.notes.includes('khởi động 8 phút')
+    && rows[rows.length - 1]?.notes.includes('thả lỏng 5 phút');
+  const computedMinutes = hasPhases ? Math.ceil(rows.reduce((total, row, i) => {
+    const sets = Number(row.sets);
+    return total + (i ? 60 : 0) + sets * Number(row.count) * (row.kind === 'REPS' ? 3 : 1)
+      + Math.max(0, sets - 1) * Number(row.restSeconds);
+  }, 13 * 60) / 60) : null;
+
   const handleSave = () => {
     const exerciseOps: Record<string, unknown>[] = [];
     for (const rid of removedIds) {
@@ -160,7 +169,7 @@ export function PlanRangeEditorCard({
       date: selectedDayKey,
       isRestDay,
       focus: focus.trim() || null,
-      estimatedDurationMinutes: estimatedMinutes.trim() ? Number(estimatedMinutes.trim()) : null,
+      estimatedDurationMinutes: computedMinutes ?? (estimatedMinutes.trim() ? Number(estimatedMinutes.trim()) : null),
       exerciseOps,
     };
     onSaveDayPatch(updates);
@@ -211,7 +220,8 @@ export function PlanRangeEditorCard({
           <TextInput
             testID="wf-range-edit-duration"
             accessibilityLabel="Thời lượng ước tính tính bằng phút"
-            value={estimatedMinutes}
+            editable={!hasPhases}
+            value={computedMinutes == null ? estimatedMinutes : String(computedMinutes)}
             onChangeText={(v) => { setEstimatedMinutes(v); markDirty(); }}
             keyboardType="numeric"
             placeholder="Chưa nhập"

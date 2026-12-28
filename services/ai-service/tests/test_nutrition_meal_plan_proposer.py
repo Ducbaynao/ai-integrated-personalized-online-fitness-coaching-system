@@ -468,3 +468,41 @@ def test_internal_nutrition_meal_plan_endpoint_requires_key(monkeypatch):
     assert ok.status_code == 200
     assert ok.json()["status"] == "PROPOSED"
     assert len(ok.json()["days"]) == 7
+
+def test_bad_portion_retries_with_explicit_fields_within_budget():
+    from app.services.compact_plans import rotation_format
+
+    proposer = OpenAiMealPlanProposer(Settings(
+        openai_api_key="sk-test", nutrition_meal_plan_max_retries=1, nutrition_meal_plan_max_completion_tokens=700
+    ))
+    req = NutritionMealPlanProposeRequest(
+        requestedPeriod=NutritionRequestedPeriodInput(
+            startDate="2026-12-09", endExclusive="2026-12-16", inclusiveEndDate="2026-12-15", totalDays=7
+        ),
+        modelContext={"coachingMode": "SELF_DIRECTED", "mealGoal": "Giữ cân"},
+        foodCandidates=[],
+        budget=NutritionMealPlanBudgetInput(
+            maxModelCalls=1, maxCompletionTokensBudget=1400, remainingRetries=1, remainingDeadlineMs=10000
+        ),
+    )
+
+    def answer(item):
+        fields = rotation_format()["schema"]["properties"]["recipes"]["properties"]
+        content = {"summary": "Test", "recipes": {key: {"title": key, "ingredients": [item]} for key in fields}}
+        response = MagicMock(status_code=200, headers={})
+        response.json.return_value = {
+            "usage": {"prompt_tokens": 200, "completion_tokens": 300},
+            "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(content)}}],
+        }
+        return response
+
+    with patch("app.services.nutrition_meal_plan_proposer.httpx.Client") as client:
+        post = client.return_value.__enter__.return_value.post
+        post.side_effect = [answer("100g?"), answer({"food": "Cơm", "grams": 100})]
+        result = proposer.propose(req)
+        assert post.call_count == 2
+        assert "grams|food" in post.call_args_list[0].kwargs["json"]["messages"][0]["content"]
+        assert "grams|food" not in post.call_args_list[1].kwargs["json"]["messages"][0]["content"]
+    assert result.status == "PROPOSED"
+    assert result.usage.providerAttempts == 2
+    assert result.usage.outputTokens == 600

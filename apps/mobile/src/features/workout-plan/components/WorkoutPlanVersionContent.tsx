@@ -1,7 +1,8 @@
+import { Text, View } from '@/design-system/surfaces';
 import { AppCard } from '@/design-system/components/AppCard';
 import { AppIcon } from '@/design-system/components/AppIcon';
 import React from 'react';
-import { Text, View } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { getSemanticColors } from '@/design-system/tokens/colors';
 import { spacing } from '@/design-system/tokens/spacing';

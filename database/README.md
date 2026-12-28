@@ -67,3 +67,11 @@ Measured via `ChatAndAiHistoryOptimizationIntegrationTest` (`ANALYZE` before `EX
 `V97__social_block_friendship.sql` adds `fitness.social_connections.blocked_as_friends` with a false default. A true value requires a blocked pair and a blocker. Only a transition from ACCEPTED to BLOCKED records this flag. Unblock and account erasure clear it. Existing blocks have no reliable prior state, so remain blocked with the flag false. Unblocking those rows leaves them CANCELLED. The existence of a thread cannot prove that the users were still friends at block time.
 
 REMOVE keeps the CANCELLED row and the unique V74 thread link. The API filters hidden pairs before pagination and checks membership plus pair status for direct history. No historical messages, files, receipts or group memberships are rewritten. Apply only through Flyway.
+
+### Registration email OTP (V106)
+
+Only the latest unused EMAIL_VERIFICATION row per pending account is eligible.
+The token_hash column stores a salted BCrypt hash. The pending user row lock
+serializes resend and confirmation. Five failed attempts consume the code.
+V106 retires old email links. Deploy the updated mobile client and API together
+and use resend for outstanding registrations.

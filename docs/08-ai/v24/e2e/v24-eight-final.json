@@ -1,0 +1,492 @@
+{
+  "id": "v24",
+  "os": "android",
+  "runtime": "bare",
+  "turns": [
+    {
+      "ms": 153,
+      "reason": "NONE",
+      "status": "SUCCEEDED",
+      "answer": "Chào bạn! Bạn muốn hỏi về tập luyện, lịch tập hay thực đơn?",
+      "count": 0
+    },
+    {
+      "ms": 1979,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Bạn muốn lên lịch tập trong bao nhiêu ngày (từ 1 đến 90 ngày)?",
+      "count": 0
+    },
+    {
+      "ms": 2459,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Bạn muốn lên lịch tập và thực đơn trong bao nhiêu ngày (từ 1 đến 90 ngày)?",
+      "count": 0
+    },
+    {
+      "ms": 2333,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Mình sẽ lên cả lịch tập và thực đơn. Bạn muốn tăng cơ, giảm mỡ, giữ cân hay có mục tiêu khác?",
+      "count": 1,
+      "draft": "fda74d29-2fed-43a2-a810-22e31070906c",
+      "rev": 1,
+      "phase": "NEEDS_INPUT",
+      "missing": [
+        "temporaryGoal",
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes",
+        "equipment"
+      ],
+      "step": "ASK_GOAL"
+    },
+    {
+      "ms": 488,
+      "reason": "WF_CONTEXT_NEEDS_INPUT",
+      "status": "SUCCEEDED",
+      "answer": "Bạn muốn tập mấy buổi mỗi tuần, mỗi buổi bao nhiêu phút? Bạn có dụng cụ tập nào?",
+      "count": 1,
+      "draft": "fda74d29-2fed-43a2-a810-22e31070906c",
+      "rev": 2,
+      "phase": "NEEDS_INPUT",
+      "missing": [
+        "preferredDaysPerWeek",
+        "preferredSessionMinutes",
+        "equipment"
+      ],
+      "step": "ASK_WORKOUT"
+    }
+  ],
+  "cid": "4a2c1f89-c2f8-4ea6-890a-728080e58a1d",
+  "steps": [
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      "ai/workflows/drafts/fda74d29-2fed-43a2-a810-22e31070906c/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      3,
+      "ASK_WORKOUT"
+    ],
+    [
+      "ai/workflows/drafts/fda74d29-2fed-43a2-a810-22e31070906c/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      4,
+      "ASK_WORKOUT"
+    ],
+    [
+      "ai/workflows/drafts/fda74d29-2fed-43a2-a810-22e31070906c/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      5,
+      "ASK_WORKOUT"
+    ],
+    [
+      "ai/workflows/drafts/fda74d29-2fed-43a2-a810-22e31070906c/clarify",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      6,
+      "ASK_ALLERGY"
+    ],
+    [
+      "planner/months/2026-12",
+      200
+    ],
+    [
+      "ai/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      "ai/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      "ai/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      "ai/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/turns",
+      200
+    ],
+    [
+      "ai/workflows/conversations/4a2c1f89-c2f8-4ea6-890a-728080e58a1d/drafts",
+      200
+    ],
+    [
+      "ai/workflows/drafts/fda74d29-2fed-43a2-a810-22e31070906c/decision",
+      200
+    ],
+    [
+      "planner/templates?includeDated=true",
+      200
+    ],
+    [
+      "planner/active-selection",
+      200
+    ],
+    [
+      "planner/templates/7749c8ba-771e-33df-9e4f-d9db18aa2729/apply-range",
+      200
+    ],
+    [
+      "planner/months/2026-12",
+      200
+    ],
+    [
+      "planner/active-selection",
+      200
+    ]
+  ],
+  "old": [
+    [
+      "07:00",
+      "07:05",
+      "07:10",
+      "07:15",
+      "07:20"
+    ],
+    [
+      "07:00",
+      "07:05",
+      "07:10",
+      "07:15",
+      "07:20"
+    ],
+    [
+      "07:00",
+      "07:05",
+      "07:10",
+      "07:15",
+      "07:20"
+    ]
+  ],
+  "generated": {
+    "revision": 6,
+    "status": "NEEDS_INPUT",
+    "missing": [],
+    "validation": "PASSED",
+    "hours": [
+      [
+        "2026-12-24",
+        "06:00",
+        51
+      ],
+      [
+        "2026-12-25",
+        "06:00",
+        51
+      ],
+      [
+        "2026-12-26",
+        "06:00",
+        51
+      ],
+      [
+        "2026-12-27",
+        "06:00",
+        50
+      ],
+      [
+        "2026-12-28",
+        "06:00",
+        50
+      ],
+      [
+        "2026-12-29",
+        "06:00",
+        51
+      ],
+      [
+        "2026-12-30",
+        "06:00",
+        50
+      ],
+      [
+        "2026-12-31",
+        "06:00",
+        51
+      ]
+    ]
+  },
+  "followups": [
+    {
+      "message": "lên cả thực đơn đi",
+      "answer": "Theo lần kiểm tra bản nháp, các buổi sau dự kiến kết thúc trước giờ tập cũ. 25/12 06:00–06:51, buổi cũ từ 07:00; 27/12 06:00–06:50, buổi cũ từ 07:00; 29/12 06:00–06:51, buổi cũ từ 07:00. Lịch tập đã sẵn sàng. Để lên thực đơn, bạn có dị ứng thực phẩm ",
+      "revision": 6,
+      "status": "NEEDS_INPUT",
+      "missing": [],
+      "validation": "PASSED",
+      "hours": [
+        [
+          "2026-12-24",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-25",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-26",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-27",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-28",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-30",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "06:00",
+          51
+        ]
+      ]
+    },
+    {
+      "message": "lên thêm thực đơn cho tôi",
+      "answer": "Theo lần kiểm tra bản nháp, các buổi sau dự kiến kết thúc trước giờ tập cũ. 25/12 06:00–06:51, buổi cũ từ 07:00; 27/12 06:00–06:50, buổi cũ từ 07:00; 29/12 06:00–06:51, buổi cũ từ 07:00. Lịch tập đã sẵn sàng. Để lên thực đơn, bạn có dị ứng thực phẩm ",
+      "revision": 6,
+      "status": "NEEDS_INPUT",
+      "missing": [],
+      "validation": "PASSED",
+      "hours": [
+        [
+          "2026-12-24",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-25",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-26",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-27",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-28",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-30",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "06:00",
+          51
+        ]
+      ]
+    },
+    {
+      "message": "thì kiểm tra giờ đi",
+      "answer": "Theo lần kiểm tra bản nháp, các buổi sau dự kiến kết thúc trước giờ tập cũ. 25/12 06:00–06:51, buổi cũ từ 07:00; 27/12 06:00–06:50, buổi cũ từ 07:00; 29/12 06:00–06:51, buổi cũ từ 07:00. Lịch tập đã sẵn sàng. Để lên thực đơn, bạn có dị ứng thực phẩm ",
+      "revision": 6,
+      "status": "NEEDS_INPUT",
+      "missing": [],
+      "validation": "PASSED",
+      "hours": [
+        [
+          "2026-12-24",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-25",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-26",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-27",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-28",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-30",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "06:00",
+          51
+        ]
+      ]
+    },
+    {
+      "message": "Không dị ứng thực phẩm",
+      "answer": "Một số thông tin trong bản nháp chưa được xác minh. Đã cập nhật bản nháp lịch tập và thực đơn 8 ngày. Bạn có thể xem lại trước khi lưu. Dinh dưỡng và thành phần của từng món chưa được xác minh đầy đủ.",
+      "revision": 7,
+      "status": "DRAFT_READY",
+      "missing": [],
+      "validation": "PASSED",
+      "hours": [
+        [
+          "2026-12-24",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-25",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-26",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-27",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-28",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-29",
+          "06:00",
+          51
+        ],
+        [
+          "2026-12-30",
+          "06:00",
+          50
+        ],
+        [
+          "2026-12-31",
+          "06:00",
+          51
+        ]
+      ]
+    }
+  ],
+  "days": [
+    [
+      "2026-12-24",
+      6,
+      3
+    ],
+    [
+      "2026-12-25",
+      6,
+      3
+    ],
+    [
+      "2026-12-26",
+      6,
+      3
+    ],
+    [
+      "2026-12-27",
+      6,
+      3
+    ],
+    [
+      "2026-12-28",
+      6,
+      3
+    ],
+    [
+      "2026-12-29",
+      6,
+      3
+    ],
+    [
+      "2026-12-30",
+      6,
+      3
+    ],
+    [
+      "2026-12-31",
+      6,
+      3
+    ]
+  ],
+  "ok": true
+}

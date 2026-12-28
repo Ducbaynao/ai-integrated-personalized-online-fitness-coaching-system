@@ -1,0 +1,420 @@
+stage=V21_CHECK trace=ff2906594542486aaa91b9df4e36953e attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=baf935e682054663b7e3b6235e3594e7 attempt=1 date=2027-03-15 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1671, "missingSeconds": 249, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=baf935e682054663b7e3b6235e3594e7 attempt=1 date=2027-03-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 990, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 990, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=baf935e682054663b7e3b6235e3594e7 attempt=1 date=2027-03-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1278, "missingSeconds": 642, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=baf935e682054663b7e3b6235e3594e7 attempt=1 date=2027-03-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1668, "missingSeconds": 252, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=baf935e682054663b7e3b6235e3594e7 attempt=1 main=4 recovery=0 failed=1 repeated=False
+stage=V22_REPAIR trace=baf935e682054663b7e3b6235e3594e7 failed=1 preserved=3
+stage=V21_CHECK trace=b16228ebb55b42659161b32a396af801 attempt=1 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=34786edce3aa4798a21a20d7f3d73750 attempt=1 date=2027-03-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1806, "missingSeconds": 354, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1806, "missingSeconds": 354, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=34786edce3aa4798a21a20d7f3d73750 attempt=1 date=2027-03-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=34786edce3aa4798a21a20d7f3d73750 attempt=1 date=2027-03-05 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1058, "missingSeconds": 1102, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1058, "missingSeconds": 1102, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=34786edce3aa4798a21a20d7f3d73750 attempt=1 date=2027-03-06 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=34786edce3aa4798a21a20d7f3d73750 attempt=1 date=2027-03-07 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1790, "missingSeconds": 370, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=34786edce3aa4798a21a20d7f3d73750 attempt=1 main=5 recovery=2 failed=3 repeated=False
+stage=V22_REPAIR trace=34786edce3aa4798a21a20d7f3d73750 failed=3 preserved=4
+stage=V21_CHECK trace=baf935e682054663b7e3b6235e3594e7 attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=34786edce3aa4798a21a20d7f3d73750 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=873f0a9440474c689deae4887474332d attempt=1 date=2027-04-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=873f0a9440474c689deae4887474332d attempt=1 date=2027-04-03 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=873f0a9440474c689deae4887474332d attempt=1 date=2027-04-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1314, "missingSeconds": 126, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=873f0a9440474c689deae4887474332d attempt=1 date=2027-04-06 before={"codes": ["TOO_SHORT", "RECOVERY_LOAD"], "role": "recovery", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT", "RECOVERY_LOAD"], "role": "recovery", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=873f0a9440474c689deae4887474332d attempt=1 main=4 recovery=2 failed=3 repeated=False
+stage=V22_REPAIR trace=873f0a9440474c689deae4887474332d failed=3 preserved=3
+stage=V21_DAY trace=3f5de371a0284a3fa0dfb4fab6cc76c8 attempt=1 date=2027-04-11 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=3f5de371a0284a3fa0dfb4fab6cc76c8 attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=e6683d08159e427abcc88ea259318281 attempt=1 date=2027-04-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1278, "missingSeconds": 162, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=e6683d08159e427abcc88ea259318281 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=873f0a9440474c689deae4887474332d attempt=2 date=2027-04-02 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 1590, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=873f0a9440474c689deae4887474332d attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=b695ba629a254ee696ef91fd680a6245 attempt=1 date=2027-04-22 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2370, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=b695ba629a254ee696ef91fd680a6245 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=e6662251415d414f8a96f89edf73fbb5 attempt=1 date=2027-05-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 963, "missingSeconds": 477, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 963, "missingSeconds": 477, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e6662251415d414f8a96f89edf73fbb5 attempt=1 date=2027-05-03 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e6662251415d414f8a96f89edf73fbb5 attempt=1 date=2027-05-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 966, "missingSeconds": 474, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=e6662251415d414f8a96f89edf73fbb5 attempt=1 main=4 recovery=1 failed=2 repeated=False
+stage=V22_REPAIR trace=e6662251415d414f8a96f89edf73fbb5 failed=2 preserved=3
+stage=V21_CHECK trace=e6662251415d414f8a96f89edf73fbb5 attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_CHECK trace=5cf98d24057d4b53be76d8abca0a6013 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=e497e13120d74e4e93a43d9030241689 attempt=1 date=2027-05-10 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1420, "missingSeconds": 740, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1420, "missingSeconds": 740, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e497e13120d74e4e93a43d9030241689 attempt=1 date=2027-05-12 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1806, "missingSeconds": 354, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=e497e13120d74e4e93a43d9030241689 attempt=1 date=2027-05-13 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e497e13120d74e4e93a43d9030241689 attempt=1 date=2027-05-14 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1808, "missingSeconds": 352, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=e497e13120d74e4e93a43d9030241689 attempt=1 main=5 recovery=2 failed=2 repeated=False
+stage=V22_REPAIR trace=e497e13120d74e4e93a43d9030241689 failed=2 preserved=5
+stage=V21_DAY trace=664e5f4a7b5c4d42b091e42773d64268 attempt=1 date=2027-05-20 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 2186, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=664e5f4a7b5c4d42b091e42773d64268 attempt=1 main=5 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=e497e13120d74e4e93a43d9030241689 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=3c68ded9c1cb41b8bb6024ef21cbd0e7 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=674e5ddc72414510add684d05575b0c2 attempt=1 date=2027-06-08 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1806, "missingSeconds": 354, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=674e5ddc72414510add684d05575b0c2 attempt=1 date=2027-06-10 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=674e5ddc72414510add684d05575b0c2 attempt=1 date=2027-06-11 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1066, "missingSeconds": 1094, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=674e5ddc72414510add684d05575b0c2 attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=674e5ddc72414510add684d05575b0c2 failed=1 preserved=4
+stage=V21_DAY trace=75e4cf99a014438486ce676a44752798 attempt=1 date=2027-06-17 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=75e4cf99a014438486ce676a44752798 attempt=1 date=2027-06-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 615, "missingSeconds": 825, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 615, "missingSeconds": 825, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=75e4cf99a014438486ce676a44752798 attempt=1 date=2027-06-20 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=75e4cf99a014438486ce676a44752798 attempt=1 main=4 recovery=2 failed=3 repeated=False
+stage=V22_REPAIR trace=75e4cf99a014438486ce676a44752798 failed=3 preserved=3
+stage=V21_DAY trace=757cae664e5d41199ef04eea6b26655a attempt=1 date=2027-06-25 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 685, "missingSeconds": 1475, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=757cae664e5d41199ef04eea6b26655a attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=674e5ddc72414510add684d05575b0c2 attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_CHECK trace=75e4cf99a014438486ce676a44752798 attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=199ff80d8d6340e8b7e74672278fdd42 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=0a807c2a2e5449c9bc63e883245f24c5 attempt=1 date=2027-07-08 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2370, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=0a807c2a2e5449c9bc63e883245f24c5 attempt=1 date=2027-07-10 before={"codes": ["INVALID_SELECTION", "SET_LIMIT"], "role": "main", "seconds": 2370, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=0a807c2a2e5449c9bc63e883245f24c5 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=8e32512771f542b4a29d0654766a1f63 attempt=1 date=2027-07-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=8e32512771f542b4a29d0654766a1f63 attempt=1 date=2027-07-17 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=8e32512771f542b4a29d0654766a1f63 attempt=1 date=2027-07-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=8e32512771f542b4a29d0654766a1f63 attempt=1 date=2027-07-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1275, "missingSeconds": 165, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=8e32512771f542b4a29d0654766a1f63 attempt=1 main=4 recovery=1 failed=2 repeated=False
+stage=V22_REPAIR trace=8e32512771f542b4a29d0654766a1f63 failed=2 preserved=3
+stage=V21_DAY trace=8e32512771f542b4a29d0654766a1f63 attempt=2 date=2027-07-16 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 1590, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 1590, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=8e32512771f542b4a29d0654766a1f63 attempt=2 main=4 recovery=1 failed=1 repeated=False
+stage=workout_stopped code=WF_PROVIDER_INVALID_OUTPUT review=None attempts=2 measured=2 output=397
+stage=V21_DAY trace=22e598c7acaa4720a0046d223e739fe4 attempt=1 date=2027-07-23 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=22e598c7acaa4720a0046d223e739fe4 attempt=1 date=2027-07-24 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1790, "missingSeconds": 370, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1790, "missingSeconds": 370, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=22e598c7acaa4720a0046d223e739fe4 attempt=1 date=2027-07-25 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1806, "missingSeconds": 354, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=22e598c7acaa4720a0046d223e739fe4 attempt=1 date=2027-07-26 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=22e598c7acaa4720a0046d223e739fe4 attempt=1 date=2027-07-27 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1790, "missingSeconds": 370, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=22e598c7acaa4720a0046d223e739fe4 attempt=1 date=2027-07-28 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1433, "missingSeconds": 727, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=22e598c7acaa4720a0046d223e739fe4 attempt=1 main=5 recovery=2 failed=2 repeated=False
+stage=V22_REPAIR trace=22e598c7acaa4720a0046d223e739fe4 failed=2 preserved=5
+stage=V21_CHECK trace=22e598c7acaa4720a0046d223e739fe4 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=31274cfae910446d80fb22246207d28f attempt=1 date=2027-08-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1795, "missingSeconds": 365, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1795, "missingSeconds": 365, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=31274cfae910446d80fb22246207d28f attempt=1 date=2027-08-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 310, "missingSeconds": 1850, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 310, "missingSeconds": 1850, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=31274cfae910446d80fb22246207d28f attempt=1 date=2027-08-05 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=31274cfae910446d80fb22246207d28f attempt=1 date=2027-08-06 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=31274cfae910446d80fb22246207d28f attempt=1 date=2027-08-07 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1433, "missingSeconds": 727, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=31274cfae910446d80fb22246207d28f attempt=1 main=5 recovery=2 failed=4 repeated=False
+stage=V22_REPAIR trace=31274cfae910446d80fb22246207d28f failed=4 preserved=3
+stage=V21_CHECK trace=1243596c905d485db27019f309a1e894 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=31274cfae910446d80fb22246207d28f attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=abe6fd654ab846debcd55f97b5c51293 attempt=1 date=2027-08-15 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1680, "missingSeconds": 240, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=abe6fd654ab846debcd55f97b5c51293 attempt=1 date=2027-08-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1683, "missingSeconds": 237, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=abe6fd654ab846debcd55f97b5c51293 attempt=1 date=2027-08-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1725, "missingSeconds": 195, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=abe6fd654ab846debcd55f97b5c51293 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=7c98551ba5494ae3bdf08d9dc7987036 attempt=1 date=2027-08-24 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1058, "missingSeconds": 1102, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=7c98551ba5494ae3bdf08d9dc7987036 attempt=1 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=2e144b50226b43d39c3070b0cb21804b attempt=1 date=2027-09-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=2e144b50226b43d39c3070b0cb21804b attempt=1 date=2027-09-03 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1623, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1623, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=2e144b50226b43d39c3070b0cb21804b attempt=1 date=2027-09-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1275, "missingSeconds": 165, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=2e144b50226b43d39c3070b0cb21804b attempt=1 date=2027-09-05 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "main", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "main", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=2e144b50226b43d39c3070b0cb21804b attempt=1 date=2027-09-06 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 948, "missingSeconds": 492, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=2e144b50226b43d39c3070b0cb21804b attempt=1 main=4 recovery=2 failed=3 repeated=False
+stage=V22_REPAIR trace=2e144b50226b43d39c3070b0cb21804b failed=3 preserved=3
+stage=V21_DAY trace=ad04072821a8487db0aaf1a88fede3fc attempt=1 date=2027-09-11 before={"codes": ["TOO_SHORT", "MISSING_RESISTANCE"], "role": "main", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 2} after=null
+stage=V21_CHECK trace=ad04072821a8487db0aaf1a88fede3fc attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=d269746561b245dc96a5d8fa10b301a6 attempt=1 date=2027-09-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=d269746561b245dc96a5d8fa10b301a6 attempt=1 date=2027-09-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 963, "missingSeconds": 477, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=d269746561b245dc96a5d8fa10b301a6 attempt=1 date=2027-09-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1293, "missingSeconds": 147, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=d269746561b245dc96a5d8fa10b301a6 attempt=1 main=4 recovery=0 failed=1 repeated=False
+stage=V22_REPAIR trace=d269746561b245dc96a5d8fa10b301a6 failed=1 preserved=3
+stage=V21_DAY trace=2e144b50226b43d39c3070b0cb21804b attempt=2 date=2027-09-02 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 1665, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=2e144b50226b43d39c3070b0cb21804b attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=d269746561b245dc96a5d8fa10b301a6 attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=ee2e81a881e94beda4f2443d4727a6b2 attempt=1 date=2027-09-22 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2380, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=ee2e81a881e94beda4f2443d4727a6b2 attempt=1 date=2027-09-26 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2383, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=ee2e81a881e94beda4f2443d4727a6b2 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=824ad8132f4649d1a2c13f6217e2e47c attempt=1 date=2027-10-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1290, "missingSeconds": 150, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=824ad8132f4649d1a2c13f6217e2e47c attempt=1 date=2027-10-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=824ad8132f4649d1a2c13f6217e2e47c attempt=1 date=2027-10-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1314, "missingSeconds": 126, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=824ad8132f4649d1a2c13f6217e2e47c attempt=1 date=2027-10-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1305, "missingSeconds": 135, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=824ad8132f4649d1a2c13f6217e2e47c attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=824ad8132f4649d1a2c13f6217e2e47c failed=1 preserved=4
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=1 date=2027-10-10 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=1 date=2027-10-11 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=1 date=2027-10-12 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1438, "missingSeconds": 722, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=1 date=2027-10-13 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 680, "missingSeconds": 1480, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 680, "missingSeconds": 1480, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=1 date=2027-10-14 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1430, "missingSeconds": 730, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=1 main=5 recovery=2 failed=3 repeated=False
+stage=V22_REPAIR trace=49ff74b492fb4bfe86aab56b9f696f69 failed=3 preserved=4
+stage=V21_DAY trace=824ad8132f4649d1a2c13f6217e2e47c attempt=2 date=2027-10-03 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1605, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=824ad8132f4649d1a2c13f6217e2e47c attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=feb5e08072444ef183eb5a56c44e5752 attempt=1 date=2027-10-20 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 2183, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=feb5e08072444ef183eb5a56c44e5752 attempt=1 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=2 date=2027-10-10 before={"codes": ["INVALID_SELECTION"], "role": "recovery", "seconds": 2160, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=2 date=2027-10-11 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 2175, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=2 date=2027-10-13 before={"codes": ["INVALID_SELECTION"], "role": "recovery", "seconds": 2180, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION"], "role": "recovery", "seconds": 2180, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=49ff74b492fb4bfe86aab56b9f696f69 attempt=2 main=5 recovery=2 failed=1 repeated=False
+stage=workout_stopped code=WF_PROVIDER_INVALID_OUTPUT review=None attempts=2 measured=2 output=529
+stage=V21_CHECK trace=bd8a30559fd74c9a9e86aae33ba685a6 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=e058bee57c534d44bff23d15098c2716 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=119b831326744020b2a836147f4bbca5 attempt=1 date=2027-11-09 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1798, "missingSeconds": 362, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1798, "missingSeconds": 362, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=119b831326744020b2a836147f4bbca5 attempt=1 date=2027-11-10 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 310, "missingSeconds": 1850, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 310, "missingSeconds": 1850, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=119b831326744020b2a836147f4bbca5 attempt=1 date=2027-11-11 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1420, "missingSeconds": 740, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=119b831326744020b2a836147f4bbca5 attempt=1 date=2027-11-13 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1433, "missingSeconds": 727, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=119b831326744020b2a836147f4bbca5 attempt=1 main=4 recovery=1 failed=2 repeated=False
+stage=V22_REPAIR trace=119b831326744020b2a836147f4bbca5 failed=2 preserved=3
+stage=V21_DAY trace=bed9772700974c43abdbb86ef1660252 attempt=1 date=2027-11-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 960, "missingSeconds": 480, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=bed9772700974c43abdbb86ef1660252 attempt=1 date=2027-11-17 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1620, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=bed9772700974c43abdbb86ef1660252 attempt=1 date=2027-11-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1293, "missingSeconds": 147, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=bed9772700974c43abdbb86ef1660252 attempt=1 date=2027-11-19 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1260, "missingSeconds": 180, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=bed9772700974c43abdbb86ef1660252 attempt=1 date=2027-11-20 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1623, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=bed9772700974c43abdbb86ef1660252 attempt=1 main=4 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=119b831326744020b2a836147f4bbca5 attempt=2 date=2027-11-10 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 2170, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=119b831326744020b2a836147f4bbca5 attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_CHECK trace=72d5cb1567234f69bf827545a6e421ca attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=1b1cfc333bdf4ed5890945b92a5c6ad0 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=351597aa3c0543e3ba49618f170cfc1a attempt=1 date=2027-12-08 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2375, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=351597aa3c0543e3ba49618f170cfc1a attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=e694068cacc44d2da9317bda458710ec attempt=1 date=2027-12-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e694068cacc44d2da9317bda458710ec attempt=1 date=2027-12-17 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e694068cacc44d2da9317bda458710ec attempt=1 date=2027-12-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 945, "missingSeconds": 495, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=e694068cacc44d2da9317bda458710ec attempt=1 main=4 recovery=1 failed=2 repeated=False
+stage=V22_REPAIR trace=e694068cacc44d2da9317bda458710ec failed=2 preserved=3
+stage=V21_CHECK trace=e694068cacc44d2da9317bda458710ec attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=1 date=2027-12-23 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1800, "missingSeconds": 360, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=1 date=2027-12-24 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1808, "missingSeconds": 352, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=1 date=2027-12-25 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=1 date=2027-12-26 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1425, "missingSeconds": 735, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1425, "missingSeconds": 735, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=1 date=2027-12-27 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1795, "missingSeconds": 365, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=1 date=2027-12-28 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=1 main=5 recovery=2 failed=1 repeated=False
+stage=V22_REPAIR trace=b9ebaad4fa114f59bda01ee19d8b460b failed=1 preserved=6
+stage=V21_CHECK trace=b9ebaad4fa114f59bda01ee19d8b460b attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=3c71dcff2df748a697f831721505cff1 attempt=1 date=2028-01-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1425, "missingSeconds": 735, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1425, "missingSeconds": 735, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=3c71dcff2df748a697f831721505cff1 attempt=1 date=2028-01-03 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=3c71dcff2df748a697f831721505cff1 attempt=1 date=2028-01-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=3c71dcff2df748a697f831721505cff1 attempt=1 date=2028-01-05 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=3c71dcff2df748a697f831721505cff1 attempt=1 date=2028-01-06 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=3c71dcff2df748a697f831721505cff1 attempt=1 main=5 recovery=2 failed=5 repeated=False
+stage=V22_REPAIR trace=3c71dcff2df748a697f831721505cff1 failed=5 preserved=2
+stage=V21_CHECK trace=80f821a462d3453597c37641fa58ea6d attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=3c71dcff2df748a697f831721505cff1 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=fbad8233d89c4b63aee59f460504f8d1 attempt=1 date=2028-01-15 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1638, "missingSeconds": 282, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1638, "missingSeconds": 282, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=fbad8233d89c4b63aee59f460504f8d1 attempt=1 date=2028-01-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1341, "missingSeconds": 579, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1341, "missingSeconds": 579, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=fbad8233d89c4b63aee59f460504f8d1 attempt=1 date=2028-01-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1626, "missingSeconds": 294, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=fbad8233d89c4b63aee59f460504f8d1 attempt=1 date=2028-01-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 978, "missingSeconds": 942, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=fbad8233d89c4b63aee59f460504f8d1 attempt=1 main=4 recovery=0 failed=2 repeated=False
+stage=V22_REPAIR trace=fbad8233d89c4b63aee59f460504f8d1 failed=2 preserved=2
+stage=V21_CHECK trace=fbad8233d89c4b63aee59f460504f8d1 attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=95076598922444428e38c74035ffa3ad attempt=1 date=2028-01-23 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1808, "missingSeconds": 352, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1808, "missingSeconds": 352, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=95076598922444428e38c74035ffa3ad attempt=1 date=2028-01-24 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 2160, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=95076598922444428e38c74035ffa3ad attempt=1 date=2028-01-25 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=95076598922444428e38c74035ffa3ad attempt=1 date=2028-01-27 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 685, "missingSeconds": 1475, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=95076598922444428e38c74035ffa3ad attempt=1 main=4 recovery=1 failed=2 repeated=False
+stage=V22_REPAIR trace=95076598922444428e38c74035ffa3ad failed=2 preserved=3
+stage=V21_DAY trace=95076598922444428e38c74035ffa3ad attempt=2 date=2028-01-23 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 2180, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 2180, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=95076598922444428e38c74035ffa3ad attempt=2 date=2028-01-24 before={"codes": ["INVALID_SELECTION"], "role": "recovery", "seconds": 2160, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION"], "role": "recovery", "seconds": 2160, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=95076598922444428e38c74035ffa3ad attempt=2 main=4 recovery=1 failed=2 repeated=False
+stage=workout_stopped code=WF_PROVIDER_INVALID_OUTPUT review=None attempts=2 measured=2 output=400
+stage=V21_DAY trace=56f5894d773b42108a0a7a8b46e15ffc attempt=1 date=2028-02-11 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1058, "missingSeconds": 1102, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=56f5894d773b42108a0a7a8b46e15ffc attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=d5005b7bbaa74400a3dcd69b68fbc2ff attempt=1 date=2028-02-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1275, "missingSeconds": 165, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=d5005b7bbaa74400a3dcd69b68fbc2ff attempt=1 date=2028-02-03 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1641, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1641, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=d5005b7bbaa74400a3dcd69b68fbc2ff attempt=1 date=2028-02-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 948, "missingSeconds": 492, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=d5005b7bbaa74400a3dcd69b68fbc2ff attempt=1 date=2028-02-05 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1293, "missingSeconds": 147, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=d5005b7bbaa74400a3dcd69b68fbc2ff attempt=1 date=2028-02-06 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 615, "missingSeconds": 825, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 615, "missingSeconds": 825, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=d5005b7bbaa74400a3dcd69b68fbc2ff attempt=1 main=4 recovery=2 failed=2 repeated=False
+stage=V22_REPAIR trace=d5005b7bbaa74400a3dcd69b68fbc2ff failed=2 preserved=4
+stage=V21_DAY trace=60ee25cc30294ceab3471ec47e362a3d attempt=1 date=2028-02-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1278, "missingSeconds": 162, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=60ee25cc30294ceab3471ec47e362a3d attempt=1 date=2028-02-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=60ee25cc30294ceab3471ec47e362a3d attempt=1 date=2028-02-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 963, "missingSeconds": 477, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=60ee25cc30294ceab3471ec47e362a3d attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=d5005b7bbaa74400a3dcd69b68fbc2ff attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=426154492a004d5bbceaff822642a697 attempt=1 date=2028-02-22 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2375, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=426154492a004d5bbceaff822642a697 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=6cb91dc3d10e45928abd24fc98c33273 attempt=1 date=2028-03-01 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1293, "missingSeconds": 147, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=6cb91dc3d10e45928abd24fc98c33273 attempt=1 date=2028-03-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=6cb91dc3d10e45928abd24fc98c33273 attempt=1 date=2028-03-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=6cb91dc3d10e45928abd24fc98c33273 attempt=1 date=2028-03-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 963, "missingSeconds": 477, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=6cb91dc3d10e45928abd24fc98c33273 attempt=1 date=2028-03-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=6cb91dc3d10e45928abd24fc98c33273 attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=6cb91dc3d10e45928abd24fc98c33273 failed=1 preserved=4
+stage=V21_CHECK trace=6cb91dc3d10e45928abd24fc98c33273 attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=3f22b1c9139240a0b8a129f126dee2e3 attempt=1 date=2028-03-17 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1430, "missingSeconds": 730, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1430, "missingSeconds": 730, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=3f22b1c9139240a0b8a129f126dee2e3 attempt=1 date=2028-03-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1420, "missingSeconds": 740, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=3f22b1c9139240a0b8a129f126dee2e3 attempt=1 date=2028-03-20 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1430, "missingSeconds": 730, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1430, "missingSeconds": 730, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=3f22b1c9139240a0b8a129f126dee2e3 attempt=1 main=5 recovery=2 failed=2 repeated=False
+stage=V22_REPAIR trace=3f22b1c9139240a0b8a129f126dee2e3 failed=2 preserved=5
+stage=V21_CHECK trace=9ef9124dc7c947b2ab06725101ce03fb attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 date=2028-03-08 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1444, "missingSeconds": 716, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 date=2028-03-09 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1433, "missingSeconds": 727, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1433, "missingSeconds": 727, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 date=2028-03-10 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 date=2028-03-11 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1819, "missingSeconds": 341, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 date=2028-03-12 before={"codes": ["TOO_SHORT", "MISSING_RESISTANCE"], "role": "main", "seconds": 688, "missingSeconds": 1472, "excessSeconds": 0, "missingResistance": 1} after={"codes": ["TOO_SHORT", "MISSING_RESISTANCE"], "role": "main", "seconds": 688, "missingSeconds": 1472, "excessSeconds": 0, "missingResistance": 1}
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 date=2028-03-13 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1428, "missingSeconds": 732, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 date=2028-03-14 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1063, "missingSeconds": 1097, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1063, "missingSeconds": 1097, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=7f027c1b8d404747b30bdeb27199aa98 attempt=1 main=5 recovery=2 failed=5 repeated=False
+stage=V22_REPAIR trace=7f027c1b8d404747b30bdeb27199aa98 failed=5 preserved=2
+stage=V21_CHECK trace=3f22b1c9139240a0b8a129f126dee2e3 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=7f027c1b8d404747b30bdeb27199aa98 attempt=2 date=2028-03-13 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 2160, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=7f027c1b8d404747b30bdeb27199aa98 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=5d1c4a2aba67494e88a1c7f3894cb494 attempt=1 date=2028-04-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 630, "missingSeconds": 1290, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 630, "missingSeconds": 1290, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=5d1c4a2aba67494e88a1c7f3894cb494 attempt=1 date=2028-04-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1368, "missingSeconds": 552, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=5d1c4a2aba67494e88a1c7f3894cb494 attempt=1 date=2028-04-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1338, "missingSeconds": 582, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=5d1c4a2aba67494e88a1c7f3894cb494 attempt=1 main=4 recovery=0 failed=1 repeated=False
+stage=V22_REPAIR trace=5d1c4a2aba67494e88a1c7f3894cb494 failed=1 preserved=3
+stage=V21_CHECK trace=5d1c4a2aba67494e88a1c7f3894cb494 attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=e859e063f0d545609b7fe7b07df84367 attempt=1 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=2056f310b118415b9c7489a8a426db4a attempt=1 date=2028-04-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1275, "missingSeconds": 165, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=2056f310b118415b9c7489a8a426db4a attempt=1 date=2028-04-17 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=2056f310b118415b9c7489a8a426db4a attempt=1 date=2028-04-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1275, "missingSeconds": 165, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=2056f310b118415b9c7489a8a426db4a attempt=1 date=2028-04-20 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=2056f310b118415b9c7489a8a426db4a attempt=1 main=4 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=aea0822cea0d4ff4aff460981b2528aa attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=2af706dfbde4450b8dd038bce632d7b6 attempt=1 date=2028-05-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1260, "missingSeconds": 180, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=2af706dfbde4450b8dd038bce632d7b6 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=db688a76db3d46f1b5411889261b17b9 attempt=1 date=2028-05-08 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2373, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=db688a76db3d46f1b5411889261b17b9 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=4756f43af20640b8bc5a0a13a7def98f attempt=1 date=2028-05-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=4756f43af20640b8bc5a0a13a7def98f attempt=1 date=2028-05-17 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=4756f43af20640b8bc5a0a13a7def98f attempt=1 date=2028-05-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 945, "missingSeconds": 495, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=4756f43af20640b8bc5a0a13a7def98f attempt=1 date=2028-05-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1278, "missingSeconds": 162, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=4756f43af20640b8bc5a0a13a7def98f attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=4756f43af20640b8bc5a0a13a7def98f failed=1 preserved=4
+stage=V21_DAY trace=4756f43af20640b8bc5a0a13a7def98f attempt=2 date=2028-05-16 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 1590, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=4756f43af20640b8bc5a0a13a7def98f attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_CHECK trace=8f34519946b044f0a67a70675545158e attempt=1 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=e56f2730d4524718a953276ec9e3b9c5 attempt=1 date=2028-06-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1798, "missingSeconds": 362, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=e56f2730d4524718a953276ec9e3b9c5 attempt=1 date=2028-06-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=e56f2730d4524718a953276ec9e3b9c5 attempt=1 date=2028-06-05 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1425, "missingSeconds": 735, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1425, "missingSeconds": 735, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e56f2730d4524718a953276ec9e3b9c5 attempt=1 date=2028-06-06 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1795, "missingSeconds": 365, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=e56f2730d4524718a953276ec9e3b9c5 attempt=1 main=5 recovery=2 failed=1 repeated=False
+stage=V22_REPAIR trace=e56f2730d4524718a953276ec9e3b9c5 failed=1 preserved=6
+stage=V21_CHECK trace=b79bd8d2f100433d96288ccaca40a8b6 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=e56f2730d4524718a953276ec9e3b9c5 attempt=2 date=2028-06-05 before={"codes": ["MISSING_RESISTANCE"], "role": "main", "seconds": 2168, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 2} after=null
+stage=V21_CHECK trace=e56f2730d4524718a953276ec9e3b9c5 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=93e468309c48463a9441eea3a05784be attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=a4de0dae33e943b8ac7fd530a771588d attempt=1 date=2028-06-24 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 680, "missingSeconds": 1480, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 680, "missingSeconds": 1480, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=a4de0dae33e943b8ac7fd530a771588d attempt=1 date=2028-06-27 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=a4de0dae33e943b8ac7fd530a771588d attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=a4de0dae33e943b8ac7fd530a771588d failed=1 preserved=4
+stage=V21_CHECK trace=a4de0dae33e943b8ac7fd530a771588d attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=c8f10ee89f7a4befb9a1cffb0c04b4a8 attempt=1 date=2028-07-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=c8f10ee89f7a4befb9a1cffb0c04b4a8 attempt=1 date=2028-07-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=c8f10ee89f7a4befb9a1cffb0c04b4a8 attempt=1 date=2028-07-05 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=c8f10ee89f7a4befb9a1cffb0c04b4a8 attempt=1 date=2028-07-06 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=c8f10ee89f7a4befb9a1cffb0c04b4a8 attempt=1 main=4 recovery=2 failed=4 repeated=False
+stage=V22_REPAIR trace=c8f10ee89f7a4befb9a1cffb0c04b4a8 failed=4 preserved=2
+stage=V21_CHECK trace=784dfc20c2634d9988c61886c086c435 attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=e240b2eb81684148837ebd204441ea9a attempt=1 date=2028-07-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 270, "missingSeconds": 1170, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=e240b2eb81684148837ebd204441ea9a attempt=1 date=2028-07-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1296, "missingSeconds": 144, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=e240b2eb81684148837ebd204441ea9a attempt=1 date=2028-07-20 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 600, "missingSeconds": 840, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=e240b2eb81684148837ebd204441ea9a attempt=1 main=4 recovery=0 failed=1 repeated=False
+stage=V22_REPAIR trace=e240b2eb81684148837ebd204441ea9a failed=1 preserved=3
+stage=V21_CHECK trace=c8f10ee89f7a4befb9a1cffb0c04b4a8 attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=e240b2eb81684148837ebd204441ea9a attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=8dd11b4b81e94143a2ef839fe71f2bfe attempt=1 date=2028-07-22 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2370, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=8dd11b4b81e94143a2ef839fe71f2bfe attempt=1 date=2028-07-26 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2370, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=8dd11b4b81e94143a2ef839fe71f2bfe attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=37979b707641461a84f5599d32e1ef8f attempt=1 date=2028-08-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=37979b707641461a84f5599d32e1ef8f attempt=1 date=2028-08-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=37979b707641461a84f5599d32e1ef8f attempt=1 date=2028-08-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=37979b707641461a84f5599d32e1ef8f attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=37979b707641461a84f5599d32e1ef8f failed=1 preserved=4
+stage=V21_DAY trace=93a715280530480180a26a8a6deb2815 attempt=1 date=2028-08-09 before={"codes": ["MISSING_RESISTANCE"], "role": "main", "seconds": 2165, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 2} after={"codes": ["MISSING_RESISTANCE"], "role": "main", "seconds": 2165, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 2}
+stage=V21_DAY trace=93a715280530480180a26a8a6deb2815 attempt=1 date=2028-08-10 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 2188, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=93a715280530480180a26a8a6deb2815 attempt=1 date=2028-08-11 before={"codes": ["MISSING_RESISTANCE"], "role": "main", "seconds": 2165, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 2} after={"codes": ["MISSING_RESISTANCE"], "role": "main", "seconds": 2165, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 2}
+stage=V21_DAY trace=93a715280530480180a26a8a6deb2815 attempt=1 date=2028-08-14 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1435, "missingSeconds": 725, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=93a715280530480180a26a8a6deb2815 attempt=1 main=5 recovery=2 failed=2 repeated=False
+stage=V22_REPAIR trace=93a715280530480180a26a8a6deb2815 failed=2 preserved=5
+stage=V21_CHECK trace=37979b707641461a84f5599d32e1ef8f attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_CHECK trace=7d60031d28544806a49d91498b8ae263 attempt=1 main=5 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=93a715280530480180a26a8a6deb2815 attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=f311b1b8ef054f159a5c727aab42501d attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=57aa1cc102f8425f85bc7c1781c51eae attempt=1 date=2028-09-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 960, "missingSeconds": 960, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 960, "missingSeconds": 960, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=57aa1cc102f8425f85bc7c1781c51eae attempt=1 date=2028-09-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1305, "missingSeconds": 615, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=57aa1cc102f8425f85bc7c1781c51eae attempt=1 main=4 recovery=0 failed=1 repeated=False
+stage=V22_REPAIR trace=57aa1cc102f8425f85bc7c1781c51eae failed=1 preserved=3
+stage=V21_DAY trace=57aa1cc102f8425f85bc7c1781c51eae attempt=2 date=2028-09-02 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 2100, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=57aa1cc102f8425f85bc7c1781c51eae attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=89d586b1ce564eb386e9339c2b6b9f8a attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=5068b8cbeacf42b6b489d17ffcb4e9ce attempt=1 date=2028-09-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1260, "missingSeconds": 180, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1260, "missingSeconds": 180, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=5068b8cbeacf42b6b489d17ffcb4e9ce attempt=1 date=2028-09-17 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1656, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1656, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=5068b8cbeacf42b6b489d17ffcb4e9ce attempt=1 date=2028-09-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1260, "missingSeconds": 180, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1260, "missingSeconds": 180, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=5068b8cbeacf42b6b489d17ffcb4e9ce attempt=1 date=2028-09-20 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=5068b8cbeacf42b6b489d17ffcb4e9ce attempt=1 main=4 recovery=2 failed=4 repeated=False
+stage=V22_REPAIR trace=5068b8cbeacf42b6b489d17ffcb4e9ce failed=4 preserved=2
+stage=V21_DAY trace=b520dd4858bf4f3f9bd3271e13542051 attempt=1 date=2028-09-09 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=b520dd4858bf4f3f9bd3271e13542051 attempt=1 date=2028-09-10 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 2178, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=b520dd4858bf4f3f9bd3271e13542051 attempt=1 date=2028-09-13 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1803, "missingSeconds": 357, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=b520dd4858bf4f3f9bd3271e13542051 attempt=1 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=5068b8cbeacf42b6b489d17ffcb4e9ce attempt=2 date=2028-09-17 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 1590, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=5068b8cbeacf42b6b489d17ffcb4e9ce attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=85f46dba85e0417f9d224926c758a622 attempt=1 date=2028-10-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=85f46dba85e0417f9d224926c758a622 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=d6de25c99d90492e803f3db3a498f631 attempt=1 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=51d020cf5941421697c2eda3da7744cc attempt=1 date=2028-10-08 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2373, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=51d020cf5941421697c2eda3da7744cc attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=97228dda4b434ea99a43a7854ccb2b5d attempt=1 date=2028-10-22 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1800, "missingSeconds": 360, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=97228dda4b434ea99a43a7854ccb2b5d attempt=1 date=2028-10-24 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1420, "missingSeconds": 740, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=97228dda4b434ea99a43a7854ccb2b5d attempt=1 date=2028-10-26 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1790, "missingSeconds": 370, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=97228dda4b434ea99a43a7854ccb2b5d attempt=1 date=2028-10-28 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1800, "missingSeconds": 360, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=97228dda4b434ea99a43a7854ccb2b5d attempt=1 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=f9148e00504b4a248b863f3e775362fa attempt=1 date=2028-11-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=f9148e00504b4a248b863f3e775362fa attempt=1 date=2028-11-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1795, "missingSeconds": 365, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=f9148e00504b4a248b863f3e775362fa attempt=1 date=2028-11-05 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1798, "missingSeconds": 362, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=f9148e00504b4a248b863f3e775362fa attempt=1 date=2028-11-06 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=f9148e00504b4a248b863f3e775362fa attempt=1 main=5 recovery=2 failed=2 repeated=False
+stage=V22_REPAIR trace=f9148e00504b4a248b863f3e775362fa failed=2 preserved=5
+stage=V21_CHECK trace=f9148e00504b4a248b863f3e775362fa attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=37fa181bb1d14cf9b95e0d816c119cbe attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=bf29f6f07e0d4283b5ee3c9be4ffddbb attempt=1 date=2028-11-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 993, "missingSeconds": 927, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=bf29f6f07e0d4283b5ee3c9be4ffddbb attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=d9e57ebcc7dd4e58a76c1cb516c20915 attempt=1 date=2028-11-24 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1058, "missingSeconds": 1102, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1058, "missingSeconds": 1102, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=d9e57ebcc7dd4e58a76c1cb516c20915 attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=d9e57ebcc7dd4e58a76c1cb516c20915 failed=1 preserved=4
+stage=V21_CHECK trace=d9e57ebcc7dd4e58a76c1cb516c20915 attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_DAY trace=1bd22be290454ed580dde3136782df57 attempt=1 date=2028-12-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=1bd22be290454ed580dde3136782df57 attempt=1 date=2028-12-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=1bd22be290454ed580dde3136782df57 attempt=1 date=2028-12-06 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_CHECK trace=1bd22be290454ed580dde3136782df57 attempt=1 main=4 recovery=2 failed=3 repeated=False
+stage=V22_REPAIR trace=1bd22be290454ed580dde3136782df57 failed=3 preserved=3
+stage=V21_DAY trace=1bd22be290454ed580dde3136782df57 attempt=2 date=2028-12-04 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 1620, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=1bd22be290454ed580dde3136782df57 attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=6c413d03113d442db4969f961bf2e25b attempt=1 date=2028-12-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=6c413d03113d442db4969f961bf2e25b attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=211793af50eb42dfa751b3b17aee4960 attempt=1 date=2028-12-08 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1827, "missingSeconds": 333, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=211793af50eb42dfa751b3b17aee4960 attempt=1 date=2028-12-11 before={"codes": ["TOO_SHORT", "MISSING_RESISTANCE"], "role": "main", "seconds": 1050, "missingSeconds": 1110, "excessSeconds": 0, "missingResistance": 2} after=null
+stage=V21_CHECK trace=211793af50eb42dfa751b3b17aee4960 attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=344d4379449e4c1b8ada82181f5b0ed1 attempt=1 date=2028-12-22 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2370, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=344d4379449e4c1b8ada82181f5b0ed1 attempt=1 date=2028-12-26 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2381, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=344d4379449e4c1b8ada82181f5b0ed1 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=349e3d2cfea442bbb0c0bd865e6d3305 attempt=1 date=2029-01-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1278, "missingSeconds": 162, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=349e3d2cfea442bbb0c0bd865e6d3305 attempt=1 date=2029-01-03 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 618, "missingSeconds": 822, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=349e3d2cfea442bbb0c0bd865e6d3305 attempt=1 date=2029-01-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 948, "missingSeconds": 492, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=349e3d2cfea442bbb0c0bd865e6d3305 attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=349e3d2cfea442bbb0c0bd865e6d3305 failed=1 preserved=4
+stage=V21_CHECK trace=fe76c739d6e14658b19b39d887542c33 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=df66bea6424141fd8c89ee83caf34aef attempt=1 date=2029-01-09 before={"codes": ["TOO_SHORT", "MISSING_RESISTANCE"], "role": "main", "seconds": 1800, "missingSeconds": 360, "excessSeconds": 0, "missingResistance": 1} after={"codes": ["TOO_SHORT", "MISSING_RESISTANCE"], "role": "main", "seconds": 1800, "missingSeconds": 360, "excessSeconds": 0, "missingResistance": 1}
+stage=V21_DAY trace=df66bea6424141fd8c89ee83caf34aef attempt=1 date=2029-01-10 before={"codes": ["TOO_SHORT", "RECOVERY_LOAD"], "role": "recovery", "seconds": 1808, "missingSeconds": 352, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT", "RECOVERY_LOAD"], "role": "recovery", "seconds": 1808, "missingSeconds": 352, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=df66bea6424141fd8c89ee83caf34aef attempt=1 date=2029-01-11 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1060, "missingSeconds": 1100, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1060, "missingSeconds": 1100, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=df66bea6424141fd8c89ee83caf34aef attempt=1 date=2029-01-12 before={"codes": ["TOO_SHORT", "MISSING_RESISTANCE"], "role": "main", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 1} after=null
+stage=V21_DAY trace=df66bea6424141fd8c89ee83caf34aef attempt=1 date=2029-01-13 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 1055, "missingSeconds": 1105, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=df66bea6424141fd8c89ee83caf34aef attempt=1 date=2029-01-14 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1798, "missingSeconds": 362, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=df66bea6424141fd8c89ee83caf34aef attempt=1 main=5 recovery=2 failed=4 repeated=False
+stage=V22_REPAIR trace=df66bea6424141fd8c89ee83caf34aef failed=4 preserved=3
+stage=V21_CHECK trace=349e3d2cfea442bbb0c0bd865e6d3305 attempt=2 main=4 recovery=1 failed=0 repeated=False
+stage=V21_CHECK trace=1c9eb334acf34600b579befb2a7c9e30 attempt=1 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=df66bea6424141fd8c89ee83caf34aef attempt=2 date=2029-01-13 before={"codes": ["RECOVERY_LOAD"], "role": "recovery", "seconds": 2168, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=df66bea6424141fd8c89ee83caf34aef attempt=2 main=5 recovery=2 failed=0 repeated=False
+stage=V21_DAY trace=960426e41993412ba97174671f7c1ce1 attempt=1 date=2029-02-02 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1368, "missingSeconds": 552, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1368, "missingSeconds": 552, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=960426e41993412ba97174671f7c1ce1 attempt=1 date=2029-02-04 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1755, "missingSeconds": 165, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=960426e41993412ba97174671f7c1ce1 attempt=1 date=2029-02-06 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 948, "missingSeconds": 972, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=960426e41993412ba97174671f7c1ce1 attempt=1 main=4 recovery=0 failed=1 repeated=False
+stage=V22_REPAIR trace=960426e41993412ba97174671f7c1ce1 failed=1 preserved=3
+stage=V21_DAY trace=9e78abbe69f24a2bb76de6ba323a96ca attempt=1 date=2029-02-16 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["TOO_SHORT"], "role": "main", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=9e78abbe69f24a2bb76de6ba323a96ca attempt=1 date=2029-02-17 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=9e78abbe69f24a2bb76de6ba323a96ca attempt=1 date=2029-02-18 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 966, "missingSeconds": 474, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=9e78abbe69f24a2bb76de6ba323a96ca attempt=1 date=2029-02-19 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 963, "missingSeconds": 477, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=9e78abbe69f24a2bb76de6ba323a96ca attempt=1 date=2029-02-20 before={"codes": ["TOO_SHORT"], "role": "recovery", "seconds": 930, "missingSeconds": 510, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=9e78abbe69f24a2bb76de6ba323a96ca attempt=1 main=4 recovery=2 failed=1 repeated=False
+stage=V22_REPAIR trace=9e78abbe69f24a2bb76de6ba323a96ca failed=1 preserved=5
+stage=V21_CHECK trace=0195c92eaa1749119c1026aba0f541f3 attempt=1 main=4 recovery=1 failed=0 repeated=False
+stage=V21_CHECK trace=960426e41993412ba97174671f7c1ce1 attempt=2 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=dd58d2d1212c458db096eb73369e8dc5 attempt=1 date=2029-02-25 before={"codes": ["TOO_SHORT"], "role": "main", "seconds": 1433, "missingSeconds": 727, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=dd58d2d1212c458db096eb73369e8dc5 attempt=1 main=2 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=9e78abbe69f24a2bb76de6ba323a96ca attempt=2 main=4 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=2064e2ec3b1c40c9bae9500daa8a7d85 attempt=1 main=4 recovery=0 failed=0 repeated=False
+stage=V21_DAY trace=64600336878c4690bd6a8dd7e90ed26d attempt=1 date=2029-03-17 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "recovery", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0}
+stage=V21_DAY trace=64600336878c4690bd6a8dd7e90ed26d attempt=1 date=2029-03-18 before={"codes": ["INVALID_SELECTION", "TOO_SHORT"], "role": "main", "seconds": 0, "missingSeconds": 1440, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=64600336878c4690bd6a8dd7e90ed26d attempt=1 main=4 recovery=1 failed=1 repeated=False
+stage=V22_REPAIR trace=64600336878c4690bd6a8dd7e90ed26d failed=1 preserved=4
+stage=V21_DAY trace=1346054f03e7467598893e368905a5d7 attempt=1 date=2029-03-08 before={"codes": ["SET_LIMIT"], "role": "main", "seconds": 2370, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_DAY trace=1346054f03e7467598893e368905a5d7 attempt=1 date=2029-03-12 before={"codes": ["INVALID_SELECTION"], "role": "main", "seconds": 2383, "missingSeconds": 0, "excessSeconds": 0, "missingResistance": 0} after=null
+stage=V21_CHECK trace=1346054f03e7467598893e368905a5d7 attempt=1 main=3 recovery=0 failed=0 repeated=False
+stage=V21_CHECK trace=8b927cf28cf0481a939293d8300175b9 attempt=1 main=5 recovery=2 failed=0 repeated=False
+stage=V21_CHECK trace=64600336878c4690bd6a8dd7e90ed26d attempt=2 main=4 recovery=1 failed=0 repeated=False

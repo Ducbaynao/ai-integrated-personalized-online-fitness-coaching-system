@@ -1,6 +1,8 @@
 package com.fitnesscoaching.platform.modules.auth.application.service;
 
 import tools.jackson.databind.ObjectMapper;
+import com.fitnesscoaching.platform.modules.auth.application.port.in.PasswordResetUseCase;
+import com.fitnesscoaching.platform.modules.auth.application.port.out.RefreshTokenPort;
 import com.fitnesscoaching.platform.common.exception.EmailAlreadyRegisteredException;
 import com.fitnesscoaching.platform.common.exception.InvalidOrExpiredTokenException;
 import com.fitnesscoaching.platform.common.web.RequestIdHolder;
@@ -17,8 +19,6 @@ import com.fitnesscoaching.platform.modules.auth.application.port.out.UserAccoun
 import com.fitnesscoaching.platform.modules.auth.application.port.out.VerificationEmailPort;
 import com.fitnesscoaching.platform.modules.auth.domain.AccountStatus;
 import com.fitnesscoaching.platform.modules.auth.domain.OneTimeTokenRecord;
-import com.fitnesscoaching.platform.modules.auth.domain.TokenGenerator;
-import com.fitnesscoaching.platform.modules.auth.domain.TokenHasher;
 import com.fitnesscoaching.platform.modules.auth.domain.UserAccountRecord;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -32,6 +32,9 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
 
+import com.fitnesscoaching.platform.modules.auth.domain.TokenGenerator;
+import com.fitnesscoaching.platform.modules.auth.domain.TokenHasher;
+import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -40,14 +43,16 @@ import java.util.Map;
 
 @Service
 @Transactional
-public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmailUseCase {
+public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmailUseCase, PasswordResetUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(AuthApplicationService.class);
-    private static final Duration TOKEN_EXPIRY_DURATION = Duration.ofHours(24);
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final Duration TOKEN_EXPIRY_DURATION = Duration.ofMinutes(5);
     private static final String DEFAULT_TOKEN_ERROR_MESSAGE = "The verification token is invalid, expired, or has already been used.";
 
     private final UserAccountPort userAccountPort;
     private final OneTimeTokenPort oneTimeTokenPort;
+    private final RefreshTokenPort refreshTokens;
     private final PasswordEncoder passwordEncoder;
     private final VerificationEmailPort verificationEmailPort;
     private final AuditService auditService;
@@ -63,6 +68,7 @@ public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmail
             AuditService auditService,
             ObjectMapper objectMapper,
             Clock clock,
+            RefreshTokenPort refreshTokens,
             MeterRegistry meterRegistry
     ) {
         this.userAccountPort = userAccountPort;
@@ -72,6 +78,7 @@ public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmail
         this.auditService = auditService;
         this.objectMapper = objectMapper;
         this.clock = clock;
+        this.refreshTokens = refreshTokens;
         this.emailDeliveryFailureCounter = Counter.builder("auth.email.verification.delivery.failures")
                 .description("Count of failed post-commit email verification deliveries")
                 .register(meterRegistry);
@@ -112,18 +119,7 @@ public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmail
             throw new EmailAlreadyRegisteredException("Email is already registered.");
         }
 
-        // Generate and persist hashed one-time verification token
-        String rawToken = TokenGenerator.generateSecureToken();
-        String tokenHash = TokenHasher.sha256Hex(rawToken);
-        Instant expiresAt = now.plus(TOKEN_EXPIRY_DURATION);
-
-        OneTimeTokenRecord tokenRecord = OneTimeTokenRecord.newVerificationToken(
-                savedUser.id(),
-                tokenHash,
-                expiresAt,
-                now
-        );
-        oneTimeTokenPort.saveAndFlush(tokenRecord);
+        String rawToken = issueCode(savedUser, now, null, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION);
 
         // Mandatory Audit & Security logging (structured JSON, non-swallowed exceptions)
         String auditMetadataJson = serializeJson(Map.of("email", savedUser.email()));
@@ -148,7 +144,7 @@ public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmail
                 .build());
 
         // Dispatch verification email ONLY after the transaction commits successfully
-        dispatchVerificationEmailAfterCommit(savedUser.email(), rawToken);
+        dispatchAfterCommit(savedUser.email(), rawToken, false);
 
         return new RegisterUserResult(
                 savedUser.id(),
@@ -162,36 +158,65 @@ public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmail
         );
     }
 
+    private String issueCode(UserAccountRecord user, Instant now, String previousHash, String purpose) {
+        String code;
+        do {
+            code = String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
+        } while (previousHash != null && passwordEncoder.matches(code, previousHash));
+        oneTimeTokenPort.saveAndFlush(OneTimeTokenRecord.newCode(
+                purpose, user.id(), passwordEncoder.encode(code), now.plus(TOKEN_EXPIRY_DURATION), now));
+        return code;
+    }
+
     @Override
-    public void confirmEmail(ConfirmEmailCommand command) {
-        String tokenHash = TokenHasher.sha256Hex(command.token().trim());
+    public void resendVerification(String email) {
+        userAccountPort.lockPendingByEmail(email.trim().toLowerCase(Locale.ROOT))
+                .ifPresent(user -> rotateCode(user, false));
+    }
+
+    @Override
+    public void requestPasswordReset(String email) {
+        userAccountPort.lockVerifiedByEmail(email.trim().toLowerCase(Locale.ROOT))
+                .ifPresent(user -> rotateCode(user, true));
+    }
+
+    // Caller holds the account lock. Cooldowns and attempts are separate for each purpose.
+    private void rotateCode(UserAccountRecord user, boolean reset) {
         Instant now = clock.instant();
+        String purpose = reset ? OneTimeTokenRecord.PURPOSE_PASSWORD_RESET : OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION;
+        if (oneTimeTokenPort.countIssuedSince(user.id(), purpose, now.minusSeconds(60)) > 0
+                || oneTimeTokenPort.countIssuedSince(user.id(), purpose, now.minus(Duration.ofHours(1))) >= 5) {
+            return;
+        }
+        String previousHash = oneTimeTokenPort.findLatestUnused(user.id(), purpose)
+                .map(OneTimeTokenRecord::tokenHash).orElse(null);
+        oneTimeTokenPort.invalidate(user.id(), purpose, now);
+        String token = issueCode(user, now, previousHash, purpose);
+        auditService.recordSecurityEvent(SecurityEventRecord.builder()
+                .userId(user.id())
+                .eventType(reset ? "PASSWORD_RESET_REQUESTED" : "EMAIL_VERIFICATION_REQUESTED")
+                .severity("INFO").detailsJson("{}").occurredAt(now).build());
+        dispatchAfterCommit(user.email(), token, reset);
+    }
 
-        OneTimeTokenRecord token = oneTimeTokenPort
-                .findByTokenHashAndPurpose(tokenHash, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION)
+    // Commit only the failed attempt. Activation and audit failures still roll back together.
+    private static final class WrongCode extends InvalidOrExpiredTokenException {
+        WrongCode() { super(DEFAULT_TOKEN_ERROR_MESSAGE); }
+    }
+
+    @Override
+    @Transactional(noRollbackFor = WrongCode.class)
+    public void confirmEmail(ConfirmEmailCommand command) {
+        UserAccountRecord user = userAccountPort.lockPendingByEmail(command.email().trim().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE));
-
-        // Reject if already consumed
-        if (token.consumedAt() != null) {
-            throw new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE);
-        }
-
-        // Treat token expiring exactly at now (or before) as expired
-        if (!token.expiresAt().isAfter(now)) {
-            throw new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE);
-        }
-
-        // Atomic token consumption requiring consumedAt IS NULL AND expiresAt > now
-        int consumedRows = oneTimeTokenPort.consumeToken(token.id(), now);
-        if (consumedRows == 0) {
-            throw new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE);
-        }
+        Instant now = clock.instant();
+        consumeCode(user, OneTimeTokenRecord.PURPOSE_EMAIL_VERIFICATION, command.otp(), now);
 
         // Conditional atomic account activation: only transitions from PENDING_VERIFICATION to ACTIVE.
         // Never reactivates SUSPENDED, DISABLED, DELETION_PENDING, or DELETED accounts.
-        int activatedRows = userAccountPort.activatePendingUser(token.userId(), now);
+        int activatedRows = userAccountPort.activatePendingUser(user.id(), now);
         if (activatedRows == 0) {
-            log.warn("Email confirmation rejected: account {} is not in PENDING_VERIFICATION status", token.userId());
+            log.warn("Email confirmation rejected: account {} is not in PENDING_VERIFICATION status", user.id());
             throw new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE);
         }
 
@@ -199,7 +224,7 @@ public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmail
         String verificationDetailsJson = serializeJson(Map.of("verifiedAt", now.toString()));
 
         auditService.recordSecurityEvent(SecurityEventRecord.builder()
-                .userId(token.userId())
+                .userId(user.id())
                 .eventType("EMAIL_VERIFICATION_SUCCESS")
                 .severity("INFO")
                 .detailsJson(verificationDetailsJson)
@@ -207,43 +232,95 @@ public class AuthApplicationService implements RegisterUserUseCase, ConfirmEmail
                 .build());
 
         auditService.recordAudit(AuditRecord.builder()
-                .actorUserId(token.userId())
+                .actorUserId(user.id())
                 .actorRole("USER")
                 .action("EMAIL_VERIFIED")
                 .targetType("USER")
-                .targetId(token.userId())
+                .targetId(user.id())
                 .requestId(RequestIdHolder.getAsUuid())
                 .metadataJson(verificationDetailsJson)
                 .occurredAt(now)
                 .build());
     }
 
-    private void dispatchVerificationEmailAfterCommit(String recipientEmail, String rawToken) {
+    private void consumeCode(UserAccountRecord user, String purpose, String otp, Instant now) {
+        OneTimeTokenRecord token = oneTimeTokenPort.findLatestUnused(user.id(), purpose)
+                .orElseThrow(() -> new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE));
+        if (token.consumedAt() != null || !token.expiresAt().isAfter(now)) {
+            throw new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE);
+        }
+        if (!passwordEncoder.matches(otp, token.tokenHash())) {
+            oneTimeTokenPort.recordFailure(token.id(), now);
+            throw new WrongCode();
+        }
+
+        // Atomic token consumption requiring consumedAt IS NULL AND expiresAt > now
+        int consumedRows = oneTimeTokenPort.consumeToken(token.id(), now);
+        if (consumedRows == 0) {
+            throw new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE);
+        }
+    }
+
+    @Override
+    @Transactional(noRollbackFor = WrongCode.class)
+    public String verifyResetCode(String email, String otp) {
+        UserAccountRecord user = userAccountPort.lockVerifiedByEmail(email.trim().toLowerCase(Locale.ROOT))
+                .orElseThrow(() -> new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE));
+        Instant now = clock.instant();
+        consumeCode(user, OneTimeTokenRecord.PURPOSE_PASSWORD_RESET, otp, now);
+        String grant = TokenGenerator.generateSecureToken();
+        String purpose = OneTimeTokenRecord.PURPOSE_RESET_GRANT;
+        oneTimeTokenPort.invalidate(user.id(), purpose, now);
+        oneTimeTokenPort.saveAndFlush(OneTimeTokenRecord.newCode(
+                purpose, user.id(), TokenHasher.sha256Hex(grant), now.plus(TOKEN_EXPIRY_DURATION), now));
+        return grant;
+    }
+
+    @Override
+    public void resetPassword(String email, String resetToken, String newPassword) {
+        UserAccountRecord user = userAccountPort.lockVerifiedByEmail(email.trim().toLowerCase(Locale.ROOT))
+                .orElseThrow(() -> new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE));
+        Instant now = clock.instant();
+        String hashOfGrant = TokenHasher.sha256Hex(resetToken);
+        OneTimeTokenRecord grant = oneTimeTokenPort.findLatestUnused(user.id(), OneTimeTokenRecord.PURPOSE_RESET_GRANT)
+                .filter(record -> record.tokenHash().equals(hashOfGrant))
+                .orElseThrow(() -> new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE));
+        // Consumption, credential change and session revocation commit in the same transaction.
+        if (oneTimeTokenPort.consumeToken(grant.id(), now) != 1) {
+            throw new InvalidOrExpiredTokenException(DEFAULT_TOKEN_ERROR_MESSAGE);
+        }
+        oneTimeTokenPort.invalidate(user.id(), OneTimeTokenRecord.PURPOSE_PASSWORD_RESET, now);
+        String hash = passwordEncoder.encode(newPassword);
+        int count = refreshTokens.revokeActiveForUser(user.id(), now, "PASSWORD_RESET");
+        userAccountPort.resetPassword(user.id(), hash, now, count);
+        auditService.recordSecurityEvent(SecurityEventRecord.builder()
+                .userId(user.id()).eventType("PASSWORD_RESET_SUCCESS").severity("INFO")
+                .detailsJson("{}").occurredAt(now).build());
+        auditService.recordAudit(AuditRecord.builder()
+                .actorUserId(user.id()).actorRole("USER").action("PASSWORD_RESET")
+                .targetType("USER").targetId(user.id()).requestId(RequestIdHolder.getAsUuid())
+                .metadataJson("{}").occurredAt(now).build());
+    }
+
+    private void dispatchAfterCommit(String recipientEmail, String code, boolean reset) {
+        Runnable delivery = () -> {
+            try {
+                if (reset) verificationEmailPort.sendPasswordResetEmail(recipientEmail, code);
+                else verificationEmailPort.sendVerificationEmail(recipientEmail, code);
+            } catch (Exception e) {
+                emailDeliveryFailureCounter.increment();
+                log.warn("EMAIL DELIVERY FAILED for recipient: {}.", maskEmail(recipientEmail));
+            }
+        };
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    try {
-                        verificationEmailPort.sendVerificationEmail(recipientEmail, rawToken);
-                    } catch (Exception e) {
-                        emailDeliveryFailureCounter.increment();
-                        log.warn("POST-COMMIT EMAIL DELIVERY FAILED for recipient: {}. " +
-                                "External durable outbox delivery, background retry worker, and resend " +
-                                "are explicitly deferred to Milestone M1B/M2. M1A is not production-email-ready.",
-                                maskEmail(recipientEmail), e);
-                    }
+                    delivery.run();
                 }
             });
         } else {
-            try {
-                verificationEmailPort.sendVerificationEmail(recipientEmail, rawToken);
-            } catch (Exception e) {
-                emailDeliveryFailureCounter.increment();
-                log.warn("EMAIL DELIVERY FAILED for recipient: {}. " +
-                        "External durable outbox delivery, background retry worker, and resend " +
-                        "are explicitly deferred to Milestone M1B/M2. M1A is not production-email-ready.",
-                        maskEmail(recipientEmail), e);
-            }
+            delivery.run();
         }
     }
 

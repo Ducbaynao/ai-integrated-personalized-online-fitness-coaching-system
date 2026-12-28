@@ -1,8 +1,9 @@
+import { ScrollView, Text, View } from '@/design-system/surfaces';
 import { invalidatePlanner } from '@/features/shared/useCoachingRefresh';
 import moment from 'moment-timezone';
 import { CoachHeading, coachFrame } from '@/features/coaching/CoachHeading';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

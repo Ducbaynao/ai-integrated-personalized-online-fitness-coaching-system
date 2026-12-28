@@ -1,3 +1,4 @@
+import { socialQrIntent } from '@/features/coaching/pendingQrIntent';
 import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 import { encodeQrMatrixToPngBytes, parseCoachingQrUri } from '@/features/coaching/coachingQrCodec';
@@ -45,4 +46,12 @@ describe('coachingQrCodec', () => {
       publicCode: validCode,
     });
   });
+});
+
+it('retains a social QR across login only for an issued format and explicit version',()=>{
+  const code='a1'.repeat(24);
+  expect(socialQrIntent('1',code)).toEqual({channel:'SOCIAL',publicCode:code,payloadVersion:1});
+  for(const bad of [code.slice(0,32),code.toUpperCase(),[code],code+'x',undefined])
+    expect(socialQrIntent('1',bad)).toBeNull();
+  expect(socialQrIntent('2',code)).toBeNull();
 });

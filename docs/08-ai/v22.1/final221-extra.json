@@ -1,0 +1,190 @@
+{
+  "cases": 10,
+  "verified": 9,
+  "strict": 9,
+  "medianMs": 34242.0,
+  "stages": {
+    "verified": 9,
+    "WF_PROVIDER_INVALID_OUTPUT": 1
+  },
+  "failed": [
+    117
+  ],
+  "checks": [
+    {
+      "id": 110,
+      "selection": "4ba30d6b-95e8-48c2-9326-2675012b37c4",
+      "seconds": [
+        2988,
+        3030,
+        3000,
+        3009
+      ],
+      "resistance": [
+        6,
+        2,
+        5,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 111,
+      "selection": "55603635-d9d7-40ab-80b4-53529ba6e4e3",
+      "seconds": [
+        3006,
+        2982,
+        3018,
+        2991
+      ],
+      "resistance": [
+        4,
+        5,
+        3,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 112,
+      "selection": "94044800-f20b-4ab4-bb73-256d6aa7084b",
+      "seconds": [
+        2892,
+        2844,
+        2889,
+        2886
+      ],
+      "resistance": [
+        4,
+        5,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 113,
+      "selection": "23205138-28d9-4285-b0fb-79b9b6bc18c5",
+      "seconds": [
+        2700,
+        2700,
+        2988,
+        2886
+      ],
+      "resistance": [
+        5,
+        2,
+        5,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 114,
+      "selection": "e90f37c3-b504-44a2-9c65-0e73d6539e62",
+      "seconds": [
+        2997,
+        2991,
+        3006,
+        3003
+      ],
+      "resistance": [
+        4,
+        3,
+        2,
+        3
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 115,
+      "selection": "1861b059-3a22-4370-9006-8aece24cae95",
+      "seconds": [
+        3330,
+        3555,
+        3465,
+        3420
+      ],
+      "resistance": [
+        5,
+        2,
+        6,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 116,
+      "selection": "d05eb23d-8147-4b65-96ed-2bb3cde67a31",
+      "seconds": [
+        3660,
+        3780,
+        3660,
+        3660
+      ],
+      "resistance": [
+        6,
+        2,
+        4,
+        5
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 117,
+      "error": "WF_PROVIDER_INVALID_OUTPUT"
+    },
+    {
+      "id": 118,
+      "selection": "51ba64d4-5410-409e-85ff-302c53d77b4c",
+      "seconds": [
+        765,
+        765,
+        765,
+        765
+      ],
+      "resistance": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    },
+    {
+      "id": 119,
+      "selection": "eb691e33-d0ec-488a-aaf9-9f487db4a817",
+      "seconds": [
+        990,
+        990,
+        990,
+        990
+      ],
+      "resistance": [
+        5,
+        4,
+        4,
+        4
+      ],
+      "meals": 21,
+      "changedTimes": 0,
+      "quality": []
+    }
+  ]
+}

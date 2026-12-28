@@ -54,6 +54,18 @@ export type StudentTabShellContextValue = {
 
 const StudentTabShellContext = createContext<StudentTabShellContextValue | null>(null);
 
+// A swipe lock or an overlay should only wake the pager. Screens subscribe
+// separately to commands and to their own visibility, never other tabs' focus.
+type Commands = Omit<StudentTabShellContextValue, 'activeTab' | 'swipeLocked' | 'overlay'>;
+const CommandsContext = createContext<Commands | null>(null);
+const HomeVisible = createContext(true);
+const PlannerVisible = createContext(true);
+const ProfileVisible = createContext(true);
+export function useTabCommands() { return useContext(CommandsContext); }
+export function useHomeVisible() { return useContext(HomeVisible); }
+export function usePlannerVisible() { return useContext(PlannerVisible); }
+export function useProfileVisible() { return useContext(ProfileVisible); }
+
 export function StudentTabShellProvider({
   activeTab,
   navigateToTab,
@@ -99,7 +111,25 @@ export function StudentTabShellProvider({
     [activeTab, navigateToTab, externalLock, lockCount, acquireSwipeLock, releaseSwipeLock, overlay, shellRef]
   );
 
-  return <StudentTabShellContext.Provider value={value}>{children}</StudentTabShellContext.Provider>;
+  // Router handlers can change identity without changing the command API.
+  const navigateRef = useRef(navigateToTab);
+  React.useLayoutEffect(() => { navigateRef.current = navigateToTab; }, [navigateToTab]);
+  const navigate = useCallback((tab: StudentTabKey) => navigateRef.current(tab), []);
+  const commands = useMemo<Commands>(() => ({
+    hostedInTabs: true, navigateToTab: navigate, acquireSwipeLock, releaseSwipeLock, setOverlay, shellRef,
+  }), [navigate, acquireSwipeLock, releaseSwipeLock, shellRef]);
+
+  return (
+    <StudentTabShellContext.Provider value={value}>
+      <CommandsContext.Provider value={commands}>
+        <HomeVisible.Provider value={activeTab === 'home'}>
+          <PlannerVisible.Provider value={activeTab === 'personalize'}>
+            <ProfileVisible.Provider value={activeTab === 'profile'}>{children}</ProfileVisible.Provider>
+          </PlannerVisible.Provider>
+        </HomeVisible.Provider>
+      </CommandsContext.Provider>
+    </StudentTabShellContext.Provider>
+  );
 }
 
 export function useStudentTabShell(): StudentTabShellContextValue | null {

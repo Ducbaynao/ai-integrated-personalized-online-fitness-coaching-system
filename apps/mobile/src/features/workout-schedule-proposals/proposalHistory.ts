@@ -3,7 +3,7 @@ import type { WorkoutScheduleChangeProposal } from '@/types/workoutScheduleChang
 import { scheduleSummary } from '../workout-schedule/scheduleSummary';
 import { sessionTime } from '../shared/sessionTime';
 
-const endedLabels = {
+export const endedLabels = {
   MISSED: 'Hết hiệu lực', SKIPPED: 'Đã bỏ qua', COMPLETED: 'Đã hoàn thành',
   ATTEMPTED: 'Đã tập', RESCHEDULED: 'Đã đổi lịch', CANCELLED: 'Đã hủy',
 };

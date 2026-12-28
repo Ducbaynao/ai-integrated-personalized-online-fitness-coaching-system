@@ -1,0 +1,1431 @@
+{
+  "first": [
+    {
+      "template": "818037a8-f5cb-3de3-9be4-33a47eab79b8",
+      "version": 1,
+      "created": "2026-12-24T08:01:20.977484+00:00",
+      "month": "2027-03-01",
+      "selection": "d828a328-ed9e-41e5-87c3-03855dcf7226"
+    },
+    {
+      "template": "4f093b32-4ebf-36bb-9467-3286c8cf28a4",
+      "version": 1,
+      "created": "2026-12-24T08:01:23.691034+00:00",
+      "month": "2027-04-01",
+      "selection": "867f2c35-016e-4297-860b-20b7cdb3815e"
+    },
+    {
+      "template": "cb2fd840-c4da-38d0-96c5-264657f35955",
+      "version": 2,
+      "created": "2026-12-24T08:01:24.973831+00:00",
+      "month": "2027-03-01",
+      "selection": "51efd403-75a4-429d-acdf-49e3ceaab667"
+    },
+    {
+      "template": "b9da9a19-bf7d-3810-a201-aa8f3d20f287",
+      "version": 3,
+      "created": "2026-12-24T08:01:29.586616+00:00",
+      "month": "2027-03-01",
+      "selection": "a44fef72-630b-4870-919d-4bd9d97369db"
+    },
+    {
+      "template": "183d8441-327a-3905-8ce2-d0fd2c525eae",
+      "version": 4,
+      "created": "2026-12-24T08:01:30.999133+00:00",
+      "month": "2027-03-01",
+      "selection": "4c2da1c9-400e-4854-b32b-c884cdaba733"
+    },
+    {
+      "template": "b673c371-9385-30c5-a1ce-c7118be0910b",
+      "version": 3,
+      "created": "2026-12-24T08:01:45.609216+00:00",
+      "month": "2027-04-01",
+      "selection": "4080686c-df14-450d-84ed-66d849c74e17"
+    },
+    {
+      "template": "b91e43bf-4268-36af-8dff-53c4a68e11d6",
+      "version": 4,
+      "created": "2026-12-24T08:01:49.992953+00:00",
+      "month": "2027-04-01",
+      "selection": "861582c7-4933-4a5e-b4e5-8353e2cd6a4e"
+    },
+    {
+      "template": "cc55bdc8-befd-3abc-b2a3-f2249b3c41a2",
+      "version": 5,
+      "created": "2026-12-24T08:01:51.306269+00:00",
+      "month": "2027-04-01",
+      "selection": "72aee1c2-1f72-4e18-80a7-ec7d49d70671"
+    },
+    {
+      "template": "7db25dfb-ec0d-307c-8abc-4db0223a274b",
+      "version": 1,
+      "created": "2026-12-24T08:01:54.634143+00:00",
+      "month": "2027-05-01",
+      "selection": "8c0dd036-714d-4005-9f70-3c814134c647"
+    },
+    {
+      "template": "d43063ae-b0ed-322c-97c5-790202929fd5",
+      "version": 2,
+      "created": "2026-12-24T08:01:58.434523+00:00",
+      "month": "2027-05-01",
+      "selection": "74f57d1a-95c6-40a6-87b6-a1249100ab14"
+    },
+    {
+      "template": "3a20d808-4517-30ef-8340-60b420982198",
+      "version": 3,
+      "created": "2026-12-24T08:02:14.479312+00:00",
+      "month": "2027-05-01",
+      "selection": "23bf70d4-1685-40f4-a2da-0a83253eb095"
+    },
+    {
+      "template": "aab4cc82-a292-331d-b8be-bf7dcacda326",
+      "version": 4,
+      "created": "2026-12-24T08:02:16.877612+00:00",
+      "month": "2027-05-01",
+      "selection": "0fb5b220-d815-4e89-b553-9188015ecd40"
+    },
+    {
+      "template": "4bbd949d-45d4-318d-aa46-c82332fa7fe1",
+      "version": 1,
+      "created": "2026-12-24T08:02:17.95111+00:00",
+      "month": "2027-06-01",
+      "selection": "abd840d0-a0ff-4e5a-81a7-d91d1ade18b3"
+    },
+    {
+      "template": "47840683-857a-39c1-85df-67143da8a243",
+      "version": 2,
+      "created": "2026-12-24T08:02:18.940829+00:00",
+      "month": "2027-06-01",
+      "selection": "384dd1c8-09f0-4d79-b633-1c2dc46ee37a"
+    },
+    {
+      "template": "64a2bbf0-c457-3e48-a869-d0de5bbc6721",
+      "version": 3,
+      "created": "2026-12-24T08:02:21.478589+00:00",
+      "month": "2027-06-01",
+      "selection": "4c22abf3-ef58-4835-b80f-20ba66023c5b"
+    },
+    {
+      "template": "014560d2-a4ef-3713-8aed-7557eb4ada79",
+      "version": 4,
+      "created": "2026-12-24T08:02:38.119859+00:00",
+      "month": "2027-06-01",
+      "selection": "aa4c44c1-2556-41e2-b511-bd3a2f7084ae"
+    },
+    {
+      "template": "10e5f421-55ab-3957-9325-eb2e0575bf83",
+      "version": 1,
+      "created": "2026-12-24T08:02:41.62312+00:00",
+      "month": "2027-07-01",
+      "selection": "0c31ed31-428b-46c7-87fa-bd0a31e2b587"
+    },
+    {
+      "template": "ad0fecd8-3a14-372f-99a3-a29eac279ed0",
+      "version": 2,
+      "created": "2026-12-24T08:02:43.219938+00:00",
+      "month": "2027-07-01",
+      "selection": "00e25afc-2a49-4583-934f-778cc274ed2f"
+    },
+    {
+      "template": "6b7dcf18-92ff-3e3a-bc33-347221b76000",
+      "version": 3,
+      "created": "2026-12-24T08:02:46.312624+00:00",
+      "month": "2027-07-01",
+      "selection": "4b5f4b4a-fcc0-4d6c-8706-1e391667b17c"
+    },
+    {
+      "template": "9ea57840-ba37-36a5-9528-201a3ebce4f3",
+      "version": 4,
+      "created": "2026-12-24T08:02:48.590534+00:00",
+      "month": "2027-07-01",
+      "selection": "38a02a39-4bcf-4f15-88a2-93c97b091448"
+    },
+    {
+      "template": "f6e5b4fa-ae9e-3e3c-9eb6-c2817f0d7607",
+      "version": 1,
+      "created": "2026-12-24T08:03:05.420016+00:00",
+      "month": "2027-08-01",
+      "selection": "dfe7c2ab-7337-468f-a8bf-5397d7cae8c0"
+    },
+    {
+      "template": "57014580-e625-39f7-8305-ead7b95bba82",
+      "version": 2,
+      "created": "2026-12-24T08:03:06.852635+00:00",
+      "month": "2027-08-01",
+      "selection": "857146ca-9507-49c9-ae7e-714435edca6f"
+    },
+    {
+      "template": "b7d1b1a0-7534-3a9a-871c-cb6839e093da",
+      "version": 3,
+      "created": "2026-12-24T08:03:08.632961+00:00",
+      "month": "2027-08-01",
+      "selection": "d0348d88-8e87-4a75-b03f-e0e19103c037"
+    },
+    {
+      "template": "71b3dafd-8a2a-3d88-a7f6-fd94258e8826",
+      "version": 1,
+      "created": "2026-12-24T08:03:13.709617+00:00",
+      "month": "2027-09-01",
+      "selection": "5bfa1d50-fcf0-475f-9fab-1454bfbcbc0a"
+    },
+    {
+      "template": "f6aa9a53-1445-39fa-8703-268ae57c1433",
+      "version": 4,
+      "created": "2026-12-24T08:03:14.883284+00:00",
+      "month": "2027-08-01",
+      "selection": "7e16e3a7-3707-4e55-a5ed-aa59e0efa5f3"
+    },
+    {
+      "template": "76cf9b5b-0997-348b-a5a9-e07d834a42c3",
+      "version": 3,
+      "created": "2026-12-24T08:03:28.787409+00:00",
+      "month": "2027-09-01",
+      "selection": "757cc74f-6096-4601-b8c4-fc6c10c383a7"
+    },
+    {
+      "template": "d3af07bb-221a-398c-89bd-bc2b3767d5b8",
+      "version": 4,
+      "created": "2026-12-24T08:03:31.224363+00:00",
+      "month": "2027-09-01",
+      "selection": "6f613d07-c18f-4db9-8033-c272ac62c3b1"
+    },
+    {
+      "template": "12cbb181-985f-34b3-a616-7d1db5462258",
+      "version": 5,
+      "created": "2026-12-24T08:03:33.178413+00:00",
+      "month": "2027-09-01",
+      "selection": "d91e7ee5-2747-4a01-b17b-8806bb31fc3b"
+    },
+    {
+      "template": "f7cd58e1-72fa-3a12-a7ac-f643d7d05e70",
+      "version": 1,
+      "created": "2026-12-24T08:03:42.932276+00:00",
+      "month": "2027-10-01",
+      "selection": "5b752ab4-7a75-450c-b87d-464dcd8ef8e6"
+    },
+    {
+      "template": "352e5513-b8be-3249-b8a7-ce4f0f6029a1",
+      "version": 2,
+      "created": "2026-12-24T08:03:44.669701+00:00",
+      "month": "2027-10-01",
+      "selection": "7125c25d-f42d-4de8-b20f-d8933ac8ff54"
+    },
+    {
+      "template": "0711f388-d1da-35d9-b975-9d30a8f628fd",
+      "version": 3,
+      "created": "2026-12-24T08:03:52.547491+00:00",
+      "month": "2027-10-01",
+      "selection": "769858c0-581c-4b77-9ac9-2a9fa64ef4be"
+    },
+    {
+      "template": "d5ce47d8-8e96-3ff4-b010-893d68c3cc41",
+      "version": 1,
+      "created": "2026-12-24T08:03:55.940809+00:00",
+      "month": "2027-11-01",
+      "selection": "6a3dd465-5849-41f7-89a7-86f527732770"
+    },
+    {
+      "template": "0038b08a-7eb5-34c0-9fd7-2e6ae9b2d2d6",
+      "version": 4,
+      "created": "2026-12-24T08:03:57.114174+00:00",
+      "month": "2027-10-01",
+      "selection": "8e7d8e83-f6e3-4f08-90e7-a4986959710a"
+    },
+    {
+      "template": "49e26358-ae51-3565-9032-86f94b4e9a5e",
+      "version": 3,
+      "created": "2026-12-24T08:04:06.993161+00:00",
+      "month": "2027-11-01",
+      "selection": "92eed59f-c1af-44eb-bc68-1c5e7f8de51f"
+    },
+    {
+      "template": "e58e091f-3af7-3262-8458-10c8ee49f711",
+      "version": 4,
+      "created": "2026-12-24T08:04:08.276995+00:00",
+      "month": "2027-11-01",
+      "selection": "f801f3af-e917-48bc-b187-a8010d9f26f6"
+    },
+    {
+      "template": "bfb4721a-d96b-3530-afce-7b0aade2c730",
+      "version": 5,
+      "created": "2026-12-24T08:04:14.226221+00:00",
+      "month": "2027-11-01",
+      "selection": "d8473f35-dd0f-4b4d-8d97-5565cfbac7b7"
+    },
+    {
+      "template": "14f92b63-da6d-3f66-86fa-0a0ec629293e",
+      "version": 1,
+      "created": "2026-12-24T08:04:22.227838+00:00",
+      "month": "2027-12-01",
+      "selection": "21034d67-b604-4ab9-8729-ee19d567e75f"
+    },
+    {
+      "template": "41eea495-ee2a-3350-972e-4d37080f338e",
+      "version": 2,
+      "created": "2026-12-24T08:04:23.414974+00:00",
+      "month": "2027-12-01",
+      "selection": "6d23ce06-7804-4536-8859-a74d2d820e9e"
+    },
+    {
+      "template": "73766548-0dc8-3be5-8a35-605d555752aa",
+      "version": 3,
+      "created": "2026-12-24T08:04:34.098941+00:00",
+      "month": "2027-12-01",
+      "selection": "dfdb8166-9232-40d4-8710-a9fd1c912195"
+    },
+    {
+      "template": "d2b08c86-1d83-3250-9ff9-27d308306df1",
+      "version": 4,
+      "created": "2026-12-24T08:04:37.363906+00:00",
+      "month": "2027-12-01",
+      "selection": "165bc0ab-d670-41d1-ad15-3320887a9dd0"
+    },
+    {
+      "template": "e263aacd-d45f-30df-bab9-cc9e17e811b3",
+      "version": 1,
+      "created": "2026-12-24T08:04:40.164805+00:00",
+      "month": "2028-01-01",
+      "selection": "356c0b60-3ee7-437b-869c-021589947cea"
+    },
+    {
+      "template": "79acfa6c-2337-3846-9533-29a76c2c4d72",
+      "version": 2,
+      "created": "2026-12-24T08:04:46.157106+00:00",
+      "month": "2028-01-01",
+      "selection": "7ea1d76f-fed5-4f14-966a-814fe59f990f"
+    },
+    {
+      "template": "940e4949-7b92-3e15-8378-2aa1aab17b64",
+      "version": 3,
+      "created": "2026-12-24T08:04:47.370892+00:00",
+      "month": "2028-01-01",
+      "selection": "573847f5-b36e-44a1-b828-6fa5e331ce75"
+    },
+    {
+      "template": "0c132b4d-0092-3a64-910f-7afe24c7fb93",
+      "version": 1,
+      "created": "2026-12-24T08:05:01.462941+00:00",
+      "month": "2028-02-01",
+      "selection": "5edf71de-c765-4131-8634-2f83c5025a3a"
+    },
+    {
+      "template": "403cdcf7-9ff3-3bcc-811c-ed4ec9e2bbe3",
+      "version": 4,
+      "created": "2026-12-24T08:05:02.706922+00:00",
+      "month": "2028-01-01",
+      "selection": "7c5ce3f0-2f90-41ea-971f-23e16f55d195"
+    },
+    {
+      "template": "a3791738-59b8-306f-b332-c975cf46b1cd",
+      "version": 3,
+      "created": "2026-12-24T08:05:04.10224+00:00",
+      "month": "2028-02-01",
+      "selection": "6fda25c5-f683-4b26-a553-a3cff15db380"
+    },
+    {
+      "template": "42afa964-24e2-3eaf-bd1d-d0761418e4c2",
+      "version": 4,
+      "created": "2026-12-24T08:05:10.979078+00:00",
+      "month": "2028-02-01",
+      "selection": "b971f04d-e131-4d7e-8150-e93472404129"
+    },
+    {
+      "template": "168eef78-e48a-3a8f-a951-07554336be2d",
+      "version": 5,
+      "created": "2026-12-24T08:05:12.427766+00:00",
+      "month": "2028-02-01",
+      "selection": "65fffb83-0cae-497a-b7c8-249dfe2914ad"
+    },
+    {
+      "template": "8ffa3984-c373-33b6-8feb-6895a21b07a2",
+      "version": 5,
+      "created": "2026-12-24T08:06:01.873458+00:00",
+      "month": "2028-04-01",
+      "selection": "3d48eac2-57ad-42e7-9f25-5f9771d6a2e3"
+    },
+    {
+      "template": "ae7e1fe2-d2eb-3351-b5ca-8cf7cdc60117",
+      "version": 1,
+      "created": "2026-12-24T08:06:03.315751+00:00",
+      "month": "2028-05-01",
+      "selection": "4b0bfefa-b329-4cbb-95d2-252205f97431"
+    },
+    {
+      "template": "0749d000-c3ed-3ac3-9541-02e36fb0858d",
+      "version": 1,
+      "created": "2026-12-24T08:05:29.511113+00:00",
+      "month": "2028-03-01",
+      "selection": "2c326971-9efc-4271-99a7-5ab0ec908341"
+    },
+    {
+      "template": "d160502b-360e-39d1-8c1e-28f42ad1b634",
+      "version": 2,
+      "created": "2026-12-24T08:05:31.476461+00:00",
+      "month": "2028-03-01",
+      "selection": "2d5c760b-a0d5-4d6e-9e88-9aef25d37aaf"
+    },
+    {
+      "template": "ce1d752e-fed2-39e6-b099-cd3a5a5c49d4",
+      "version": 1,
+      "created": "2026-12-24T08:05:35.543717+00:00",
+      "month": "2028-04-01",
+      "selection": "4f93adbd-8b95-427b-9c35-6414eb6aeb19"
+    },
+    {
+      "template": "a1d2ce64-aedf-30f7-9ab1-bfc1cb954cde",
+      "version": 3,
+      "created": "2026-12-24T08:05:55.898627+00:00",
+      "month": "2028-04-01",
+      "selection": "b81e8348-25d9-4f40-9848-d9e2cec3aaea"
+    },
+    {
+      "template": "b1049e0a-3853-3f97-b2db-82ab1532c8ce",
+      "version": 3,
+      "created": "2026-12-24T08:05:36.90212+00:00",
+      "month": "2028-03-01",
+      "selection": "e81af2e2-1485-47c1-b767-fd1bbc2f6d54"
+    },
+    {
+      "template": "de6c6d8e-3d0c-331c-9299-59b743aae176",
+      "version": 4,
+      "created": "2026-12-24T08:05:38.413831+00:00",
+      "month": "2028-03-01",
+      "selection": "d06ef47c-f11e-4621-8b84-8a810788ad2a"
+    },
+    {
+      "template": "3d987818-f950-38cf-a6b8-d1b644cf316a",
+      "version": 4,
+      "created": "2026-12-24T08:06:00.108686+00:00",
+      "month": "2028-04-01",
+      "selection": "e217cd18-dd3f-416e-92d2-c62bed256f4d"
+    },
+    {
+      "template": "cbee6177-25ef-3e01-a49c-e1f7b1300231",
+      "version": 2,
+      "created": "2026-12-24T08:06:04.71777+00:00",
+      "month": "2028-05-01",
+      "selection": "a7258621-a9a1-4897-acf6-7e84a375c8e5"
+    },
+    {
+      "template": "ac57c795-e1b6-3789-bdde-a6bb0858a632",
+      "version": 3,
+      "created": "2026-12-24T08:06:23.504465+00:00",
+      "month": "2028-05-01",
+      "selection": "250d6676-bd10-4ac5-a416-79b8245f59e6"
+    },
+    {
+      "template": "dfcbc84a-65de-32c6-a2ff-d3a726383e1a",
+      "version": 1,
+      "created": "2026-12-24T08:06:30.762045+00:00",
+      "month": "2028-06-01",
+      "selection": "c6f1fd7f-d4c7-4c27-a97b-6014b41dad8d"
+    },
+    {
+      "template": "f1c271cb-6db0-3cba-a49f-be3761c0e71d",
+      "version": 2,
+      "created": "2026-12-24T08:06:33.636828+00:00",
+      "month": "2028-06-01",
+      "selection": "12c88083-2f23-4b7a-a99b-55b25d3509b4"
+    },
+    {
+      "template": "e16a0651-ddae-39ce-8b04-c0b3e053aa93",
+      "version": 1,
+      "created": "2026-12-24T08:06:46.269862+00:00",
+      "month": "2028-07-01",
+      "selection": "459ad21c-5772-4f1c-9b8c-55b57bf12622"
+    },
+    {
+      "template": "6c50416f-8a89-33d1-a8d9-1689ece7cd0e",
+      "version": 3,
+      "created": "2026-12-24T08:06:47.764381+00:00",
+      "month": "2028-06-01",
+      "selection": "8f69667f-3200-4bd5-b40f-ebb242bb4f07"
+    },
+    {
+      "template": "e148105d-f2bf-3ff2-8256-f52835d51323",
+      "version": 3,
+      "created": "2026-12-24T08:06:49.857601+00:00",
+      "month": "2028-07-01",
+      "selection": "5b4fdecb-a7a1-44eb-8d5b-1a8c2c0ecba9"
+    },
+    {
+      "template": "916f9faf-4b89-3ee8-bc14-bb117eb704a9",
+      "version": 4,
+      "created": "2026-12-24T08:06:57.31649+00:00",
+      "month": "2028-07-01",
+      "selection": "62e7e03d-decf-44da-ac0b-7dbf130233cb"
+    },
+    {
+      "template": "dcae23ef-1078-3aac-9549-1cbaa12e4553",
+      "version": 5,
+      "created": "2026-12-24T08:06:58.73806+00:00",
+      "month": "2028-07-01",
+      "selection": "4a795aa8-f890-4cec-ba82-24c2c7182217"
+    },
+    {
+      "template": "ee9ea79d-e5ff-3374-81b8-aa0917e285e5",
+      "version": 1,
+      "created": "2026-12-24T08:07:17.203005+00:00",
+      "month": "2028-08-01",
+      "selection": "634d741b-aed9-4520-8670-d78bb658a10c"
+    },
+    {
+      "template": "72c118db-028a-381c-9633-f8a5bec6b04b",
+      "version": 2,
+      "created": "2026-12-24T08:07:18.721502+00:00",
+      "month": "2028-08-01",
+      "selection": "4d57063d-1a3f-42f3-9a7a-72160c20f9ce"
+    },
+    {
+      "template": "1d5ed0e0-c4d2-3f2d-a448-5b6013064026",
+      "version": 3,
+      "created": "2026-12-24T08:07:22.258624+00:00",
+      "month": "2028-08-01",
+      "selection": "9f131e98-14b3-40a6-a6b5-57b214a22026"
+    },
+    {
+      "template": "a0f712a5-ccd5-35cb-a15d-8032a7b97ddf",
+      "version": 4,
+      "created": "2026-12-24T08:07:23.846687+00:00",
+      "month": "2028-08-01",
+      "selection": "46000394-15bb-4244-96d2-1da564a96220"
+    },
+    {
+      "template": "af7aabb2-1c3e-3914-8f28-406600f02566",
+      "version": 1,
+      "created": "2026-12-24T08:07:29.224992+00:00",
+      "month": "2028-09-01",
+      "selection": "70725028-1009-4002-ac02-32966e3ed70f"
+    },
+    {
+      "template": "195db8fb-7dd7-34d7-b0c4-5c42c071b552",
+      "version": 2,
+      "created": "2026-12-24T08:07:44.158475+00:00",
+      "month": "2028-09-01",
+      "selection": "91c9b15e-e3da-432d-be08-0caa226f0fb5"
+    },
+    {
+      "template": "42c037a6-2812-3a91-a9ab-c4accadd0537",
+      "version": 3,
+      "created": "2026-12-24T08:07:46.789106+00:00",
+      "month": "2028-09-01",
+      "selection": "c447fb40-8a8c-491e-aaac-356888111587"
+    },
+    {
+      "template": "ef9786fa-0837-3d29-87d9-c5aa8db9d5e0",
+      "version": 1,
+      "created": "2026-12-24T08:07:48.868338+00:00",
+      "month": "2028-10-01",
+      "selection": "2bf6f0b2-e8eb-4e09-b31f-f8e829682757"
+    },
+    {
+      "template": "e27a942d-3084-3017-bc4d-acaea14f3a07",
+      "version": 4,
+      "created": "2026-12-24T08:07:51.197839+00:00",
+      "month": "2028-09-01",
+      "selection": "4293c6ba-9bf9-4894-965e-3bbca9e66f50"
+    },
+    {
+      "template": "1a4777e4-1cf7-374e-b8dd-499cb66c171f",
+      "version": 3,
+      "created": "2026-12-24T08:07:53.800104+00:00",
+      "month": "2028-10-01",
+      "selection": "dde50957-e802-47fa-8840-3991841d5750"
+    },
+    {
+      "template": "386464d0-b235-33a0-a7b0-afd655912e6a",
+      "version": 4,
+      "created": "2026-12-24T08:08:10.199574+00:00",
+      "month": "2028-10-01",
+      "selection": "913565f1-a43c-4c11-bf42-15784e907856"
+    },
+    {
+      "template": "16ba9d43-b876-31e9-bd97-daa19cb47e6a",
+      "version": 1,
+      "created": "2026-12-24T08:08:17.517267+00:00",
+      "month": "2028-11-01",
+      "selection": "1d6cec31-eb7c-4188-bcd0-00849639a69f"
+    },
+    {
+      "template": "7f4d713b-0458-39a6-ab3b-4a34a8541a33",
+      "version": 3,
+      "created": "2026-12-24T08:08:27.010187+00:00",
+      "month": "2028-11-01",
+      "selection": "9b167832-22aa-4511-b767-2bfdcb6c98cc"
+    },
+    {
+      "template": "0cf1df02-2cfd-39a2-ac49-db2ccbc28acd",
+      "version": 5,
+      "created": "2026-12-24T08:08:23.616707+00:00",
+      "month": "2028-10-01",
+      "selection": "950cd399-67f4-4f61-a141-c65257400016"
+    },
+    {
+      "template": "be4cfbbe-cfb8-32b4-87f0-52db58b37fdf",
+      "version": 5,
+      "created": "2026-12-24T08:08:49.312626+00:00",
+      "month": "2028-11-01",
+      "selection": "67681931-c27b-4cdb-b843-3b75dcd79a79"
+    },
+    {
+      "template": "3aeb95d9-42cd-3a98-abb0-e797936ebede",
+      "version": 1,
+      "created": "2026-12-24T08:09:32.035557+00:00",
+      "month": "2029-01-01",
+      "selection": "9ad3fabf-2491-4258-8533-bbe5e47cd52d"
+    },
+    {
+      "template": "f0dbaef4-fa0c-329b-be8f-5123e3778ddb",
+      "version": 4,
+      "created": "2026-12-24T08:10:06.283757+00:00",
+      "month": "2029-02-01",
+      "selection": "fab66a4c-ce96-45ce-ba3f-3c579a0ab58c"
+    },
+    {
+      "template": "411727fc-0df1-3b45-9ef3-72e108c35c23",
+      "version": 5,
+      "created": "2026-12-24T08:10:08.057223+00:00",
+      "month": "2029-02-01",
+      "selection": "613581dd-b6f9-4bd3-8f9f-99f30ac5aff0"
+    },
+    {
+      "template": "c10c394a-6ab4-3246-b7de-b0ddc348e2c8",
+      "version": 2,
+      "created": "2026-12-24T08:10:13.881692+00:00",
+      "month": "2029-03-01",
+      "selection": "c3e3bf26-bbdd-4c62-a108-7779edfbcba1"
+    },
+    {
+      "template": "4946721c-b4a5-32a7-b52c-17d638c81150",
+      "version": 3,
+      "created": "2026-12-24T08:10:27.264417+00:00",
+      "month": "2029-03-01",
+      "selection": "89e0f305-40bd-4750-9d7c-f5f1ce1472d9"
+    },
+    {
+      "template": "46c2d46a-b1e4-394e-8a81-00ccc4d1c7b9",
+      "version": 4,
+      "created": "2026-12-24T08:10:34.187093+00:00",
+      "month": "2029-03-01",
+      "selection": "49b848d1-1968-4701-98e6-be4ac52ff5d7"
+    },
+    {
+      "template": "b4ea71e2-31b6-3e0d-9c65-ed031fbfca2f",
+      "version": 4,
+      "created": "2026-12-24T08:08:30.033767+00:00",
+      "month": "2028-11-01",
+      "selection": "568e275c-baf6-455a-a7fc-c4c02cde1e44"
+    },
+    {
+      "template": "11e9dce7-02a5-3c65-a556-d2d351dbf056",
+      "version": 1,
+      "created": "2026-12-24T08:09:42.250805+00:00",
+      "month": "2029-02-01",
+      "selection": "2a036eb1-e7bf-4f6c-9d97-3a7a7e70e684"
+    },
+    {
+      "template": "6f599eb3-ab0e-3153-b374-367a7223e429",
+      "version": 3,
+      "created": "2026-12-24T08:09:57.777068+00:00",
+      "month": "2029-02-01",
+      "selection": "b0ca36c5-a01c-4af7-8cf1-a95cbf8ef3c9"
+    },
+    {
+      "template": "1f47fc65-984a-3aac-bd84-e1a53ea3541c",
+      "version": 1,
+      "created": "2026-12-24T08:10:12.062582+00:00",
+      "month": "2029-03-01",
+      "selection": "2a50c03a-0400-43d0-9538-f5dbc13eea47"
+    },
+    {
+      "template": "f2ec718a-9947-328b-a0b6-4770ee5bd205",
+      "version": 1,
+      "created": "2026-12-24T08:09:00.100501+00:00",
+      "month": "2028-12-01",
+      "selection": "1e384178-3bf4-4d42-a672-01459f907c1e"
+    },
+    {
+      "template": "043f572a-98d1-3f0e-bc05-4e600b300fab",
+      "version": 4,
+      "created": "2026-12-24T08:09:11.579047+00:00",
+      "month": "2028-12-01",
+      "selection": "f73e197e-ce4a-4e2f-bfcd-04c76c49bd15"
+    },
+    {
+      "template": "4d6512cb-96cd-3eeb-b5fc-ea7066913279",
+      "version": 2,
+      "created": "2026-12-24T08:09:05.963933+00:00",
+      "month": "2028-12-01",
+      "selection": "74c2709d-fd1d-4d96-85de-b52e66ad6a48"
+    },
+    {
+      "template": "2a4cd11c-7579-3541-bf5e-e74d1f7c3e0a",
+      "version": 3,
+      "created": "2026-12-24T08:09:08.793899+00:00",
+      "month": "2028-12-01",
+      "selection": "24581a2c-dd9f-4465-b23c-3eaeb258d0b0"
+    },
+    {
+      "template": "2da06752-39ca-3015-a4c7-f9ee3e8382ab",
+      "version": 2,
+      "created": "2026-12-24T08:09:39.457865+00:00",
+      "month": "2029-01-01",
+      "selection": "4c497e3c-30a8-4aa5-af96-8f171efa098e"
+    },
+    {
+      "template": "83e99987-4499-3bc5-8515-fb9d688e3898",
+      "version": 3,
+      "created": "2026-12-24T08:09:45.681746+00:00",
+      "month": "2029-01-01",
+      "selection": "ac86c717-db86-46c6-bcd8-4f5f1f5b94dc"
+    },
+    {
+      "template": "1b6ec530-357c-3980-80b1-ad3a074d545a",
+      "version": 4,
+      "created": "2026-12-24T08:09:47.603113+00:00",
+      "month": "2029-01-01",
+      "selection": "a954c9e2-bcdd-46d5-8e4e-2249b24d16a5"
+    }
+  ],
+  "fixed": [
+    {
+      "template": "fd0c52c8-e289-3233-8ae3-49d2c1c2ed6a",
+      "version": 1,
+      "created": "2026-12-24T08:06:21.834269+00:00",
+      "month": "2027-03-01",
+      "selection": "68ff1dff-fba4-453d-95f6-91d286c03192"
+    },
+    {
+      "template": "09a9f603-8747-37ec-b274-14727b92f42a",
+      "version": 2,
+      "created": "2026-12-24T08:06:22.912945+00:00",
+      "month": "2027-03-01",
+      "selection": "4e8f27a7-47b3-4eec-9788-934708d7f9c0"
+    },
+    {
+      "template": "54c7ce30-3485-3296-bdf8-16cb54a46afc",
+      "version": 3,
+      "created": "2026-12-24T08:06:25.674387+00:00",
+      "month": "2027-03-01",
+      "selection": "27bf0142-54d0-4507-adda-bf4115f9ecd4"
+    },
+    {
+      "template": "7e38870e-32b4-3001-930e-635e92fd6fce",
+      "version": 1,
+      "created": "2026-12-24T08:06:26.712869+00:00",
+      "month": "2027-04-01",
+      "selection": "2a6d648d-4af3-463e-9755-9bf69d75be10"
+    },
+    {
+      "template": "52829258-eec5-37e5-ab31-18f6a00f50d5",
+      "version": 4,
+      "created": "2026-12-24T08:06:27.709428+00:00",
+      "month": "2027-03-01",
+      "selection": "f49018bd-49d3-465b-9392-d7a2e15ec450"
+    },
+    {
+      "template": "f136a6f3-4d42-3154-b5e1-dd1339b12654",
+      "version": 3,
+      "created": "2026-12-24T08:06:46.875353+00:00",
+      "month": "2027-04-01",
+      "selection": "5112b29f-2da6-4aef-a2b6-c142254c9547"
+    },
+    {
+      "template": "6d6b9a08-2422-3319-9b18-edf07180a9ad",
+      "version": 4,
+      "created": "2026-12-24T08:06:48.858643+00:00",
+      "month": "2027-04-01",
+      "selection": "97a1781f-bf9c-4497-8654-ffe6c01bad06"
+    },
+    {
+      "template": "bc66c5cc-fe4d-3f79-8ae6-76d1f3ba7bfb",
+      "version": 5,
+      "created": "2026-12-24T08:06:51.923203+00:00",
+      "month": "2027-04-01",
+      "selection": "0cc9ed26-3d68-4256-bc35-d22df8fe6ca3"
+    },
+    {
+      "template": "963a1f1a-f119-335f-845b-4c6e799e732a",
+      "version": 1,
+      "created": "2026-12-24T08:06:54.161205+00:00",
+      "month": "2027-05-01",
+      "selection": "e757f228-641a-437e-acc9-f52f7f4d370a"
+    },
+    {
+      "template": "6a8d581c-c1bd-3de2-b662-ed6903f9b1e2",
+      "version": 2,
+      "created": "2026-12-24T08:07:11.794817+00:00",
+      "month": "2027-05-01",
+      "selection": "26f2911f-2959-46f0-9207-acb363fb49f5"
+    },
+    {
+      "template": "5ec21f2c-0871-31b2-ae66-5f9bdcf8ca95",
+      "version": 3,
+      "created": "2026-12-24T08:07:13.60498+00:00",
+      "month": "2027-05-01",
+      "selection": "fed54fe9-e46a-49ca-9c13-1c94ab64d77b"
+    },
+    {
+      "template": "a6fa47a1-5d8f-316d-9813-d29524f04889",
+      "version": 1,
+      "created": "2026-12-24T08:07:16.17909+00:00",
+      "month": "2027-06-01",
+      "selection": "3c5dc4d5-12c9-449b-9591-29cdfe33c8c5"
+    },
+    {
+      "template": "201ce351-94af-33dc-b9ba-bfce1397dda9",
+      "version": 2,
+      "created": "2026-12-24T08:07:17.407943+00:00",
+      "month": "2027-06-01",
+      "selection": "b5157e4a-6673-4117-98b4-4e466225364c"
+    },
+    {
+      "template": "31024ac8-e33b-368e-b6ee-7593161dc679",
+      "version": 3,
+      "created": "2026-12-24T08:07:18.481277+00:00",
+      "month": "2027-06-01",
+      "selection": "a4777484-1839-4422-b9a2-12bf7d45bcb6"
+    },
+    {
+      "template": "516e2009-c6dd-34cc-8606-51ba13f34a83",
+      "version": 4,
+      "created": "2026-12-24T08:07:33.648468+00:00",
+      "month": "2027-06-01",
+      "selection": "cd369bb7-43f9-4498-b11e-5ec5dc7e1ba0"
+    },
+    {
+      "template": "6384a0cf-de92-3b88-9d85-3fbb83245e6a",
+      "version": 1,
+      "created": "2026-12-24T08:07:37.275552+00:00",
+      "month": "2027-07-01",
+      "selection": "6d65b18c-0d0c-4ce3-a1af-177d0a1d5eb2"
+    },
+    {
+      "template": "63533718-ba51-37cb-a99e-a995a09ae0f0",
+      "version": 2,
+      "created": "2026-12-24T08:07:41.46683+00:00",
+      "month": "2027-07-01",
+      "selection": "b583bd86-27b7-495a-8266-88ba7aa9fb1f"
+    },
+    {
+      "template": "f7f0da8c-109a-34e1-a219-3957649a3620",
+      "version": 3,
+      "created": "2026-12-24T08:07:43.334752+00:00",
+      "month": "2027-07-01",
+      "selection": "12dfb7d1-f673-4925-bb28-9425999b8d68"
+    },
+    {
+      "template": "35540cde-2e86-30ba-ab32-b6d13866496d",
+      "version": 4,
+      "created": "2026-12-24T08:07:46.504091+00:00",
+      "month": "2027-07-01",
+      "selection": "56002352-2186-4dd3-8b4d-9ef3e22cda82"
+    },
+    {
+      "template": "856bd7b3-47b9-3666-9797-c24d669c4b5b",
+      "version": 1,
+      "created": "2026-12-24T08:08:00.800334+00:00",
+      "month": "2027-08-01",
+      "selection": "44161fd3-d992-43ff-89e4-097422918dc1"
+    },
+    {
+      "template": "c1eed0d8-de40-3824-9853-58b507165410",
+      "version": 2,
+      "created": "2026-12-24T08:08:02.639949+00:00",
+      "month": "2027-08-01",
+      "selection": "e91d023e-6fb0-4b81-ab49-45fc67f73b6a"
+    },
+    {
+      "template": "0ec39ec4-ef71-3875-b2d9-03f3310166d9",
+      "version": 3,
+      "created": "2026-12-24T08:08:06.841744+00:00",
+      "month": "2027-08-01",
+      "selection": "b6b3a2a5-6448-45c1-8e05-3d2ec67af792"
+    },
+    {
+      "template": "f35745ee-41b4-3a5b-8df8-f6b752b5c03b",
+      "version": 4,
+      "created": "2026-12-24T08:08:08.942316+00:00",
+      "month": "2027-08-01",
+      "selection": "71dc867a-40e5-421d-80c6-f10682ae6c2f"
+    },
+    {
+      "template": "cdac20e8-f55c-37f2-aef1-58f12bfee232",
+      "version": 1,
+      "created": "2026-12-24T08:08:18.67188+00:00",
+      "month": "2027-09-01",
+      "selection": "d10d5f0f-cc65-47f9-af51-ece091764d0b"
+    },
+    {
+      "template": "232b8ff4-b7fb-3dcb-aada-4969f8ca23e9",
+      "version": 2,
+      "created": "2026-12-24T08:08:27.279766+00:00",
+      "month": "2027-09-01",
+      "selection": "60ec1212-4d26-49c6-82e0-4087d7ba3d92"
+    },
+    {
+      "template": "c9bbd007-e536-3ca5-bff2-67883d95f367",
+      "version": 3,
+      "created": "2026-12-24T08:08:35.457533+00:00",
+      "month": "2027-09-01",
+      "selection": "bb47ac5c-12bf-41f2-8234-9d5bd3a84cc2"
+    },
+    {
+      "template": "803a4be0-cab3-389c-b059-01b083309d49",
+      "version": 4,
+      "created": "2026-12-24T08:08:42.723495+00:00",
+      "month": "2027-09-01",
+      "selection": "cccd9e0c-a783-4109-9c23-1874c8f44c07"
+    },
+    {
+      "template": "a2500f87-f07c-3564-b523-85b5e7047b65",
+      "version": 1,
+      "created": "2026-12-24T08:08:44.674994+00:00",
+      "month": "2027-10-01",
+      "selection": "281d6d5d-dce0-4ee5-b2c1-faf2336df817"
+    },
+    {
+      "template": "6370472f-085a-3ab5-93dd-d53c78807d3b",
+      "version": 2,
+      "created": "2026-12-24T08:08:58.364205+00:00",
+      "month": "2027-10-01",
+      "selection": "049dbd58-53a7-4763-8249-83f75bdef212"
+    },
+    {
+      "template": "9e9533f1-57a7-3e12-8b1f-cde3fd97bb50",
+      "version": 1,
+      "created": "2026-12-24T08:09:37.361061+00:00",
+      "month": "2027-12-01",
+      "selection": "3fa66f05-75d9-40a0-b6d0-82d77953cb4f"
+    },
+    {
+      "template": "29937909-ad32-390d-af3e-3661dc499ead",
+      "version": 3,
+      "created": "2026-12-24T08:09:38.540139+00:00",
+      "month": "2027-11-01",
+      "selection": "0e9fffec-7d08-4373-81e7-f9e30e8f748b"
+    },
+    {
+      "template": "5b3352c1-273a-313f-a02a-b7b3851f69e7",
+      "version": 4,
+      "created": "2026-12-24T08:09:46.801036+00:00",
+      "month": "2027-12-01",
+      "selection": "464627d3-0f35-4f31-baac-489d2658a0c9"
+    },
+    {
+      "template": "afb21256-587f-350e-84b8-11bc8d88db74",
+      "version": 1,
+      "created": "2026-12-24T08:10:32.899065+00:00",
+      "month": "2028-02-01",
+      "selection": "1a640cab-9d56-4f2e-8bb2-842fe93b7069"
+    },
+    {
+      "template": "1e471b58-8c0d-3070-b27c-13e0e10c13dd",
+      "version": 2,
+      "created": "2026-12-24T08:10:34.10767+00:00",
+      "month": "2028-02-01",
+      "selection": "338944e1-e8bb-4a44-928f-862f221aadc6"
+    },
+    {
+      "template": "60443683-de49-3e25-85f7-da214a793d70",
+      "version": 1,
+      "created": "2026-12-24T08:10:42.020994+00:00",
+      "month": "2028-03-01",
+      "selection": "b799ff83-5a4e-44dc-bc8d-8a6c8f6f45af"
+    },
+    {
+      "template": "02e1b1f8-c162-3e89-a38e-ad85f14d02a8",
+      "version": 4,
+      "created": "2026-12-24T08:11:23.441382+00:00",
+      "month": "2028-04-01",
+      "selection": "041431a4-7f42-4a8b-b346-44a90a4e9c6c"
+    },
+    {
+      "template": "92a7436d-2a32-36e0-a9cf-1bd19c9764d0",
+      "version": 5,
+      "created": "2026-12-24T08:11:26.331715+00:00",
+      "month": "2028-04-01",
+      "selection": "0ef8b5ce-8943-457e-8b3e-c31fcbb5c7e4"
+    },
+    {
+      "template": "1aba1591-ac0c-351b-b4f4-875b5be241a4",
+      "version": 3,
+      "created": "2026-12-24T08:09:04.94492+00:00",
+      "month": "2027-10-01",
+      "selection": "9c017f53-51b3-4452-97db-648a3bc3d0a4"
+    },
+    {
+      "template": "ca9a8020-5fe7-3d35-bbdd-284a4e23e74b",
+      "version": 4,
+      "created": "2026-12-24T08:09:07.694205+00:00",
+      "month": "2027-10-01",
+      "selection": "69323ee5-a1a2-46b9-8dcd-9d107e8277ac"
+    },
+    {
+      "template": "445a25e2-48a4-366f-a924-bd99dd528bdd",
+      "version": 3,
+      "created": "2026-12-24T08:10:12.835291+00:00",
+      "month": "2028-01-01",
+      "selection": "7e887be6-fd11-4d0a-9424-022f80684ee0"
+    },
+    {
+      "template": "a83f9513-5f18-388b-9973-08b92592cd4a",
+      "version": 2,
+      "created": "2026-12-24T08:11:01.0644+00:00",
+      "month": "2028-03-01",
+      "selection": "732e0624-39b3-40cb-b6ca-5eaff44f4c50"
+    },
+    {
+      "template": "a9a30961-884f-3ed5-8553-7119ba3f6412",
+      "version": 3,
+      "created": "2026-12-24T08:11:02.875939+00:00",
+      "month": "2028-03-01",
+      "selection": "d567553f-14e6-4d09-aa50-2883ed2332d2"
+    },
+    {
+      "template": "b98cb03e-3743-38c3-9c03-f578919d732b",
+      "version": 1,
+      "created": "2026-12-24T08:11:04.208617+00:00",
+      "month": "2028-04-01",
+      "selection": "ca2f796c-310f-4440-9b46-7272880cd15f"
+    },
+    {
+      "template": "4766be4f-a457-3a64-8344-8b4e50b710af",
+      "version": 3,
+      "created": "2026-12-24T08:11:11.888488+00:00",
+      "month": "2028-04-01",
+      "selection": "60c0a3c0-31a8-4172-aedb-fbeb54afa65f"
+    },
+    {
+      "template": "d0bb5792-89e1-3494-9f6f-5464d2684cd2",
+      "version": 1,
+      "created": "2026-12-24T08:09:18.680653+00:00",
+      "month": "2027-11-01",
+      "selection": "0c49c740-51e5-45fa-8e9a-08b401cdffb9"
+    },
+    {
+      "template": "4cf5e0e1-dc3b-3709-9b92-0cd9c6df6130",
+      "version": 4,
+      "created": "2026-12-24T08:09:40.07254+00:00",
+      "month": "2027-11-01",
+      "selection": "a08c4045-faec-43e5-b37b-106a652e9dab"
+    },
+    {
+      "template": "57d498c2-7490-3f4a-8081-f6524daff477",
+      "version": 3,
+      "created": "2026-12-24T08:09:42.886653+00:00",
+      "month": "2027-12-01",
+      "selection": "cead7a0a-a0a1-4edb-ad6d-73ef5a4bc64c"
+    },
+    {
+      "template": "85f78e1d-832b-3dcd-9d08-7a2b0078adca",
+      "version": 5,
+      "created": "2026-12-24T08:10:03.580037+00:00",
+      "month": "2027-12-01",
+      "selection": "a6ebc32d-57b0-4170-9856-ce2b0639771d"
+    },
+    {
+      "template": "3cad98d7-00fc-3fe2-9c5a-ef797b71854f",
+      "version": 1,
+      "created": "2026-12-24T08:10:06.7837+00:00",
+      "month": "2028-01-01",
+      "selection": "20842e8a-208d-41e0-b3ab-5296d7f68d5d"
+    },
+    {
+      "template": "f7185139-3490-3c3f-82a6-4f11a3afbbb3",
+      "version": 2,
+      "created": "2026-12-24T08:10:08.035323+00:00",
+      "month": "2028-01-01",
+      "selection": "4235566c-e113-4afd-9dc9-249ef5dd7e10"
+    },
+    {
+      "template": "ccaadc63-d12e-3dfa-a095-9b5380f35b35",
+      "version": 4,
+      "created": "2026-12-24T08:10:15.841493+00:00",
+      "month": "2028-01-01",
+      "selection": "6b58815c-0298-4596-8432-c8df090de20b"
+    },
+    {
+      "template": "1f68c7d7-0709-3e67-91f0-19339690570e",
+      "version": 2,
+      "created": "2026-12-24T08:09:21.880081+00:00",
+      "month": "2027-11-01",
+      "selection": "5811d884-f7c5-4b8d-a41e-d70b9b96ac14"
+    },
+    {
+      "template": "33cfa90b-be88-380c-b391-a1d15461f232",
+      "version": 4,
+      "created": "2026-12-24T08:10:37.223588+00:00",
+      "month": "2028-02-01",
+      "selection": "9d10ba8b-e74d-4b46-a81c-214b0cea1ff5"
+    },
+    {
+      "template": "4289c968-7223-3e20-813d-42045660b689",
+      "version": 4,
+      "created": "2026-12-24T08:11:05.81008+00:00",
+      "month": "2028-03-01",
+      "selection": "e087fc3b-ebfd-462a-af38-afde1aa66f66"
+    },
+    {
+      "template": "1328da83-97e3-3152-9976-bf4c7e40e384",
+      "version": 1,
+      "created": "2026-12-24T08:11:28.310279+00:00",
+      "month": "2028-05-01",
+      "selection": "cf6b7a0e-7a01-4c10-8950-d4a003216e15"
+    },
+    {
+      "template": "0fe66acc-54c0-39b6-9265-96b3b3a42ef6",
+      "version": 3,
+      "created": "2026-12-24T08:10:35.876302+00:00",
+      "month": "2028-02-01",
+      "selection": "3ae481d5-0ec5-4b41-92cb-92d793b1dea2"
+    },
+    {
+      "template": "d9ec3401-b75c-3e16-a40e-7e0a4865bcdc",
+      "version": 2,
+      "created": "2026-12-24T08:11:29.851236+00:00",
+      "month": "2028-05-01",
+      "selection": "f2510526-21a9-47ad-9ad7-4042e04f5a57"
+    },
+    {
+      "template": "1444d76c-5e7d-38e9-834c-10aec37c01ae",
+      "version": 3,
+      "created": "2026-12-24T08:11:35.538995+00:00",
+      "month": "2028-05-01",
+      "selection": "98b704a6-9c62-46c6-a051-08d362afff17"
+    },
+    {
+      "template": "aaf1c218-599f-3c84-88ed-671c0300e245",
+      "version": 4,
+      "created": "2026-12-24T08:11:48.180561+00:00",
+      "month": "2028-05-01",
+      "selection": "32c9d953-b813-4784-a53d-66d1fa181f99"
+    },
+    {
+      "template": "538808f9-65ee-3ec1-ba0f-19d73ea09522",
+      "version": 1,
+      "created": "2026-12-24T08:11:53.556139+00:00",
+      "month": "2028-06-01",
+      "selection": "8642831a-6a2d-41e3-bcef-4bc8541571d2"
+    },
+    {
+      "template": "12b7b027-b05c-3bb3-aa25-950d007502e5",
+      "version": 2,
+      "created": "2026-12-24T08:11:55.200202+00:00",
+      "month": "2028-06-01",
+      "selection": "a4580595-0199-4037-8261-edb411a60e0b"
+    },
+    {
+      "template": "c28b9b21-f5d6-37b3-9e99-4abd14158640",
+      "version": 3,
+      "created": "2026-12-24T08:11:56.821337+00:00",
+      "month": "2028-06-01",
+      "selection": "93066607-7abb-44c8-bf4c-be2027003073"
+    },
+    {
+      "template": "9a8989b1-33c7-3b9a-a16d-0bac42d59ac1",
+      "version": 4,
+      "created": "2026-12-24T08:11:59.779735+00:00",
+      "month": "2028-06-01",
+      "selection": "ef665fd2-217d-455f-a221-4dca42ce578c"
+    },
+    {
+      "template": "1d306b93-db21-3325-b460-f41f66c76a4b",
+      "version": 1,
+      "created": "2026-12-24T08:12:15.160726+00:00",
+      "month": "2028-07-01",
+      "selection": "e0b7ebee-3de4-4f7e-95e0-589c0886735a"
+    },
+    {
+      "template": "80fd535a-fadc-3ab2-a899-43d0e88f503a",
+      "version": 2,
+      "created": "2026-12-24T08:12:19.500382+00:00",
+      "month": "2028-07-01",
+      "selection": "9e1ab75c-bd23-4f68-ad88-7c9ce50d9393"
+    },
+    {
+      "template": "e5ac5adf-ea41-3fea-b740-138b775dd39b",
+      "version": 3,
+      "created": "2026-12-24T08:12:21.590653+00:00",
+      "month": "2028-07-01",
+      "selection": "b719780a-9b91-4331-a721-ef49fd5b2d2c"
+    },
+    {
+      "template": "38a566d8-cb44-3700-9bca-b21b7fb62579",
+      "version": 4,
+      "created": "2026-12-24T08:12:23.140304+00:00",
+      "month": "2028-07-01",
+      "selection": "c0250ec1-7885-4869-be0e-fce686828b92"
+    },
+    {
+      "template": "f901a5a1-1b88-3883-8e8a-551ef946615c",
+      "version": 1,
+      "created": "2026-12-24T08:12:24.783106+00:00",
+      "month": "2028-08-01",
+      "selection": "30ed25b3-7077-4f95-9312-2d42cdbd0176"
+    },
+    {
+      "template": "411d7f6b-499a-3b5d-8ec4-76fdb296c929",
+      "version": 2,
+      "created": "2026-12-24T08:12:40.358907+00:00",
+      "month": "2028-08-01",
+      "selection": "2c859dda-8f4e-4bb1-9c7f-1b17bc4897ba"
+    },
+    {
+      "template": "8c36f22a-4960-3812-af3f-91b19094c67d",
+      "version": 3,
+      "created": "2026-12-24T08:12:45.636537+00:00",
+      "month": "2028-08-01",
+      "selection": "0172641f-a69b-45dd-b160-50a0744c2d5c"
+    },
+    {
+      "template": "8118940d-0a86-32d2-a89a-86ccc2b4b55c",
+      "version": 1,
+      "created": "2026-12-24T08:12:47.217755+00:00",
+      "month": "2028-09-01",
+      "selection": "ba6eb19f-dab9-4988-b720-2053042e2ac0"
+    },
+    {
+      "template": "7a7e0486-2b5f-3496-a2ea-4bd362fcbb4f",
+      "version": 4,
+      "created": "2026-12-24T08:12:48.662925+00:00",
+      "month": "2028-08-01",
+      "selection": "38d82895-a65f-4994-acb1-1cbda2f59797"
+    },
+    {
+      "template": "5fb79594-6a4d-3704-ba44-8edb35abc626",
+      "version": 3,
+      "created": "2026-12-24T08:12:50.718037+00:00",
+      "month": "2028-09-01",
+      "selection": "d9692150-04bc-4522-aafc-307859a15b20"
+    },
+    {
+      "template": "5c081288-184d-3712-b5c1-5635438f2165",
+      "version": 4,
+      "created": "2026-12-24T08:13:05.219427+00:00",
+      "month": "2028-09-01",
+      "selection": "b1949d21-9395-440b-8da6-f61f24586488"
+    },
+    {
+      "template": "fc67ac0a-2e3c-33ed-b954-b63d0b83087d",
+      "version": 5,
+      "created": "2026-12-24T08:13:11.465919+00:00",
+      "month": "2028-09-01",
+      "selection": "f4f6d573-8b5c-4424-ace7-9b1090c85fab"
+    },
+    {
+      "template": "5940b0b0-13ed-3933-b21d-e3b5d118de1f",
+      "version": 1,
+      "created": "2026-12-24T08:13:13.135919+00:00",
+      "month": "2028-10-01",
+      "selection": "bb4202dc-0b92-4552-bdf0-cc3e54b572c6"
+    },
+    {
+      "template": "ef335eba-98b0-3f8f-b03d-e00ce02081dd",
+      "version": 2,
+      "created": "2026-12-24T08:13:14.864632+00:00",
+      "month": "2028-10-01",
+      "selection": "50d6a65f-8b2e-4106-aa66-1bf71fa5e7dd"
+    },
+    {
+      "template": "e0332b86-8bbc-36f5-bc37-ba49fbd1f077",
+      "version": 3,
+      "created": "2026-12-24T08:13:17.073572+00:00",
+      "month": "2028-10-01",
+      "selection": "6af48a46-79f0-441e-ad22-164a84c046a2"
+    },
+    {
+      "template": "c19a45d4-c482-3d71-9393-21d4394a8623",
+      "version": 4,
+      "created": "2026-12-24T08:13:28.723219+00:00",
+      "month": "2028-10-01",
+      "selection": "b960d88f-1c32-48a6-92d1-8f65f60f88d1"
+    },
+    {
+      "template": "edc92feb-248a-32ed-8455-17c0b1423963",
+      "version": 1,
+      "created": "2026-12-24T08:13:38.116463+00:00",
+      "month": "2028-11-01",
+      "selection": "a67406bd-6e12-4ca4-bf80-9f13c7f87f72"
+    },
+    {
+      "template": "9d061f71-5910-3044-8871-fd3ea0cb5938",
+      "version": 2,
+      "created": "2026-12-24T08:13:39.843026+00:00",
+      "month": "2028-11-01",
+      "selection": "37f3a367-32b6-4b46-ac84-7fcf66af8179"
+    },
+    {
+      "template": "ca1e25e9-8319-36d7-b565-54e12239e1de",
+      "version": 3,
+      "created": "2026-12-24T08:13:42.002273+00:00",
+      "month": "2028-11-01",
+      "selection": "34c82288-6ab1-4340-aa38-9f9506dcb8a9"
+    },
+    {
+      "template": "571e28bc-2eeb-3221-865d-3a68d1c0a6be",
+      "version": 1,
+      "created": "2026-12-24T08:13:53.541878+00:00",
+      "month": "2028-12-01",
+      "selection": "ec7bd755-608a-4318-bb86-3f137cc500db"
+    },
+    {
+      "template": "6de0c1ad-3465-37d8-b0a9-c3c65471ab0a",
+      "version": 2,
+      "created": "2026-12-24T08:13:55.335933+00:00",
+      "month": "2028-12-01",
+      "selection": "c143586e-e4cc-4a53-99d2-5fbcc41f0c40"
+    },
+    {
+      "template": "db5f21d2-01d5-3ba7-a63d-6f0833d73ef8",
+      "version": 1,
+      "created": "2026-12-24T08:14:08.138335+00:00",
+      "month": "2029-01-01",
+      "selection": "87dc172c-e1c9-4250-a538-dfb18c33476b"
+    },
+    {
+      "template": "673cd668-6fae-3ba8-85f6-987c2d9061bf",
+      "version": 2,
+      "created": "2026-12-24T08:14:24.335922+00:00",
+      "month": "2029-01-01",
+      "selection": "a1661714-8807-4283-ae86-3ff723ff2126"
+    },
+    {
+      "template": "52bb0b53-265a-380c-97de-f7dbeb370d10",
+      "version": 1,
+      "created": "2026-12-24T08:14:29.125377+00:00",
+      "month": "2029-02-01",
+      "selection": "fbc93975-86ba-4c24-84ac-a9fb753d4c97"
+    },
+    {
+      "template": "d9ceda64-3b12-3907-bf72-d6e1def07113",
+      "version": 2,
+      "created": "2026-12-24T08:14:31.385895+00:00",
+      "month": "2029-02-01",
+      "selection": "f4c5f4eb-2db7-4bf6-b0da-02356523b639"
+    },
+    {
+      "template": "7c61cd66-39af-3b76-912e-c7269b103bd9",
+      "version": 4,
+      "created": "2026-12-24T08:14:33.084373+00:00",
+      "month": "2029-01-01",
+      "selection": "d0b4b4d3-86ee-4950-a60b-9d3b815c6e4d"
+    },
+    {
+      "template": "7e9dceab-4d83-3059-90d5-e40dff819141",
+      "version": 4,
+      "created": "2026-12-24T08:14:56.036891+00:00",
+      "month": "2029-02-01",
+      "selection": "30c57eff-865a-44fa-b387-7e54e09d11ed"
+    },
+    {
+      "template": "25a7f6a3-d884-30d7-8cf5-0b46ddcb66af",
+      "version": 1,
+      "created": "2026-12-24T08:14:57.685035+00:00",
+      "month": "2029-03-01",
+      "selection": "602c18b2-c1a3-4256-be2e-f6d839023110"
+    },
+    {
+      "template": "488034a5-8aa6-3b16-98b9-47f2f51cb1ed",
+      "version": 5,
+      "created": "2026-12-24T08:15:01.96725+00:00",
+      "month": "2029-02-01",
+      "selection": "9234b2d4-3284-434c-bd87-79845d7acbe1"
+    },
+    {
+      "template": "fb318699-1e27-34c2-9acb-02e669f9947d",
+      "version": 5,
+      "created": "2026-12-24T08:15:26.174376+00:00",
+      "month": "2029-03-01",
+      "selection": "c09698a4-1a52-4770-abeb-18c7cae1e42c"
+    },
+    {
+      "template": "0d192480-0cb8-3f8d-8cbe-d8c1d6bc3216",
+      "version": 3,
+      "created": "2026-12-24T08:14:03.323817+00:00",
+      "month": "2028-12-01",
+      "selection": "164f4fef-b24a-477a-aeb2-550554fef90e"
+    },
+    {
+      "template": "fab58000-9903-3eb3-b3e9-cb9d3e228e17",
+      "version": 4,
+      "created": "2026-12-24T08:14:05.263568+00:00",
+      "month": "2028-12-01",
+      "selection": "1d075f9e-1e8e-4468-9039-0d9cb2372fad"
+    },
+    {
+      "template": "c476487f-cb80-395c-a037-2949edfcd0a3",
+      "version": 3,
+      "created": "2026-12-24T08:14:27.410997+00:00",
+      "month": "2029-01-01",
+      "selection": "9ab7a56e-5e39-4989-a1dc-31db862ab9b3"
+    },
+    {
+      "template": "8b6eb5b5-50f3-3e1d-b613-cce721d697e4",
+      "version": 2,
+      "created": "2026-12-24T08:14:59.430202+00:00",
+      "month": "2029-03-01",
+      "selection": "9cf1cacf-14cf-4cee-a0dd-c4dbf4398b34"
+    },
+    {
+      "template": "81895115-8253-3dec-b125-091047be5e6e",
+      "version": 4,
+      "created": "2026-12-24T08:15:03.640533+00:00",
+      "month": "2029-03-01",
+      "selection": "4b054119-c862-4750-af0c-8f156c92af5a"
+    }
+  ],
+  "release": [
+    {
+      "template": "34f34f1b-7f66-344d-a655-9ef8306c543d",
+      "version": 1,
+      "created": "2026-12-24T08:18:15.707217+00:00",
+      "month": "2028-06-01",
+      "selection": "8ea20a5a-9db5-4197-8871-898696fb5fcb"
+    },
+    {
+      "template": "7e8926b9-1475-3738-bbe5-7782b8a6644b",
+      "version": 1,
+      "created": "2026-12-24T08:18:17.034332+00:00",
+      "month": "2027-05-01",
+      "selection": "997b6994-53cc-4cde-9172-755d65cb53a4"
+    },
+    {
+      "template": "9526d5e9-e2a6-3b7c-90d0-e564faf4d144",
+      "version": 1,
+      "created": "2026-12-24T08:18:18.245832+00:00",
+      "month": "2028-11-01",
+      "selection": "c1063a11-f2b8-43a1-9d10-5af1c20bfff3"
+    },
+    {
+      "template": "fcc846e3-ed9a-3418-858c-ae197796ca78",
+      "version": 1,
+      "created": "2026-12-24T08:18:21.909267+00:00",
+      "month": "2028-05-01",
+      "selection": "7e89f3c2-d779-4401-9aa5-9cdee6782a25"
+    }
+  ],
+  "releasecheck": [
+    {
+      "template": "3fe17c66-8b59-31b7-860d-e33374bd1c2c",
+      "version": 1,
+      "created": "2026-12-24T08:22:47.866662+00:00",
+      "month": "2027-05-01",
+      "selection": "d9e110b7-411f-4695-b646-661889f9dc06"
+    },
+    {
+      "template": "28720cef-cfa4-3873-a896-e389b328c155",
+      "version": 1,
+      "created": "2026-12-24T08:22:51.732886+00:00",
+      "month": "2028-06-01",
+      "selection": "3646290b-a239-4b37-97e9-c07ecad5cdb0"
+    },
+    {
+      "template": "24335d52-812d-3f88-bfc4-6b0e5c8ccc22",
+      "version": 1,
+      "created": "2026-12-24T08:22:57.274907+00:00",
+      "month": "2028-05-01",
+      "selection": "162d18ca-0cac-4131-bbd0-41be7b95d99d"
+    }
+  ]
+}

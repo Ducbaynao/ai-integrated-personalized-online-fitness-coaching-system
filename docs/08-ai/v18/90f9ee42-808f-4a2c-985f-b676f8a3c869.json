@@ -1,0 +1,24 @@
+[
+  {
+    "run": "90f9ee42-808f-4a2c-985f-b676f8a3c869",
+    "turn": 1,
+    "result": "INFORMATION",
+    "reason": "NONE",
+    "ms": 95,
+    "input": null,
+    "output": null,
+    "steps": [
+      [
+        "PLANNER",
+        "NONE",
+        "LOCAL"
+      ],
+      [
+        "PLAN_CHECK",
+        null,
+        "SKIP"
+      ]
+    ],
+    "revision": null
+  }
+]

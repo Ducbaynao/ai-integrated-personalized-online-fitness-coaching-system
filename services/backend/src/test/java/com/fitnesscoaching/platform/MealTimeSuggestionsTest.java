@@ -7,6 +7,16 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MealTimeSuggestionsTest {
+    @Test void suggestedMealsAvoidWorkoutSlotsButExplicitMealsAreNeverMoved() {
+        var suggested = Map.<String,Object>of("mealSlot", "BREAKFAST", "suggestedTime", "07:00");
+        var fixed = Map.<String,Object>of("mealSlot", "LUNCH", "time", "12:00");
+        var rows = MealTimeSuggestions.aroundWorkouts(List.of(suggested, fixed),
+                java.util.Set.of("07:00", "07:30", "12:00"));
+        assertThat(rows.getFirst()).containsEntry("suggestedTime", "08:00").doesNotContainKey("time");
+        assertThat(rows.getLast()).containsEntry("time", "12:00").doesNotContainKey("suggestedTime");
+        assertThat(suggested).containsEntry("suggestedTime", "07:00");
+    }
+
     private Map<String, Object> meal(String slot) { return Map.of("mealSlot", slot); }
     @Test void defaultsAreDistinctAndDoNotBecomeFactsOnRead() {
         var input = List.of(meal("BREAKFAST"), meal("LUNCH"), meal("SNACK"), meal("SNACK"), meal("DINNER"));

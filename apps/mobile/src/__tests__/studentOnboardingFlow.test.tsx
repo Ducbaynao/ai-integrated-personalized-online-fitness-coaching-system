@@ -1,4 +1,5 @@
 import React from 'react';
+import { AccessibilityInfo } from 'react-native';
 import renderer from 'react-test-renderer';
 import { StudentOnboardingScreen } from '@/features/student/StudentOnboardingScreen';
 import { validateDateOfBirth } from '@/features/student/studentValidation';
@@ -74,7 +75,10 @@ jest.mock('@/services/studentProfileApi', () => ({
 describe('Student Onboarding Flow', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
   });
+
+  afterEach(() => { jest.restoreAllMocks(); });
 
   it('renders all form inputs and action buttons', () => {
     let tree: renderer.ReactTestRenderer;
@@ -83,17 +87,67 @@ describe('Student Onboarding Flow', () => {
     });
     const root = tree!.root;
 
+    expect(root.findByProps({ testID: 'experience-chip-BEGINNER' })).toBeDefined();
+    expect(root.findByProps({ testID: 'months-input' })).toBeDefined();
+    expect(root.findAllByProps({ testID: 'days-chip-4' })).toHaveLength(0);
+    expect(root.findAllByProps({ testID: 'duration-chip-60' })).toHaveLength(0);
+    expect(root.findByProps({ testID: 'skip-button' })).toBeDefined();
+    renderer.act(() => { root.findByProps({ testID: 'next-step' }).props.onPress(); });
     expect(root.findByProps({ testID: 'dob-input' })).toBeDefined();
     const genderChips = root.findAll(node => node.props.testID?.startsWith('gender-chip-'));
     expect([...new Set(genderChips.map(chip => chip.props.testID))]).toEqual([
       'gender-chip-MALE', 'gender-chip-FEMALE', 'gender-chip-PREFER_NOT_TO_SAY',
     ]);
-    expect(root.findByProps({ testID: 'experience-chip-BEGINNER' })).toBeDefined();
-    expect(root.findByProps({ testID: 'months-input' })).toBeDefined();
-    expect(root.findByProps({ testID: 'days-chip-4' })).toBeDefined();
-    expect(root.findByProps({ testID: 'duration-chip-60' })).toBeDefined();
     expect(root.findByProps({ testID: 'submit-button' })).toBeDefined();
-    expect(root.findByProps({ testID: 'skip-button' })).toBeDefined();
+
+  });
+
+  it('syncs zero months and beginner, preserves positive months and skips only personal data', async () => {
+    let tree: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<StudentOnboardingScreen />); });
+    const find = (testID: string) => tree.root.findByProps({ testID }).props;
+    const tap = (id: string) => renderer.act(() => { find(id).onPress(); });
+    tap('experience-chip-ADVANCED');
+    tap('months-0');
+    expect(find('experience-chip-BEGINNER').accessibilityState.selected).toBe(true);
+    expect(find('months-input').value).toBe('0');
+    tap('experience-chip-INTERMEDIATE');
+    expect(find('months-input').value).toBe('');
+    renderer.act(() => { find('months-input').onChangeText('0'); });
+    expect(find('experience-chip-BEGINNER').accessibilityState.selected).toBe(true);
+    tap('experience-chip-ADVANCED');
+    expect(find('months-input').value).toBe('');
+    tap('months-6');
+    tap('experience-chip-BEGINNER');
+    expect(find('months-input').value).toBe('6');
+    tap('next-step');
+    tap('gender-chip-MALE');
+    tap('back-step');
+    expect(find('months-input').value).toBe('6');
+    tap('next-step');
+    await renderer.act(async () => { await find('skip-personal').onPress(); });
+    expect(studentProfileApi.createStudentProfile).toHaveBeenCalledWith({
+      dateOfBirth: null, gender: null, trainingExperienceLevel: 'BEGINNER',
+      trainingExperienceMonths: 6, onboardingCompleted: true,
+    });
+  });
+
+  it('keeps intermediate for more than two years and combines years with valid remaining months', async () => {
+    let tree: renderer.ReactTestRenderer;
+    renderer.act(() => { tree = renderer.create(<StudentOnboardingScreen />); });
+    const find = (id: string) => tree.root.findByProps({ testID: id }).props;
+    renderer.act(() => { find('experience-chip-INTERMEDIATE').onPress(); });
+    renderer.act(() => { find('years-input').onChangeText('3'); });
+    renderer.act(() => { find('months-input').onChangeText('12'); });
+    renderer.act(() => { find('next-step').onPress(); });
+    expect(find('years-input').value).toBe('3');
+    renderer.act(() => { find('months-input').onChangeText('6'); });
+    renderer.act(() => { find('next-step').onPress(); });
+    await renderer.act(async () => { await find('submit-button').onPress(); });
+    expect(studentProfileApi.createStudentProfile).toHaveBeenCalledWith({
+      dateOfBirth: null, gender: null, trainingExperienceLevel: 'INTERMEDIATE',
+      trainingExperienceMonths: 42, onboardingCompleted: true,
+    });
   });
 
   it('prevents selecting future years in date picker and rejects future dates in validator', async () => {
@@ -102,6 +156,7 @@ describe('Student Onboarding Flow', () => {
       tree = renderer.create(<StudentOnboardingScreen />);
     });
     const root = tree!.root;
+    renderer.act(() => { root.findByProps({ testID: 'next-step' }).props.onPress(); });
 
     renderer.act(() => {
       root.findByProps({ testID: 'dob-input-trigger' }).props.onPress();
@@ -140,19 +195,19 @@ describe('Student Onboarding Flow', () => {
     });
     const root = tree!.root;
 
-    // Fill in form
+    renderer.act(() => {
+      root.findByProps({ testID: 'experience-chip-BEGINNER' }).props.onPress();
+      root.findByProps({ testID: 'years-input' }).props.onChangeText('1');
+    });
+    renderer.act(() => { root.findByProps({ testID: 'next-step' }).props.onPress(); });
     selectDateViaPicker(root, 'dob-input-trigger', '1995-06-15');
     renderer.act(() => {
       root.findByProps({ testID: 'gender-chip-MALE' }).props.onPress();
-      root.findByProps({ testID: 'experience-chip-BEGINNER' }).props.onPress();
-      root.findByProps({ testID: 'months-input' }).props.onChangeText('12');
-      root.findByProps({ testID: 'days-chip-4' }).props.onPress();
-      root.findByProps({ testID: 'duration-chip-60' }).props.onPress();
     });
 
     const submitBtn = root.findByProps({ testID: 'submit-button' });
     await renderer.act(async () => {
-      submitBtn.props.onPress();
+      await submitBtn.props.onPress();
     });
 
     expect(studentProfileApi.createStudentProfile).toHaveBeenCalledWith({
@@ -160,8 +215,6 @@ describe('Student Onboarding Flow', () => {
       gender: 'MALE',
       trainingExperienceLevel: 'BEGINNER',
       trainingExperienceMonths: 12,
-      availableDaysPerWeek: 4,
-      preferredSessionMinutes: 60,
       onboardingCompleted: true,
     });
 
@@ -216,15 +269,17 @@ describe('Student Onboarding Flow', () => {
       tree = renderer.create(<StudentOnboardingScreen />);
     });
     const root = tree!.root;
+    renderer.act(() => { root.findByProps({ testID: 'next-step' }).props.onPress(); });
 
     // Enter valid date of birth so client validation passes
     selectDateViaPicker(root, 'dob-input-trigger', '1995-06-15');
 
     const submitBtn = root.findByProps({ testID: 'submit-button' });
 
+    let submitted: Promise<void>;
     // Rapid double press before first promise resolves
     renderer.act(() => {
-      submitBtn.props.onPress();
+      submitted = submitBtn.props.onPress();
       submitBtn.props.onPress();
     });
 
@@ -238,6 +293,7 @@ describe('Student Onboarding Flow', () => {
         dateOfBirth: '1995-06-15',
         onboardingCompleted: true,
       });
+      await submitted;
     });
 
     expect(mockRefreshUser).toHaveBeenCalledTimes(1);

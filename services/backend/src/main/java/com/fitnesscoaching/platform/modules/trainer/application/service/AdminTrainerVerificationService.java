@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform.modules.trainer.application.service;
 
+import com.fitnesscoaching.platform.modules.coaching.application.port.in.TrainerPromotionUseCase;
 import com.fitnesscoaching.platform.common.exception.AccountUnavailableException;
 import com.fitnesscoaching.platform.common.exception.ApplicationValidationException;
 import com.fitnesscoaching.platform.common.exception.FieldErrorDto;
@@ -51,32 +52,28 @@ public class AdminTrainerVerificationService implements
     private final UserRoleQuery userRoleQuery;
     private final UserPermissionQuery userPermissionQuery;
     private final AuditService auditService;
-    // Legacy submissions have no structured snapshot or identity slots.
-    private void requireReadableIdentity(TrainerApplication app) {
-        var required = List.of("ID_CARD_FRONT", "ID_CARD_BACK", "FACE_CAPTURE");
-        var identity = app.documents().stream()
-                .filter(doc -> doc.documentType() != null && required.contains(doc.documentType())).toList();
-        if (app.fullName() == null && identity.isEmpty()) return;
-        if (identity.size() != required.size()
-                || identity.stream().map(doc -> doc.id()).distinct().count() != required.size()
-                || !identity.stream().map(doc -> doc.documentType()).toList().containsAll(required)) {
-            throw new ApplicationValidationException("Incomplete identity documents");
+    private void requireReadableCertificates(TrainerApplication app) {
+        var certificates = app.documents().stream()
+                .filter(doc -> "VERIFICATION_DOCUMENT".equals(doc.documentType())).toList();
+        if (certificates.isEmpty()) {
+            throw new ApplicationValidationException("At least one professional certificate is required");
         }
-        for (var doc : identity) {
+        for (var doc : certificates) {
             if (!"CLEAN".equals(doc.scanStatus()) || doc.sizeBytes() <= 0
-                    || !("image/jpeg".equals(doc.contentType()) || "image/png".equals(doc.contentType()))) {
-                throw new ApplicationValidationException("Identity document unavailable");
+                    || !TrainerDocumentStorageService.isCertificateType(doc.contentType())) {
+                throw new ApplicationValidationException("Certificate unavailable");
             }
             byte[] bytes = documentStorageService.loadFile("verification-docs/" + app.trainerId()
                     + "/" + doc.id() + "/" + doc.originalFilename());
-            if (bytes == null || bytes.length != doc.sizeBytes()) {
-                throw new ApplicationValidationException("Identity document incomplete");
+            if (bytes == null || bytes.length != doc.sizeBytes() || !doc.contentType().equals(
+                    documentStorageService.validateAndDetectContentType(bytes, doc.contentType(), doc.originalFilename()))) {
+                throw new ApplicationValidationException("Certificate incomplete");
             }
-            documentStorageService.validateAndReadIdentityImageDimensions(bytes);
         }
     }
 
     private final TrainerDocumentStorageService documentStorageService;
+    private final TrainerPromotionUseCase promotion;
     private final Clock clock;
 
     public AdminTrainerVerificationService(
@@ -87,6 +84,7 @@ public class AdminTrainerVerificationService implements
             UserPermissionQuery userPermissionQuery,
             AuditService auditService,
             TrainerDocumentStorageService documentStorageService,
+            TrainerPromotionUseCase promotion,
             Clock clock
     ) {
         this.trainerApplicationPort = trainerApplicationPort;
@@ -96,6 +94,7 @@ public class AdminTrainerVerificationService implements
         this.userPermissionQuery = userPermissionQuery;
         this.auditService = auditService;
         this.documentStorageService = documentStorageService;
+        this.promotion = promotion;
         this.clock = clock;
     }
 
@@ -214,7 +213,8 @@ public class AdminTrainerVerificationService implements
         String auditAction;
 
         if (decision.equals("APPROVE")) {
-            requireReadableIdentity(app);
+            requireReadableCertificates(app);
+            promotion.finishStudentCoaching(app.trainerId());
             newStatus = TrainerVerificationStatus.VERIFIED;
             finalRejectionReason = null;
             verifiedAt = now;
@@ -295,6 +295,13 @@ public class AdminTrainerVerificationService implements
         return trainerApplicationPort.findById(app.id())
                 .orElseThrow(() -> new TrainerApplicationNotFoundException(
                         "Trainer application not found: " + app.id()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasCurrentCoach(UUID adminUserId, UUID studentId) {
+        verifyActiveAdmin(adminUserId);
+        return promotion.impact(studentId).hasCoach();
     }
 
     private void verifyActiveAdmin(UUID adminUserId) {

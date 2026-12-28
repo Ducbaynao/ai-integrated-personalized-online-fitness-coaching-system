@@ -1,16 +1,8 @@
+import { SafeAreaView, ActivityIndicator, Pressable, Text, View } from '@/design-system/surfaces';
 import React, { useEffect, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Linking,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Modal } from '@/design-system/FeedbackModal';
+import { Image, Linking, Platform, StyleSheet } from 'react-native';
+
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { AppButton } from "@/design-system/components/AppButton";
 import { AppIcon } from "@/design-system/components/AppIcon";

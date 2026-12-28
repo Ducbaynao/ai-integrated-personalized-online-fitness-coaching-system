@@ -86,6 +86,7 @@ class Settings(BaseSettings):
 
     # WF-21: Range-based workout plan generation (disabled in Spring by default; simulated in dev/test)
     plan_range_provider: str = "auto"  # "auto" (follows f02_provider), "openai", or "simulated"
+    agent_v14_profiles: dict[str, dict] = {}
     plan_range_model: str = TEXT
     plan_range_max_completion_tokens: int = 2500
     plan_range_timeout_seconds: float = 25.0

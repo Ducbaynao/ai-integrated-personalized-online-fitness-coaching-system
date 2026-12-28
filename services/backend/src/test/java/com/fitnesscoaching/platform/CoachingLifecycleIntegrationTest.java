@@ -1,5 +1,6 @@
 package com.fitnesscoaching.platform;
 
+import com.fitnesscoaching.platform.modules.coaching.application.port.in.TrainerPromotionUseCase;
 import com.fitnesscoaching.platform.common.exception.AccountUnavailableException;
 import com.fitnesscoaching.platform.common.exception.TrainerCapabilityUnavailableException;
 import com.fitnesscoaching.platform.modules.coaching.application.CoachingFailure;
@@ -73,6 +74,8 @@ class CoachingLifecycleIntegrationTest {
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
     }
 
+    @Autowired org.springframework.transaction.PlatformTransactionManager promotionTx;
+    @Autowired TrainerPromotionUseCase promotion;
     @Autowired CoachingLifecycleUseCase lifecycle;
     @Autowired JdbcTemplate jdbc;
     @Autowired MockMvc mvc;
@@ -689,6 +692,28 @@ class CoachingLifecycleIntegrationTest {
     }
 
     @Test
+    void approvalClosesPausedCoachingAndPendingRequestsOnlyOnCommit() {
+        UUID student = person("STUDENT"), trainer = person("TRAINER"), other = person("TRAINER");
+        var pending = lifecycle.initiate(student, student, other, UUID.randomUUID()).relationship();
+        var request = lifecycle.initiate(student, student, trainer, UUID.randomUUID()).relationship();
+        var active = lifecycle.relationshipAction(trainer, request.id(), "ACCEPT", request.version(), null, UUID.randomUUID()).relationship();
+        lifecycle.relationshipAction(student, active.id(), "PAUSE", active.version(), null, UUID.randomUUID());
+        assertThat(promotion.impact(student).hasCoach()).isTrue();
+        assertThat(promotion.impact(student).hasPendingInvitations()).isTrue();
+        var tx = new org.springframework.transaction.support.TransactionTemplate(promotionTx);
+        tx.executeWithoutResult(status -> {
+            promotion.finishStudentCoaching(student);
+            status.setRollbackOnly();
+        });
+        assertThat(lifecycle.current(student).relationship().status()).isEqualTo("PAUSED");
+        tx.executeWithoutResult(status -> promotion.finishStudentCoaching(student));
+        assertThat(lifecycle.current(student).relationship()).isNull();
+        assertThat(promotion.impact(student).hasCoach()).isFalse();
+        assertThat(promotion.impact(student).hasPendingInvitations()).isFalse();
+        assertThat(lifecycle.detail(student, pending.id()).relationship().status()).isEqualTo("CANCELLED");
+    }
+
+    @Test
     void oppositeDualRoleInvitationsAreRejectedWithoutWritingOrDeadlocking() throws Exception {
         UUID userA = dualRolePerson(), userB = dualRolePerson();
         try (var pool = Executors.newFixedThreadPool(2)) {
@@ -953,6 +978,35 @@ class CoachingLifecycleIntegrationTest {
     }
 
     @Test
+    void contactsBeforeFirstMessageAndBlockedPendingAreScopedToParticipants() throws Exception {
+        UUID student = person("STUDENT"), trainer = person("TRAINER"), other = person("TRAINER");
+        var pending = lifecycle.initiate(other, student, other, UUID.randomUUID()).relationship();
+        var active = accepted(student, trainer);
+        mvc.perform(get("/api/v1/coaching/relationships/me?contacts=true")
+                        .with(jwt().jwt(j -> j.subject(trainer.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].periodId").value(active.currentPeriod().id().toString()))
+                .andExpect(jsonPath("$.items[0].workoutAccess").value("CONTRIBUTE"));
+        mvc.perform(get("/api/v1/coaching/relationships/" + active.relationship().id())
+                        .with(jwt().jwt(j -> j.subject(trainer.toString()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.relationship.workoutAccess").value("CONTRIBUTE"));
+        mvc.perform(get("/api/v1/coaching/relationships/me?contacts=true")
+                        .with(jwt().jwt(j -> j.subject(other.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(get("/api/v1/coaching/relationships/me/pending")
+                        .with(jwt().jwt(j -> j.subject(student.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(pending.id().toString()))
+                .andExpect(jsonPath("$.items[0].canAccept").value(false));
+        lifecycle.relationshipAction(student, active.relationship().id(), "PAUSE",
+                active.relationship().version(), null, UUID.randomUUID());
+        mvc.perform(get("/api/v1/coaching/relationships/me?contacts=true")
+                        .with(jwt().jwt(j -> j.subject(trainer.toString()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items").isEmpty());
+        assertThat(attemptAccept(student, pending.id())).isEqualTo("COACHING_STUDENT_ALREADY_ASSIGNED");
+    }
+
+    @Test
     void competingAcceptsHaveOneWinner() throws Exception {
         UUID student = person("STUDENT"), trainerA = person("TRAINER"), trainerB = person("TRAINER");
         Outcome a = lifecycle.initiate(student, student, trainerA, UUID.randomUUID());
@@ -967,6 +1021,26 @@ class CoachingLifecycleIntegrationTest {
         }
         assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.coaching_relationships WHERE student_id=? AND status='ACTIVE'",
                 Integer.class, student)).isEqualTo(1);
+    }
+
+    @Test
+    void competingInvitationsHaveOneWinner() throws Exception {
+        UUID student = person("STUDENT"), trainerA = person("TRAINER"), trainerB = person("TRAINER");
+        Outcome a = lifecycle.initiate(trainerA, student, trainerA, UUID.randomUUID());
+        Outcome b = lifecycle.initiate(trainerB, student, trainerB, UUID.randomUUID());
+        CountDownLatch gate = new CountDownLatch(1);
+        Callable<String> acceptA = () -> { gate.await(); return attemptAccept(student, a.relationship().id()); };
+        Callable<String> acceptB = () -> { gate.await(); return attemptAccept(student, b.relationship().id()); };
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var one = pool.submit(acceptA); var two = pool.submit(acceptB); gate.countDown();
+            assertThat(java.util.List.of(one.get(15, TimeUnit.SECONDS), two.get(15, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder("ACTIVE", "COACHING_STUDENT_ALREADY_ASSIGNED");
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.coaching_relationships WHERE student_id=? AND status='ACTIVE'",
+                Integer.class, student)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM fitness.coaching_periods WHERE student_id=? AND mode='HUMAN_COACH' AND ended_at IS NULL",
+                Integer.class, student)).isEqualTo(1);
+        assertThat(lifecycle.pending(student, "INCOMING", 0, 20)).hasSize(1);
     }
 
     @Test

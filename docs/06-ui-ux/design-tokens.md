@@ -1,5 +1,19 @@
 # Design Tokens
 
+## GymStar Mobile · Phản hồi tương tác
+
+Học viên và HLV có thể bật tắt hiệu ứng và rung trong Cá nhân → Cài đặt. Hai tùy chọn lưu theo thiết bị. Chế độ giảm chuyển động của hệ điều hành được ưu tiên. Trình duyệt không hỗ trợ công tắc rung của ứng dụng.
+
+Dùng `useMotion()` cho chuyển động trong màn hình, `motionEnabled()` trong hàm xử lý bất đồng bộ và `vibrationEnabled()` trước khi rung. `ChangeCue` chỉ nhấn vào phần thay đổi, giữ nguyên trạng thái của phần tử con. Dùng 150 ms khi chọn và 185 ms khi đổi dữ liệu. Không phát lại thành tích khi tải lịch sử, đổi giao diện hoặc quay lại tab. Trạng thái lưu và EXP phải theo dữ liệu máy chủ. Khi tắt chuyển động vẫn hiển thị đầy đủ kết quả và lỗi.
+
+## GymStar Mobile · Chế độ tối
+
+Cả hai vai trò dùng chung lựa chọn Sáng, Tối hoặc Theo hệ thống tại Cá nhân → Cài đặt. Nút mặt trời hoặc mặt trăng trong hồ sơ vẫn chuyển nhanh giữa Sáng và Tối. Lựa chọn được lưu trên thiết bị. Chữ không đặt màu riêng dùng màu sáng trên nền tối. Chữ lồng nhau kế thừa màu của dòng cha. Ô nhập phân biệt chữ đã nhập, gợi ý và con trỏ. Nền ứng dụng, thẻ và ô nhập lần lượt dùng canvas, surface và surfaceSubtle. Màu tím đậm dùng cho nền nút chính với chữ trắng, tím nhạt dùng cho chữ và biểu tượng trên nền tối.
+
+Mô hình số đo dùng các mảng tím bạc với viền tối phân vùng. Khi chọn, vùng cơ thể, nhãn và đường nối cùng chuyển xanh bạc hà, đường nối dày hơn. Thước có màu vạch riêng. Mã QR và trang PDF giữ màu gốc. Hiệu ứng chuyển giao diện tôn trọng cài đặt giảm chuyển động.
+
+Kiểm tra web bằng dữ liệu mô phỏng trên năm tab của HLV và học viên, phần số đo ở 360, 390 và 430 px, chuyển tối → sáng → tối, mở bảng nhập vòng eo. Kiểm tra trên thiết bị Android và iOS thật còn thiếu.
+
 15/12/2026 — Trang chủ giữ nền tím `#7055DB`. Biểu đồ dùng `dashboard.trendWeight` (#159C91) cho cân nặng và `dashboard.trendEnergy` (#EF8A3C) cho kcal. Huy hiệu chuông dùng `dashboard.unread` (#B9254A). Kết hợp màu với nhãn, dấu chọn và số chưa đọc.
 
 > Chuẩn visual/font hiện hành: [GymStar canonical](references/gymstar-prototype-reference.md). Tokens là shared implementation target; đối chiếu code và caller của đúng checkout, không suy parity từ tài liệu.
@@ -84,6 +98,14 @@ Component sizing triển khai trong `spacing.ts`: button 48/54 px (min-height), 
 
 
 GymStar coach ring (`colors.coachRing`) uses #3184F5 around most of the circle, blending through #508EF7, #6692FA and #94A2F8 to #A9AAF1 at 36° clockwise from noon. Check photos and initials at actual sizes on Web and Expo Go, with a small surface gap. Only backend coach eligibility enables this decoration. It grants no authority.
+
+## GymStar Mobile · Hồ sơ huấn luyện
+
+Khung tên ở tab Cá nhân chứa thẻ mở rộng trước thanh EXP. Lời mời đăng ký dùng huy hiệu vàng, hồ sơ HLV đang hoạt động dùng biểu tượng xanh. Trạng thái xét duyệt có nhãn chữ và đường dẫn đến hồ sơ tương ứng. Công tắc nhận học viên chỉ hiện khi đã xác minh, đang hoạt động và có quyền huấn luyện. Tắt công tắc vẫn giữ vai trò HLV. Họa tiết góc phải giữ nguyên chiều cao khi mở thẻ.
+
+## GymStar Mobile · Cài đặt
+
+Học viên và HLV dùng cùng trang cài đặt. Ba lựa chọn giao diện dùng biểu tượng, nhãn và dấu chọn. Thẻ bo góc 22 px, vùng chạm tối thiểu 44 px. Nền thẻ dùng surface, ô được chọn dùng brandSoft. Đăng xuất dùng dangerSurface và mở hộp xác nhận. Thông báo và nhắc nhở nằm trong nhóm Ứng dụng, cùng với Giới thiệu GymStar. Chuông chỉ mở nội dung thông báo.
 
 ## Admin Web GymStar — owner extension 03/12/2026
 

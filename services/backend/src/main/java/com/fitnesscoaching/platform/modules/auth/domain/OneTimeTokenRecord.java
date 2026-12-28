@@ -14,7 +14,11 @@ public record OneTimeTokenRecord(
 ) {
     public static final String PURPOSE_EMAIL_VERIFICATION = "EMAIL_VERIFICATION";
 
-    public static OneTimeTokenRecord newVerificationToken(
+    public static final String PURPOSE_RESET_GRANT = "PASSWORD_RESET_GRANT";
+    public static final String PURPOSE_PASSWORD_RESET = "PASSWORD_RESET";
+
+    public static OneTimeTokenRecord newCode(
+            String purpose,
             UUID userId,
             String tokenHash,
             Instant expiresAt,
@@ -23,7 +27,7 @@ public record OneTimeTokenRecord(
         return new OneTimeTokenRecord(
                 null,
                 userId,
-                PURPOSE_EMAIL_VERIFICATION,
+                purpose,
                 tokenHash,
                 expiresAt,
                 null,

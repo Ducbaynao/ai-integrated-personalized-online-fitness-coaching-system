@@ -17,7 +17,7 @@ record PlanIntent(Action action, AgentWorkflowRouter.PlanContent domain, Scope s
     static boolean readOnly(String s) {
         return QUESTION.matcher(s).find() || s.matches(".*(?:tập|ăn|squat|buổi|hủy|xóa|lưu).*\\?$");
     }
-    static String normalize(String raw) {
+    static String lexical(String raw) {
         String s=Normalizer.normalize(raw,Normalizer.Form.NFC).toLowerCase(Locale.ROOT).trim().replaceAll("\\s+"," ");
         for (String pair : new String[]{"tao:tạo","lap:lập","len:lên","giao an:giáo án","ga:giáo án",
                 "giam can:giảm cân","tang co:tăng cơ","lich tap:lịch tập","thuc don:thực đơn","tuan:tuần",
@@ -35,7 +35,11 @@ record PlanIntent(Action action, AgentWorkflowRouter.PlanContent domain, Scope s
                 .replaceAll("(\\d) *b */ *tuần","$1 buổi mỗi tuần")
                 .replace("buổi 1 tuần","buổi mỗi tuần")
                 .replaceAll("(chỉ tập được \\d+) ngày\\b(?! mỗi)","$1 buổi mỗi tuần")
-                .replaceAll("^(tạo|lên|lập) (?:giúp|cho) mình ","$1 cho tôi ")
+                .replaceAll("^(tạo|lên|lập) (?:giúp|cho) mình ","$1 cho tôi ");
+    }
+
+    static String normalize(String raw) {
+        return lexical(raw)
                 .replaceAll("^(tạo|lập|lên) thêm ","$1 khác ")
                 .replaceAll("(?U)\\b1 (giáo án|lịch tập)","một $1")
                 .replaceAll("không phải [^,;]{1,40}?(?: mà là |[,;] *)","")

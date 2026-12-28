@@ -1,5 +1,6 @@
+import { Pressable, Text, View } from '@/design-system/surfaces';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { colors, getSemanticColors } from '../tokens/colors';
 import { radius } from '../tokens/radius';

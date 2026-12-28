@@ -1,16 +1,7 @@
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from '@/design-system/surfaces';
 import { GymStarLogo } from '@/design-system/components/GymStarLogo';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -30,6 +21,7 @@ export function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [duplicateEmail, setDuplicateEmail] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -56,6 +48,7 @@ export function RegisterScreen() {
     }
 
     setFieldErrors({});
+    setDuplicateEmail('');
     setErrorMessage(null);
     setIsSubmitting(true);
 
@@ -71,11 +64,14 @@ export function RegisterScreen() {
         pathname: '/(auth)/verify-email',
         params: {
           registeredEmail: email.trim(),
-          successMessage: 'Tài khoản đã được tạo. Hãy kiểm tra email để lấy liên kết hoặc mã xác minh.',
+          requestedAt: String(Date.now()),
         },
       });
     } catch (err) {
       if (err instanceof ApiError) {
+        if (err.errorResponse?.errorCode === 'EMAIL_ALREADY_REGISTERED') {
+          setDuplicateEmail(email.trim());
+        }
         if (err.errorResponse?.fieldErrors && err.errorResponse.fieldErrors.length > 0) {
           setFieldErrors(localizeFieldErrors(err.errorResponse.fieldErrors));
         }
@@ -116,6 +112,18 @@ export function RegisterScreen() {
               accessibilityLiveRegion="polite">
               <Text style={styles.errorBannerText}>{errorMessage}</Text>
             </View>
+          )}
+
+          {!!duplicateEmail && (
+            <Pressable
+              accessibilityRole="link"
+              style={styles.linkButton}
+              onPress={() => router.push({
+                pathname: '/(auth)/verify-email',
+                params: { registeredEmail: duplicateEmail },
+              })}>
+              <Text style={[styles.linkText, styles.linkTextBold]}>Xác minh email hoặc gửi lại mã</Text>
+            </Pressable>
           )}
 
           <View style={styles.inputGroup}>
@@ -164,6 +172,10 @@ export function RegisterScreen() {
               value={email}
               onChangeText={(text) => {
                 setEmail(text);
+                if (duplicateEmail) {
+                  setDuplicateEmail('');
+                  setErrorMessage(null);
+                }
                 if (fieldErrors.email) {
                   setFieldErrors((prev) => ({ ...prev, email: '' }));
                 }
